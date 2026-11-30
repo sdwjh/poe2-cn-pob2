@@ -21,20 +21,31 @@ GATES = [
 
 
 def parse(txt):
-    """从闸门输出里抽出 (标签, 数字, 百分比) 与通过标志"""
-    out = {"items": [], "pass": None}
+    """从闸门输出里抽出 (标签, 数字, 百分比) 与通过标志；
+    并收集机器可读清单行（##EXCLUDES## / ##DECLARED## -> intentionally_excluded / declared_not_modeled）。
+    清单不参与 allPass 判定：清单里的项不计入失败，但清单本身输出供核对。"""
+    out = {"items": [], "pass": None, "lists": {}}
     for l in txt.splitlines():
+        m = re.match(r"##(EXCLUDES|DECLARED)## (.+)", l)
+        if m:
+            try:
+                out["lists"][m.group(1).lower()] = json.loads(m.group(2))
+            except Exception:
+                pass
+            continue
         m = re.search(r"\[([A-Z0-9]+)\]\s+(.+?):\s*(\d+)/(\d+)\s*=\s*([\d.]+)%", l)
         if m:
             out["items"].append({"tag": m.group(1), "label": m.group(2).strip(),
                                  "ok": int(m.group(3)), "total": int(m.group(4)),
-                                 "pct": float(m.group(5))})
+                                 "pct": float(m.group(5)),
+                                 "pass": int(m.group(3)) == int(m.group(4))})
             continue
         m = re.search(r"(\d+)\s*/\s*(\d+)\s*=\s*([\d.]+)%", l)
         if m:
             out["items"].append({"tag": "", "label": l.strip()[:60],
                                  "ok": int(m.group(1)), "total": int(m.group(2)),
-                                 "pct": float(m.group(3))})
+                                 "pct": float(m.group(3)),
+                                 "pass": int(m.group(1)) == int(m.group(2))})
             continue
         if "\u9a8c\u6536\u901a\u8fc7" in l or "\u4e00\u81f4 " in l:
             out["pass"] = True
@@ -52,13 +63,22 @@ def main():
         p = parse(r.stdout or "")
         ok = (r.returncode == 0)
         allpass = allpass and (ok or not must)
-        results.append({"gate": gid, "name": name, "script": script,
-                        "exit": r.returncode, "pass": ok, "items": p["items"]})
+        entry = {"gate": gid, "name": name, "script": script,
+                 "exit": r.returncode, "pass": ok, "items": p["items"]}
+        if "excludes" in p["lists"]:
+            entry["intentionally_excluded"] = p["lists"]["excludes"]
+        if "declared" in p["lists"]:
+            entry["declared_not_modeled"] = p["lists"]["declared"]
+        results.append(entry)
         print("%-3s %-10s exit=%d  %s" % (gid, name, r.returncode,
                                          "OK" if ok else "X"), flush=True)
         for it in p["items"]:
             print("      %-4s %-26s %d/%d = %.1f%%" % (it["tag"], it["label"][:26],
                                                     it["ok"], it["total"], it["pct"]))
+        if "intentionally_excluded" in entry:
+            print("      intentionally_excluded: %d 项（不计入失败，供核对）" % len(entry["intentionally_excluded"]))
+        if "declared_not_modeled" in entry:
+            print("      declared_not_modeled: %d 项（不计入失败，供核对）" % len(entry["declared_not_modeled"]))
     summary = {"gates": results, "allPass": allpass}
     (HERE / "data" / "verify_all.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
