@@ -199,6 +199,31 @@ python build_structure.py --data-dir data
 python run_all_tests.py                    # 全部断言
 ```
 
+### CI 目前为什么是红的（别慌，是预期的）
+
+GitHub Actions 上的 `test` 工作流**当前会失败**，原因是环境前置项缺失，不是代码问题：
+
+```text
+[FAIL] test_bridge.py: 闸门报告缺失（verify_all.json 不存在）：管线未跑，拒绝分析
+[FAIL] test_scan.py: 结构文件不存在：poe2-kit/build_structure.json（先跑 build_structure.py）
+[FAIL] test_structure_fixtures.py: No such file: poe2-kit/data/pob2_output.json
+```
+
+原因是这个测试套件**需要先算出产物**：
+
+1. **PoB2 引擎**（约 417 MB，Windows 专用 —— 无头宿主用 ctypes 加载 `lua51.dll`，在 Linux runner 上跑不了）
+2. **当前角色的产物**（`pob2_output.json` / `all_skill_dps.json` / `build_structure.json` / `records_full.jsonl`，全部被 .gitignore 排除）
+3. **原始 WeGame 样本**（闸门 G2/G3/G4 的离线输入，含账号标识，不进公开仓库）
+
+所以克隆仓库后 CI 必然红 —— 它没有这三样。**本地跑则是绿的**：按上面「重建产物」那节把三样备齐后，
+```text
+cd poe2-kit && python run_all_tests.py
+  -> total: { "pass": 302, "fail": 0, "skipped": 1 }, "exit_code": 0
+```
+
+> 想让 CI 真绿，需要把 runner 换成 windows-latest、在 workflow 里装 PoB2 引擎并现场生成产物与样本。
+> 这超出「先把仓库框架立起来」的范围，本轮**没有改 CI**（不拿改配置掩盖失败）。
+
 ### 产物不进仓库
 
 > 注意结构层产物有**两份**：`data/build_structure.json`（端到端与 `run_e2e.py` 读）
