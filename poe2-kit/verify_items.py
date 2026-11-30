@@ -14,8 +14,11 @@ HERE = Path(__file__).resolve().parent
 S = HERE.parent / "samples"
 PY = r"C:\Users\sdwjh\AppData\Local\Programs\Python\Python311\python.exe"
 PROBE = HERE / "diag_item.lua"
+# PoB2 武器槽命名（Classes/ItemsTab.lua:32 baseSlots + :2696-2699）：
+#   "Weapon 1"=set1 主手, "Weapon 2"=set1 副手, "Weapon 1 Swap"=set2 主手, "Weapon 2 Swap"=set2 副手
+# 国服 inventoryId: Weapon=set1 主手, Offhand=set1 副手, Weapon2=set2 主手, Offhand2=set2 副手
 SLOTMAP = {"Helmet":"Helm","Body Armour":"BodyArmour","Gloves":"Gloves","Boots":"Boots",
-  "Weapon 1":"Weapon","Weapon 2":"Weapon2","Offhand 1":"Offhand","Offhand 2":"Offhand2",
+  "Weapon 1":"Weapon","Weapon 2":"Offhand","Weapon 1 Swap":"Weapon2","Weapon 2 Swap":"Offhand2",
   "Amulet":"Amulet","Belt":"Belt","Ring 1":"Ring","Ring 2":"Ring2","Flask 1":"Flask"}
 PROP = {"Armour":"护甲","Evasion":"闪避","EnergyShield":"能量护盾","Ward":"符文结界"}
 CHAR = [("char1","char_data.json",1,"poe2-cn-wegame"), ("char2","char_data2.json",3,"poe2-cn-wegame-char2")]
