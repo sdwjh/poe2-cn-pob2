@@ -41,6 +41,7 @@ python poe2-kit/run_all_tests.py
 - **四道闸门全绿**：G1 词典完整 · G2 数据完整 · G3 数值一致 · G4 物品原值
 - **三条已知偏差归属 PoB2，不追、不修**：生命 +218 / 火抗 +11 / 敏捷 −10
 - **上半部闭环已完成**：定位 → 扫描 → 澄清 → 边界告知，四件事闭环；用户说什么就精确算什么
+- **CI 绿（离线子集）+ 本地全量 302 项全过**
 
 ### 上半部做了什么
 
@@ -174,7 +175,10 @@ samples/minimal/   最小样本（1 个 char_data.json），供测试引用
 ### 仓库里有什么、没有什么
 
 **有**：代码（`poe2-kit/` / `poe2-dev/`）、词典与对照表（`poe2-kit/data/`）、
-`samples/minimal/char_data.json`（1 个最小样本，账号信息已脱敏）。
+`samples/minimal/char_data.json`（1 个最小样本）—— **样本已脱敏，不含 openid / role_id / share_code / 账号标识；字段结构保留供测试引用**。
+  脱敏的是身份字段（`character.name` -> `Sample Character`，`character.accountName` -> `sample-account`）；
+  游戏数据本身（技能组、装备、珠宝、天赋）保持原样 —— 那是工具的测试输入。
+> 历史 commit 中可能含已脱敏前的样本，请勿从历史版本提取账号信息。
 
 **没有**（都是可重建产物或体积/隐私敏感的东西，已被 `.gitignore` 排除）：
 
@@ -199,31 +203,24 @@ python build_structure.py --data-dir data
 python run_all_tests.py                    # 全部断言
 ```
 
-### CI 目前为什么是红的（别慌，是预期的）
+### CI 跑什么
 
-GitHub Actions 上的 `test` 工作流**当前会失败**，原因是环境前置项缺失，不是代码问题：
+**CI 只跑离线子集**（`poe2-kit/test_light.py`，37 项断言），**不依赖 PoB2 引擎，也不依赖管线产物**。
 
-```text
-[FAIL] test_bridge.py: 闸门报告缺失（verify_all.json 不存在）：管线未跑，拒绝分析
-[FAIL] test_scan.py: 结构文件不存在：poe2-kit/build_structure.json（先跑 build_structure.py）
-[FAIL] test_structure_fixtures.py: No such file: poe2-kit/data/pob2_output.json
-```
+离线子集覆盖：词典完整性（纯词典部分）、`resolve_goal` 定位逻辑（词典 + 关键词表）、
+归因规则合成数据单测、`explain_deviation` 三条偏差说明、静态核查、闸门拒绝路径。
 
-原因是这个测试套件**需要先算出产物**：
+**全量 302 项断言需本地准备 PoB2 与产物后跑**：
 
-1. **PoB2 引擎**（约 417 MB，Windows 专用 —— 无头宿主用 ctypes 加载 `lua51.dll`，在 Linux runner 上跑不了）
-2. **当前角色的产物**（`pob2_output.json` / `all_skill_dps.json` / `build_structure.json` / `records_full.jsonl`，全部被 .gitignore 排除）
-3. **原始 WeGame 样本**（闸门 G2/G3/G4 的离线输入，含账号标识，不进公开仓库）
-
-所以克隆仓库后 CI 必然红 —— 它没有这三样。**本地跑则是绿的**：按上面「重建产物」那节把三样备齐后，
-```text
+```bash
 cd poe2-kit && python run_all_tests.py
-  -> total: { "pass": 302, "fail": 0, "skipped": 1 }, "exit_code": 0
 ```
 
-> 想让 CI 真绿，需要把 runner 换成 windows-latest、在 workflow 里装 PoB2 引擎并现场生成产物与样本。
-> 这超出「先把仓库框架立起来」的范围，本轮**没有改 CI**（不拿改配置掩盖失败）。
+> **CI 绿 ≠ 全量绿，全量以本地为准。**
+> 全量套件要先算出产物，而产物需要 PoB2 引擎（Windows 专用）、当前角色的产物与原始样本 —— 
+> 这三样 CI 环境都没有，所以 CI 只能跑离线子集。PR 描述里请附**本地**的全量测试输出。
 
+需要 PoB2 引擎或产物的用例**没有被删掉**，它们原封不动留在 `run_all_tests.py` 的全量里。
 ### 产物不进仓库
 
 > 注意结构层产物有**两份**：`data/build_structure.json`（端到端与 `run_e2e.py` 读）

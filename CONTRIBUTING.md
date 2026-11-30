@@ -19,6 +19,13 @@ python run_all_tests.py
 
 当前基线：**302 项断言全过**（bridge 28 / scan 14 / structure 137 / attribution 18 / agent_api 77 / agent_qa 28）。
 
+**CI 的最低门槛**是 `python poe2-kit/test_light.py`（离线子集，不需要 PoB2 引擎与管线产物，37 项断言）。
+CI 会自动跑它，红了就是红。
+
+CI 只跑离线子集的原因很实在：全量套件要先算出产物，而产物需要 **PoB2 引擎（Windows 专用）**、
+**当前角色的产物**与**原始样本**，这三样 CI 环境都没有。所以 **CI 绿 ≠ 全量绿，全量以本地为准** ——
+PR 描述里请附**你本地**跑全量的输出。
+
 如果你改了任何一层，下游层的断言数会变 —— 这是正常的，但要在 PR 描述里说明新基线是多少。
 
 > **关于 CI 目前是红的**：GitHub Actions 上的 `test` 工作流当前会失败，
@@ -72,16 +79,27 @@ G4  物品原值       exit=0  OK
 
 闸门红 = 带病进入计算，**不允许**。要改闸门本身，必须同时给出“为什么旧闸门是错的”的证据。
 
+**新增词典条目必须有 GGG 原版来源**：
+
+- 技能 / 宝石 / 珠宝 / 基础类型：写清 **GGG 原版英文名**（`Data/Skills` / `Data/Gems.lua` / `Data/Uniques/*.lua` / `Data/Bases/*.lua`）
+  与**中文显示名**的对应关系，PR 里附上来源文件与行号；
+- 词缀：写清 **GGG stat id**（锚定 `stat_templates.json`），不要凭中文名猜；
+- 拿不准的**不要加** —— 词典宁可缺，不可错。缺了会走“未定位 -> 澄清”，错了会算错装备。
+
 ---
 
 ## PR 流程
 
 1. **fork** 本仓库
 2. 从 `main` 切 **feature branch**（`git checkout -b feature/xxx`）
-3. **跑测试**（`cd poe2-kit && python run_all_tests.py`），确认全过
-4. **提交 PR**，描述里写清楚两件事：
+3. **跑测试**：
+   - `cd poe2-kit && python test_light.py`（离线子集，CI 同款，秒级）
+   - `cd poe2-kit && python run_all_tests.py`（全量，需先备齐 PoB2 与产物）
+   两项都确认全过
+4. **提交 PR**，描述里写清楚三件事：
    - **解决了什么**（一句话说清问题与解法）
    - **怎么测的**（跑了什么命令、预期输出是什么；改了词典要贴闸门输出）
+   - **影响哪些层**（bridge / scan / structure / attribution / agent_api / agent_qa / light，以及新基线断言数）
 5. 等 CI 跑完
 
 ### 提交信息

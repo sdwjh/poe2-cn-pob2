@@ -12,9 +12,15 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install LuaJIT
-        run: sudo apt-get update && sudo apt-get install -y luajit
+      - name: Syntax check all shipped Python files
+        run: python -m compileall -q poe2-kit poe2-dev
 
-      - name: Run tests (offline)
-        run: python poe2-kit/run_all_tests.py
-        # --share 网络测试在 CI 中跳过，本地手动跑
+      - name: Run offline test subset
+        run: python poe2-kit/test_light.py
+        # 离线子集：不需要 PoB2 引擎，也不需要管线产物
+        # 全量 302 项断言需本地备齐 PoB2 与产物后跑：python poe2-kit/run_all_tests.py
+        #
+        # 本 job 不装 PoB2 引擎（417MB 且仅 Windows 可用），也不装 LuaJIT
+        #（test_light.py 不执行任何 Lua）。
+        #
+        # --share 网络测试不在 CI 跑（CI 无 WeGame 网络可达性保证），本地手动跑。
