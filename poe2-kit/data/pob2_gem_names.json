@@ -1,0 +1,3623 @@
+{
+ "supportKeys": [
+  "fire attunement support",
+  "rapid attacks i support",
+  "rapid attacks ii support",
+  "rapid attacks iii support",
+  "multishot i support",
+  "multishot ii support",
+  "nova projectiles i support",
+  "projectile acceleration i support",
+  "projectile acceleration ii support",
+  "projectile acceleration iii support",
+  "cold attunement support",
+  "heightened accuracy i support",
+  "heightened accuracy ii support",
+  "magnified area i support",
+  "magnified area ii support",
+  "lightning attunement support",
+  "efficiency i support",
+  "efficiency ii support",
+  "supercritical support",
+  "knockback support",
+  "life leech i support",
+  "life leech ii support",
+  "life leech iii support",
+  "mana leech support",
+  "oisin's oath support",
+  "chaos attunement support",
+  "pierce i support",
+  "pierce ii support",
+  "pierce iii support",
+  "heavy swing support",
+  "rapid casting i support",
+  "rapid casting ii support",
+  "rapid casting iii support",
+  "concentrated area support",
+  "bloodlust support",
+  "blind i support",
+  "blind ii support",
+  "fire penetration i support",
+  "fire penetration ii support",
+  "cold penetration support",
+  "lightning penetration support",
+  "chain i support",
+  "chain ii support",
+  "chain iii support",
+  "fork support",
+  "spell echo support",
+  "elemental army support",
+  "projectile deceleration i support",
+  "projectile deceleration ii support",
+  "vilenta's propulsion support",
+  "ice bite i support",
+  "ice bite ii support",
+  "bhatair's vengeance support",
+  "freeze support",
+  "shock support",
+  "controlled destruction support",
+  "elemental focus support",
+  "wildfire support",
+  "bleed i support",
+  "bleed ii support",
+  "bleed iii support",
+  "bleed iv support",
+  "poison i support",
+  "poison ii support",
+  "poison iii support",
+  "maim support",
+  "immolate support",
+  "lasting shock support",
+  "brutality i support",
+  "brutality ii support",
+  "brutality iii support",
+  "momentum support",
+  "arcane surge support",
+  "withering touch support",
+  "expand support",
+  "unleash support",
+  "zarokh's revolt support",
+  "close combat i support",
+  "close combat ii support",
+  "rage i support",
+  "rage ii support",
+  "rage iii support",
+  "feeding frenzy i support",
+  "feeding frenzy ii support",
+  "meat shield i support",
+  "meat shield ii support",
+  "brutus' brain support",
+  "infernal legion i support",
+  "infernal legion ii support",
+  "infernal legion iii support",
+  "second wind i support",
+  "second wind ii support",
+  "second wind iii support",
+  "impending doom support",
+  "lifetap support",
+  "atalui's bloodletting support",
+  "behead i support",
+  "behead ii support",
+  "einhar's beastrite support",
+  "execute i support",
+  "execute ii support",
+  "execute iii support",
+  "overcharge support",
+  "jagged ground i support",
+  "jagged ground ii support",
+  "inexorable critical i support",
+  "inexorable critical ii support",
+  "ruthless support",
+  "compressed duration i support",
+  "compressed duration ii support",
+  "fist of war i support",
+  "fist of war ii support",
+  "fist of war iii support",
+  "prolonged duration i support",
+  "prolonged duration ii support",
+  "impact shockwave support",
+  "hex bloom support",
+  "frost nexus support",
+  "shock siphon support",
+  "shock conduction support",
+  "shock conduction ii support",
+  "deep freeze support",
+  "ignite i support",
+  "ignite ii support",
+  "ignite iii support",
+  "searing flame i support",
+  "searing flame ii support",
+  "eternal flame i support",
+  "eternal flame ii support",
+  "eternal flame iii support",
+  "essence harvest support",
+  "exploit weakness support",
+  "enraged warcry i support",
+  "enraged warcry ii support",
+  "neural overload support",
+  "pinpoint critical support",
+  "perpetual charge support",
+  "corrosion support",
+  "bursting plague support",
+  "fortress i support",
+  "fortress ii support",
+  "ahn's citadel support",
+  "frostfire support",
+  "stormfire support",
+  "overabundance i support",
+  "overabundance ii support",
+  "electrocute support",
+  "eonyr's thunder support",
+  "wind wave support",
+  "biting frost i support",
+  "biting frost ii support",
+  "elemental discharge support",
+  "hourglass support",
+  "fiery death support",
+  "deadly herald support",
+  "mana flare support",
+  "lockdown support",
+  "stun i support",
+  "stun ii support",
+  "stun iii support",
+  "mobility support",
+  "pin i support",
+  "pin ii support",
+  "pin iii support",
+  "ambush support",
+  "bounty i support",
+  "bounty ii support",
+  "mana bounty support",
+  "life bounty support",
+  "minion instability support",
+  "heightened curse support",
+  "corpse conservation support",
+  "decaying hex support",
+  "focused curse support",
+  "ritualistic curse support",
+  "minion pact i support",
+  "minion pact ii support",
+  "last gasp support",
+  "tecrod's revenge support",
+  "life drain support",
+  "soul drain support",
+  "innervate support",
+  "escalating poison support",
+  "charge profusion i support",
+  "charge profusion ii support",
+  "murderous intent support",
+  "raging cry support",
+  "armour demolisher i support",
+  "armour demolisher ii support",
+  "uruk's smelting support",
+  "rageforged i support",
+  "rageforged ii support",
+  "supporting fire support",
+  "armour explosion support",
+  "stomping ground support",
+  "crescendo i support",
+  "crescendo ii support",
+  "crescendo iii support",
+  "fire exposure support",
+  "lightning exposure support",
+  "cold exposure support",
+  "deadly poison i support",
+  "deadly poison ii support",
+  "deep cuts i support",
+  "deep cuts ii support",
+  "corrupting cry i support",
+  "corrupting cry ii support",
+  "paquate's pact support",
+  "window of opportunity i support",
+  "window of opportunity ii support",
+  "fire mastery support",
+  "cold mastery support",
+  "lightning mastery support",
+  "chaos mastery support",
+  "physical mastery support",
+  "minion mastery support",
+  "swift affliction i support",
+  "swift affliction ii support",
+  "swift affliction iii support",
+  "intense agony support",
+  "drain ailments support",
+  "chaotic freeze support",
+  "combo finisher i support",
+  "combo finisher ii support",
+  "ailith's chimes support",
+  "slow potency support",
+  "precision i support",
+  "precision ii support",
+  "clarity i support",
+  "clarity ii support",
+  "vitality i support",
+  "vitality ii support",
+  "herbalism i support",
+  "herbalism ii support",
+  "cannibalism i support",
+  "cannibalism ii support",
+  "rupture support",
+  "culling strike i support",
+  "culling strike ii support",
+  "spell cascade support",
+  "armour break i support",
+  "armour break ii support",
+  "armour break iii support",
+  "longshot i support",
+  "longshot ii support",
+  "daze support",
+  "cursed ground support",
+  "doedre's undoing support",
+  "hayoxi's fulmination support",
+  "zerphi's infamy support",
+  "helbrym's hide support",
+  "elemental armament i support",
+  "elemental armament ii support",
+  "elemental armament iii support",
+  "cooldown recovery i support",
+  "cooldown recovery ii support",
+  "font of blood support",
+  "font of mana support",
+  "aftershock i support",
+  "aftershock ii support",
+  "tectonic slams support",
+  "holy descent support",
+  "burning inscription support",
+  "double barrel i support",
+  "double barrel ii support",
+  "double barrel iii support",
+  "ratha's assault support",
+  "auto reload support",
+  "ammo conservation i support",
+  "ammo conservation ii support",
+  "ammo conservation iii support",
+  "arjun's medal support",
+  "nimble reload support",
+  "fresh clip i support",
+  "fresh clip ii support",
+  "sacrificial lamb i support",
+  "sacrificial lamb ii support",
+  "branching fissures i support",
+  "branching fissures ii support",
+  "upheaval i support",
+  "upheaval ii support",
+  "kaom's madness support",
+  "lasting ground support",
+  "ricochet i support",
+  "ricochet ii support",
+  "urgent totems i support",
+  "urgent totems ii support",
+  "urgent totems iii support",
+  "long fuse i support",
+  "long fuse ii support",
+  "payload support",
+  "potent exposure support",
+  "reinforced totems i support",
+  "reinforced totems ii support",
+  "considered casting support",
+  "wildshards i support",
+  "wildshards ii support",
+  "sione's temper support",
+  "icicle support",
+  "glacier support",
+  "heft support",
+  "rising tempest support",
+  "extraction support",
+  "astral projection support",
+  "practiced combo support",
+  "culmination i support",
+  "culmination ii support",
+  "expanse support",
+  "excise support",
+  "execrate support",
+  "energy retention support",
+  "ferocity support",
+  "sacrificial offering support",
+  "guatelitzi's ablation support",
+  "danse macabre support",
+  "energy capacitor support",
+  "boundless energy i support",
+  "boundless energy ii support",
+  "harmonic remnants i support",
+  "harmonic remnants ii support",
+  "fluke support",
+  "ixchel's torment support",
+  "zenith i support",
+  "zenith ii support",
+  "bidding i support",
+  "bidding ii support",
+  "bidding iii support",
+  "commandment support",
+  "adhesive grenades i support",
+  "adhesive grenades ii support",
+  "retaliate i support",
+  "retaliate ii support",
+  "salvo support",
+  "cadence support",
+  "volt support",
+  "bone shrapnel support",
+  "alignment i support",
+  "alignment ii support",
+  "alignment iii support",
+  "derange support",
+  "charged shots i support",
+  "charged shots ii support",
+  "profanity i support",
+  "profanity ii support",
+  "burgeon i support",
+  "burgeon ii support",
+  "steadfast i support",
+  "steadfast ii support",
+  "flamepierce support",
+  "freezefork support",
+  "stormchain support",
+  "verglas support",
+  "embitter support",
+  "battershout support",
+  "abiding hex support",
+  "rusted spikes support",
+  "crazed minions support",
+  "spectral volley support",
+  "deathmarch support",
+  "acrimony support",
+  "concoct i support",
+  "concoct ii support",
+  "ambrosia support",
+  "ambrosia ii support",
+  "persistent ground i support",
+  "persistent ground ii support",
+  "persistent ground iii support",
+  "selfless remnants support",
+  "remnant potency i support",
+  "remnant potency ii support",
+  "remnant potency iii support",
+  "reverberate support",
+  "clash support",
+  "malady support",
+  "syzygy support",
+  "overextend support",
+  "retreat i support",
+  "retreat ii support",
+  "retreat iii support",
+  "pursuit i support",
+  "pursuit ii support",
+  "pursuit iii support",
+  "overreach support",
+  "commiserate support",
+  "blindside support",
+  "hit and run support",
+  "crackling barrier support",
+  "defy i support",
+  "defy ii support",
+  "volatility support",
+  "muster support",
+  "hulking minions support",
+  "caltrops support",
+  "haemocrystals support",
+  "spar support",
+  "dauntless support",
+  "magnetic remnants support",
+  "ancestral call i support",
+  "ancestral call ii support",
+  "quill burst support",
+  "ancestral aid support",
+  "shocking leap support",
+  "barbs i support",
+  "barbs ii support",
+  "barbs iii support",
+  "arms length support",
+  "charm bounty support",
+  "thornskin i support",
+  "thornskin ii support",
+  "mysticism i support",
+  "mysticism ii support",
+  "direstrike i support",
+  "direstrike ii support",
+  "upwelling i support",
+  "upwelling ii support",
+  "warm blooded support",
+  "cool headed support",
+  "strong hearted support",
+  "untouchable support",
+  "refraction i support",
+  "refraction ii support",
+  "refraction iii support",
+  "cirel's cultivation support",
+  "splinter totem i support",
+  "splinter totem ii support",
+  "punch through support",
+  "rip support",
+  "tear support",
+  "brink i support",
+  "brink ii support",
+  "tireless support",
+  "volcanic eruption support",
+  "frenzied riposte support",
+  "heightened charges support",
+  "incision support",
+  "catharsis support",
+  "delayed gratification support",
+  "loyalty support",
+  "romira's requital support",
+  "rearm i support",
+  "rearm ii support",
+  "delayed reaction support",
+  "gambleshot support",
+  "unerring power support",
+  "impale support",
+  "perfection support",
+  "deliberation support",
+  "short fuse i support",
+  "short fuse ii support",
+  "undermine support",
+  "mark for death support",
+  "mark for death ii support",
+  "admixture support",
+  "stoicism i support",
+  "stoicism ii support",
+  "relentless rage support",
+  "brambleslam support",
+  "inhibitor support",
+  "static shocks support",
+  "hardy totems i support",
+  "hardy totems ii support",
+  "tawhoa's tending support",
+  "encroaching ground support",
+  "living lightning support",
+  "living lightning ii support",
+  "frozen spite support",
+  "electromagnetism support",
+  "dominus' grasp support",
+  "flame pillar support",
+  "streamlined rounds support",
+  "perfected endurance support",
+  "enduring impact i support",
+  "enduring impact ii support",
+  "crater support",
+  "vanguard i support",
+  "vanguard ii support",
+  "crystalline shards support",
+  "skittering stone i support",
+  "skittering stone ii support",
+  "dialla's desire support",
+  "kalisa's crescendo support",
+  "durability support",
+  "xoph's pyre support",
+  "esh's radiance support",
+  "tul's stillness support",
+  "uul-netol's embrace support",
+  "rakiata's flow support",
+  "rigwald's ferocity support",
+  "uhtred's exodus support",
+  "uhtred's omen support",
+  "uhtred's augury support",
+  "daresso's passion support",
+  "atziri's allure support",
+  "atziri's communion support",
+  "atziri's impatience support",
+  "tacati's ire support",
+  "zarokh's refrain support",
+  "garukhan's resolve support",
+  "kurgal's leash support",
+  "kulemak's dominion support",
+  "amanamu's tithe support",
+  "varashta's blessing support",
+  "arbiter's ignition support",
+  "arakaali's lust support",
+  "tasalio's rhythm support",
+  "xibaqua's rending support",
+  "khatal's rejuvenation support",
+  "morgana's tempest support",
+  "creeping chill support",
+  "mark of siphoning support",
+  "mark of siphoning ii support",
+  "thrill of the kill support",
+  "thrill of the kill ii support",
+  "exposing cry support",
+  "opening move support",
+  "accelerated growth support",
+  "accelerated growth ii support",
+  "fan the flames support",
+  "fan the flames ii support",
+  "coursing current support",
+  "poison spores support",
+  "deadly resolve support",
+  "advancing storm support",
+  "echoing cry support",
+  "gorge support",
+  "empowered sparks i support",
+  "controlled hazard support",
+  "brittle armour support",
+  "rending apex support",
+  "practical magic i support",
+  "practical magic ii support",
+  "blazing critical support",
+  "concussive spells support",
+  "eternal mark support",
+  "catalysing elements support",
+  "nova projectiles ii support",
+  "charged mark support",
+  "minion splash i support",
+  "minion splash ii support",
+  "her declaration support",
+  "prototype seventeen support",
+  "seraph's heart support",
+  "uhtred's rite support",
+  "trickster's shard support",
+  "arbiter's reach support",
+  "tangmazu's thurible support",
+  "esh's prowess support",
+  "breachlord's rift support",
+  "breachlord's amalgam support",
+  "vruun's aftermath support",
+  "vruun's inevitability support",
+  "uhtred's constellation support",
+  "medved's felling support",
+  "vorana's siege support",
+  "styrn's mountain support",
+  "styrn's ferocity support",
+  "catha's brilliance support",
+  "morrigan's insight support",
+  "tul's avalanche support",
+  "concussive runes support",
+  "runic infusion support",
+  "runeforged blades support",
+  "runic extraction support",
+  "scouring flame support",
+  "fist of kalguur support",
+  "healing runes support",
+  "olroth's conviction support",
+  "olroth's hubris support"
+ ],
+ "supportFamily": [
+  [
+   "Fire Attunement",
+   [
+    "Fire Attunement"
+   ]
+  ],
+  [
+   "Rapid Attacks",
+   [
+    "Rapid Attacks I",
+    "Rapid Attacks II",
+    "Rapid Attacks III"
+   ]
+  ],
+  [
+   "Multishot",
+   [
+    "Multishot I",
+    "Multishot II"
+   ]
+  ],
+  [
+   "Nova Projectiles",
+   [
+    "Nova Projectiles I",
+    "Nova Projectiles II"
+   ]
+  ],
+  [
+   "Projectile Acceleration",
+   [
+    "Projectile Acceleration I",
+    "Projectile Acceleration II",
+    "Projectile Acceleration III"
+   ]
+  ],
+  [
+   "Cold Attunement",
+   [
+    "Cold Attunement"
+   ]
+  ],
+  [
+   "Heightened Accuracy",
+   [
+    "Heightened Accuracy I",
+    "Heightened Accuracy II"
+   ]
+  ],
+  [
+   "Magnified Area",
+   [
+    "Magnified Area I",
+    "Magnified Area II"
+   ]
+  ],
+  [
+   "Lightning Attunement",
+   [
+    "Lightning Attunement"
+   ]
+  ],
+  [
+   "Efficiency",
+   [
+    "Efficiency I",
+    "Efficiency II"
+   ]
+  ],
+  [
+   "Supercritical",
+   [
+    "Supercritical"
+   ]
+  ],
+  [
+   "Knockback",
+   [
+    "Knockback"
+   ]
+  ],
+  [
+   "Life Leech",
+   [
+    "Life Leech I",
+    "Life Leech II",
+    "Life Leech III"
+   ]
+  ],
+  [
+   "Mana Leech",
+   [
+    "Mana Leech"
+   ]
+  ],
+  [
+   "Oisin's Oath",
+   [
+    "Oisin's Oath"
+   ]
+  ],
+  [
+   "Chaos Attunement",
+   [
+    "Chaos Attunement"
+   ]
+  ],
+  [
+   "Pierce",
+   [
+    "Pierce I",
+    "Pierce II",
+    "Pierce III"
+   ]
+  ],
+  [
+   "Heavy Swing",
+   [
+    "Heavy Swing"
+   ]
+  ],
+  [
+   "Rapid Casting",
+   [
+    "Rapid Casting I",
+    "Rapid Casting II",
+    "Rapid Casting III"
+   ]
+  ],
+  [
+   "Concentrated Area",
+   [
+    "Concentrated Area"
+   ]
+  ],
+  [
+   "Bloodlust",
+   [
+    "Bloodlust"
+   ]
+  ],
+  [
+   "Blind",
+   [
+    "Blind I",
+    "Blind II"
+   ]
+  ],
+  [
+   "Fire Penetration",
+   [
+    "Fire Penetration I",
+    "Fire Penetration II"
+   ]
+  ],
+  [
+   "Cold Penetration",
+   [
+    "Cold Penetration"
+   ]
+  ],
+  [
+   "Lightning Penetration",
+   [
+    "Lightning Penetration"
+   ]
+  ],
+  [
+   "Chain",
+   [
+    "Chain I",
+    "Chain II",
+    "Chain III"
+   ]
+  ],
+  [
+   "Fork",
+   [
+    "Fork"
+   ]
+  ],
+  [
+   "Spell Echo",
+   [
+    "Spell Echo"
+   ]
+  ],
+  [
+   "Elemental Army",
+   [
+    "Elemental Army"
+   ]
+  ],
+  [
+   "Projectile Deceleration",
+   [
+    "Projectile Deceleration I",
+    "Projectile Deceleration II"
+   ]
+  ],
+  [
+   "Vilenta's Propulsion",
+   [
+    "Vilenta's Propulsion"
+   ]
+  ],
+  [
+   "Ice Bite",
+   [
+    "Ice Bite I",
+    "Ice Bite II"
+   ]
+  ],
+  [
+   "Bhatair's Vengeance",
+   [
+    "Bhatair's Vengeance"
+   ]
+  ],
+  [
+   "Freeze",
+   [
+    "Freeze"
+   ]
+  ],
+  [
+   "Shock",
+   [
+    "Shock"
+   ]
+  ],
+  [
+   "Controlled Destruction",
+   [
+    "Controlled Destruction"
+   ]
+  ],
+  [
+   "Elemental Focus",
+   [
+    "Elemental Focus"
+   ]
+  ],
+  [
+   "Wildfire",
+   [
+    "Wildfire"
+   ]
+  ],
+  [
+   "Bleed",
+   [
+    "Bleed I",
+    "Bleed II",
+    "Bleed III",
+    "Bleed IV"
+   ]
+  ],
+  [
+   "Poison",
+   [
+    "Poison I",
+    "Poison II",
+    "Poison III"
+   ]
+  ],
+  [
+   "Maim",
+   [
+    "Maim"
+   ]
+  ],
+  [
+   "Immolate",
+   [
+    "Immolate"
+   ]
+  ],
+  [
+   "Lasting Shock",
+   [
+    "Lasting Shock"
+   ]
+  ],
+  [
+   "Brutality",
+   [
+    "Brutality I",
+    "Brutality II",
+    "Brutality III"
+   ]
+  ],
+  [
+   "Momentum",
+   [
+    "Momentum"
+   ]
+  ],
+  [
+   "Arcane Surge",
+   [
+    "Arcane Surge"
+   ]
+  ],
+  [
+   "Withering Touch",
+   [
+    "Withering Touch"
+   ]
+  ],
+  [
+   "Expand",
+   [
+    "Expand"
+   ]
+  ],
+  [
+   "Unleash",
+   [
+    "Unleash"
+   ]
+  ],
+  [
+   "Zarokh's Revolt",
+   [
+    "Zarokh's Revolt"
+   ]
+  ],
+  [
+   "Close Combat",
+   [
+    "Close Combat I",
+    "Close Combat II"
+   ]
+  ],
+  [
+   "Rage",
+   [
+    "Rage I",
+    "Rage II",
+    "Rage III"
+   ]
+  ],
+  [
+   "Feeding Frenzy",
+   [
+    "Feeding Frenzy I",
+    "Feeding Frenzy II"
+   ]
+  ],
+  [
+   "Meat Shield",
+   [
+    "Meat Shield I",
+    "Meat Shield II"
+   ]
+  ],
+  [
+   "Brutus' Brain",
+   [
+    "Brutus' Brain"
+   ]
+  ],
+  [
+   "Infernal Legion",
+   [
+    "Infernal Legion I",
+    "Infernal Legion II",
+    "Infernal Legion III"
+   ]
+  ],
+  [
+   "Second Wind",
+   [
+    "Second Wind I",
+    "Second Wind II",
+    "Second Wind III"
+   ]
+  ],
+  [
+   "Impending Doom",
+   [
+    "Impending Doom"
+   ]
+  ],
+  [
+   "Lifetap",
+   [
+    "Lifetap"
+   ]
+  ],
+  [
+   "Atalui's Bloodletting",
+   [
+    "Atalui's Bloodletting"
+   ]
+  ],
+  [
+   "Behead",
+   [
+    "Behead I",
+    "Behead II"
+   ]
+  ],
+  [
+   "Einhar's Beastrite",
+   [
+    "Einhar's Beastrite"
+   ]
+  ],
+  [
+   "Execute",
+   [
+    "Execute I",
+    "Execute II",
+    "Execute III"
+   ]
+  ],
+  [
+   "Overcharge",
+   [
+    "Overcharge"
+   ]
+  ],
+  [
+   "Jagged Ground",
+   [
+    "Jagged Ground I",
+    "Jagged Ground II"
+   ]
+  ],
+  [
+   "Inexorable Critical",
+   [
+    "Inexorable Critical I",
+    "Inexorable Critical II"
+   ]
+  ],
+  [
+   "Ruthless",
+   [
+    "Ruthless"
+   ]
+  ],
+  [
+   "Compressed Duration",
+   [
+    "Compressed Duration I",
+    "Compressed Duration II"
+   ]
+  ],
+  [
+   "Fist of War",
+   [
+    "Fist of War I",
+    "Fist of War II",
+    "Fist of War III"
+   ]
+  ],
+  [
+   "Prolonged Duration",
+   [
+    "Prolonged Duration I",
+    "Prolonged Duration II"
+   ]
+  ],
+  [
+   "Impact Shockwave",
+   [
+    "Impact Shockwave"
+   ]
+  ],
+  [
+   "Hex Bloom",
+   [
+    "Hex Bloom"
+   ]
+  ],
+  [
+   "Frost Nexus",
+   [
+    "Frost Nexus"
+   ]
+  ],
+  [
+   "Shock Siphon",
+   [
+    "Shock Siphon"
+   ]
+  ],
+  [
+   "Shock Conduction",
+   [
+    "Shock Conduction",
+    "Shock Conduction II"
+   ]
+  ],
+  [
+   "Deep Freeze",
+   [
+    "Deep Freeze"
+   ]
+  ],
+  [
+   "Ignite",
+   [
+    "Ignite I",
+    "Ignite II",
+    "Ignite III"
+   ]
+  ],
+  [
+   "Searing Flame",
+   [
+    "Searing Flame I",
+    "Searing Flame II"
+   ]
+  ],
+  [
+   "Eternal Flame",
+   [
+    "Eternal Flame I",
+    "Eternal Flame II",
+    "Eternal Flame III"
+   ]
+  ],
+  [
+   "Essence Harvest",
+   [
+    "Essence Harvest"
+   ]
+  ],
+  [
+   "Exploit Weakness",
+   [
+    "Exploit Weakness"
+   ]
+  ],
+  [
+   "Enraged Warcry",
+   [
+    "Enraged Warcry I",
+    "Enraged Warcry II"
+   ]
+  ],
+  [
+   "Neural Overload",
+   [
+    "Neural Overload"
+   ]
+  ],
+  [
+   "Pinpoint Critical",
+   [
+    "Pinpoint Critical"
+   ]
+  ],
+  [
+   "Perpetual Charge",
+   [
+    "Perpetual Charge"
+   ]
+  ],
+  [
+   "Corrosion",
+   [
+    "Corrosion"
+   ]
+  ],
+  [
+   "Bursting Plague",
+   [
+    "Bursting Plague"
+   ]
+  ],
+  [
+   "Fortress",
+   [
+    "Fortress I",
+    "Fortress II"
+   ]
+  ],
+  [
+   "Ahn's Citadel",
+   [
+    "Ahn's Citadel"
+   ]
+  ],
+  [
+   "Frostfire",
+   [
+    "Frostfire"
+   ]
+  ],
+  [
+   "Stormfire",
+   [
+    "Stormfire"
+   ]
+  ],
+  [
+   "Overabundance",
+   [
+    "Overabundance I",
+    "Overabundance II"
+   ]
+  ],
+  [
+   "Electrocute",
+   [
+    "Electrocute"
+   ]
+  ],
+  [
+   "Eonyr's Thunder",
+   [
+    "Eonyr's Thunder"
+   ]
+  ],
+  [
+   "Wind Wave",
+   [
+    "Wind Wave"
+   ]
+  ],
+  [
+   "Biting Frost",
+   [
+    "Biting Frost I",
+    "Biting Frost II"
+   ]
+  ],
+  [
+   "Elemental Discharge",
+   [
+    "Elemental Discharge"
+   ]
+  ],
+  [
+   "Hourglass",
+   [
+    "Hourglass"
+   ]
+  ],
+  [
+   "Fiery Death",
+   [
+    "Fiery Death"
+   ]
+  ],
+  [
+   "Deadly Herald",
+   [
+    "Deadly Herald"
+   ]
+  ],
+  [
+   "Mana Flare",
+   [
+    "Mana Flare"
+   ]
+  ],
+  [
+   "Lockdown",
+   [
+    "Lockdown"
+   ]
+  ],
+  [
+   "Stun",
+   [
+    "Stun I",
+    "Stun II",
+    "Stun III"
+   ]
+  ],
+  [
+   "Mobility",
+   [
+    "Mobility"
+   ]
+  ],
+  [
+   "Pin",
+   [
+    "Pin I",
+    "Pin II",
+    "Pin III"
+   ]
+  ],
+  [
+   "Ambush",
+   [
+    "Ambush"
+   ]
+  ],
+  [
+   "Bounty",
+   [
+    "Bounty I",
+    "Bounty II"
+   ]
+  ],
+  [
+   "Mana Bounty",
+   [
+    "Mana Bounty"
+   ]
+  ],
+  [
+   "Life Bounty",
+   [
+    "Life Bounty"
+   ]
+  ],
+  [
+   "Minion Instability",
+   [
+    "Minion Instability"
+   ]
+  ],
+  [
+   "Heightened Curse",
+   [
+    "Heightened Curse"
+   ]
+  ],
+  [
+   "Corpse Conservation",
+   [
+    "Corpse Conservation"
+   ]
+  ],
+  [
+   "Decaying Hex",
+   [
+    "Decaying Hex"
+   ]
+  ],
+  [
+   "Focused Curse",
+   [
+    "Focused Curse"
+   ]
+  ],
+  [
+   "Ritualistic Curse",
+   [
+    "Ritualistic Curse"
+   ]
+  ],
+  [
+   "Minion Pact",
+   [
+    "Minion Pact I",
+    "Minion Pact II"
+   ]
+  ],
+  [
+   "Last Gasp",
+   [
+    "Last Gasp"
+   ]
+  ],
+  [
+   "Tecrod's Revenge",
+   [
+    "Tecrod's Revenge"
+   ]
+  ],
+  [
+   "Life Drain",
+   [
+    "Life Drain"
+   ]
+  ],
+  [
+   "Soul Drain",
+   [
+    "Soul Drain"
+   ]
+  ],
+  [
+   "Innervate",
+   [
+    "Innervate"
+   ]
+  ],
+  [
+   "Escalating Poison",
+   [
+    "Escalating Poison"
+   ]
+  ],
+  [
+   "Charge Profusion",
+   [
+    "Charge Profusion I",
+    "Charge Profusion II"
+   ]
+  ],
+  [
+   "Murderous Intent",
+   [
+    "Murderous Intent"
+   ]
+  ],
+  [
+   "Raging Cry",
+   [
+    "Raging Cry"
+   ]
+  ],
+  [
+   "Armour Demolisher",
+   [
+    "Armour Demolisher I",
+    "Armour Demolisher II"
+   ]
+  ],
+  [
+   "Uruk's Smelting",
+   [
+    "Uruk's Smelting"
+   ]
+  ],
+  [
+   "Rageforged",
+   [
+    "Rageforged I",
+    "Rageforged II"
+   ]
+  ],
+  [
+   "Supporting Fire",
+   [
+    "Supporting Fire"
+   ]
+  ],
+  [
+   "Armour Explosion",
+   [
+    "Armour Explosion"
+   ]
+  ],
+  [
+   "Stomping Ground",
+   [
+    "Stomping Ground"
+   ]
+  ],
+  [
+   "Crescendo",
+   [
+    "Crescendo I",
+    "Crescendo II",
+    "Crescendo III"
+   ]
+  ],
+  [
+   "Fire Exposure",
+   [
+    "Fire Exposure"
+   ]
+  ],
+  [
+   "Lightning Exposure",
+   [
+    "Lightning Exposure"
+   ]
+  ],
+  [
+   "Cold Exposure",
+   [
+    "Cold Exposure"
+   ]
+  ],
+  [
+   "Deadly Poison",
+   [
+    "Deadly Poison I",
+    "Deadly Poison II"
+   ]
+  ],
+  [
+   "Deep Cuts",
+   [
+    "Deep Cuts I",
+    "Deep Cuts II"
+   ]
+  ],
+  [
+   "Corrupting Cry",
+   [
+    "Corrupting Cry I",
+    "Corrupting Cry II"
+   ]
+  ],
+  [
+   "Paquate's Pact",
+   [
+    "Paquate's Pact"
+   ]
+  ],
+  [
+   "Window of Opportunity",
+   [
+    "Window of Opportunity I",
+    "Window of Opportunity II"
+   ]
+  ],
+  [
+   "Fire Mastery",
+   [
+    "Fire Mastery"
+   ]
+  ],
+  [
+   "Cold Mastery",
+   [
+    "Cold Mastery"
+   ]
+  ],
+  [
+   "Lightning Mastery",
+   [
+    "Lightning Mastery"
+   ]
+  ],
+  [
+   "Chaos Mastery",
+   [
+    "Chaos Mastery"
+   ]
+  ],
+  [
+   "Physical Mastery",
+   [
+    "Physical Mastery"
+   ]
+  ],
+  [
+   "Minion Mastery",
+   [
+    "Minion Mastery"
+   ]
+  ],
+  [
+   "Swift Affliction",
+   [
+    "Swift Affliction I",
+    "Swift Affliction II",
+    "Swift Affliction III"
+   ]
+  ],
+  [
+   "Intense Agony",
+   [
+    "Intense Agony"
+   ]
+  ],
+  [
+   "Drain Ailments",
+   [
+    "Drain Ailments"
+   ]
+  ],
+  [
+   "Chaotic Freeze",
+   [
+    "Chaotic Freeze"
+   ]
+  ],
+  [
+   "Combo Finisher",
+   [
+    "Combo Finisher I",
+    "Combo Finisher II"
+   ]
+  ],
+  [
+   "Ailith's Chimes",
+   [
+    "Ailith's Chimes"
+   ]
+  ],
+  [
+   "Slow Potency",
+   [
+    "Slow Potency"
+   ]
+  ],
+  [
+   "Precision",
+   [
+    "Precision I",
+    "Precision II"
+   ]
+  ],
+  [
+   "Clarity",
+   [
+    "Clarity I",
+    "Clarity II"
+   ]
+  ],
+  [
+   "Vitality",
+   [
+    "Vitality I",
+    "Vitality II"
+   ]
+  ],
+  [
+   "Herbalism",
+   [
+    "Herbalism I",
+    "Herbalism II"
+   ]
+  ],
+  [
+   "Cannibalism",
+   [
+    "Cannibalism I",
+    "Cannibalism II"
+   ]
+  ],
+  [
+   "Rupture",
+   [
+    "Rupture"
+   ]
+  ],
+  [
+   "Culling Strike",
+   [
+    "Culling Strike I",
+    "Culling Strike II"
+   ]
+  ],
+  [
+   "Spell Cascade",
+   [
+    "Spell Cascade"
+   ]
+  ],
+  [
+   "Armour Break",
+   [
+    "Armour Break I",
+    "Armour Break II",
+    "Armour Break III"
+   ]
+  ],
+  [
+   "Longshot",
+   [
+    "Longshot I",
+    "Longshot II"
+   ]
+  ],
+  [
+   "Daze",
+   [
+    "Daze"
+   ]
+  ],
+  [
+   "Cursed Ground",
+   [
+    "Cursed Ground"
+   ]
+  ],
+  [
+   "Doedre's Undoing",
+   [
+    "Doedre's Undoing"
+   ]
+  ],
+  [
+   "Hayoxi's Fulmination",
+   [
+    "Hayoxi's Fulmination"
+   ]
+  ],
+  [
+   "Zerphi's Infamy",
+   [
+    "Zerphi's Infamy"
+   ]
+  ],
+  [
+   "Helbrym's Hide",
+   [
+    "Helbrym's Hide"
+   ]
+  ],
+  [
+   "Elemental Armament",
+   [
+    "Elemental Armament I",
+    "Elemental Armament II",
+    "Elemental Armament III"
+   ]
+  ],
+  [
+   "Cooldown Recovery",
+   [
+    "Cooldown Recovery I",
+    "Cooldown Recovery II"
+   ]
+  ],
+  [
+   "Font of Blood",
+   [
+    "Font of Blood"
+   ]
+  ],
+  [
+   "Font of Mana",
+   [
+    "Font of Mana"
+   ]
+  ],
+  [
+   "Aftershock",
+   [
+    "Aftershock I",
+    "Aftershock II"
+   ]
+  ],
+  [
+   "Tectonic Slams",
+   [
+    "Tectonic Slams"
+   ]
+  ],
+  [
+   "Holy Descent",
+   [
+    "Holy Descent"
+   ]
+  ],
+  [
+   "Burning Inscription",
+   [
+    "Burning Inscription"
+   ]
+  ],
+  [
+   "Double Barrel",
+   [
+    "Double Barrel I",
+    "Double Barrel II",
+    "Double Barrel III"
+   ]
+  ],
+  [
+   "Ratha's Assault",
+   [
+    "Ratha's Assault"
+   ]
+  ],
+  [
+   "Auto Reload",
+   [
+    "Auto Reload"
+   ]
+  ],
+  [
+   "Ammo Conservation",
+   [
+    "Ammo Conservation I",
+    "Ammo Conservation II",
+    "Ammo Conservation III"
+   ]
+  ],
+  [
+   "Arjun's Medal",
+   [
+    "Arjun's Medal"
+   ]
+  ],
+  [
+   "Nimble Reload",
+   [
+    "Nimble Reload"
+   ]
+  ],
+  [
+   "Fresh Clip",
+   [
+    "Fresh Clip I",
+    "Fresh Clip II"
+   ]
+  ],
+  [
+   "Sacrificial Lamb",
+   [
+    "Sacrificial Lamb I",
+    "Sacrificial Lamb II"
+   ]
+  ],
+  [
+   "Branching Fissures",
+   [
+    "Branching Fissures I",
+    "Branching Fissures II"
+   ]
+  ],
+  [
+   "Upheaval",
+   [
+    "Upheaval I",
+    "Upheaval II"
+   ]
+  ],
+  [
+   "Kaom's Madness",
+   [
+    "Kaom's Madness"
+   ]
+  ],
+  [
+   "Lasting Ground",
+   [
+    "Lasting Ground"
+   ]
+  ],
+  [
+   "Ricochet",
+   [
+    "Ricochet I",
+    "Ricochet II"
+   ]
+  ],
+  [
+   "Urgent Totems",
+   [
+    "Urgent Totems I",
+    "Urgent Totems II",
+    "Urgent Totems III"
+   ]
+  ],
+  [
+   "Long Fuse",
+   [
+    "Long Fuse I",
+    "Long Fuse II"
+   ]
+  ],
+  [
+   "Payload",
+   [
+    "Payload"
+   ]
+  ],
+  [
+   "Potent Exposure",
+   [
+    "Potent Exposure"
+   ]
+  ],
+  [
+   "Reinforced Totems",
+   [
+    "Reinforced Totems I",
+    "Reinforced Totems II"
+   ]
+  ],
+  [
+   "Considered Casting",
+   [
+    "Considered Casting"
+   ]
+  ],
+  [
+   "Wildshards",
+   [
+    "Wildshards I",
+    "Wildshards II"
+   ]
+  ],
+  [
+   "Sione's Temper",
+   [
+    "Sione's Temper"
+   ]
+  ],
+  [
+   "Icicle",
+   [
+    "Icicle"
+   ]
+  ],
+  [
+   "Glacier",
+   [
+    "Glacier"
+   ]
+  ],
+  [
+   "Heft",
+   [
+    "Heft"
+   ]
+  ],
+  [
+   "Rising Tempest",
+   [
+    "Rising Tempest"
+   ]
+  ],
+  [
+   "Extraction",
+   [
+    "Extraction"
+   ]
+  ],
+  [
+   "Astral Projection",
+   [
+    "Astral Projection"
+   ]
+  ],
+  [
+   "Practiced Combo",
+   [
+    "Practiced Combo"
+   ]
+  ],
+  [
+   "Culmination",
+   [
+    "Culmination I",
+    "Culmination II"
+   ]
+  ],
+  [
+   "Expanse",
+   [
+    "Expanse"
+   ]
+  ],
+  [
+   "Excise",
+   [
+    "Excise"
+   ]
+  ],
+  [
+   "Execrate",
+   [
+    "Execrate"
+   ]
+  ],
+  [
+   "Energy Retention",
+   [
+    "Energy Retention"
+   ]
+  ],
+  [
+   "Ferocity",
+   [
+    "Ferocity"
+   ]
+  ],
+  [
+   "Sacrificial Offering",
+   [
+    "Sacrificial Offering"
+   ]
+  ],
+  [
+   "Guatelitzi's Ablation",
+   [
+    "Guatelitzi's Ablation"
+   ]
+  ],
+  [
+   "Danse Macabre",
+   [
+    "Danse Macabre"
+   ]
+  ],
+  [
+   "Energy Capacitor",
+   [
+    "Energy Capacitor"
+   ]
+  ],
+  [
+   "Boundless Energy",
+   [
+    "Boundless Energy I",
+    "Boundless Energy II"
+   ]
+  ],
+  [
+   "Harmonic Remnants",
+   [
+    "Harmonic Remnants I",
+    "Harmonic Remnants II"
+   ]
+  ],
+  [
+   "Fluke",
+   [
+    "Fluke"
+   ]
+  ],
+  [
+   "Ixchel's Torment",
+   [
+    "Ixchel's Torment"
+   ]
+  ],
+  [
+   "Zenith",
+   [
+    "Zenith I",
+    "Zenith II"
+   ]
+  ],
+  [
+   "Bidding",
+   [
+    "Bidding I",
+    "Bidding II",
+    "Bidding III"
+   ]
+  ],
+  [
+   "Commandment",
+   [
+    "Commandment"
+   ]
+  ],
+  [
+   "Adhesive Grenades",
+   [
+    "Adhesive Grenades I",
+    "Adhesive Grenades II"
+   ]
+  ],
+  [
+   "Retaliate",
+   [
+    "Retaliate I",
+    "Retaliate II"
+   ]
+  ],
+  [
+   "Salvo",
+   [
+    "Salvo"
+   ]
+  ],
+  [
+   "Cadence",
+   [
+    "Cadence"
+   ]
+  ],
+  [
+   "Volt",
+   [
+    "Volt"
+   ]
+  ],
+  [
+   "Bone Shrapnel",
+   [
+    "Bone Shrapnel"
+   ]
+  ],
+  [
+   "Alignment",
+   [
+    "Alignment I",
+    "Alignment II",
+    "Alignment III"
+   ]
+  ],
+  [
+   "Derange",
+   [
+    "Derange"
+   ]
+  ],
+  [
+   "Charged Shots",
+   [
+    "Charged Shots I",
+    "Charged Shots II"
+   ]
+  ],
+  [
+   "Profanity",
+   [
+    "Profanity I",
+    "Profanity II"
+   ]
+  ],
+  [
+   "Burgeon",
+   [
+    "Burgeon I",
+    "Burgeon II"
+   ]
+  ],
+  [
+   "Steadfast",
+   [
+    "Steadfast I",
+    "Steadfast II"
+   ]
+  ],
+  [
+   "Flamepierce",
+   [
+    "Flamepierce"
+   ]
+  ],
+  [
+   "Freezefork",
+   [
+    "Freezefork"
+   ]
+  ],
+  [
+   "Stormchain",
+   [
+    "Stormchain"
+   ]
+  ],
+  [
+   "Verglas",
+   [
+    "Verglas"
+   ]
+  ],
+  [
+   "Embitter",
+   [
+    "Embitter"
+   ]
+  ],
+  [
+   "Battershout",
+   [
+    "Battershout"
+   ]
+  ],
+  [
+   "Abiding Hex",
+   [
+    "Abiding Hex"
+   ]
+  ],
+  [
+   "Rusted Spikes",
+   [
+    "Rusted Spikes"
+   ]
+  ],
+  [
+   "Crazed Minions",
+   [
+    "Crazed Minions"
+   ]
+  ],
+  [
+   "Spectral Volley",
+   [
+    "Spectral Volley"
+   ]
+  ],
+  [
+   "Deathmarch",
+   [
+    "Deathmarch"
+   ]
+  ],
+  [
+   "Acrimony",
+   [
+    "Acrimony"
+   ]
+  ],
+  [
+   "Concoct",
+   [
+    "Concoct I",
+    "Concoct II"
+   ]
+  ],
+  [
+   "Ambrosia",
+   [
+    "Ambrosia",
+    "Ambrosia II"
+   ]
+  ],
+  [
+   "Persistent Ground",
+   [
+    "Persistent Ground I",
+    "Persistent Ground II",
+    "Persistent Ground III"
+   ]
+  ],
+  [
+   "Selfless Remnants",
+   [
+    "Selfless Remnants"
+   ]
+  ],
+  [
+   "Remnant Potency",
+   [
+    "Remnant Potency I",
+    "Remnant Potency II",
+    "Remnant Potency III"
+   ]
+  ],
+  [
+   "Reverberate",
+   [
+    "Reverberate"
+   ]
+  ],
+  [
+   "Clash",
+   [
+    "Clash"
+   ]
+  ],
+  [
+   "Malady",
+   [
+    "Malady"
+   ]
+  ],
+  [
+   "Syzygy",
+   [
+    "Syzygy"
+   ]
+  ],
+  [
+   "Overextend",
+   [
+    "Overextend"
+   ]
+  ],
+  [
+   "Retreat",
+   [
+    "Retreat I",
+    "Retreat II",
+    "Retreat III"
+   ]
+  ],
+  [
+   "Pursuit",
+   [
+    "Pursuit I",
+    "Pursuit II",
+    "Pursuit III"
+   ]
+  ],
+  [
+   "Overreach",
+   [
+    "Overreach"
+   ]
+  ],
+  [
+   "Commiserate",
+   [
+    "Commiserate"
+   ]
+  ],
+  [
+   "Blindside",
+   [
+    "Blindside"
+   ]
+  ],
+  [
+   "Hit and Run",
+   [
+    "Hit and Run"
+   ]
+  ],
+  [
+   "Crackling Barrier",
+   [
+    "Crackling Barrier"
+   ]
+  ],
+  [
+   "Defy",
+   [
+    "Defy I",
+    "Defy II"
+   ]
+  ],
+  [
+   "Volatility",
+   [
+    "Volatility"
+   ]
+  ],
+  [
+   "Muster",
+   [
+    "Muster"
+   ]
+  ],
+  [
+   "Hulking Minions",
+   [
+    "Hulking Minions"
+   ]
+  ],
+  [
+   "Caltrops",
+   [
+    "Caltrops"
+   ]
+  ],
+  [
+   "Haemocrystals",
+   [
+    "Haemocrystals"
+   ]
+  ],
+  [
+   "Spar",
+   [
+    "Spar"
+   ]
+  ],
+  [
+   "Dauntless",
+   [
+    "Dauntless"
+   ]
+  ],
+  [
+   "Magnetic Remnants",
+   [
+    "Magnetic Remnants"
+   ]
+  ],
+  [
+   "Ancestral Call",
+   [
+    "Ancestral Call I",
+    "Ancestral Call II"
+   ]
+  ],
+  [
+   "Quill Burst",
+   [
+    "Quill Burst"
+   ]
+  ],
+  [
+   "Ancestral Aid",
+   [
+    "Ancestral Aid"
+   ]
+  ],
+  [
+   "Shocking Leap",
+   [
+    "Shocking Leap"
+   ]
+  ],
+  [
+   "Barbs",
+   [
+    "Barbs I",
+    "Barbs II",
+    "Barbs III"
+   ]
+  ],
+  [
+   "Arms Length",
+   [
+    "Arms Length"
+   ]
+  ],
+  [
+   "Charm Bounty",
+   [
+    "Charm Bounty"
+   ]
+  ],
+  [
+   "Thornskin",
+   [
+    "Thornskin I",
+    "Thornskin II"
+   ]
+  ],
+  [
+   "Mysticism",
+   [
+    "Mysticism I",
+    "Mysticism II"
+   ]
+  ],
+  [
+   "Direstrike",
+   [
+    "Direstrike I",
+    "Direstrike II"
+   ]
+  ],
+  [
+   "Upwelling",
+   [
+    "Upwelling I",
+    "Upwelling II"
+   ]
+  ],
+  [
+   "Warm Blooded",
+   [
+    "Warm Blooded"
+   ]
+  ],
+  [
+   "Cool Headed",
+   [
+    "Cool Headed"
+   ]
+  ],
+  [
+   "Strong Hearted",
+   [
+    "Strong Hearted"
+   ]
+  ],
+  [
+   "Untouchable",
+   [
+    "Untouchable"
+   ]
+  ],
+  [
+   "Refraction",
+   [
+    "Refraction I",
+    "Refraction II",
+    "Refraction III"
+   ]
+  ],
+  [
+   "Cirel's Cultivation",
+   [
+    "Cirel's Cultivation"
+   ]
+  ],
+  [
+   "Splinter Totem",
+   [
+    "Splinter Totem I",
+    "Splinter Totem II"
+   ]
+  ],
+  [
+   "Punch Through",
+   [
+    "Punch Through"
+   ]
+  ],
+  [
+   "Rip",
+   [
+    "Rip"
+   ]
+  ],
+  [
+   "Tear",
+   [
+    "Tear"
+   ]
+  ],
+  [
+   "Brink",
+   [
+    "Brink I",
+    "Brink II"
+   ]
+  ],
+  [
+   "Tireless",
+   [
+    "Tireless"
+   ]
+  ],
+  [
+   "Volcanic Eruption",
+   [
+    "Volcanic Eruption"
+   ]
+  ],
+  [
+   "Frenzied Riposte",
+   [
+    "Frenzied Riposte"
+   ]
+  ],
+  [
+   "Heightened Charges",
+   [
+    "Heightened Charges"
+   ]
+  ],
+  [
+   "Incision",
+   [
+    "Incision"
+   ]
+  ],
+  [
+   "Catharsis",
+   [
+    "Catharsis"
+   ]
+  ],
+  [
+   "Delayed Gratification",
+   [
+    "Delayed Gratification"
+   ]
+  ],
+  [
+   "Loyalty",
+   [
+    "Loyalty"
+   ]
+  ],
+  [
+   "Romira's Requital",
+   [
+    "Romira's Requital"
+   ]
+  ],
+  [
+   "Rearm",
+   [
+    "Rearm I",
+    "Rearm II"
+   ]
+  ],
+  [
+   "Delayed Reaction",
+   [
+    "Delayed Reaction"
+   ]
+  ],
+  [
+   "Gambleshot",
+   [
+    "Gambleshot"
+   ]
+  ],
+  [
+   "Unerring Power",
+   [
+    "Unerring Power"
+   ]
+  ],
+  [
+   "Impale",
+   [
+    "Impale"
+   ]
+  ],
+  [
+   "Perfection",
+   [
+    "Perfection"
+   ]
+  ],
+  [
+   "Deliberation",
+   [
+    "Deliberation"
+   ]
+  ],
+  [
+   "Short Fuse",
+   [
+    "Short Fuse I",
+    "Short Fuse II"
+   ]
+  ],
+  [
+   "Undermine",
+   [
+    "Undermine"
+   ]
+  ],
+  [
+   "Mark for Death",
+   [
+    "Mark for Death",
+    "Mark for Death II"
+   ]
+  ],
+  [
+   "Admixture",
+   [
+    "Admixture"
+   ]
+  ],
+  [
+   "Stoicism",
+   [
+    "Stoicism I",
+    "Stoicism II"
+   ]
+  ],
+  [
+   "Relentless Rage",
+   [
+    "Relentless Rage"
+   ]
+  ],
+  [
+   "Brambleslam",
+   [
+    "Brambleslam"
+   ]
+  ],
+  [
+   "Inhibitor",
+   [
+    "Inhibitor"
+   ]
+  ],
+  [
+   "Static Shocks",
+   [
+    "Static Shocks"
+   ]
+  ],
+  [
+   "Hardy Totems",
+   [
+    "Hardy Totems I",
+    "Hardy Totems II"
+   ]
+  ],
+  [
+   "Tawhoa's Tending",
+   [
+    "Tawhoa's Tending"
+   ]
+  ],
+  [
+   "Encroaching Ground",
+   [
+    "Encroaching Ground"
+   ]
+  ],
+  [
+   "Living Lightning",
+   [
+    "Living Lightning",
+    "Living Lightning II"
+   ]
+  ],
+  [
+   "Frozen Spite",
+   [
+    "Frozen Spite"
+   ]
+  ],
+  [
+   "Electromagnetism",
+   [
+    "Electromagnetism"
+   ]
+  ],
+  [
+   "Dominus' Grasp",
+   [
+    "Dominus' Grasp"
+   ]
+  ],
+  [
+   "Flame Pillar",
+   [
+    "Flame Pillar"
+   ]
+  ],
+  [
+   "Streamlined Rounds",
+   [
+    "Streamlined Rounds"
+   ]
+  ],
+  [
+   "Perfected Endurance",
+   [
+    "Perfected Endurance"
+   ]
+  ],
+  [
+   "Enduring Impact",
+   [
+    "Enduring Impact I",
+    "Enduring Impact II"
+   ]
+  ],
+  [
+   "Crater",
+   [
+    "Crater"
+   ]
+  ],
+  [
+   "Vanguard",
+   [
+    "Vanguard I",
+    "Vanguard II"
+   ]
+  ],
+  [
+   "Crystalline Shards",
+   [
+    "Crystalline Shards"
+   ]
+  ],
+  [
+   "Skittering Stone",
+   [
+    "Skittering Stone I",
+    "Skittering Stone II"
+   ]
+  ],
+  [
+   "Dialla's Desire",
+   [
+    "Dialla's Desire"
+   ]
+  ],
+  [
+   "Kalisa's Crescendo",
+   [
+    "Kalisa's Crescendo"
+   ]
+  ],
+  [
+   "Durability",
+   [
+    "Durability"
+   ]
+  ],
+  [
+   "Xoph's Pyre",
+   [
+    "Xoph's Pyre"
+   ]
+  ],
+  [
+   "Esh's Radiance",
+   [
+    "Esh's Radiance"
+   ]
+  ],
+  [
+   "Tul's Stillness",
+   [
+    "Tul's Stillness"
+   ]
+  ],
+  [
+   "Uul-Netol's Embrace",
+   [
+    "Uul-Netol's Embrace"
+   ]
+  ],
+  [
+   "Rakiata's Flow",
+   [
+    "Rakiata's Flow"
+   ]
+  ],
+  [
+   "Rigwald's Ferocity",
+   [
+    "Rigwald's Ferocity"
+   ]
+  ],
+  [
+   "Uhtred's Exodus",
+   [
+    "Uhtred's Exodus"
+   ]
+  ],
+  [
+   "Uhtred's Omen",
+   [
+    "Uhtred's Omen"
+   ]
+  ],
+  [
+   "Uhtred's Augury",
+   [
+    "Uhtred's Augury"
+   ]
+  ],
+  [
+   "Daresso's Passion",
+   [
+    "Daresso's Passion"
+   ]
+  ],
+  [
+   "Atziri's Allure",
+   [
+    "Atziri's Allure"
+   ]
+  ],
+  [
+   "Atziri's Communion",
+   [
+    "Atziri's Communion"
+   ]
+  ],
+  [
+   "Atziri's Impatience",
+   [
+    "Atziri's Impatience"
+   ]
+  ],
+  [
+   "Tacati's Ire",
+   [
+    "Tacati's Ire"
+   ]
+  ],
+  [
+   "Zarokh's Refrain",
+   [
+    "Zarokh's Refrain"
+   ]
+  ],
+  [
+   "Garukhan's Resolve",
+   [
+    "Garukhan's Resolve"
+   ]
+  ],
+  [
+   "Kurgal's Leash",
+   [
+    "Kurgal's Leash"
+   ]
+  ],
+  [
+   "Kulemak's Dominion",
+   [
+    "Kulemak's Dominion"
+   ]
+  ],
+  [
+   "Amanamu's Tithe",
+   [
+    "Amanamu's Tithe"
+   ]
+  ],
+  [
+   "Varashta's Blessing",
+   [
+    "Varashta's Blessing"
+   ]
+  ],
+  [
+   "Arbiter's Ignition",
+   [
+    "Arbiter's Ignition"
+   ]
+  ],
+  [
+   "Arakaali's Lust",
+   [
+    "Arakaali's Lust"
+   ]
+  ],
+  [
+   "Tasalio's Rhythm",
+   [
+    "Tasalio's Rhythm"
+   ]
+  ],
+  [
+   "Xibaqua's Rending",
+   [
+    "Xibaqua's Rending"
+   ]
+  ],
+  [
+   "Khatal's Rejuvenation",
+   [
+    "Khatal's Rejuvenation"
+   ]
+  ],
+  [
+   "Morgana's Tempest",
+   [
+    "Morgana's Tempest"
+   ]
+  ],
+  [
+   "Creeping Chill",
+   [
+    "Creeping Chill"
+   ]
+  ],
+  [
+   "Mark of Siphoning",
+   [
+    "Mark of Siphoning",
+    "Mark of Siphoning II"
+   ]
+  ],
+  [
+   "Thrill of the Kill",
+   [
+    "Thrill of the Kill",
+    "Thrill of the Kill II"
+   ]
+  ],
+  [
+   "Exposing Cry",
+   [
+    "Exposing Cry"
+   ]
+  ],
+  [
+   "Opening Move",
+   [
+    "Opening Move"
+   ]
+  ],
+  [
+   "Accelerated Growth",
+   [
+    "Accelerated Growth",
+    "Accelerated Growth II"
+   ]
+  ],
+  [
+   "Fan The Flames",
+   [
+    "Fan The Flames",
+    "Fan The Flames II"
+   ]
+  ],
+  [
+   "Coursing Current",
+   [
+    "Coursing Current"
+   ]
+  ],
+  [
+   "Poison Spores",
+   [
+    "Poison Spores"
+   ]
+  ],
+  [
+   "Deadly Resolve",
+   [
+    "Deadly Resolve"
+   ]
+  ],
+  [
+   "Advancing Storm",
+   [
+    "Advancing Storm"
+   ]
+  ],
+  [
+   "Echoing Cry",
+   [
+    "Echoing Cry"
+   ]
+  ],
+  [
+   "Gorge",
+   [
+    "Gorge"
+   ]
+  ],
+  [
+   "Empowered Sparks",
+   [
+    "Empowered Sparks I"
+   ]
+  ],
+  [
+   "Controlled Hazard",
+   [
+    "Controlled Hazard"
+   ]
+  ],
+  [
+   "Brittle Armour",
+   [
+    "Brittle Armour"
+   ]
+  ],
+  [
+   "Rending Apex",
+   [
+    "Rending Apex"
+   ]
+  ],
+  [
+   "Practical Magic",
+   [
+    "Practical Magic I",
+    "Practical Magic II"
+   ]
+  ],
+  [
+   "Blazing Critical",
+   [
+    "Blazing Critical"
+   ]
+  ],
+  [
+   "Concussive Spells",
+   [
+    "Concussive Spells"
+   ]
+  ],
+  [
+   "Eternal Mark",
+   [
+    "Eternal Mark"
+   ]
+  ],
+  [
+   "Catalysing Elements",
+   [
+    "Catalysing Elements"
+   ]
+  ],
+  [
+   "Charged Mark",
+   [
+    "Charged Mark"
+   ]
+  ],
+  [
+   "Minion Splash",
+   [
+    "Minion Splash I",
+    "Minion Splash II"
+   ]
+  ],
+  [
+   "Her Declaration",
+   [
+    "Her Declaration"
+   ]
+  ],
+  [
+   "Prototype Seventeen",
+   [
+    "Prototype Seventeen"
+   ]
+  ],
+  [
+   "Seraph's Heart",
+   [
+    "Seraph's Heart"
+   ]
+  ],
+  [
+   "Uhtred's Rite",
+   [
+    "Uhtred's Rite"
+   ]
+  ],
+  [
+   "Trickster's Shard",
+   [
+    "Trickster's Shard"
+   ]
+  ],
+  [
+   "Arbiter's Reach",
+   [
+    "Arbiter's Reach"
+   ]
+  ],
+  [
+   "Tangmazu's Thurible",
+   [
+    "Tangmazu's Thurible"
+   ]
+  ],
+  [
+   "Esh's Prowess",
+   [
+    "Esh's Prowess"
+   ]
+  ],
+  [
+   "Breachlord's Rift",
+   [
+    "Breachlord's Rift"
+   ]
+  ],
+  [
+   "Breachlord's Amalgam",
+   [
+    "Breachlord's Amalgam"
+   ]
+  ],
+  [
+   "Vruun's Aftermath",
+   [
+    "Vruun's Aftermath"
+   ]
+  ],
+  [
+   "Vruun's Inevitability",
+   [
+    "Vruun's Inevitability"
+   ]
+  ],
+  [
+   "Uhtred's Constellation",
+   [
+    "Uhtred's Constellation"
+   ]
+  ],
+  [
+   "Medved's Felling",
+   [
+    "Medved's Felling"
+   ]
+  ],
+  [
+   "Vorana's Siege",
+   [
+    "Vorana's Siege"
+   ]
+  ],
+  [
+   "Styrn's Mountain",
+   [
+    "Styrn's Mountain"
+   ]
+  ],
+  [
+   "Styrn's Ferocity",
+   [
+    "Styrn's Ferocity"
+   ]
+  ],
+  [
+   "Catha's Brilliance",
+   [
+    "Catha's Brilliance"
+   ]
+  ],
+  [
+   "Morrigan's Insight",
+   [
+    "Morrigan's Insight"
+   ]
+  ],
+  [
+   "Tul's Avalanche",
+   [
+    "Tul's Avalanche"
+   ]
+  ],
+  [
+   "Concussive Runes",
+   [
+    "Concussive Runes"
+   ]
+  ],
+  [
+   "Runic Infusion",
+   [
+    "Runic Infusion"
+   ]
+  ],
+  [
+   "Runeforged Blades",
+   [
+    "Runeforged Blades"
+   ]
+  ],
+  [
+   "Runic Extraction",
+   [
+    "Runic Extraction"
+   ]
+  ],
+  [
+   "Scouring Flame",
+   [
+    "Scouring Flame"
+   ]
+  ],
+  [
+   "Fist Of Kalguur",
+   [
+    "Fist Of Kalguur"
+   ]
+  ],
+  [
+   "Healing Runes",
+   [
+    "Healing Runes"
+   ]
+  ],
+  [
+   "Olroth's Conviction",
+   [
+    "Olroth's Conviction"
+   ]
+  ],
+  [
+   "Olroth's Hubris",
+   [
+    "Olroth's Hubris"
+   ]
+  ]
+ ],
+ "activeNames": [
+  "Ice Nova",
+  "Leap Slam",
+  "Molten Crash",
+  "Shield Charge",
+  "Detonate Dead",
+  "Volatile Dead",
+  "Raise Zombie",
+  "Flicker Strike",
+  "Spark",
+  "Spectre: {0}",
+  "Frost Wall",
+  "Enervating Nova",
+  "Temporal Chains",
+  "Enfeeble",
+  "Sniper's Mark",
+  "Despair",
+  "Lightning Warp",
+  "His Vile Intrusion",
+  "Armour Breaker",
+  "Rain of Arrows",
+  "Firestorm",
+  "Falling Thunder",
+  "Power Siphon",
+  "Lightning Arrow",
+  "Discipline",
+  "Shockwave Totem",
+  "Valako's Charge",
+  "Arc",
+  "Arctic Armour",
+  "Elemental Weakness",
+  "Incinerate",
+  "Purity of Fire",
+  "Purity of Ice",
+  "Purity of Lightning",
+  "Impurity",
+  "Flameblast",
+  "Barrage",
+  "Ball Lightning",
+  "Bone Offering",
+  "Herald of Ash",
+  "Herald of Ice",
+  "Herald of Thunder",
+  "Blasphemy",
+  "Infernal Cry",
+  "Shattering Spite",
+  "Righteous Descent",
+  "Rolling Magma",
+  "Frost Bomb",
+  "Orb of Storms",
+  "Earthquake",
+  "Contagion",
+  "Wither",
+  "Essence Drain",
+  "Sunder",
+  "Frostbolt",
+  "Skeletal Sniper",
+  "Skeletal Reaver",
+  "Skeletal Brute",
+  "Skeletal Sniper",
+  "Skeletal Frost Mage",
+  "Skeletal Storm Mage",
+  "Skeletal Arsonist",
+  "Skeletal Cleric",
+  "Azmerian Wolf",
+  "Mist Raven",
+  "Spiraling Conspiracy",
+  "Vulnerability",
+  "Soulrend",
+  "Plague Bearer",
+  "Siege Ballista",
+  "Seismic Cry",
+  "Earthshatter",
+  "Sigil of Power",
+  "Rite of Restoration",
+  "Flame Wall",
+  "Hexblast",
+  "Exsanguinate",
+  "Reap",
+  "Boneshatter",
+  "Eye of Winter",
+  "Tornado",
+  "Lightning Conduit",
+  "Galvanic Field",
+  "Volcanic Fissure",
+  "Rapid Assault",
+  "Disengage",
+  "Blood Hunt",
+  "Whirling Slash",
+  "Spearfield",
+  "Lightning Spear",
+  "Glacial Lance",
+  "Whirling Assault",
+  "Rolling Slam",
+  "Escape Shot",
+  "Supercharged Slam",
+  "Wind Blast",
+  "Wave of Frost",
+  "Ice Strike",
+  "Glacial Cascade",
+  "Comet",
+  "Consecrate",
+  "Artillery Ballista",
+  "Mana Tempest",
+  "Killing Palm",
+  "Crushing Fear",
+  "Shattering Palm",
+  "Volcano",
+  "Wolf Pack",
+  "Cackling Companions",
+  "Spiral Volley",
+  "Maul",
+  "Rend",
+  "Pounce",
+  "Lightning Bolt",
+  "Rampage",
+  "Unleash",
+  "Thunderstorm",
+  "Furious Slam",
+  "Ferocious Roar",
+  "Cast on Elemental Ailment",
+  "Cast on Melee Kill",
+  "Cast on Critical",
+  "Barrier Invocation",
+  "Cast on Dodge",
+  "Cast on Melee Stun",
+  "Lingering Illusion",
+  "Ghost Dance",
+  "Ancestral Warrior Totem",
+  "Spell Totem",
+  "Explosive Grenade",
+  "Flash Grenade",
+  "Oil Grenade",
+  "Gas Grenade",
+  "Voltaic Grenade",
+  "Pain Offering",
+  "Tempest Flurry",
+  "Staggering Palm",
+  "Charged Staff",
+  "Siphoning Strike",
+  "Tempest Bell",
+  "Chaos Bolt",
+  "Coiling Bolts",
+  "Frozen Locus",
+  "Bonestorm",
+  "Bone Cage",
+  "Unearth",
+  "Detonating Arrow",
+  "Poisonburst Arrow",
+  "Firebolt",
+  "Toxic Growth",
+  "Stormcaller Arrow",
+  "Phantasmal Arrow",
+  "Lightning Rod",
+  "Snipe",
+  "Gas Arrow",
+  "Solar Orb",
+  "Fireball",
+  "Electrocuting Arrow",
+  "Snap",
+  "Perfect Strike",
+  "Raise Shield",
+  "Resonating Shield",
+  "Mana Remnants",
+  "Sanguine Revelry",
+  "Magma Barrier",
+  "Freezing Shards",
+  "Vine Arrow",
+  "Rhoa Mount",
+  "Decompose",
+  "Raging Spirits",
+  "Twister",
+  "Detonate Minion",
+  "Explosive Spear",
+  "Thunderous Leap",
+  "Wind Dancer",
+  "Profane Ritual",
+  "Soul Offering",
+  "Dark Effigy",
+  "Skeletal Warrior",
+  "Grim Feast",
+  "Cast on Minion Death",
+  "Scavenged Plating",
+  "Mana Drain",
+  "Bone Blast",
+  "Blink",
+  "Black Powder Blitz",
+  "Molten Blast",
+  "Malice",
+  "Hammer of the Gods",
+  "Living Bomb",
+  "Stampede",
+  "Shield Wall",
+  "Fortifying Cry",
+  "Ember Fusillade",
+  "His Scattering Calamity",
+  "High Velocity Rounds",
+  "Fragmentation Rounds",
+  "Siege Cascade",
+  "Armour Piercing Rounds",
+  "Explosive Shot",
+  "Incendiary Shot",
+  "Rapid Shot",
+  "Glacial Bolt",
+  "Permafrost Bolts",
+  "Hailstorm Rounds",
+  "Ice Shards",
+  "Plasma Blast",
+  "Galvanic Shards",
+  "Stormblast Bolts",
+  "Shockburst Rounds",
+  "Quarterstaff Strike",
+  "Mace Strike",
+  "Mace Strike",
+  "Mace Strike",
+  "Spear Stab",
+  "Spear Stab",
+  "Spear Throw",
+  "Bow Shot",
+  "Crossbow Shot",
+  "Grenade",
+  "Life Remnants",
+  "Explosive Concoction",
+  "Fulminating Concoction",
+  "Shattering Concoction",
+  "Acidic Concoction",
+  "Bleeding Concoction",
+  "Meditate",
+  "Elemental Storm",
+  "Unbound Avatar",
+  "Summon Infernal Hound",
+  "Navira, the Last Mirage",
+  "Ruzhan, the Blazing Sword",
+  "Kelari, the Tainted Sands",
+  "Kelari's Malediction",
+  "Align Fate",
+  "Moment of Vulnerability",
+  "Temporal Rift",
+  "Time Freeze",
+  "Time Snap",
+  "Encase in Jade",
+  "Demon Form",
+  "Sorcery Ward",
+  "Into the Breach",
+  "Ancestral Spirits",
+  "Ritual Sacrifice",
+  "Blood Boil",
+  "Vivid Stampede",
+  "Wild Protector",
+  "Hollow Form",
+  "Hollow Focus",
+  "Hollow Resonance",
+  "Mirage Deadeye",
+  "Inevitable Agony",
+  "Called Shots",
+  "Fire Spell on Hit",
+  "Manifest Weapon",
+  "Temper Weapon",
+  "Void Illusion",
+  "Shockchain Arrow",
+  "Vaulting Impact",
+  "Storm Wave",
+  "Mantra of Destruction",
+  "Elemental Expression",
+  "Ice Shot",
+  "War Banner",
+  "Defiance Banner",
+  "Dread Banner",
+  "Freezing Mark",
+  "Voltaic Mark",
+  "Hand of Chayula",
+  "Time of Need",
+  "Elemental Invocation",
+  "Attrition",
+  "Elemental Conflux",
+  "Emergency Reload",
+  "Cluster Grenade",
+  "Tornado Shot",
+  "Charge Regulation",
+  "Shard Scavenger",
+  "Overwhelming Presence",
+  "Alchemist's Boon",
+  "Reaper's Invocation",
+  "Sacrifice",
+  "Archmage",
+  "Magnetic Salvo",
+  "Freezing Salvo",
+  "Berserk",
+  "Herald of Plague",
+  "Herald of Blood",
+  "Withering Presence",
+  "Ravenous Swarm",
+  "Mirage Archer",
+  "Combat Frenzy",
+  "Cast on Block",
+  "Curse on Block",
+  "Gathering Storm",
+  "Lightning Bolt",
+  "Whirlwind Lance",
+  "Primal Strikes",
+  "Cull The Weak",
+  "Fangs of Frost",
+  "Wind Serpent's Fury",
+  "Rake",
+  "Bloodhound's Mark",
+  "Tame Beast",
+  "Spear of Solaris",
+  "Storm Lance",
+  "Parry",
+  "Elemental Sundering",
+  "Companion: {0}",
+  "Cast on Charm Use",
+  "Trinity",
+  "Trail of Caltrops",
+  "Elemental Surge",
+  "Chaotic Surge",
+  "Thundergod's Wrath",
+  "Convalescence",
+  "Gemini Surge",
+  "Wing Blast",
+  "Bursting Fen Toad",
+  "Oil Barrage",
+  "Iron Ward",
+  "Flame Breath",
+  "Entangle",
+  "Ice Fragments",
+  "Shred",
+  "Fury of the Mountain",
+  "Cross Slash",
+  "Icestorm",
+  "Pinnacle of Power",
+  "Requiem",
+  "Lunar Assault",
+  "Heart of Ice",
+  "Devour",
+  "Thrashing Vines",
+  "Lunar Blessing",
+  "Arctic Howl",
+  "Forge Hammer",
+  "Fulmination",
+  "Mortar Cannon",
+  "Ancestral Cry",
+  "Primal Bounty",
+  "Feast of Flesh",
+  "Toxic Domain",
+  "Spellslinger",
+  "Ice-Tipped Arrows",
+  "Crackling Palm",
+  "Future-Past",
+  "Runic Tempering",
+  "His Winnowing Flame",
+  "His Foul Emergence",
+  "Siphon Elements",
+  "Frost Darts",
+  "Abyssal Apparition",
+  "Briarpatch",
+  "Eternal Rage",
+  "Savage Fury",
+  "Walking Calamity",
+  "The Stars Answer",
+  "Apocalypse",
+  "Mirror of Refraction",
+  "Barkskin",
+  "Feral Invocation",
+  "Archon of Chayula",
+  "Wildwood's Gifts",
+  "Starborn Onslaught",
+  "Azmerian Swarms",
+  "Harbinger of Madness",
+  "Soaring Midnight",
+  "Spirit Vessel",
+  "Midnight Zenith",
+  "Virtuous Barrier",
+  "Leylines",
+  "Frostflame Nova",
+  "Hollow Shell",
+  "Molten Shower",
+  "Powered by Verisium",
+  "Refutation",
+  "Repulsion",
+  "Triskelion Cascade",
+  "Gelid Palm",
+  "Skyfall",
+  "Detonate Living",
+  "Animus Exchange",
+  "Bitter Dead",
+  "Eternal March",
+  "Grim Pillars",
+  "Verisium Manifestations",
+  "Remnants of Kalguur",
+  "Wardbound Minions",
+  "Fragments Of The Past",
+  "Conductive Runes",
+  "Herald of the Royal Queen",
+  "Animus Splinters",
+  "Runic Reprieve",
+  "Voltaic Barrier",
+  "Explosive Transmutation",
+  "Rain of Blades",
+  "Smash to Smithereens"
+ ]
+}

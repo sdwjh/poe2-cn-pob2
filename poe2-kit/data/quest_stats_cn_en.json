@@ -1,0 +1,58 @@
+[
+ {
+  "cn": "+20 生命上限",
+  "en": "+20 to maximum Life"
+ },
+ {
+  "cn": "生命上限提高 5%",
+  "en": "5% increased maximum Life"
+ },
+ {
+  "cn": "魔力上限提高 5%",
+  "en": "5% increased Maximum Mana"
+ },
+ {
+  "cn": "+100 [Spirit|精魂]",
+  "en": "+100 to Spirit"
+ },
+ {
+  "cn": "[Charm|咒符]效果的持续时间提高 30%",
+  "en": "30% increased Charm Effect Duration"
+ },
+ {
+  "cn": "所有[ElementalDamage|元素][Resistances|抗性] +5%",
+  "en": "+5% to all Elemental Resistances"
+ },
+ {
+  "cn": "[Resistances|火焰抗性] +15%",
+  "en": "+15% to Fire Resistance"
+ },
+ {
+  "cn": "[Resistances|冰霜抗性] +15%",
+  "en": "+15% to Cold Resistance"
+ },
+ {
+  "cn": "[Resistances|闪电抗性] +15%",
+  "en": "+15% to Lightning Resistance"
+ },
+ {
+  "cn": "[Flask|药剂]的生命回复提高 30%",
+  "en": "30% increased Life Recovery from Flasks"
+ },
+ {
+  "cn": "全局[Armour|护甲]，[Evasion|闪避]与[EnergyShield|能量护盾]提高 30%",
+  "en": "30% increased Global Armour, Evasion and Energy Shield"
+ },
+ {
+  "cn": "[StunThreshold|晕眩阈值]提高 25%",
+  "en": "25% increased Stun Threshold"
+ },
+ {
+  "cn": "[Charm|咒符]栏 +1",
+  "en": "+1 Charm Slot"
+ },
+ {
+  "cn": "58 个[BrokenFace|毁面首领]",
+  "en": null
+ }
+]

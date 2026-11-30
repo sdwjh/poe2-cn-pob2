@@ -1,0 +1,202 @@
+{
+ "tasks": [
+  "questAct 1Ogham ManorCandlemass",
+  "questAct 5Khari CrossingMolten Shrine",
+  "questAct 4Eye of HinekoraSilent Hall",
+  "questAct 5Kriar VillageLythara",
+  "questAct 1FreythornKing In The Mists",
+  "questAct 3Azak BogIgnagduk",
+  "questAct 2Valley of the TitansMedallion",
+  "questAct 5QimahSeven Pillars",
+  "questAct 3Jiquani's MachinariumBlackjaw",
+  "questAct 4Halls Of The DeadNgamahu's Test",
+  "questAct 1ClearfellBeira",
+  "questAct 4Halls Of The DeadTasalio's Test",
+  "questAct 2Spires of DesharSisters of Garukhan Shrine",
+  "questAct 4Halls Of The DeadTawhoa's Test",
+  "questAct 4Abandoned PrisonGoddess of Justice",
+  "questAct 4Eye of HinekoraTribal Medicine",
+  "questAct 3Venom CryptsVenom Draught"
+ ],
+ "detail": [
+  {
+   "cn": "+20 生命上限",
+   "en": "+20 to maximum Life",
+   "tasks": [
+    "questAct 1Ogham ManorCandlemass"
+   ],
+   "options": [
+    0
+   ],
+   "target": 20.0,
+   "remain": 0.0,
+   "ok": true
+  },
+  {
+   "cn": "生命上限提高 5%",
+   "en": "5% increased maximum Life",
+   "tasks": [
+    "questAct 5Khari CrossingMolten Shrine"
+   ],
+   "options": [
+    0
+   ],
+   "target": 5.0,
+   "remain": 0.0,
+   "ok": true
+  },
+  {
+   "cn": "魔力上限提高 5%",
+   "en": "5% increased Maximum Mana",
+   "tasks": [
+    "questAct 4Eye of HinekoraSilent Hall"
+   ],
+   "options": [
+    0
+   ],
+   "target": 5.0,
+   "remain": 0.0,
+   "ok": true
+  },
+  {
+   "cn": "+100 [Spirit|精魂]",
+   "en": "+100 to Spirit",
+   "tasks": [
+    "questAct 5Kriar VillageLythara",
+    "questAct 1FreythornKing In The Mists",
+    "questAct 3Azak BogIgnagduk"
+   ],
+   "options": [
+    0,
+    0,
+    0
+   ],
+   "target": 100.0,
+   "remain": 0.0,
+   "ok": true
+  },
+  {
+   "cn": "[Charm|咒符]效果的持续时间提高 30%",
+   "en": "30% increased Charm Effect Duration",
+   "tasks": [
+    "questAct 2Valley of the TitansMedallion"
+   ],
+   "options": [
+    1
+   ],
+   "target": 30.0,
+   "remain": 0.0,
+   "ok": true
+  },
+  {
+   "cn": "所有[ElementalDamage|元素][Resistances|抗性] +5%",
+   "en": "+5% to all Elemental Resistances",
+   "tasks": [
+    "questAct 5QimahSeven Pillars"
+   ],
+   "options": [
+    0
+   ],
+   "target": 5.0,
+   "remain": 0.0,
+   "ok": true
+  },
+  {
+   "cn": "[Resistances|火焰抗性] +15%",
+   "en": "+15% to Fire Resistance",
+   "tasks": [
+    "questAct 3Jiquani's MachinariumBlackjaw",
+    "questAct 4Halls Of The DeadNgamahu's Test"
+   ],
+   "options": [
+    0,
+    1
+   ],
+   "target": 15.0,
+   "remain": 0.0,
+   "ok": true
+  },
+  {
+   "cn": "[Resistances|冰霜抗性] +15%",
+   "en": "+15% to Cold Resistance",
+   "tasks": [
+    "questAct 1ClearfellBeira",
+    "questAct 4Halls Of The DeadTasalio's Test"
+   ],
+   "options": [
+    0,
+    1
+   ],
+   "target": 15.0,
+   "remain": 0.0,
+   "ok": true
+  },
+  {
+   "cn": "[Resistances|闪电抗性] +15%",
+   "en": "+15% to Lightning Resistance",
+   "tasks": [
+    "questAct 2Spires of DesharSisters of Garukhan Shrine",
+    "questAct 4Halls Of The DeadTawhoa's Test"
+   ],
+   "options": [
+    0,
+    1
+   ],
+   "target": 15.0,
+   "remain": 0.0,
+   "ok": true
+  },
+  {
+   "cn": "[Flask|药剂]的生命回复提高 30%",
+   "en": "30% increased Life Recovery from Flasks",
+   "tasks": [
+    "questAct 4Abandoned PrisonGoddess of Justice"
+   ],
+   "options": [
+    0
+   ],
+   "target": 30.0,
+   "remain": 0.0,
+   "ok": true
+  },
+  {
+   "cn": "全局[Armour|护甲]，[Evasion|闪避]与[EnergyShield|能量护盾]提高 30%",
+   "en": "30% increased Global Armour, Evasion and Energy Shield",
+   "tasks": [
+    "questAct 4Eye of HinekoraTribal Medicine"
+   ],
+   "options": [
+    0
+   ],
+   "target": 30.0,
+   "remain": 0.0,
+   "ok": true
+  },
+  {
+   "cn": "[StunThreshold|晕眩阈值]提高 25%",
+   "en": "25% increased Stun Threshold",
+   "tasks": [
+    "questAct 3Venom CryptsVenom Draught"
+   ],
+   "options": [
+    0
+   ],
+   "target": 25.0,
+   "remain": 0.0,
+   "ok": true
+  },
+  {
+   "cn": "[Charm|咒符]栏 +1",
+   "en": "+1 Charm Slot",
+   "tasks": [
+    "questAct 2Valley of the TitansMedallion"
+   ],
+   "options": [
+    0
+   ],
+   "target": 1.0,
+   "remain": 0.0,
+   "ok": true
+  }
+ ]
+}

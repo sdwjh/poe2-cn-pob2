@@ -1,0 +1,49 @@
+# ---- 可重建产物（随时可删，删后按 README 的"重建产物"一节重建）----
+poe2-artifacts/
+data/scan/
+data/pob2_output.json
+data/all_skill_dps.json
+data/verify_all.json
+data/char_data_alignment.json
+build_structure.json
+records_full.jsonl
+pareto.json
+
+# 转换器产物（跑一次转换就会生成，不进仓库）
+data/char_data.json
+data/char_data2.json
+bd_report.md
+
+# poe2-kit 下的扫描产物（变体目录）；candidates.json 是候选池源码，必须保留
+poe2-kit/data/scan/*/
+!poe2-kit/data/scan/candidates.json
+
+# ---- 样本（只保留最小样本）----
+samples/*/
+!samples/minimal/
+
+# ---- Python ----
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+
+# ---- 密钥与本地配置（绝不提交）----
+.env
+.env.*
+*.key
+*.pem
+credentials.json
+.gh-token
+
+# ---- 编辑器 / 操作系统 ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ---- 临时文件 ----
+*.log
+*.tmp

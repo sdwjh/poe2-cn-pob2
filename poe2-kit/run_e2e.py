@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""端到端验收脚本：char_data.json（或已有产物目录 / WeGame 标识）-> bd_report.md
+
+用法:
+  python run_e2e.py --char <char_data.json> [--out <bd_report.md>]
+  python run_e2e.py --data-dir <已有产物目录> [--scan-dir <扫描产物目录>] [--out ...]
+  python run_e2e.py --share <share_code>            # 走转换器（WeGame 网络）
+
+规则：
+- 闸门红或 strict 失败 -> 打印原因、退出码 2、不产出报告。
+- 扫描产物（records_full.jsonl / pareto.json）缺失 -> 报告里标注"未扫描"，不视为失败。
+- 报告内容全部来自桥接层/结构层/扫描层产物，无 LLM 参与。
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import agent_api as api  # noqa: E402
+
+DATA, SCAN = api.DATA, api.SCAN
+
+
+def fmt_quad(q):
+    return "组 %s / 武器组 %s / 每次命中 %s / 暴击 %s%% / DPS %s" % (
+        q.get("group"), q.get("weaponSet"), q.get("avgHit"), q.get("crit"), q.get("dps"))
+
+
+def build_report(res, cand, par, summary):
+    L = ["# BD 报告（端到端）", ""]
+    g = res["gates"]
+    L.append("## 闸门状态")
+    L.append("")
+    L.append("- allPass: %s | ok: %s" % (g.get("allPass"), g.get("ok")))
+    for gate in g.get("gates") or []:
+        L.append("- %s %s: %s" % (gate.get("gate"), gate.get("name"), "PASS" if gate.get("pass") else "FAIL"))
+    L.append("")
+    L.append("## 参考信息（用户未指定目标，以下为工具自动判定，仅供交叉核对，不构成 BD 结论）")
+    L.append("")
+    L.append("### 主输出四元组")
+    L.append("")
+    m = res["structure"]["main_damage_skill"]
+    quad = dict(m.get("dps_quadruple") or {})
+    quad["dps"] = m.get("dps")
+    L.append("- %s（%s）" % (fmt_quad(quad), m.get("skill_name")))
+    L.append("- 口径规则: `%s` | confidence: %s" % (m.get("rule"), m.get("confidence")))
+    L.append("- 桥接层 get_main_dps(): %s" % fmt_quad(res["main_dps"]))
+    L.append("")
+    L.append("### 技能组 role 分布（%d 组）" % summary["group_count"])
+    L.append("")
+    for role, n in sorted(summary["role_distribution"].items(), key=lambda x: -x[1]):
+        L.append("- %s: %d" % (role, n))
+    L.append("")
+    L.append("### archetype")
+    L.append("")
+    L.append("- primary_tag: %s（规则: %s）" % (summary["archetype"], summary.get("archetype_rule")))
+    L.append("")
+    L.append("### weapon_set_role")
+    L.append("")
+    wsr = summary.get("weapon_set_role") or {}
+    for ws in ("ws1", "ws2"):
+        w = wsr.get(ws) or {}
+        L.append("- %s: %s（confidence=%s）" % (ws, w.get("role"), w.get("confidence")))
+    L.append("")
+    L.append("## 机制依赖")
+    L.append("")
+    for t in summary["mechanic_dependencies"]:
+        L.append("- %s" % t)
+    L.append("")
+    L.append("## unresolved 项")
+    L.append("")
+    if not summary["unresolved"]:
+        L.append("- （无）")
+    for u in summary["unresolved"]:
+        L.append("- %s: %s" % (u.get("type"), u.get("reason") or u.get("description") or ""))
+    L.append("")
+    L.append("## 边际收益 Top 10（带归因）")
+    L.append("")
+    if not cand.get("scanned"):
+        L.append("- 未扫描（records_full.jsonl 缺失）—— 本次端到端验收未跑扫描，不视为失败")
+    else:
+        rows = []
+        for kind, roles in cand["groups"].items():
+            for role, recs in roles.items():
+                for r in recs:
+                    rows.append(r)
+        rows.sort(key=lambda r: -(r.get("affectedDeltaDps") or 0))
+        for r in rows[:10]:
+            L.append("- %s | %s -> %s | affectedRole=%s group=%s ws=%s | %s | Δ=%s | conf=%s" % (
+                r.get("id"), r.get("original"), r.get("replacement"), r.get("affectedRole"),
+                r.get("affectedGroupId"), r.get("affectedWeaponSet"), r.get("effectKind"),
+                r.get("affectedDeltaDps"), r.get("confidence")))
+    L.append("")
+    L.append("## Pareto 前沿（带归因）")
+    L.append("")
+    if not par.get("scanned"):
+        L.append("- 未扫描（pareto.json 缺失）—— 本次端到端验收未跑扫描，不视为失败")
+    else:
+        for name in ("combo_surv", "combo_dps"):
+            c = par["combos"].get(name)
+            if not c:
+                continue
+            L.append("### %s | ΔDPS=%s | 生存=%s" % (name, c.get("deltaDps"), c.get("survivalTotal")))
+            for it in c.get("contributions") or []:
+                L.append("- %s | affectedRole=%s group=%s ws=%s | %s | Δ=%s" % (
+                    it.get("id"), it.get("affectedRole"), it.get("affectedGroupId"),
+                    it.get("affectedWeaponSet"), it.get("effectKind"), it.get("affectedDeltaDps")))
+    L.append("")
+    L.append("## 三条已知偏差（归属 PoB2，不追、勿修）")
+    L.append("")
+    for d in res["deviations"]:
+        L.append("- %s: %s | 归属: %s | %s" % (d.get("key"), d.get("deviation"), d.get("owner"), d.get("action")))
+    L.append("")
+    return "\n".join(L)
+
+
+def build_goal_report(res, gres, summary):
+    """按用户目标计算模式：目标定位 -> 当前值 -> 定向扫描 Top N -> 面板副作用 -> PoB2 边界。
+
+    结构层自动判定（main_damage_skill / weapon_set_role / archetype）降为附录，
+    标注"内部参考，不构成结论"——用户是 BD 权威，工具不猜结构。
+    """
+    L = ["# BD 报告（按用户目标计算）", "", "## 目标定位", ""]
+    L.append("- 用户目标: %s" % gres.get("goal"))
+    if not gres.get("ok"):
+        L.append("- 定位结果: 未定位（%s）" % (gres.get("unresolved_reason") or gres.get("reason")))
+        if gres.get("kind") == "unsupported_by_pob2":
+            L.append("- PoB2 边界: %s" % gres.get("unresolved_reason"))
+        if gres.get("question"):
+            L.append("- 澄清: %s" % gres["question"])
+        for c in (gres.get("candidates") or []):
+            if c.get("socket_group_id") is not None:
+                L.append("  - 组 %s %s（绑定 %s，当前 DPS=%s）" % (
+                    c.get("socket_group_id"), c.get("active_skill"),
+                    c.get("bound_weapon_set"), c.get("current_dps")))
+        L.append("")
+        L.append("- 未执行定向扫描（目标未定位，不猜）。")
+        return "\n".join(L)
+    if gres.get("needs_clarification"):
+        L.append("- 定位结果: 多候选（confidence=low），请用户选择，不自动选：")
+        for c in (gres.get("candidates") or []):
+            if c.get("socket_group_id") is not None:
+                L.append("  - 组 %s %s（绑定 %s，当前 DPS=%s）" % (
+                    c.get("socket_group_id"), c.get("active_skill"),
+                    c.get("bound_weapon_set"), c.get("current_dps")))
+            else:
+                L.append("  - %s（%s，ws1=%s ws2=%s）" % (
+                    c.get("stat_key"), c.get("panel_field"), c.get("ws1_value"), c.get("ws2_value")))
+        L.append("- 澄清: %s" % gres.get("question"))
+        return "\n".join(L)
+    t = gres["target"]
+    if gres["kind"] == "skill_dps":
+        L.append("- 定位: skill_dps -> 组 %s（%s，绑定 %s），confidence=%s" % (
+            t["socket_group_id"], t["active_skill"], t["bound_weapon_set"], gres["confidence"]))
+        L.append("- 当前值: 组 %s DPS = %s（武器组 %s）" % (
+            t["socket_group_id"], gres.get("baseline"), t.get("current_dps_weapon_set")))
+    else:
+        L.append("- 定位: panel_stat -> %s（%s），confidence=%s" % (
+            t["stat_key"], t["panel_field"], gres["confidence"]))
+        L.append("- 当前值: ws1=%s ws2=%s" % (
+            (gres.get("baseline") or {}).get("ws1"), (gres.get("baseline") or {}).get("ws2")))
+    L.append("")
+    L.append("## 定向扫描 Top %d（按目标变化排序，不以全局主输出排序）" % len(gres["records"]))
+    L.append("")
+    if not gres["records"]:
+        L.append("- 无变体（scan_dims 未匹配到维度）")
+    for rec in gres["records"]:
+        d = rec.get("target_delta")
+        ds = ("ws1=%s ws2=%s" % (d.get("ws1"), d.get("ws2"))) if isinstance(d, dict) else str(d)
+        L.append("- %s | %s -> %s | 目标 %s | Δ %s | conf=%s" % (
+            rec.get("variant_id"), rec.get("original"), rec.get("replacement"),
+            rec.get("target"), ds, rec.get("confidence")))
+        if rec.get("unresolved_reason"):
+            L.append("    - 未决: %s" % rec["unresolved_reason"])
+        side = rec.get("panel_side_effects") or {}
+        for ws in ("ws1", "ws2"):
+            sd = side.get(ws) or {}
+            if sd:
+                parts = []
+                for k, val in sorted(sd.items()):
+                    if isinstance(val, dict) and val.get("known_deviation"):
+                        parts.append("%s=%s（%s）" % (k, val.get("value"), val.get("note")))
+                    else:
+                        parts.append("%s=%s" % (k, val))
+                L.append("    - %s 面板副作用: %s" % (ws, ", ".join(parts)))
+        if rec.get("pob2_boundary_note"):
+            L.append("    - PoB2 边界: %s" % rec["pob2_boundary_note"])
+    L.append("")
+    L.append("> 注：dex/life/fireResist 的差值含 PoB2 已知偏差，仅供参考，不代表真实变化。")
+    L.append("")
+    L.append("## PoB2 边界提示")
+    L.append("")
+    notes = sorted({r["pob2_boundary_note"] for r in gres["records"] if r.get("pob2_boundary_note")})
+    if not notes:
+        L.append("- （本目标无跨武器组边界问题；数值只来自 PoB2，不猜）")
+    for n in notes:
+        L.append("- %s" % n)
+    L.append("")
+    L.append("## 附录：结构层自动判定（内部参考，不构成结论）")
+    L.append("")
+    m = res["structure"]["main_damage_skill"]
+    L.append("- main_damage_skill: 组 %s（%s）" % (m.get("socket_group_id"), m.get("skill_name")))
+    wsr = summary.get("weapon_set_role") or {}
+    for ws in ("ws1", "ws2"):
+        w = wsr.get(ws) or {}
+        L.append("- weapon_set_role %s: %s（confidence=%s）" % (ws, w.get("role"), w.get("confidence")))
+    L.append("- archetype: %s" % summary.get("archetype"))
+    L.append("- 以上为工具自动判定，仅供交叉核对；BD 结构以用户目标为准，工具不猜。")
+    return "\n".join(L)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--char", default=None, help="char_data.json 路径（跑完整链）")
+    ap.add_argument("--share", default=None, help="WeGame share_code（走转换器后再跑完整链）")
+    ap.add_argument("--data-dir", default=None, help="已有产物目录（复用，不跑管线）")
+    ap.add_argument("--scan-dir", default=None, help="扫描产物目录（默认 poe2/data/scan）")
+    ap.add_argument("--out", default=None, help="报告输出路径（默认 poe2/bd_report.md）")
+    ap.add_argument("--goal", default=None, help="用户目标（目标驱动模式：定位 -> 定向扫描 -> 按目标排序）")
+    ap.add_argument("--scan-reuse", action="store_true", help="目标模式下复用已有变体产物（不重跑管线）")
+    a = ap.parse_args()
+
+    if a.data_dir:
+        res = api.analyze_character(None, out_dir=a.data_dir, reuse=True)
+    elif a.char:
+        res = api.analyze_character(a.char)
+    elif a.share:
+        import subprocess
+        rr = subprocess.run([sys.executable, str(HERE / "pipeline_formal.py"), a.share],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace")
+        print(rr.stdout or "")  # 转发转换器进度（步骤 1~8）
+        if rr.returncode != 0:
+            print("转换器失败(exit=%s): %s" % (rr.returncode, (rr.stdout or "")[-300:]))
+            return 2
+        res = api.analyze_character(DATA / "char_data.json")
+    else:
+        res = api.analyze_character(DATA / "char_data.json")
+
+    if not res.get("ok"):
+        print("端到端拒绝: %s" % res.get("reason"))
+        return 2
+
+    # 扫描目录：显式 --scan-dir 优先；否则 <data_dir>/scan 存在才用；都没有 -> 未扫描（降级标注）
+    scan_dir = None
+    if a.scan_dir:
+        scan_dir = Path(a.scan_dir)
+    elif (Path(res["data_dir"]) / "scan").is_dir():
+        scan_dir = Path(res["data_dir"]) / "scan"
+    # scan_dir=None 时指向 <data_dir>/scan（通常不存在）-> 降级"未扫描"，不回落到当前角色记录
+    sd = str(scan_dir) if scan_dir else str(Path(res["data_dir"]) / "scan")
+    cand = api.get_improvement_candidates(sd)
+    par = api.get_pareto(sd)
+    summary = api.get_structure_summary(Path(res["data_dir"]) / "build_structure.json")
+    if a.goal:
+        gres = api.scan_for_goal(a.goal, reuse=a.scan_reuse)
+        gres["goal"] = a.goal
+        report = build_goal_report(res, gres, summary)
+        out = Path(a.out) if a.out else (HERE / "bd_report.md")
+        out.write_text(report, encoding="utf-8")
+        print("bd_report.md（按用户目标计算）已写出: %s" % out)
+        if not gres.get("ok"):
+            print("目标未定位（合法结果，不猜）: %s" % (gres.get("unresolved_reason") or gres.get("reason")))
+        elif gres.get("needs_clarification"):
+            print("目标多候选，待用户澄清（不自动选）")
+        else:
+            print("目标定位: %s -> %s | 扫描 %d 条按目标排序" % (
+                a.goal, gres["kind"], len(gres["records"])))
+        return 0
+    report = build_report(res, cand, par, summary)
+    out = Path(a.out) if a.out else (HERE / "bd_report.md")
+    out.write_text(report, encoding="utf-8")
+    print("bd_report.md 已写出: %s" % out)
+    mq = dict(res["structure"]["main_damage_skill"].get("dps_quadruple") or {})
+    mq["dps"] = res["structure"]["main_damage_skill"].get("dps")
+    print("主输出口径: %s" % fmt_quad(mq))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

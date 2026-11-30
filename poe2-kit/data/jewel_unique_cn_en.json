@@ -1,0 +1,98 @@
+[
+ {
+  "cn": "浮华",
+  "en": "The Adorned",
+  "asset": "TheAdorned",
+  "pob2": true
+ },
+ {
+  "cn": "可控变形",
+  "en": "Controlled Metamorphosis",
+  "asset": "BreachJewel",
+  "pob2": true
+ },
+ {
+  "cn": "聚光之石",
+  "en": "Grand Spectrum",
+  "asset": "GrandSpectrum",
+  "pob2": true
+ },
+ {
+  "cn": "人格分裂",
+  "en": "Split Personality",
+  "asset": "SplitPersonality",
+  "pob2": true
+ },
+ {
+  "cn": "英雄的悲歌",
+  "en": "Heroic Tragedy",
+  "asset": "HeroicTragedy",
+  "pob2": true
+ },
+ {
+  "cn": "不朽之恨",
+  "en": "Undying Hate",
+  "asset": "UndyingHate",
+  "pob2": true
+ },
+ {
+  "cn": "天神之音",
+  "en": "Voices",
+  "asset": "Voices",
+  "pob2": true
+ },
+ {
+  "cn": "信念的棱镜",
+  "en": "Prism of Belief",
+  "asset": "PrismOfBelief",
+  "pob2": false
+ },
+ {
+  "cn": "血肉玄炉",
+  "en": "Flesh Crucible",
+  "asset": "FleshCrucible",
+  "pob2": false
+ },
+ {
+  "cn": "抗衡黑暗",
+  "en": "Against the Darkness",
+  "asset": "AgainstTheDarkness",
+  "pob2": false
+ },
+ {
+  "cn": "无根之源",
+  "en": "Ritual Jewel",
+  "asset": "RitualJewel",
+  "pob2": false
+ },
+ {
+  "cn": "妄想症",
+  "en": "Delirium Jewel",
+  "asset": "DeliriumJewel",
+  "pob2": false
+ },
+ {
+  "cn": "泉井之心",
+  "en": "Apostates Heart",
+  "asset": "ApostatesHeart",
+  "pob2": false
+ },
+ {
+  "cn": "灵魂光泽",
+  "en": "Special Emerald Jewel",
+  "asset": "SpecialEmeraldJewel",
+  "pob2": false
+ },
+ {
+  "cn": "迷途流银",
+  "en": "Special Emerald Jewel",
+  "asset": "SpecialEmeraldJewel",
+  "pob2": false
+ },
+ {
+  "cn": "荣耀 之眼",
+  "en": "Special Emerald Jewel",
+  "asset": "SpecialEmeraldJewel",
+  "pob2": false
+ }
+]

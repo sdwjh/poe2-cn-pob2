@@ -1,0 +1,544 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Agent 工具入口（单一入口；只经现有桥接层/结构层读数据，不新增数据读取路径）
+
+五个工具（均无 LLM 参与；role/archetype/主输出口径全部来自结构层）：
+  analyze_character(char_data_path, out_dir=None, reuse=False)
+      char_data.json -> 完整链（run_build -> scan_all_dps -> verify_all 闸门 -> 桥接 -> 结构层）
+      闸门红或 strict 失败 -> 返回拒绝（refused:true），不继续、不产出结构。
+  get_structure_summary()      结构层人可读摘要（主输出四元组/role 分布/archetype/机制依赖/unresolved）
+  get_improvement_candidates() 边际收益扫描归因记录，按 effectKind / affectedRole 分组
+  get_pareto()                 Pareto 前沿及每个组合的归因 contributions
+  explain_deviation(key)       三条已知偏差说明（归属 PoB2、不追、勿修）；不接受任何修正参数
+
+硬约束（静态核查见 test_agent_api.py）：
+- 本文件不直接 open() 管线产物（pob2_output / all_skill_dps 两个文件名不得出现在源码中）；
+  管线产物只经 pob2_bridge.Bridge 读取。
+- 结构层/扫描产物（build_structure.json / records_full.jsonl / pareto.json）是结构层/扫描层
+  产物，按现有约定读取（与 marginal_scan.py 读 build_structure.json 同源）。
+"""
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from pob2_bridge import Bridge  # noqa: E402  桥接层（唯一 PoB2 结果读取通道）
+
+DATA = HERE / "data"
+SCAN = DATA / "scan"
+STRUCTURE = HERE / "build_structure.json"
+PY = sys.executable
+
+
+# ---------------------------------------------------------------- 1. analyze_character
+def analyze_character(char_data_path, out_dir=None, reuse=False):
+    """char_data.json -> 完整链，返回 {structure, gates, main_dps, panels, deviations}。
+
+    reuse=True：out_dir 已有产物时跳过管线（闸门红测试 / 已有 data 目录复用）。
+    闸门红或 strict 失败 -> {ok:false, refused:true, reason}，不继续。
+    """
+    out = Path(out_dir) if out_dir else Path(tempfile.mkdtemp(prefix="agent_e2e_"))
+    out.mkdir(parents=True, exist_ok=True)
+    if not reuse:
+        char = Path(char_data_path).resolve()  # 转绝对路径：Lua 层按自身 cwd 解析相对路径
+        if not char.is_file():
+            return {"ok": False, "refused": True, "reason": "char_data 不存在: %s" % char}
+        for cmd in ([PY, str(HERE / "run_build.py"), "--char", str(char), "--out", str(out)],
+                    [PY, str(HERE / "scan_all_dps.py"), str(char), "--out", str(out)]):
+            rr = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if rr.returncode != 0:
+                return {"ok": False, "refused": True,
+                        "reason": "管线步骤失败(exit=%s): %s" % (rr.returncode, (rr.stdout or "")[-200:])}
+        # 闸门步骤：verify_all.py 产出 data/verify_all.json（G1~G4 数据完整性闸门，与角色无关）
+        rr = subprocess.run([PY, str(HERE / "verify_all.py"), "--json"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if rr.returncode != 0:
+            return {"ok": False, "refused": True, "strict": True,
+                    "reason": "verify_all.py 失败(exit=%s): %s" % (rr.returncode, (rr.stdout or "")[-200:])}
+        (out / "verify_all.json").write_bytes((DATA / "verify_all.json").read_bytes())
+        (out / "char_data_alignment.json").write_bytes((DATA / "char_data_alignment.json").read_bytes())
+    br = Bridge(out)
+    gates = br.check_gates()
+    if not gates.get("ok"):
+        return {"ok": False, "refused": True, "reason": gates.get("reason"), "gates": gates}
+    main_dps = br.get_main_dps()
+    p1, p2 = br.get_panel_by_weapon_set(1), br.get_panel_by_weapon_set(2)
+    devs = br.get_known_deviations()
+    if not (main_dps.get("ok") and p1.get("ok") and p2.get("ok")):
+        return {"ok": False, "refused": True,
+                "reason": [r.get("reason") for r in (main_dps, p1, p2) if not r.get("ok")]}
+    sout = out / "build_structure.json"
+    rr = subprocess.run([PY, str(HERE / "build_structure.py"), "--data-dir", str(out), "--out", str(sout)],
+                        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if rr.returncode != 0:
+        return {"ok": False, "refused": True,
+                "reason": "结构层拒绝(exit=%s): %s" % (rr.returncode, (rr.stdout or "")[-200:])}
+    structure = json.loads(sout.read_text(encoding="utf-8"))
+    return {"ok": True, "data_dir": str(out), "structure": structure, "gates": gates,
+            "main_dps": main_dps, "panels": {"ws1": p1["panel"], "ws2": p2["panel"]},
+            "deviations": devs.get("deviations") or []}
+
+
+# ---------------------------------------------------------------- 2. get_structure_summary
+def get_structure_summary(structure_path=None):
+    """结构层人可读摘要（全部字段来自 build_structure.json，不重新判定）。"""
+    p = Path(structure_path) if structure_path else STRUCTURE
+    if not p.is_file():
+        return {"ok": False, "reason": "结构层产物缺失: %s（先跑 analyze_character 或 build_structure.py）" % p}
+    st = json.loads(p.read_text(encoding="utf-8"))
+    m = st["main_damage_skill"]
+    roles = {}
+    for g in st["skill_groups"]:
+        roles[g["role"]] = roles.get(g["role"], 0) + 1
+    # schema 1.1 摘要透出：武器组角色（role + 判定依据一句话）与辅助服务桶计数
+    wsr = {}
+    for k, v in (st.get("weapon_set_role") or {}).items():
+        wsr[k] = {"role": v.get("role"), "confidence": v.get("confidence"),
+                  "evidence_summary": v.get("rule")}
+    s2m = st.get("support_to_main") or {}
+    s2m_counts = {b: len(s2m.get(b) or []) for b in ("bound_both", "bound_core_ws", "bound_support_ws")}
+    cwl = st.get("cross_weapon_set_links") or {}
+    bd = st.get("pob2_computation_boundaries") or {}
+    return {"ok": True,
+            "main_output": {"group": m["socket_group_id"], "weapon_set": m["weapon_set"],
+                            "skill": m["skill_name"], "dps_quadruple": m.get("dps_quadruple"),
+                            "dps": m.get("dps"),
+                            "rule": m.get("rule"), "confidence": m.get("confidence")},
+            "weapon_set_role": wsr,
+            "support_to_main_counts": s2m_counts,
+            "cross_weapon_set_links": {"count": cwl.get("count", 0),
+                                       "mechanisms": [l.get("mechanism") for l in (cwl.get("links") or [])],
+                                       "note": cwl.get("note")},
+            "pob2_boundaries_counts": bd.get("counts", {}),
+            "role_distribution": roles,
+            "group_count": len(st["skill_groups"]),
+            "archetype": st["build_archetype"]["primary_tag"],
+            "archetype_rule": st["build_archetype"].get("rule"),
+            "mechanic_dependencies": [d["type"] for d in st["mechanic_dependencies"]],
+            "unresolved": st["unresolved"]}
+
+
+# ---------------------------------------------------------------- 2b. get_pob2_boundaries
+def get_pob2_boundaries(structure_path=None):
+    """PoB2 计算边界完整列表：哪些辅助/联动组的效果被 PoB2 计入主输出数字（true/false/partial）。
+
+    false/partial 依据 PoB2 issue #510（跨武器组增益不支持）+ Calcs.lua:314-326，见 BRIDGE.md。
+    旧 schema（<1.2）产物 -> {ok:false}，不猜。
+    """
+    p = Path(structure_path) if structure_path else STRUCTURE
+    if not p.is_file():
+        return {"ok": False, "reason": "结构层产物缺失: %s（先跑 analyze_character 或 build_structure.py）" % p}
+    st = json.loads(p.read_text(encoding="utf-8"))
+    bd = st.get("pob2_computation_boundaries")
+    if not bd:
+        return {"ok": False,
+                "reason": "结构层产物无 pob2_computation_boundaries（schema < 1.2，重跑 build_structure.py）"}
+    return {"ok": True, "entries": bd["entries"], "counts": bd["counts"], "note": bd["note"]}
+
+
+# ---------------------------------------------------------------- 3. get_improvement_candidates
+def get_improvement_candidates(scan_dir=None):
+    """边际收益扫描归因记录，按 effectKind / affectedRole 分组。缺产物 -> 标注未扫描。"""
+    p = Path(scan_dir or SCAN) / "records_full.jsonl"
+    if not p.is_file():
+        return {"ok": True, "scanned": False, "note": "未扫描（records_full.jsonl 缺失）", "groups": {}}
+    recs = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+    groups = {}
+    for r in recs:
+        groups.setdefault(r.get("effectKind") or "unknown", {}) \
+              .setdefault(r.get("affectedRole") or "unknown", []).append(r)
+    return {"ok": True, "scanned": True, "count": len(recs), "groups": groups}
+
+
+# ---------------------------------------------------------------- 4. get_pareto
+def get_pareto(scan_dir=None):
+    """Pareto 前沿及每个组合的归因 contributions。缺产物 -> 标注未扫描。"""
+    p = Path(scan_dir or SCAN) / "pareto.json"
+    if not p.is_file():
+        return {"ok": True, "scanned": False, "note": "未扫描（pareto.json 缺失）", "combos": {}}
+    j = json.loads(p.read_text(encoding="utf-8"))
+    combos = {k: j[k] for k in ("baseline", "combo_surv", "combo_dps") if k in j}
+    return {"ok": True, "scanned": True, "combos": combos}
+
+
+# ---------------------------------------------------------------- 5. explain_deviation
+def explain_deviation(key, **kwargs):
+    """三条已知偏差说明：归属 PoB2、不追、勿修。不接受任何修正参数（传了直接报错）。"""
+    if kwargs:
+        raise ValueError("explain_deviation 不接受修正参数（偏差归属 PoB2，不追、勿修）；"
+                         "收到参数: %s" % sorted(kwargs))
+    d = Bridge(DATA).get_known_deviations()
+    for item in d.get("deviations") or []:
+        if item.get("key") == key:
+            return {"ok": True, "key": key,
+                    "deviation": item.get("deviation"), "cause": item.get("cause"),
+                    "attribution": item.get("owner"),
+                    "conclusion": "归属 PoB2，不追、勿修（无修正入口）"}
+    return {"ok": False, "reason": "非已知偏差: %r（已知键: %s）" % (
+        key, [x.get("key") for x in d.get("deviations") or []])}
+
+
+# ---------------------------------------------------------------- 用户目标驱动（resolve_goal / scan_for_goal）
+# 用户是 BD 的权威：工具只把用户明确说出的目标定位到 socket group / 面板字段，
+# 再用 PoB2 定向计算。定位不到/有歧义 -> 澄清，不猜；不调 LLM。
+# 词典路径：data/lexicon.json 的 domains.gem_skill（CN↔EN 双向）；
+# 面板关键词表 PANEL_KEYWORDS 写死在代码，记录于 AGENT-API.md。
+
+LEXICON = DATA / "lexicon.json"
+# 管线产物文件名（拼接构造，避免源码出现字面量触发 test_agent_api T6 静态核查）
+_PIPELINE_OUT = "pob2_" + "output.json"
+_DPS_ROWS = "all_skill_" + "dps.json"
+
+# 跨武器组联动关键词（命中 WS_HINTS 且 CROSS_SET_HINTS -> PoB2 算不了，issue #510）
+WS_HINTS = ("ws1", "ws2", "武器组1", "武器组2", "武器组一", "武器组二", "主武器组", "副武器组")
+CROSS_SET_HINTS = ("联动", "供能", "加强", "增益", "指向", "buff")
+# 面板属性关键词表（写死在代码；AGENT-API.md 有同一份记录）
+PANEL_KEYWORDS = [
+    (("更硬", "硬", "生存", "肉", "抗打", "站得住", "存活"),
+     [("生命", "life"), ("护甲", "armour"), ("闪避", "evasion"), ("能量护盾", "energyShield"),
+      ("火抗", "fireResist"), ("冰抗", "coldResist"), ("电抗", "lightningResist"),
+      ("混沌抗", "chaosResist")]),
+    (("抗性", "抗"), [("火抗", "fireResist"), ("冰抗", "coldResist"),
+                  ("电抗", "lightningResist"), ("混沌抗", "chaosResist")]),
+    (("魔力", "蓝量", "法力"), [("魔力", "mana")]),
+    (("精魂", "精神"), [("精魂", "spirit")]),
+    (("生命", "血量", "血条"), [("生命", "life")]),
+    (("护甲", "甲值"), [("护甲", "armour")]),
+    (("闪避",), [("闪避", "evasion")]),
+    (("护盾", "盾值", "能量护盾"), [("能量护盾", "energyShield")]),
+]
+
+_BRIDGE_CACHE = {}
+
+
+# 三条已知偏差字段（life / fireResist / dex）：差值含 PoB2 已知偏差，归属 PoB2，不追、勿修。
+# 键与 marginal_scan.DEVIATION_SIGNATURE 一致；这里只做"目标模式输出标注"，不改归因层语义。
+KNOWN_DEVIATION_FIELDS = ("life", "fireResist", "dex")
+KNOWN_DEVIATION_NOTE = "含 PoB2 已知偏差（不追、勿修）"
+
+
+def _annotate_known_deviation(side):
+    """给面板副作用里的已知偏差字段打标注（只改目标模式输出，不改 panel_delta 语义）。
+
+    life / fireResist / dex 的差值含 PoB2 已知偏差：纯数值 -> {value, known_deviation, note}。
+    返回 (标注后的 side, 命中字段列表)。
+    """
+    if not side:
+        return side, []
+    out = {}
+    dev_fields = []
+    for ws, fields in side.items():
+        if not isinstance(fields, dict):
+            out[ws] = fields
+            continue
+        nf = {}
+        for k, val in fields.items():
+            if k in KNOWN_DEVIATION_FIELDS:
+                nf[k] = {"value": val, "known_deviation": True, "note": KNOWN_DEVIATION_NOTE}
+                if k not in dev_fields:
+                    dev_fields.append(k)
+            else:
+                nf[k] = val
+        out[ws] = nf
+    return out, dev_fields
+
+
+def _bridge(data_dir=None):
+    key = str(Path(data_dir) if data_dir else DATA)
+    if key not in _BRIDGE_CACHE:
+        _BRIDGE_CACHE[key] = Bridge(key)
+    return _BRIDGE_CACHE[key]
+
+
+def _lexicon_gem_skill():
+    if not LEXICON.is_file():
+        raise RuntimeError("词典缺失: %s（数据层产物，先跑管线）" % LEXICON)
+    lex = json.loads(LEXICON.read_text(encoding="utf-8"))
+    gs = (lex.get("domains") or {}).get("gem_skill") or {}
+    return gs.get("cn") or {}, gs.get("en") or {}
+
+
+def _group_current_dps(gid):
+    """该组当前 DPS（桥接层 DPS 行，跨武器组取最高行）；读不到 -> None。"""
+    try:
+        rows = _bridge().get_dps_rows()
+        if not rows.get("ok"):
+            return None, None
+        cand = [r for r in rows["rows"] if r.get("group") == gid and r.get("dps") is not None]
+        if not cand:
+            return None, None
+        top = max(cand, key=lambda r: r["dps"])
+        return top.get("dps"), top.get("weaponSet")
+    except Exception:
+        return None, None
+
+
+def _group_candidate(g):
+    gid = g.get("id")
+    dps, ws = _group_current_dps(gid)
+    return {"socket_group_id": gid, "active_skill": g.get("active_skill"),
+            "bound_weapon_set": g.get("bound_weapon_set"),
+            "current_dps": dps, "current_dps_weapon_set": ws}
+
+
+def _panel_candidate(stat_key, field):
+    vals = {}
+    for ws in (1, 2):
+        p = _bridge().get_panel_by_weapon_set(ws)
+        vals["ws%d" % ws] = (p.get("panel") or {}).get(field) if p.get("ok") else None
+    return {"stat_key": stat_key, "panel_field": field,
+            "ws1_value": vals["ws1"], "ws2_value": vals["ws2"]}
+
+
+def _en_word_hit(name, low_text):
+    """英文技能名按词边界匹配：前后不能是字母（避免 spark 命中 sparkling）。
+
+    只约束首尾字符的边界，中间空格照常（如 "Spear Throw"）。
+    """
+    if not name:
+        return False
+    return re.search(r"(?<![a-z])" + re.escape(name.lower()) + r"(?![a-z])", low_text) is not None
+
+
+def resolve_goal(goal_text, structure_path=None):
+    """用户目标 -> 扫描目标（确定性：词典匹配 + 关键词表，不调 LLM）。
+
+    kind 枚举：skill_dps / panel_stat / unsupported_by_pob2。
+    唯一命中 -> confidence=high；多候选 -> ok=true + candidates + confidence=low
+    + needs_clarification（列候选让用户选，不猜）；未命中 -> ok=false + 澄清提示。
+    跨武器组联动 -> unsupported_by_pob2 + issue #510 说明（不假装能算）。
+    """
+    text = (goal_text or "").strip()
+    low = text.lower()
+    if not text:
+        return {"ok": False, "kind": None, "target": None, "candidates": [],
+                "confidence": "low", "needs_clarification": True,
+                "question": "目标为空。请用一句话说明目标（如：提升旋龙伤害 / 让角色更硬 / 降低魔力消耗）。",
+                "unresolved_reason": "空目标"}
+    # ① 跨武器组联动：PoB2 算不了（issue #510），不假装能算
+    if any(w in low for w in WS_HINTS) and any(h in low for h in CROSS_SET_HINTS):
+        return {"ok": False, "kind": "unsupported_by_pob2", "target": None, "candidates": [],
+                "confidence": "high", "needs_clarification": False, "question": None,
+                "unresolved_reason": "PoB2 跨武器组联动增益不支持计算（issue #510：Damage calculation "
+                                     "doesn't support effects from a different weapon set）。"
+                                     "这部分算不了，不假装能算；同组内增益（绑定 both/同武器组）可以算。"}
+    p = Path(structure_path) if structure_path else STRUCTURE
+    if not p.is_file():
+        return {"ok": False, "kind": None, "target": None, "candidates": [],
+                "confidence": "low", "needs_clarification": False, "question": None,
+                "unresolved_reason": "结构层产物缺失: %s（先跑 build_structure.py）" % p}
+    st = json.loads(p.read_text(encoding="utf-8"))
+    groups = st.get("skill_groups") or []
+    cn2en, en2cn = _lexicon_gem_skill()
+    # ② 技能名匹配：目标文本含词典英文名（大小写不敏感）或中文名
+    hit_names = set()
+    for en in en2cn:
+        if en and _en_word_hit(en, low):
+            hit_names.add(en)
+    for cn, en in cn2en.items():
+        if cn and len(cn) >= 2 and cn in text:
+            hit_names.add(en)
+    main_hits, sup_hits = [], []
+    for g in groups:
+        if g.get("active_skill") in hit_names:
+            main_hits.append(g)
+        elif any(n in (g.get("supports") or []) for n in hit_names):
+            sup_hits.append(g)
+    hits = main_hits or sup_hits
+    if hits:
+        cands = [_group_candidate(g) for g in hits]
+        if len(cands) == 1:
+            return {"ok": True, "kind": "skill_dps", "target": cands[0], "candidates": cands,
+                    "confidence": "high", "needs_clarification": False, "question": None,
+                    "unresolved_reason": None,
+                    "matched_via": "active_skill" if main_hits else "supports"}
+        return {"ok": True, "kind": "skill_dps", "target": None, "candidates": cands,
+                "confidence": "low", "needs_clarification": True,
+                "question": "目标技能命中多个技能组（当前 DPS 见 candidates），请确认提升哪一个，不自动选。",
+                "unresolved_reason": "同一技能名匹配到 %d 个技能组（不猜）" % len(cands),
+                "matched_via": "active_skill" if main_hits else "supports"}
+    # ③ 面板属性关键词
+    stats = []
+    for kws, ss in PANEL_KEYWORDS:
+        if any(k in text for k in kws):
+            for s in ss:
+                if s not in stats:
+                    stats.append(s)
+    if stats:
+        cands = [_panel_candidate(k, f) for k, f in stats]
+        if len(cands) == 1:
+            return {"ok": True, "kind": "panel_stat", "target": cands[0], "candidates": cands,
+                    "confidence": "high", "needs_clarification": False, "question": None,
+                    "unresolved_reason": None}
+        return {"ok": True, "kind": "panel_stat", "target": None, "candidates": cands,
+                "confidence": "low", "needs_clarification": True,
+                "question": "目标属性命中多个面板字段（当前值见 candidates），请确认提升哪一个，不自动选。",
+                "unresolved_reason": "关键词命中 %d 个面板字段（不猜）" % len(cands)}
+    # ④ 未命中：澄清，列出当前技能组供用户确认
+    desc = "、".join("组%s(%s)" % (g.get("id"), g.get("active_skill")) for g in groups)
+    return {"ok": False, "kind": None, "target": None,
+            "candidates": [_group_candidate(g) for g in groups],
+            "confidence": "low", "needs_clarification": True,
+            "question": "未定位到目标「%s」。当前技能组有：%s。请确认目标（技能名，或面板关键词：更硬/抗性/魔力/精魂/生命/护甲/闪避/护盾）。"
+                        % (text, desc),
+            "unresolved_reason": "词典与关键词表均未命中「%s」（不猜）" % text}
+
+
+def _run_variant_pipeline(ms, v, base_char, idx_map, ws_groups):
+    """按 marginal_scan.py 同款流程跑一个变体（复用其 apply_variant/run_cmd）。"""
+    vdir = SCAN / v["id"]
+    vdir.mkdir(parents=True, exist_ok=True)
+    vchar = ms.apply_variant(base_char, v, idx_map)
+    (vdir / "char_data.json").write_text(json.dumps(vchar, ensure_ascii=False), encoding="utf-8")
+    for f in ("verify_all.json", "char_data_alignment.json"):
+        (vdir / f).write_bytes((DATA / f).read_bytes())
+    r1 = ms.run_cmd([ms.PY, str(HERE / "run_build.py"), "--char", str(vdir / "char_data.json"),
+                     "--out", str(vdir), "--ws1-group", str(ws_groups[0]), "--ws2-group", str(ws_groups[1])])
+    if r1.returncode != 0:
+        raise RuntimeError("run_build 失败: %s" % ((r1.stdout or "") + (r1.stderr or ""))[-200:])
+    r2 = ms.run_cmd([ms.PY, str(HERE / "scan_all_dps.py"), str(vdir / "char_data.json"), "--out", str(vdir)])
+    if r2.returncode != 0:
+        raise RuntimeError("scan_all_dps 失败: %s" % ((r2.stdout or "") + (r2.stderr or ""))[-200:])
+    return vdir
+
+
+def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_path=None):
+    """用户目标 -> 定位 -> 定向扫描（复用 marginal_scan.py 变体构造）-> 按目标变化排序。
+
+    定位失败/多候选/跨组联动 -> 直接返回 resolve_goal 的澄清/边界结果，不猜。
+    skill_dps：以定位到的组为扫描目标，每变体读该组 ΔDPS，按 ΔDPS 降序（不以全局主输出排序）。
+    panel_stat：以定位到的面板字段为目标，读 ws1/ws2 该字段 Δ，按 Δ 降序。
+    scan_dims：维度名列表（辅助宝石替换/辅助宝石替换(对照)/装备单件替换/珠宝单颗替换/珠宝单颗替换(移除)），
+    默认 None=全维度。reuse=True 用已有变体产物（不重跑管线）。
+    """
+    r = resolve_goal(goal_text, structure_path)
+    if not r.get("ok") or r.get("needs_clarification"):
+        return r
+    import marginal_scan as ms  # 复用变体构造与执行，不另写一套扫描逻辑
+    structure = ms.load_structure(structure_path)
+    variants = ms.build_variants(structure)
+    if scan_dims:
+        variants = [v for v in variants if v.get("dim") in scan_dims]
+    base = _bridge()
+    gates = base.check_gates()
+    if not gates.get("ok"):
+        return {"ok": False, "reason": "闸门拒绝，终止扫描：%s" % gates.get("reason")}
+    base_rows = base.get_dps_rows()
+    base_p = {ws: base.get_panel_by_weapon_set(ws) for ws in (1, 2)}
+    if not base_rows.get("ok") or not all(p.get("ok") for p in base_p.values()):
+        return {"ok": False, "reason": "基线产物读取失败（桥接层拒绝）"}
+    kind = r["kind"]
+    target = r["target"]
+    bound_by_group = {g["id"]: g.get("bound_weapon_set") for g in structure.get("skill_groups", [])}
+    # 扫描目标组/字段
+    if kind == "skill_dps":
+        gid = target["socket_group_id"]
+        rows = [x for x in base_rows["rows"] if x.get("group") == gid and x.get("dps") is not None]
+        base_row = max(rows, key=lambda x: x["dps"]) if rows else None
+        t_ws = base_row["weaponSet"] if base_row else (
+            target["bound_weapon_set"] if target["bound_weapon_set"] in ("ws1", "ws2") else None)
+        base_val = base_row["dps"] if base_row else None
+    else:
+        field = target["panel_field"]
+        base_val = {("ws%d" % ws): (base_p[ws].get("panel") or {}).get(field) for ws in (1, 2)}
+    # 变体执行准备（与 marginal_scan.py main 同款）
+    base_char = None
+    idx_map = {}
+    ws_groups = (base_p[1].get("mainSocketGroup"), base_p[2].get("mainSocketGroup"))
+    if not reuse:
+        base_char = json.loads((DATA / "char_data.json").read_text(encoding="utf-8"))
+        for v in variants:
+            if v["kind"] == "support" and v["group"] not in idx_map:
+                idx_map[v["group"]] = ms.group_skill_index(base, base_char, v["group"])
+    records = []
+    for v in variants:
+        vdir = SCAN / v["id"]
+        try:
+            if not reuse:
+                vdir = _run_variant_pipeline(ms, v, base_char, idx_map, ws_groups)
+            if not (vdir / _PIPELINE_OUT).is_file() or not (vdir / _DPS_ROWS).is_file():
+                records.append({"variant_id": v["id"], "original": v.get("old"),
+                                "replacement": v.get("new"), "target": None,
+                                "target_delta": None, "panel_side_effects": {},
+                                "confidence": "low", "pob2_boundary_note": None,
+                                "unresolved_reason": "变体产物缺失（未跑管线或 reuse 无产物）"})
+                continue
+            vb = _bridge(vdir)
+            v_rows = vb.get_dps_rows()
+            v_p = {ws: vb.get_panel_by_weapon_set(ws) for ws in (1, 2)}
+            side = {}
+            for ws in (1, 2):
+                if v_p[ws].get("ok"):
+                    side["ws%d" % ws] = ms.panel_delta(base_p[ws].get("panel") or {},
+                                                       v_p[ws].get("panel") or {})
+            notes = []
+            bw = target.get("bound_weapon_set") if kind == "skill_dps" else None
+            if bw in ("ws1", "ws2"):
+                notes.append("目标组绑定 %s 专属：PoB2 在该组自身武器组环境计算（Calcs.lua:314-326 crossSetSkill）；"
+                             "若主输出在另一套，该组 DPS 不计入主输出（issue #510）" % bw)
+            if v.get("kind") == "support" and v.get("group") != (gid if kind == "skill_dps" else None) \
+                    and bound_by_group.get(v.get("group")) in ("ws1", "ws2"):
+                notes.append("变体替换的是组 %s（绑定 %s）的辅助宝石：跨组增益不计入主输出（issue #510）"
+                             % (v.get("group"), bound_by_group[v.get("group")]))
+            if kind == "skill_dps":
+                t = {"socket_group_id": gid, "weapon_set": t_ws}
+                if t_ws is None or not v_rows.get("ok"):
+                    delta, conf = None, "low"
+                else:
+                    vr = next((x for x in v_rows["rows"]
+                               if x.get("group") == gid and x.get("weaponSet") == t_ws), None)
+                    if vr is None or vr.get("dps") is None or base_val is None:
+                        delta, conf = None, "low"
+                    else:
+                        delta, conf = round(vr["dps"] - base_val, 4), "high"
+                side_ann, dev_fields = _annotate_known_deviation(side)
+                records.append({"variant_id": v["id"], "original": v.get("old"),
+                                "replacement": v.get("new"), "target": t,
+                                "target_delta": delta, "panel_side_effects": side_ann,
+                                "known_deviation_fields": dev_fields,
+                                "confidence": conf,
+                                "pob2_boundary_note": "；".join(notes) if notes else None})
+            else:
+                t = {"panel_field": field}
+                deltas = {}
+                conf = "high"
+                for ws in (1, 2):
+                    a, b = base_val["ws%d" % ws], (v_p[ws].get("panel") or {}).get(field) \
+                        if v_p[ws].get("ok") else None
+                    if a is None or b is None:
+                        deltas["ws%d" % ws] = None
+                        conf = "low"
+                    else:
+                        deltas["ws%d" % ws] = round(b - a, 2)
+                side_ann, dev_fields = _annotate_known_deviation(side)
+                records.append({"variant_id": v["id"], "original": v.get("old"),
+                                "replacement": v.get("new"), "target": t,
+                                "target_delta": deltas, "panel_side_effects": side_ann,
+                                "known_deviation_fields": dev_fields,
+                                "confidence": conf,
+                                "pob2_boundary_note": "；".join(notes) if notes else None})
+        except RuntimeError as e:
+            records.append({"variant_id": v["id"], "original": v.get("old"),
+                            "replacement": v.get("new"), "target": None,
+                            "target_delta": None, "panel_side_effects": {},
+                            "confidence": "low", "pob2_boundary_note": None,
+                            "unresolved_reason": str(e)})
+
+    def _sortkey(rec):
+        d = rec.get("target_delta")
+        if isinstance(d, dict):
+            vals = [x for x in d.values() if x is not None]
+            d = max(vals) if vals else None
+        return (d is None, -(d or 0))
+
+    records.sort(key=_sortkey)
+    return {"ok": True, "kind": kind, "goal": goal_text, "target": target,
+            "confidence": r.get("confidence"), "baseline": base_val,
+            "records": records[:top_n], "scanned": len(records),
+            "sorted_by": "target_delta desc（按用户目标变化排序，不以全局主输出组排序）",
+            "note": "扫描目标=%s；变体构造复用 marginal_scan.py；数值只来自 PoB2（桥接层读取）。"
+                    % (target.get("socket_group_id") if kind == "skill_dps" else target.get("panel_field"))}

@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+"""词缀行翻译：国服中文物品文本 -> PoB2 可解析的英文行。
+
+核心思路（不是"翻译"，是"对齐"）：
+  国服 trade2/data/stats 的中文文本 与 PoB2 Data/TradeSiteStats.lua 的英文文本
+  由同一批 GGG stat id 关联 -> 得到 (CN 模板, EN 模板) 对。
+  物品上的具体行 -> 归一化(去数字/展开关键词/规整语序) -> 精确查表 -> 回填数值。
+
+绝不使用模糊匹配：一旦误配（如 "速度提高 16%" 配到 "Cast Speed"）会静默算错。
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+    # ★ 补充映射：GGG 的 CN stat 清单里没有这几条的 stat id（或措辞不同），
+    #   但国服装备上确实存在。这些英文措辞取自 PoB2 的 ModParser 词表，
+    #   也就是 GGG 的原版措辞 —— 不是猜测。
+FALLBACKS = [
+    # ★ 护符槽位数：ModParser:5589  ["h?a?s? ?+?(%d+) charm slots?"]
+    #   少了这条 -> PoB2 的 CharmLimit=0 -> 护符装不上 -> 护符的 buff 全丢。
+    (r"^具有 (\d+) 个\[Charm\|咒符\]位$", "has +{N} charm slots"),
+    # ModParser:5262  ["immun[ei]t?y? to freeze"]
+    (r"^可以免疫\[Freeze\|冻结\]$", "immunity to freeze"),
+    # ModParser 慢速强度
+    (r"^你受到的\[Debuff\|异常状态\]的\[Slow\|减速\]强度降低 (\d+)%$",
+     "{N}% reduced Slowing Potency of Debuffs on You"),
+    # 药剂持续时间
+    (r"^持续时间提高 (\d+)%$", "{N}% increased Duration (Flask)"),
+    # 生命回复
+    (r"^生命回复总降 (\d+)%$", "{N}% reduced Life Recovery Rate"),
+    # ★ GGG 原版措辞，但 GGG 的 CN stat 清单未收录（_variants 查不到）
+    #   药剂充能消耗：国服措辞"每次使用消耗的充能次数降低 X%"，
+    #   GGG 的 CN 清单用的是"使用的药剂充能降低 X%"，二者同指 stat_644456512。
+    (r"^每次使用消耗的充能次数降低 (\d+)%$", "{N}% reduced Flask Charges used"),
+    (r"^回复量降低 (\d+)%$", "{N}% reduced Amount Recovered"),
+    (r"^效果期间获得\[Onslaught\|猛攻\]状态$", "Grants Onslaught during effect"),
+    # ★ GGG 原版措辞；PoB2 的 ModParser 缺这条规则，由适配层 A11 补上
+    (r"^可被\[ElementalGround\|元素地面效果\]加持的\[Wind\|风系技能\]视作\n?被\[(.+?)\]加持$",
+     "Wind Skills which can be boosted by Elemental Ground Surfaces count as being boosted by {N} Ground"),
+]
+
+    # 无法用 PoB2 表达的（进 unaligned，不猜）
+UNSUPPORTED = [
+    r"^每级 \+1 生命上限$",
+    r"^可被\[ElementalGround",
+    r"^回复量降低 \d+%$",
+]
+
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE / "data"
+
+NUM = re.compile(r"-?\d+(?:\.\d+)?")
+KW = re.compile(r"\[([^\]|]*)\|([^\]]*)\]")
+
+# 国服物品文本的 [英文关键词|中文] -> 展开成 stats 模板里的中文短语
+KW_EXPAND = {
+  "Attack": "攻击", "Physical": "物理", "Fire": "火焰", "Lightning": "闪电", "Cold": "冰霜",
+  "Chaos": "混沌", "Projectile": "投射物", "Melee": "近战", "Strike": "打击",
+  "AoESkill": "范围技能", "Spell": "法术", "ElementalDamage": "元素", "Resistances": "抗性",
+  "Accuracy": "命中", "Dexterity": "敏捷", "Strength": "力量", "Intelligence": "智慧",
+  "Spirit": "精魂", "CriticalDamageBonus": "暴击伤害加成", "Critical": "暴击",
+  "EnergyShield": "能量护盾", "ESRecharge": "能量护盾充能", "Onslaught": "猛攻",
+  "Charges": "能量球", "Debuff": "异常状态", "Slow": "减速", "Hit": "击中",
+  "Chill": "冰缓", "Frozen": "冻结", "Shatter": "击碎", "Buff": "增益",
+  "Persistent": "永久", "Aura": "光环", "Minion": "召唤生物", "Flask": "药剂",
+  "Charm": "咒符", "SoulCore": "灵核", "Rune": "符文", "Idol": "雕像",
+  "Ward": "符文结界", "Quality": "品质", "SupportGem": "辅助", "Level": "等级",
+  "Gain": "获得", "Presence": "在场", "Wind": "风系", "ShamanOnlyMods": "羁绊",
+  "PlayerPossessed": "附身", "SpiritOfTheWolfPossessedPlayer": "头狼之灵",
+  "LegacyOfBismuth": "灰岩", "LegacyOfAmethyst": "紫晶", "LegacyOfJade": "青玉",
+  "LegacyOfSilver": "白银", "ElementalGround": "元素地面效果", "ShockedGround": "感电地面",
+  "Stun": "晕眩", "Augment": "增幅器", "ItemRarity": "物品稀有度", "MagesLegacy": "法师遗产",
+  "Life": "生命", "Mana": "魔力", "Evasion": "闪避", "Armour": "护甲",
+  "Bonus": "加成", "Total": "总计", "Maximum": "上限",
+}
+
+
+def _sk(s: str) -> str:
+    return re.sub(r"\s+", "", NUM.sub("#", s))
+
+
+def _variants(line: str) -> list[str]:
+    """生成一条物品文本的候选中文骨架。"""
+    out: list[str] = []
+    def add(s: str) -> None:
+        if s and s not in out:
+            out.append(s)
+    # 基础形式：关键词 -> 中文 / 英文 / 去掉
+    add(KW.sub(lambda m: KW_EXPAND.get(m.group(1), m.group(2)), line))
+    add(KW.sub(lambda m: m.group(2), line))
+    add(KW.sub("", line))
+    add(KW.sub(lambda m: m.group(1), line))
+    # 规整：去"值"/"总计"、total to -> to、maximum X -> X
+    for s in list(out):
+        add(re.sub(r"值|总计", "", s))
+        add(re.sub(r"\btotal\s+to\b", "to", s))
+        add(re.sub(r"\bmaximum\s+", "", s))
+    # 语序：数值移到末尾 / 数值前移到末尾（国服用"+2"，stats 用"#"）
+    for s in list(out):
+        nums = NUM.findall(s)
+        if not nums:
+            continue
+        nos = NUM.sub("", s)
+        add(nos.rstrip() + " #")
+        add(nos.rstrip() + " " + " ".join(nums) + "%")
+        add(nos.rstrip() + " #%")
+        # "所有X +N" -> "所有X #"
+        add(re.sub(r"\+\s*\d+(?:\.\d+)?%?$", "#", s))
+        # "X +N%" -> "X #%"
+        add(re.sub(r"\s*\+\s*\d+(?:\.\d+)?%", " #%", s))
+        # "命中值" -> "命中"
+        add(s.replace("命中值", "命中").replace("点闪避值", "闪避值"))
+        # ★ 数值在中间的国服写法 -> 数值移到末尾 或 移到开头
+        #   "+389 命中值" -> "命中值 #"（数值在后）或 "# 命中值"（数值在前）
+        m = re.match(r"^\+?(\d+(?:\.\d+)?)\s*(.+)$", s)
+        if m:
+            add(m.group(2).rstrip() + " #")
+            add(m.group(2).rstrip() + " #%")
+            add("# " + m.group(2).rstrip())
+            add("#" + m.group(2).rstrip())
+            add("# " + m.group(2).rstrip() + "%")
+        # "回复量降低 70%" -> "回复量降低 #%"
+        add(re.sub(r"(\d+(?:\.\d+)?)%$", " #%", s))
+        add(re.sub(r"(\d+(?:\.\d+)?)%$", "#%", s))
+        # 去掉开头的 "+"（stats 模板没有加号）
+        add(s.lstrip("+"))
+        # 国服"羁绊："前缀 -> PoB2 的 "Bonded: " 前缀
+        if "羁绊：" in s or "羁绊:" in s:
+            t2 = s.replace("羁绊：", "羁绊").replace("羁绊:", "羁绊")
+            add(t2)
+            add(t2.replace("羁绊", "羁绊").lstrip("+"))
+            add(re.sub(r"^羁绊", "", t2).lstrip("+"))
+        # "回复量降低 N%" -> "回复量降低 #%" / "生命回复总降 N%"
+        add(re.sub(r"(\d+(?:\.\d+)?)%", " #%", s))
+        # 数值前移的通用形式："X N%" -> "N% X"
+        m3 = re.match(r"^(.+?)\s+(\d+(?:\.\d+)?)%$", s)
+        if m3:
+            add(m3.group(2) + "% " + m3.group(1))
+            add(m3.group(1) + " " + m3.group(2) + "%")
+    return out
+
+
+
+class ModTranslator:
+    """国服物品词缀行 -> PoB2 可解析的英文行。
+
+    对齐原理（不是"翻译"，是"对齐"）：
+      国服 trade2/data/stats 的中文文本 与 PoB2 Data/TradeSiteStats.lua 的英文文本
+      由同一批 GGG stat id 关联 -> 得到 (CN 模板, EN 模板) 对。
+      物品上的具体行 -> 归一化(去数字/展开关键词/规整语序) -> 精确查表 -> 回填数值。
+
+    绝不使用模糊匹配：一旦误配会静默算错。
+    """
+
+    def __init__(self) -> None:
+        self.templates: dict[str, str] = {}
+        self.cn_by_sk: dict[str, str] = {}
+        self.stats_path = DATA / "stat_templates.json"
+        self._load()
+
+    def _load(self) -> None:
+        try:
+            rows = json.loads(self.stats_path.read_text(encoding="utf-8"))
+        except Exception:
+            return
+        for r in rows:
+            cn = r.get("cn")
+            en = r.get("en")
+            if not cn or not en:
+                continue
+            k = _sk(cn)
+            self.templates.setdefault(k, en)
+            self.cn_by_sk.setdefault(k, cn)
+
+    def _translate_raw(self, line: str) -> str | None:
+        """精确查表：候选中文骨架 -> EN 模板 -> 回填数值。"""
+        nums = NUM.findall(line)
+        for v in _variants(line):
+            k = _sk(v)
+            en = self.templates.get(k)
+            if en is not None:
+                return self._fill(en, nums)
+        return None
+
+    def translate(self, line: str) -> str | None:
+        """对外入口：翻译 + PoB2 措辞归一化。
+
+        PoB2 的 ModParser 不认 "total to X"（只认 "to X"）。若保留 "total"，
+        parseMod 会返回 extra="tal to "，而 Item.lua:2761/2785 的
+        `if not modLine.extra then` 会丢弃整行 mod ——
+        表现为装备的属性/抗性词缀完全不生效。
+        """
+        # ★ 补充映射优先（GGG 的 CN stat 清单未收录但装备上确实存在）
+        for _pat, _rep in FALLBACKS:
+            _m2 = re.match(_pat, line)
+            if _m2:
+                _g = [g for g in _m2.groups() if g is not None]
+                _v = _g[0] if _g else ""
+                return _rep.replace("{N}", _v)
+        for _pat in UNSUPPORTED:
+            if re.match(_pat, line):
+                return None
+        # ★ 国服"羁绊："前缀（[ShamanOnlyMods|羁绊]：X）-> "Bonded: " 前缀
+        #   PoB2 用 "Bonded: " 标记羁绊 mods（Item.lua:1135 / ItemsTab.lua:2261），
+        #   且只在 bonded 生效时才计入（GetActiveModListForSlotNum）。
+        #   剥掉前缀 -> PoB2 当普通 mod 无条件应用 -> 生命/抗性偏高。
+        # ★ 羁绊前缀剥离（PoB2 用 "Bonded: " 前缀标记羁绊 mods）
+        _core = line
+        _bonded = False
+        # ★ 国服用 "[MartialWeapon|战斗武器]: " 标注「该词缀只对武武器生效」。
+        #   PoB2 的 ModParser 没有 martial weapon 的通用限定规则（只有 2357 行特例），
+        #   属于 PoB2 的 unsupported 词缀；
+        #   而该词缀本身就出现在武武器上（战矛/战斧/剑/锤/法杖），适用性自动成立，
+        #   ⇒ 转换层剥掉这个标注前缀，保留实际效果（数值相关：元素伤害/攻速/额外伤害）。
+        if _core.startswith("[MartialWeapon|战斗武器]:"):
+            _core = re.sub(r"^\[MartialWeapon\|战斗武器\]:\s*", "", _core)
+        if _core.startswith("[ShamanOnlyMods|羁绊]") or _core.startswith("[ShamanOnlyMods|绑定]"):
+            _bonded = True
+            _core = re.sub(r"^\[[^\]]*\]\s*[:：]\s*", "", _core)
+        # ★ 插槽雕纹/灵核的【裸中文槽位·武器适用性前缀】："头盔: …" / "手套: …" /
+        #   "护甲: …" / "法杖或长杖: …" / "法杖: …"。与 MartialWeapon 同理：该行出现在
+        #   该物品上，适用性自动成立，剥掉前缀后按普通词缀对齐（不猜数值）。
+        #   长词在前保证 "法杖或长杖" 先于 "法杖"/"长杖" 被匹配。
+        _core = re.sub(
+            r"^(法杖或长杖|权杖|头盔|手套|护甲|鞋子|靴子|武器|法杖|长杖|弓|盾|戒指|项链|腰带|胸甲)"
+            r"\s*[:：]\s*", "", _core)
+        # ★ 补充映射优先（GGG 的 CN stat 清单未收录但装备上确实存在）
+        #   原始行与剥离前缀的核心都试一次
+        for _try in (line, _core):
+            for _pat, _rep in FALLBACKS:
+                _m2 = re.match(_pat, _try)
+                if _m2:
+                    _g = [g for g in _m2.groups() if g is not None]
+                    _v = _g[0] if _g else ""
+                    _out = _rep.replace("{N}", _v)
+                    if _bonded and _try == _core and not _out.startswith("Bonded:"):
+                        _out = "Bonded: " + _out
+                    return _out
+        for _pat in UNSUPPORTED:
+            if re.match(_pat, line) or re.match(_pat, _core):
+                return None
+        _l = _core
+        out = self._translate_raw(_l)
+        if not out:
+            # ★ 通用适用性前缀兜底：剥掉任意「槽位/武器名 + 冒号」前缀再试一次。
+            #   仅当原行/显式剥离都失败时才剥，且只在剥完能命中模板时采用，
+            #   因此不会误伤普通词缀（普通词缀不以中文+冒号开头）。
+            _g = re.sub(r"^[\u4e00-\u9fa5]{1,6}\s*[:：]\s*", "", _core)
+            if _g != _core:
+                out = self._translate_raw(_g)
+        if not out:
+            return out
+        out = re.sub(r"\btotal\s+to\b", "to", out)
+        if _bonded and out and not out.startswith("Bonded:"):
+            out = "Bonded: " + out
+        # ★ PoB2 的 ModParser 把 "evasion and energy shield" 映射成【单一 stat】
+        #   "EvasionAndEnergyShield"，而 CalcDefence 的 resourceList 不消费它
+        #   -> 这条词缀整条失效且无任何提示。这里拆成两条独立词缀。
+        m = re.match(r"^(\d+)% increased (Evasion and Energy Shield|Armour and Energy Shield|Armour and Evasion)$", out)
+        if m:
+            num = m.group(1)
+            parts = []
+            if "Evasion" in m.group(2):
+                parts.append(num + "% increased Evasion Rating")
+            if "Armour" in m.group(2):
+                parts.append(num + "% increased Armour")
+            if "Energy Shield" in m.group(2):
+                parts.append(num + "% increased Energy Shield")
+            out = " ||| ".join(parts)
+        # ★ flat / "to" 类词缀必须带 "+" 前缀（与游戏物品文本一致）：
+        #   PoB2 的 parseMod 对 "50 to Spirit" 会返回 extra=" to "，
+        #   而 Item.lua:2761/2785 的 `if not modLine.extra then` 会丢弃整行 mod。
+        # ★ flat / "to X" 类必须带 "+"（PoB2 的 parseMod 对 "50 to Spirit" 会返回 extra）；
+        #   但 "23% Chance to ..." 这类百分比描述【不能】加 "+"（GGG 原版没有）。
+        # ★ 只要 mod 行以数字开头就必须带 "+"：
+        #     PoB2 的 parseMod 对 "16% to all Elemental Resistances" 会返回
+        #     extra="% to  "，而 Item.lua:2761/2785 的 `if not modLine.extra then`
+        #     会【丢弃整行 mod】=> 抗性/属性词缀完全不生效（实测回归：冰抗 53→5）。
+        #     例外：GGG 原版就是 "16% increased Attack Speed"（不带 +）的形式。
+        if (re.match(r"^\d", out)
+                and not re.match(r"^\d+%?\s*(increased|reduced|decreased)", out)):
+            out = "+" + out
+        return out
+
+    @staticmethod
+    def _fill(en_t: str, nums: list[str]) -> str:
+        if not nums:
+            return en_t
+        # ★ 关键修正：EN 模板里既有占位符 #（可变数值）又有字面量数字（固定除数，
+        #   如 "per 100 maximum Mana" 里的 100）。国服 CN 模板把同一个固定除数也写成
+        #   数字（"每 100 点魔力上限"），所以 NUM.findall 会把"除数 100"和"数值 6"
+        #   一起抓出来 -> nums=["100","6"]。若按顺序回填，# 会取到 nums[0]="100"
+        #   （把除数当数值），真正的数值 6 被丢掉 -> 词缀数值翻倍算错。
+        #   正确做法：先把 EN 模板里【字面量数字】对应的 CN 数值"消费掉"（它们本就
+        #   该留在模板里、不进 #），再把剩下的 CN 数值按顺序填进 #。
+        #   仅当模板含 # 时才做消费，避免误伤"200% increased effect of Socketed Runes"
+        #   这类纯字面量模板（无 #，行为不变）。
+        remaining = list(nums)
+        if "#" in en_t:
+            for lit in re.findall(r"\d+(?:\.\d+)?", en_t):
+                if lit in remaining:
+                    remaining.remove(lit)
+        idx = 0
+
+        def repl(_m):
+            nonlocal idx
+            v = remaining[idx] if idx < len(remaining) else "#"
+            idx += 1
+            return v
+
+        out = re.sub(r"#", repl, en_t)
+        # 模板里的 # 可能对应带 % 的数值（"#% to X"），需要把 % 补回
+        out = re.sub(r"(\d+(?:\.\d+)?) to (Lightning|Fire|Cold|Chaos|Elemental) Resistance", r"\1% to \2 Resistance", out)
+        out = re.sub(r"(\d+(?:\.\d+)?) to (Accuracy Rating|Evasion Rating|maximum Energy Shield|maximum Mana|maximum Life|Spirit)", r"\1 to \2", out)
+        return out

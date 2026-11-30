@@ -1,0 +1,130 @@
+[
+ {
+  "cn": "浮华",
+  "en": "The Adorned",
+  "asset": "TheAdorned",
+  "base": "Diamond",
+  "pob2": "有",
+  "pob2base": "Diamond"
+ },
+ {
+  "cn": "可控变形",
+  "en": "Controlled Metamorphosis",
+  "asset": "BreachJewel",
+  "base": "Diamond",
+  "pob2": "有",
+  "pob2base": "Diamond"
+ },
+ {
+  "cn": "聚光之石",
+  "en": "Grand Spectrum",
+  "asset": "GrandSpectrum",
+  "base": "Ruby/Emerald/Sapphire",
+  "pob2": "有(3变体)",
+  "pob2base": "Ruby/Emerald/Sapphire"
+ },
+ {
+  "cn": "人格分裂",
+  "en": "Split Personality",
+  "asset": "SplitPersonality",
+  "base": "Ruby",
+  "pob2": "有",
+  "pob2base": "Ruby"
+ },
+ {
+  "cn": "英雄的悲歌",
+  "en": "Heroic Tragedy",
+  "asset": "HeroicTragedy",
+  "base": "Timeless Jewel",
+  "pob2": "有",
+  "pob2base": "Timeless Jewel"
+ },
+ {
+  "cn": "不朽之恨",
+  "en": "Undying Hate",
+  "asset": "UndyingHate",
+  "base": "Timeless Jewel",
+  "pob2": "有",
+  "pob2base": "Timeless Jewel"
+ },
+ {
+  "cn": "天神之音",
+  "en": "Voices",
+  "asset": "Voices",
+  "base": "Sapphire",
+  "pob2": "有",
+  "pob2base": "Sapphire"
+ },
+ {
+  "cn": "信念的棱镜",
+  "en": "Prism of Belief",
+  "asset": "PrismOfBelief",
+  "base": "Diamond",
+  "pob2": "缺",
+  "pob2base": "-"
+ },
+ {
+  "cn": "血肉玄炉",
+  "en": "Flesh Crucible",
+  "asset": "FleshCrucible",
+  "base": "Diamond",
+  "pob2": "缺",
+  "pob2base": "-"
+ },
+ {
+  "cn": "抗衡黑暗",
+  "en": "Against the Darkness",
+  "asset": "AgainstTheDarkness",
+  "base": "Time-Lost Diamond",
+  "pob2": "缺",
+  "pob2base": "-"
+ },
+ {
+  "cn": "无根之源",
+  "en": "Ritual Jewel",
+  "asset": "RitualJewel",
+  "base": "Diamond",
+  "pob2": "缺",
+  "pob2base": "-"
+ },
+ {
+  "cn": "妄想症",
+  "en": "Delirium Jewel",
+  "asset": "DeliriumJewel",
+  "base": "Diamond",
+  "pob2": "缺",
+  "pob2base": "-"
+ },
+ {
+  "cn": "泉井之心",
+  "en": "Apostates Heart",
+  "asset": "ApostatesHeart",
+  "base": "Diamond",
+  "pob2": "缺",
+  "pob2base": "-"
+ },
+ {
+  "cn": "灵魂光泽",
+  "en": "(稀有·随机名)",
+  "asset": "SpecialEmeraldJewel",
+  "base": "Time-Lost Emerald",
+  "pob2": "缺",
+  "pob2base": "-"
+ },
+ {
+  "cn": "迷途流银",
+  "en": "(稀有·随机名)",
+  "asset": "SpecialEmeraldJewel",
+  "base": "Time-Lost Emerald",
+  "pob2": "缺",
+  "pob2base": "-"
+ },
+ {
+  "cn": "荣耀 之眼",
+  "en": "(稀有·随机名)",
+  "asset": "SpecialEmeraldJewel",
+  "base": "Time-Lost Emerald",
+  "pob2": "缺",
+  "pob2base": "-"
+ }
+]

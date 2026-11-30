@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""汇总验收：跑 G1~G4 四道闸门，输出 UTF-8 JSON 摘要 + 退出码
+
+用法: python poe2/verify_all.py            # 跑全部闸门
+      python poe2/verify_all.py --json     # 只输出 JSON
+"""
+import json, re, subprocess, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+PY = sys.executable
+
+GATES = [
+    ("G1", "词典完整", "verify_lexicon.py", False),
+    ("G2", "数据完整", "verify_data_complete.py", True),
+    ("G3", "数值一致", "verify_mod_values.py", True),
+    ("G4", "物品原值", "verify_items.py", True),
+]
+
+
+def parse(txt):
+    """从闸门输出里抽出 (标签, 数字, 百分比) 与通过标志"""
+    out = {"items": [], "pass": None}
+    for l in txt.splitlines():
+        m = re.search(r"\[([A-Z0-9]+)\]\s+(.+?):\s*(\d+)/(\d+)\s*=\s*([\d.]+)%", l)
+        if m:
+            out["items"].append({"tag": m.group(1), "label": m.group(2).strip(),
+                                 "ok": int(m.group(3)), "total": int(m.group(4)),
+                                 "pct": float(m.group(5))})
+            continue
+        m = re.search(r"(\d+)\s*/\s*(\d+)\s*=\s*([\d.]+)%", l)
+        if m:
+            out["items"].append({"tag": "", "label": l.strip()[:60],
+                                 "ok": int(m.group(1)), "total": int(m.group(2)),
+                                 "pct": float(m.group(3))})
+            continue
+        if "\u9a8c\u6536\u901a\u8fc7" in l or "\u4e00\u81f4 " in l:
+            out["pass"] = True
+    if out["pass"] is None:
+        out["pass"] = ("\u9a8c\u6536\u901a\u8fc7" in txt) or ("\u4e00\u81f4" in txt)
+    return out
+
+
+def main():
+    results = []
+    allpass = True
+    for gid, name, script, must in GATES:
+        r = subprocess.run([PY, str(HERE / script)], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", cwd=str(ROOT))
+        p = parse(r.stdout or "")
+        ok = (r.returncode == 0)
+        allpass = allpass and (ok or not must)
+        results.append({"gate": gid, "name": name, "script": script,
+                        "exit": r.returncode, "pass": ok, "items": p["items"]})
+        print("%-3s %-10s exit=%d  %s" % (gid, name, r.returncode,
+                                         "OK" if ok else "X"), flush=True)
+        for it in p["items"]:
+            print("      %-4s %-26s %d/%d = %.1f%%" % (it["tag"], it["label"][:26],
+                                                    it["ok"], it["total"], it["pct"]))
+    summary = {"gates": results, "allPass": allpass}
+    (HERE / "data" / "verify_all.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+    print("")
+    print("汇总 -> poe2/data/verify_all.json")
+    return 0 if allpass else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
