@@ -33,6 +33,29 @@ python poe2-kit/run_all_tests.py
 | 保真校验 | — | **四道闸门**（词典完整 / 数据完整 / 数值一致 / 物品原值） |
 | 授权 | GPL-3.0 | MIT（本项目代码） |
 
+> 另有一个独立的 PoE2 专用引擎 poe2brain（GPL-3.0），其 README 明确致敬 pob4agents；本项目与两者均无代码关联。
+
+---
+
+## 这和 pob4agents（PoE1/PoE2 双轨）有什么区别
+
+**pob4agents**（GPL-3.0）是对话式 Agent 工具链（PoE1/PoE2 双轨）：Agent 自主诊断、给建议、执行 solvers。
+其 pob2 轨道已覆盖 WeGame 导入、涂灌/符文/精魂、双武器组、抗性补满、做装概率等；
+本项目的差异不在功能覆盖面，而在**分工方式**：数值判定由确定性工具层完成，Agent 只负责解释。
+
+| | pob4agents（pob2 轨道） | 本项目（poe2-cn） |
+|---|---|---|
+| 核心定位 | 对话式 Agent 工具链：Agent 自主诊断、给建议、执行 solvers | **确定性工具层 + 用户目标驱动**：用户明确说目标，工具只算不猜，Agent 只负责解释 |
+| WeGame 导入 | 支持；社区反馈其导入可能存在需要手动修正的情况 | **四道闸门 G1~G4 前置校验**（词典完整 / 数据完整 / 数值逐位一致 / 物品原值），转换器 `--strict` 词典零未解析才放行 —— 把保真度变成**可验证的** |
+| PoB2 不建模的机制 | SKILL.md 要求把未模拟机制 tag 为 `[PoB2未模拟]` | `pob2_not_modeled` 结构化声明清单：每条带 **PoB2 源码文件+行号依据**，闸门据声明放行；无依据不得进清单（防放水） |
+| 跨武器组联动 | 支持双武器组（allocMode 0/1/2） | 显式边界告知：`pob2_computation_boundaries` 标注 true/false/partial；跨组增益 PoB2 算不了时明说（issue #510），不假装能算 |
+| 目标来源 | Agent 自主诊断，可能"猜你想提升什么" | `resolve_goal` 确定性定位：用户说"提升旋龙"就只算旋龙，多候选/未找到走**澄清**，不猜 |
+| 授权 | GPL-3.0 | MIT（本项目代码） |
+
+差异一句话：**前置校验 vs 后置诊断** —— pob4agents 由 Agent 在计算后诊断并标注边界；
+本项目在数据进 PoB2 之前用闸门把保真度校验完，计算层再按用户明确的目标只算不猜。
+它已覆盖的能力（涂灌、精魂、做装概率等）本项目未全部覆盖，具体实现细节请参阅其仓库。
+
 ---
 
 ## 当前状态
@@ -168,6 +191,7 @@ python run_e2e.py --share <share_code>
 poe2-kit/          运行必需的最小集：数据管线 / 闸门 / 桥接层 / 结构层 / Agent 入口 / 词典
 poe2-dev/          开发与回归工具：扫描工具 / 9 个 test_*.py / 调试探针 / 开发文档
 samples/minimal/   最小样本（1 个 char_data.json），供测试引用
+skills/poe2-cn/    Agent Skill 文件（挂载到 Claude Code / DSH 等客户端的技能目录）
 ```
 
 `poe2-dev/` 依赖 `poe2-kit/` 的代码与扫描产物，**单独跑不起来**（正常现象）。

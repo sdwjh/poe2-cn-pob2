@@ -88,6 +88,15 @@ G4  物品原值       exit=0  OK
 
 ---
 
+## 改 skills/poe2-cn/SKILL.md 时
+
+修改 `skills/poe2-cn/SKILL.md` 时，**Iron Laws 必须与 `agent_api.py` / `build_structure.py` /
+`pob2_bridge.py` 的实际硬约束保持一致，不得写入代码里不存在的规则**
+（如闸门拒绝、`resolve_goal` 澄清、`pob2_not_modeled` 声明、`explain_deviation` 拒绝修正参数）。
+SKILL.md 是给 Agent 的「何时用、怎么用」说明书；详细 I/O 契约以 `poe2-kit/AGENT-API.md` 为准。
+
+---
+
 ## PR 流程
 
 1. **fork** 本仓库
