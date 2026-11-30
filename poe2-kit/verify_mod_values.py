@@ -13,6 +13,7 @@ ROOT = HERE.parent
 DATA = HERE / "data"
 sys.path.insert(0, str(HERE))
 from mod_translator import ModTranslator
+from pob2_not_modeled import load_declarations, declared_entry
 
 NUM = re.compile(r"-?\d+(?:\.\d+)?")
 # 国服原文里的数值词（等级/范围）也会变成数字，需要成对比较
@@ -26,6 +27,7 @@ def main():
     sdir = ROOT / "samples" / (sys.argv[1] if len(sys.argv) > 1 else "poe2-cn-wegame-char3")
     cd = json.loads((DATA / "char_data.json").read_text(encoding="utf-8"))
     mt = ModTranslator()
+    decl = load_declarations(HERE)
     conv = {e.get("inventoryId"): e for e in cd.get("equipment", [])}
 
     print("=" * 74)
@@ -33,6 +35,7 @@ def main():
     print("=" * 74)
     tot = ok = 0
     bad = []
+    declared = []
     for e in json.loads((sdir / "GetEquipments.json").read_text(encoding="utf-8"))["equipments"]:
         c = conv.get(e.get("inventoryId"))
         if not c:
@@ -46,14 +49,27 @@ def main():
                 src = m.get("description") if isinstance(m, dict) else m
                 if not isinstance(src, str) or not src.strip():
                     continue
-                tot += 1
                 tr = mt.translate(src)
                 if tr is None:
+                    d_decl = declared_entry(decl, src, e.get("inventoryId"), k)
+                    if d_decl:
+                        declared.append(d_decl)
+                        continue
+                    tot += 1
                     bad.append(("%s/%s" % (e.get("inventoryId"), k), src.replace("\n", " "),
                                 "[PoB2 无此规则]"))
                     continue
+                tot += 1
                 want = [x.strip() for x in str(tr).split(" ||| ")]
-                srcn = nums(src)
+                # ★ 附魔/点化配置行比对口径（修3，根因=C 比对口径）：国服行形如
+                #   "配置 [stat_key|显示名]"，方括号里的 key 段（如 energy_shield_recovery13）
+                #   是 GGG 的 stat 键标识（PoB2 tree.lua 里的键名），其中的数字是键名的一部分，
+                #   不是词缀数值；GGG 自己的 CN 显示文本（TradeSiteStats_CN.lua:9135
+                #   "配置 灵魂子午线"，stat id explicit.stat_2954116742|52971）无数字，
+                #   EN 侧（TradeSiteStats.lua:9128 "Allocates The Soul Meridian"）也无数字。
+                #   所以配置行的数值比对只取显示名段；普通词缀口径不变。
+                _m_cfg = re.match(r"^配置 \[[^|\]]*\|([^\]]*)\]$", src)
+                srcn = nums("配置 " + _m_cfg.group(1)) if _m_cfg else nums(src)
                 match = None
                 for w in want:
                     if nums(w) == srcn:
@@ -69,6 +85,11 @@ def main():
                 else:
                     ok += 1
     print("\n数值完全一致: %d / %d = %.1f%%" % (ok, tot, 100.0 * ok / max(1, tot)))
+    if declared:
+        print("已声明 pob2_not_modeled（不计入失败，供核对）: %d 条" % len(declared))
+        for d in declared:
+            print("  - %s/%s %s" % (d["slot"], d["field"], d["cn"][:52]))
+        print("##DECLARED## " + json.dumps(declared, ensure_ascii=False))
     if bad:
         print("\n未对齐明细:")
         for slot, src, why in bad[:24]:

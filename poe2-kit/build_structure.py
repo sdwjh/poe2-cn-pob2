@@ -24,6 +24,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from pob2_bridge import Bridge  # noqa: E402  桥接层（唯一 PoB2 结果读取通道）
+from pob2_not_modeled import load_declarations  # noqa: E402  pob2_not_modeled 声明清单
 
 # ============================================================================
 # 规则表（确定性；全部基于 PoB2 原生标签，不含技能名）
@@ -468,10 +469,16 @@ def build_pob2_computation_boundaries(group_out, links):
               "false": sum(1 for e in entries if e["computed"] == "false"),
               "partial": sum(1 for e in entries if e["computed"] == "partial"),
               "unresolved": sum(1 for e in entries if e["computed"] is None)}
+    decl = load_declarations(HERE)
+    nm_entries = decl.get("entries") or []
     return {"entries": entries, "counts": counts,
+            "pob2_not_modeled": {"entries": nm_entries, "count": len(nm_entries),
+                                 "source": "POB2-NOT-MODELED.md",
+                                 "note": "PoB2 不建模词缀声明（与 true/false/partial 并列）：闸门据此放行、不计入失败，清单供核对"},
             "note": ("computed=true：PoB2 纳入主输出计算环境；false：跨武器组增益不计入（issue #510）；"
                      "partial：触发伤害计入、触发源增益不计入；null：无法确定（confidence=low，不猜）。"
-                     "false/partial 依据：PoB2 issue #510 + Calcs.lua:314-326")}
+                     "false/partial 依据：PoB2 issue #510 + Calcs.lua:314-326；"
+                     "pob2_not_modeled：见 POB2-NOT-MODELED.md（每条含追溯依据）")}
 
 
 def build_skill_group_bindings(group_out, alloc):

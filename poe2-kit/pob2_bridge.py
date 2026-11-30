@@ -165,10 +165,19 @@ class Bridge:
             return {"ok": False,
                     "reason": "pob2_output.json 无 panels.%s（旧产物？请重跑 run_build.py 生成 ws1/ws2 双面板）" % key}
         if p.get("weaponSet") != ws:
-            return {"ok": False,
-                    "reason": "面板口径失效：%s 的 weaponSet=%s（应为 %s）" % (key, p.get("weaponSet"), ws)}
+            # 单武器组口径（角色没有任何绑定武器组 2 的技能组）：PoB2 的 mainEnv.weaponSet 恒为 1
+            # （Modules/CalcSetup.lua:1074 env.weaponSet = override.weaponSet or
+            #   GetSocketGroupWeaponSet(mainSocketGroup)；both/ws1 组恒解析为 1）。
+            # 此时 ws2 面板（useSecondWeaponSet=true 计算）= ws1 口径复制，不是口径污染；
+            # 只要产物里存在绑定武器组 2 的技能组，就仍按严格口径拒绝。
+            detail = out.get("socketGroupsDetail") or []
+            single_set = bool(detail) and not any(r.get("weaponSet") == 2 for r in detail)
+            if not (ws == 2 and p.get("weaponSet") == 1 and single_set):
+                return {"ok": False,
+                        "reason": "面板口径失效：%s 的 weaponSet=%s（应为 %s）" % (key, p.get("weaponSet"), ws)}
         m, pl = p.get("main") or {}, p.get("player") or {}
         return {"ok": True, "weaponSet": ws,
+                "singleWeaponSet": ws == 2 and p.get("weaponSet") != 2,
                 "mainSocketGroup": p.get("mainSocketGroup"), "groupName": p.get("groupName"),
                 "panel": {
                     "life": m.get("Life"), "mana": m.get("Mana"), "spirit": m.get("Spirit"),

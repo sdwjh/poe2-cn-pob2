@@ -18,6 +18,7 @@ DATA = HERE / "data"
 GAME = ROOT / "poe2-engine" / "PoE2Game"
 sys.path.insert(0, str(HERE))
 from mod_translator import ModTranslator
+from pob2_not_modeled import load_declarations, declared_entry
 
 CJK = re.compile(r"[\u4e00-\u9fff]")
 SKILL_GEMS = {"战矛飞掷", "火焰净化", "战矛突刺", "回旋挥斩", "旋龙", "风舞者", "弹幕",
@@ -77,6 +78,7 @@ def main():
     cn_tt = jload(sdir / "GetTalentTree.json", {}) or {}
     bases, runes, uniq, gems = pob_bases(), pob_runes(), pob_uniques(), pob_gems()
     mt = ModTranslator()
+    decl = load_declarations(HERE)
     conv_eq = {e.get("inventoryId"): e for e in cd.get("equipment", [])}
     fails = []
 
@@ -107,6 +109,7 @@ def main():
     # B 装备词缀（按译文比对）
     tot = okm = 0
     failm = []
+    declB = []
     for e in cn_eq.get("equipments", []):
         c = conv_eq.get(e.get("inventoryId"))
         if not c:
@@ -121,11 +124,16 @@ def main():
                 d = m.get("description") if isinstance(m, dict) else m
                 if not isinstance(d, str) or not d.strip():
                     continue
-                tot += 1
                 tr = mt.translate(d)
                 if tr is None:
+                    dn = declared_entry(decl, d, e.get("inventoryId"), k)
+                    if dn:
+                        declB.append(dn)
+                        continue
+                    tot += 1
                     failm.append("%s/%s [PoB2 无此规则] %s" % (e.get("inventoryId"), k, d.replace("\n", " ")[:48]))
                     continue
+                tot += 1
                 want = [x.strip() for x in str(tr).split(" ||| ")]
                 alts = set(pool)
                 for w in want:
@@ -139,16 +147,34 @@ def main():
     print("\n[B] 装备词缀             : %d/%d = %.1f%%" % (okm, tot, 100.0 * okm / max(1, tot)))
     for f in failm[:10]:
         print("      X " + f)
+    if declB:
+        print("      （已声明 pob2_not_modeled，不计入失败：B 项 %d 条）" % len(declB))
+        for x in declB:
+            print("      - %s/%s %s" % (x["slot"], x["field"], x["cn"][:52]))
+        print("##DECLARED## " + json.dumps(declB, ensure_ascii=False))
     if failm: fails.append("B: %d 条词缀未对齐" % len(failm))
 
     # C 镶嵌物
+    # ★ 计数口径：逐插槽物统计（原实现按装备统计且 cn/got/name 跨装备泄漏：
+    #   无插槽物的装备会继承上一装备的 cn/got -> 假阳性。新角色实测 9 条"失败"中
+    #   7 条即此泄漏产物，2 条为真实的插槽技能宝石）。
+    # ★ 识别"插槽技能宝石被有意剔除"：转换器（wegame_to_char_data.py）把插槽里的技能宝石
+    #   从 socketedItems 剔除 —— PoB2 的 ImportSocketedItems 会把非珠宝插槽物塞进 item.runes，
+    #   技能宝石不在 ModRunes -> canRebuildRunes=false -> 雕纹词缀丢失；技能宝石由技能组另行提供。
+    #   剔除是正确设计，不是数据缺口。识别条件（两条都要满足，不猜）：
+    #     a) 国服原始插槽物带技能宝石标记：frameTypeId=="Gem" 或有 gemSockets/gemTabs/gemSkill；
+    #     b) lexicon.json 的 gem_skill 域能查到（CN 或 EN 任一方向）。
     okt = badt = 0
     failt = []
+    excluded = []
     rmap = {}
     for _f in ("rune_cn_en.json", "base_cn_en_full.json"):
         for _x in (jload(DATA / _f, []) or []):
             if _x.get("cn") and _x.get("en"):
                 rmap[_x["cn"]] = _x["en"]
+    _gs = ((jload(DATA / "lexicon.json", {}) or {}).get("domains") or {}).get("gem_skill") or {}
+    _gs_cn = _gs.get("cn") or {}
+    _gs_en = set(_gs_cn.values())
     for e in cn_eq.get("equipments", []):
         c = conv_eq.get(e.get("inventoryId")) or {}
         for csi in (e.get("socketedItems") or []):
@@ -160,15 +186,30 @@ def main():
             for si in (c.get("socketedItems") or []):
                 if (si.get("baseType") or "") == en or (si.get("typeLine") or "") == en:
                     got = si
-        name = (got or {}).get("baseType") or (got or {}).get("typeLine") or ""
-        if name and name in runes:
-            okt += 1
-        else:
-            badt += 1
-            failt.append("%s: %s -> %s" % (e.get("inventoryId"), cn, name or "(未映射)"))
+            name = (got or {}).get("baseType") or (got or {}).get("typeLine") or ""
+            if name and name in runes:
+                okt += 1
+                continue
+            _is_gem = (str(csi.get("frameTypeId") or "") == "Gem"
+                       or "gemSockets" in csi or "gemTabs" in csi or "gemSkill" in csi)
+            _known = cn in _gs_cn or cn in _gs_en
+            if _is_gem and _known:
+                excluded.append({"slot": e.get("inventoryId"), "cn": cn,
+                                 "en": _gs_cn.get(cn) or cn,
+                                 "reason": "插槽技能宝石：转换器有意剔除（PoB2 ImportSocketedItems 会把非珠宝插槽物"
+                                           "塞进 item.runes，技能宝石不在 ModRunes -> canRebuildRunes=false -> "
+                                           "雕纹词缀丢失；技能宝石由技能组另行提供）"})
+            else:
+                badt += 1
+                failt.append("%s: %s -> %s" % (e.get("inventoryId"), cn, name or "(未映射)"))
     print("\n[C] 镶嵌物命中 ModRunes   : %d/%d = %.1f%%" % (okt, okt + badt, 100.0 * okt / max(1, okt + badt)))
     for f in failt[:6]:
         print("      X " + f)
+    if excluded:
+        print("      （有意剔除，不计入失败：插槽技能宝石 %d 个）" % len(excluded))
+        for x in excluded:
+            print("      - %s: %s -> %s" % (x["slot"], x["cn"], x["en"]))
+        print("##EXCLUDES## " + json.dumps(excluded, ensure_ascii=False))
     if badt: fails.append("C: %d 个镶嵌物未命中 ModRunes" % badt)
 
     # D 珠宝
