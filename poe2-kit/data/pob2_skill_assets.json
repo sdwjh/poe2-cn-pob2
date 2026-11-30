@@ -1,0 +1,1516 @@
+{
+ "AlchemistsBoonSkill": [
+  "AlchemistsBoonPlayer"
+ ],
+ "RangerBarrageSkill": [
+  "BarragePlayer"
+ ],
+ "HuntressBloodHuntSkillIcon": [
+  "BloodHuntPlayer"
+ ],
+ "MarkoftheBloodhoundSkillIcon": [
+  "BloodhoundsMarkPlayer",
+  "BloodhoundsMarkExplosionPlayer"
+ ],
+ "RangerCombatFrenzySkill": [
+  "CombatFrenzyPlayer"
+ ],
+ "HuntressSummonCompanion": [
+  "SummonBeastPlayer"
+ ],
+ "FrenziedLungeSkillIcon": [
+  "CullTheWeakPlayer"
+ ],
+ "RangerDetonatingArrowSkill": [
+  "DetonatingArrowPlayer"
+ ],
+ "ImpaleSkillIcon": [
+  "DisengagePlayer"
+ ],
+ "RangerElectrocutingRodSkill": [
+  "ElectrocutingArrowPlayer"
+ ],
+ "HuntressExtraElements": [
+  "ElementalSunderingPlayer"
+ ],
+ "RangerFrostEscapeShot": [
+  "EscapeShotPlayer"
+ ],
+ "iconbasicattack": [
+  "EscapeShotIceFragmentPlayer",
+  "IceTippedArrowsIceFragmentPlayer",
+  "TriggeredTrailOfCaltropsPlayer",
+  "MeleeAtAnimationSpeed",
+  "MinionMelee",
+  "MinionMeleeStep",
+  "MinionMeleeBow",
+  "GAAnimateWeaponQuarterstaffSweep",
+  "RavenousSwarmAttack",
+  "HyenaCompanionMelee",
+  "MeleeAtAnimationSpeedWolfCompanion",
+  "ApplyTangmazuSwarmAuraPlayer",
+  "AzmerianSwarmAttack",
+  "MeleeAtAnimationSpeedWolfPackleader",
+  "WolfPackleaderDashAttack",
+  "WolfPackleaderLungeBite",
+  "CompanionBearSlam",
+  "TriggeredFistOfKalguurPlayer",
+  "FragmentsOfThePastFragmentPlayer",
+  "TriggeredMorrigansInsightPlayer",
+  "TriggeredRuneforgedBladesPlayer",
+  "IceFragmentsPlayer",
+  "TriggeredFracturedSelfPlayer",
+  "DTTKaruiBloodFeverButcherLeap",
+  "DTTHellscapeStabbySkyStab",
+  "EDSGolemancerReapLeft",
+  "HyenaCentaurMeleeStab",
+  "HyenaCentaurMeleeSwipe",
+  "MASExtraAttackDistance6",
+  "MASExtraAttackDistance20",
+  "MASFireConvertAltArtFireArrow",
+  "MASStatueWretchPush",
+  "MASKelpDregCrossbow",
+  "MeleeAtAnimationSpeedBow",
+  "MeleeAtAnimationSpeedUnique",
+  "MeleeAtAnimationSpeedComboTEMP",
+  "MeleeAtAnimationSpeedFire",
+  "MeleeAtAnimationSpeedCold",
+  "MeleeAtAnimationSpeedFireCombo35",
+  "MeleeAtAnimationSpeedLightning",
+  "SerpentClanTailWhip",
+  "MeleeGiantStarfishTentacle1",
+  "MASKelpDregCrossbow",
+  "MASKelpDregCrossbowPhys",
+  "MASKelpDregCrossbowIce",
+  "MAASExpedition2ShakariBasicMelee",
+  "MAASExpedition2ShakariTailSwipe",
+  "MeleeAtAnimationSpeedBoss",
+  "MeleeMudBurrowerLeftCleave",
+  "MeleeMudBurrowerRightCleave",
+  "MeleeMudBurrowerBite",
+  "MeleeAtAnimationSpeed2",
+  "MAASBaronEndgameBasic",
+  "TriggeredCaltropsPlayer",
+  "TriggeredLightningDetonateDeadPlayer",
+  "TriggeredSupportFrozenSpiteIceFragmentPlayer",
+  "TriggeredBoneShrapnelPlayer",
+  "TriggeredBurningRunesPlayer",
+  "TriggeredCreepingChillPlayer",
+  "ChaosFrogExplosionPlayer",
+  "TriggeredCurseZoneHazardExplosionPlayer",
+  "TriggeredShockingRiftPlayer",
+  "TriggeredManaFlarePlayer",
+  "ArmourExplosionPlayer",
+  "TriggeredBattershoutExplosionPlayer",
+  "TriggeredBrambleslamPlayer",
+  "TriggeredHaemocrystalsPlayer",
+  "TriggeredQuillburstPlayer",
+  "StompingGroundShockwavePlayer"
+ ],
+ "HuntressRemoteMineSpear": [
+  "ExplosiveSpearPlayer"
+ ],
+ "FangsofFrostSkillIcon": [
+  "FangsOfFrostPlayer"
+ ],
+ "RangerFreezingSalvoSkill": [
+  "FreezingSalvoPlayer"
+ ],
+ "RangerGasCloudSkill": [
+  "GasArrowPlayer"
+ ],
+ "HuntressGlacialLance": [
+  "GlacialLancePlayer"
+ ],
+ "HeraldOfAgonySkill": [
+  "HeraldOfPlaguePlayer"
+ ],
+ "HeraldOfThunderSkill": [
+  "HeraldOfThunderPlayer"
+ ],
+ "RangerIceShot": [
+  "IceShotPlayer"
+ ],
+ "RangerShearingBolts": [
+  "IceTippedArrowsPlayer"
+ ],
+ "RangerLightningArrow": [
+  "LightningArrowPlayer"
+ ],
+ "RangerLightningRodRainSkill": [
+  "LightningRodPlayer"
+ ],
+ "HuntressStormSpear": [
+  "LightningSpearPlayer"
+ ],
+ "RangerMagneticSalvo": [
+  "MagneticSalvoPlayer"
+ ],
+ "LingeringMirageSkill": [
+  "MetaMirageArcherPlayer"
+ ],
+ "GhostfuseArrow": [
+  "PhantasmalArrowPlayer"
+ ],
+ "RangerPlagueBearerSkill": [
+  "PlagueBearerPlayer",
+  "PlagueBearerNovaPlayer",
+  "PlagueBurstPlayer"
+ ],
+ "RangerPoisonBurstArrow": [
+  "PoisonBurstArrowPlayer"
+ ],
+ "PrimalStrikesSkillIcon": [
+  "PrimalStrikesPlayer"
+ ],
+ "RangerRainOfArrowsSkill": [
+  "RainOfArrowsPlayer"
+ ],
+ "HuntressBloodHunt": [
+  "RakePlayer"
+ ],
+ "HuntressRapidAssault": [
+  "RapidAssaultPlayer"
+ ],
+ "RhoaMountSkillIcon": [
+  "RhoaMountPlayer"
+ ],
+ "AtzirisContempt": [
+  "ShatteringSpitePlayer"
+ ],
+ "RangerShockchainSkill": [
+  "ShockchainArrowPlayer"
+ ],
+ "RangerSnipeShotArrow": [
+  "SnipePlayer"
+ ],
+ "projectileweakness": [
+  "SnipersMarkPlayer"
+ ],
+ "SolarisSpearSkillIcon": [
+  "SpearOfSolarisPlayer"
+ ],
+ "HuntressSpearField": [
+  "SpearfieldPlayer"
+ ],
+ "RangerSpiralVolleySkill": [
+  "SpiralVolleyPlayer"
+ ],
+ "HuntressOverchargedSpear": [
+  "StormLancePlayer"
+ ],
+ "RangerShockingArrow": [
+  "StormcallerArrowPlayer"
+ ],
+ "HuntressTameBeast": [
+  "TameBeastPlayer"
+ ],
+ "ThunderousLeapSkillIcon": [
+  "ThunderousLeapPlayer"
+ ],
+ "RangerTornadoShotSkill": [
+  "TornadoShotPlayer"
+ ],
+ "RangerToxicDomain": [
+  "ToxicDomainPlayer",
+  "TriggeredPoisonSporesPustule"
+ ],
+ "RangerPoisonBloomSkill": [
+  "ToxicGrowthPlayer"
+ ],
+ "CaltropsOnDodgeSkillIcon": [
+  "TrailOfCaltropsPlayer"
+ ],
+ "TwisterSkillIcon": [
+  "TwisterPlayer"
+ ],
+ "RangerPoisonVineArrowSkill": [
+  "VineArrowPlayer"
+ ],
+ "ShockingMarkSkill": [
+  "VoltaicMarkPlayer"
+ ],
+ "HuntressWhirlingSlash": [
+  "WhirlingSlashPlayer"
+ ],
+ "WindstormLanceSkillIcon": [
+  "WhirlwindLancePlayer",
+  "TriggeredSplinterExplosionHardyTotems"
+ ],
+ "RangerWindDancerSkill": [
+  "WindDancerPlayer"
+ ],
+ "InspiringCry": [
+  "TriggeredWindDancerPlayer"
+ ],
+ "WindSerpentsFurySkillIcon": [
+  "WindSerpentsFuryPlayer"
+ ],
+ "SorceressArc": [
+  "ArcPlayer",
+  "ArcSkeletonMageMinion"
+ ],
+ "ArchmageSkill": [
+  "ArchmagePlayer"
+ ],
+ "SorceressArcticArmour": [
+  "ArcticArmourPlayer",
+  "TriggeredCatalysingDischargePlayer",
+  "TriggeredElementalDischargePlayer"
+ ],
+ "SorceressBallLightning": [
+  "BallLightningPlayer"
+ ],
+ "SorceressBarrierInvocation": [
+  "MetaBarrierInvocationPlayer"
+ ],
+ "WitchBlasphemy": [
+  "BlasphemyPlayer"
+ ],
+ "SorceressBlinkReservation": [
+  "BlinkReservationPlayer",
+  "BlinkPlayer"
+ ],
+ "BoneBlastWeaponSkill": [
+  "BoneBlastPlayer"
+ ],
+ "WitchBoneCage": [
+  "BoneCagePlayer"
+ ],
+ "WitchBoneOffering": [
+  "BoneOfferingPlayer"
+ ],
+ "WitchBoneStorm": [
+  "BonestormPlayer"
+ ],
+ "CastOnCritSkill": [
+  "MetaCastOnCritPlayer"
+ ],
+ "CastOnDodgeRollSkill": [
+  "MetaCastOnDodgePlayer"
+ ],
+ "CastonFreezeShockIgnite": [
+  "MetaCastOnElementalAilmentPlayer"
+ ],
+ "CastOnMinionDeath": [
+  "MetaCastOnMinionDeathPlayer"
+ ],
+ "ChaosBoltWeaponSkill": [
+  "WeaponGrantedChaosboltPlayer"
+ ],
+ "ChargeMasteryDeath": [
+  "ChargeRegulationPlayer"
+ ],
+ "MonkChargedStaff": [
+  "ChargedStaffPlayer",
+  "ChargedStaffShockwavePlayer"
+ ],
+ "CoilOfUndoingSkill": [
+  "CoilingBoltsPlayer"
+ ],
+ "SorceressComet": [
+  "CometPlayer"
+ ],
+ "WitchContagion": [
+  "ContagionPlayer"
+ ],
+ "ConvalescenceSkillIcon": [
+  "ConvalescencePlayer",
+  "ConvalescenceActivePlayer"
+ ],
+ "ThunderfistUniqueSkill": [
+  "CracklingPalmPlayer"
+ ],
+ "CastOnMeleeBlockSkill": [
+  "MetaCastCurseOnBlockPlayer",
+  "MetaCastOnBlockPlayer"
+ ],
+ "WitchDarkEffigy": [
+  "DarkEffigyPlayer",
+  "DarkEffigyProjectilePlayer"
+ ],
+ "DecomposeSkill": [
+  "CorpseCloudPlayer"
+ ],
+ "Despair": [
+  "DespairPlayer",
+  "AzmeriFabricationDespair"
+ ],
+ "WitchDetonateDead": [
+  "DetonateDeadPlayer"
+ ],
+ "DisciplineWeaponSkill": [
+  "DisciplinePlayer"
+ ],
+ "ElementalConfluxSkill": [
+  "ElementalConfluxPlayer"
+ ],
+ "ElementalInvocationSkill": [
+  "MetaElementalInvocationPlayer"
+ ],
+ "elementalweakness": [
+  "ElementalWeaknessPlayer"
+ ],
+ "SorceressBlazingCluster": [
+  "EmberFusilladePlayer"
+ ],
+ "enfeeble": [
+  "EnfeeblePlayer",
+  "AzmeriFabricationEnfeeble"
+ ],
+ "WitchEssenceDrain": [
+  "EssenceDrainPlayer"
+ ],
+ "BloodTendrilsSkill": [
+  "ExsanguinatePlayer",
+  "BloodMageBloodTendrils",
+  "VaalBloodPriestExsanguinate"
+ ],
+ "SorceressEyeofWinter": [
+  "EyeOfWinterPlayer"
+ ],
+ "MonkLightningStrike": [
+  "FallingThunderPlayer"
+ ],
+ "WeaponFeastofFlesh": [
+  "FeastOfFleshPlayer"
+ ],
+ "SorceressGreaterFireball": [
+  "FireballPlayer"
+ ],
+ "FireballSkillStaff": [
+  "FireboltPlayer"
+ ],
+ "WitchFirestorm": [
+  "FirestormPlayer"
+ ],
+ "SorceressFlameWall": [
+  "FlameWallPlayer"
+ ],
+ "SorceressFlameblast": [
+  "FlameblastPlayer"
+ ],
+ "MonkFlickerStrikeTeleport": [
+  "FlickerStrikePlayer"
+ ],
+ "FreezingMarkSkill": [
+  "FreezingMarkPlayer"
+ ],
+ "FreezingShardsStaff": [
+  "FreezingShardsPlayer"
+ ],
+ "SorceressFrostBomb": [
+  "FrostBombPlayer"
+ ],
+ "FrostDartsSkillIcon": [
+  "FrostDartsPlayer"
+ ],
+ "SorceressFrostWall": [
+  "FrostWallPlayer"
+ ],
+ "SorceressFrostbolt": [
+  "FrostboltPlayer"
+ ],
+ "MonkIceAmbush": [
+  "FrozenLocusPlayer"
+ ],
+ "WrathAuraWeaponSkill": [
+  "FulminationPlayer"
+ ],
+ "GalvanicFieldWeaponSkill": [
+  "GalvanicFieldBuffPlayer"
+ ],
+ "MonkGatheringStorm": [
+  "GatheringStormPlayer"
+ ],
+ "MonkGhostDance": [
+  "GhostDancePlayer"
+ ],
+ "MonkGlacialCascade": [
+  "GlacialCascadePlayer"
+ ],
+ "WitchGrimFeast": [
+  "GrimFeastPlayer",
+  "GrimFeastResummonPlayer"
+ ],
+ "MonkHandOfChayula": [
+  "HandOfChayulaPlayer"
+ ],
+ "ChillingAuraSkillStaff": [
+  "HeartOfIcePlayer"
+ ],
+ "HeraldOfIceSkill": [
+  "HeraldOfIcePlayer"
+ ],
+ "WitchHexBlast": [
+  "HexblastPlayer"
+ ],
+ "ScreamingDevastation": [
+  "HisFoulEmergencePlayer"
+ ],
+ "ScatteringCalamity": [
+  "ScatteringCalamityPlayer"
+ ],
+ "VileDisruption": [
+  "VileDisruptionPlayer"
+ ],
+ "WinnowingFlame": [
+  "HisWinnowingFlamePlayer"
+ ],
+ "BeserkSkill": [
+  "TriggeredHisWinnowingFlamePillarPlayer",
+  "BerserkPlayer",
+  "TriggeredFlamePillarPlayer"
+ ],
+ "SorceressIceNova": [
+  "IceNovaPlayer"
+ ],
+ "MonkComboAttack": [
+  "IceStrikePlayer"
+ ],
+ "IceStormSkillStaff": [
+  "IcestormPlayer"
+ ],
+ "PurityofChaosWeaponSkill": [
+  "ImpurityPlayer"
+ ],
+ "SorceressIncinerate": [
+  "IncineratePlayer"
+ ],
+ "MonkKillingPalm": [
+  "KillingPalmPlayer"
+ ],
+ "LightningBoltSkillStaff": [
+  "LightningBoltPlayer",
+  "UniqueBreachLightningBoltPlayer"
+ ],
+ "SorceressLightningConduit": [
+  "LightningConduitPlayer"
+ ],
+ "SorceressLightningWarp": [
+  "LightningWarpPlayer"
+ ],
+ "MonkLingeringIllusion": [
+  "LingeringIllusionPlayer"
+ ],
+ "LivingBombWeaponSkill": [
+  "LivingBombPlayer"
+ ],
+ "MaliceWeaponSkill": [
+  "MalicePlayer"
+ ],
+ "ManaDrainWeaponSkill": [
+  "ManaDrainPlayer"
+ ],
+ "SorceressEnergyRemnants": [
+  "ManaRemnantsPlayer"
+ ],
+ "SorceressManaTempest": [
+  "ManaTempestPlayer"
+ ],
+ "MonkMantraofDestruction": [
+  "MantraOfDestructionPlayer"
+ ],
+ "AtzirisRule": [
+  "MirrorOfRefractionPlayer"
+ ],
+ "SorceressOrbOfStorms": [
+  "OrbOfStormsPlayer"
+ ],
+ "WitchPainOffering": [
+  "PainOfferingPlayer"
+ ],
+ "PowerSiphonWeaponSkill": [
+  "PowerSiphonPlayer"
+ ],
+ "WitchProfaneRitual": [
+  "ProfaneRitualPlayer"
+ ],
+ "PurityofFireWeaponSkill": [
+  "PurityOfFirePlayer"
+ ],
+ "PurityofColdWeaponSkill": [
+  "PurityOfIcePlayer"
+ ],
+ "PurityofLightningWeaponSkill": [
+  "PurityOfLightningPlayer"
+ ],
+ "WitchReservationRaginSpirits": [
+  "RagingSpiritsPlayer"
+ ],
+ "WitchRaiseZombie": [
+  "RaiseZombiePlayer"
+ ],
+ "WitchRavenousSwarm": [
+  "RavenousSwarmPlayer"
+ ],
+ "ReapWeaponSkill": [
+  "ReapPlayer"
+ ],
+ "MeleeInvocationSkill": [
+  "MetaReapersInvocationPlayer"
+ ],
+ "HarvesterSkill": [
+  "SacrificePlayer"
+ ],
+ "MonkShatteringPalm": [
+  "ShatteringPalmPlayer"
+ ],
+ "MonkFreezingWord": [
+  "ShatteringPalmExplosionPlayer"
+ ],
+ "SigilofPowerWeaponSkill": [
+  "SigilOfPowerPlayer"
+ ],
+ "SiphonElements": [
+  "SiphonElementsPlayer"
+ ],
+ "MonkSiphoningStrike": [
+  "SiphoningStrikePlayer"
+ ],
+ "WitchArsonistSkeleton": [
+  "SummonSkeletalArsonistsPlayer",
+  "DestructiveLinkSkeletonBombadierMinion"
+ ],
+ "WitchBruteSkeleton": [
+  "SummonSkeletalBrutesPlayer",
+  "ShatteringRoarSkeletalBruteMinion"
+ ],
+ "WitchClericSkeleton": [
+  "SummonSkeletalClericsPlayer"
+ ],
+ "WitchFrostSkeleton": [
+  "SummonSkeletalFrostMagesPlayer",
+  "IceArmourSkeletonMageMinion"
+ ],
+ "WitchReaverSkeleton": [
+  "SummonSkeletalReaversPlayer",
+  "EnrageSkeletonReaverMinion"
+ ],
+ "WitchArcherSkeleton": [
+  "SummonSkeletalSnipersPlayer",
+  "GasShotSkeletonSniperMinion"
+ ],
+ "WitchStormSkeleton": [
+  "SummonSkeletalStormMagesPlayer",
+  "DeathStormSkeletonStormMageMinion"
+ ],
+ "WitchWarriorSkeleton": [
+  "SummonSkeletalWarriorsPlayer"
+ ],
+ "SorceressColdSnap": [
+  "SnapPlayer"
+ ],
+ "SorceressSolarOrb": [
+  "SolarOrbPlayer"
+ ],
+ "WitchPowerOffering": [
+  "SoulOfferingPlayer"
+ ],
+ "Soulrend": [
+  "SoulrendPlayer"
+ ],
+ "SorceressSpark": [
+  "SparkPlayer"
+ ],
+ "WitchSpectre": [
+  "SummonSpectrePlayer"
+ ],
+ "SpellslingerWeaponSkill": [
+  "MetaSpellslingerPlayer"
+ ],
+ "RoostOfTheRavenKingSwarm": [
+  "SummonSpiralingConspiracyPlayer"
+ ],
+ "Rolldodge": [
+  "CommandMadFlightPlayer",
+  "CommandPackleaderPlayer",
+  "CommandCorpseBeetleExplodePlayer",
+  "CommandSandDjinnKnifeThrowPlayer",
+  "CommandMistRavenPlayer",
+  "CommandWaterDjinnBubblePlayer",
+  "CommandFireDjinnLivingBombPlayer",
+  "TriggeredXibaquasRendingPlayer"
+ ],
+ "MonkWindPalm": [
+  "StaggeringPalmPlayer",
+  "StaggeringPalmProjectilePlayer"
+ ],
+ "MonkStormWave": [
+  "StormWavePlayer"
+ ],
+ "MonkTempestBell": [
+  "TempestBellPlayer"
+ ],
+ "MonkTempestFlurry": [
+  "TempestFlurryPlayer"
+ ],
+ "temporalchains": [
+  "TemporalChainsPlayer",
+  "AzmeriFabricationTemporalChains"
+ ],
+ "HuntressTrinitySkillIcon": [
+  "TrinityPlayer"
+ ],
+ "WitchUnearth": [
+  "UnearthPlayer"
+ ],
+ "SorceressTemporalistUnleash": [
+  "UnleashPlayer"
+ ],
+ "MonkVaultingImpact": [
+  "VaultingImpactPlayer"
+ ],
+ "VolatileDeadWeaponSkill": [
+  "VolatileDeadPlayer"
+ ],
+ "vulnerability": [
+  "VulnerabilityPlayer",
+  "SerpentClanCurse"
+ ],
+ "MonkFreezingBackflip": [
+  "WaveOfFrostPlayer"
+ ],
+ "MonkWhirlingAssault": [
+  "WhirlingAssaultPlayer"
+ ],
+ "MonkGaleStrikeSwing": [
+  "GaleStrikePlayer"
+ ],
+ "Wither": [
+  "WitherPlayer"
+ ],
+ "WitchWitheringPresence": [
+  "WitheringPresencePlayer"
+ ],
+ "WarriorAncestralCry": [
+  "AncestralCryPlayer",
+  "AncestralCryShockwavePlayer"
+ ],
+ "VolcanicEruptionSkillIcon": [
+  "AncestralCryProjectilePlayer",
+  "TriggeredMoltenShowerPlayer",
+  "TriggeredVolcanicEruptionPlayer"
+ ],
+ "BruteAncestralWarriorTotem": [
+  "AncestralWarriorTotemPlayer"
+ ],
+ "DruidTundraHunter": [
+  "WolfArcticHowlPlayer"
+ ],
+ "BruteHeavyStrike": [
+  "ArmourBreakerPlayer"
+ ],
+ "MercRipwireBallista": [
+  "ArtilleryBallistaPlayer",
+  "ArtilleryBallistaProjectilePlayer"
+ ],
+ "AttritionSkill": [
+  "AttritionPlayer"
+ ],
+ "DruidBarkSkin": [
+  "BarkskinPlayer"
+ ],
+ "ShankgonneSkill": [
+  "BlackPowderBlitzReservationPlayer",
+  "BlackPowderBlitzPlayer"
+ ],
+ "BruteBoneshatter": [
+  "BoneshatterPlayer",
+  "BoneshatterBruteMinion"
+ ],
+ "DruidBriarpatch": [
+  "BriarpatchPlayer"
+ ],
+ "HandoftheClanSkill": [
+  "HyenaCacklePlayer"
+ ],
+ "CastOnMeleeKillSkill": [
+  "MetaCastOnMeleeKillPlayer"
+ ],
+ "CastOnMeleeStunSkill": [
+  "MetaCastOnMeleeStunPlayer"
+ ],
+ "MercClusterGrenade": [
+  "ClusterGrenadePlayer"
+ ],
+ "RequiemChargeSkillCrossbow": [
+  "CrossbowRequiemAmmoPlayer"
+ ],
+ "RequiemShotSkillCrossbow": [
+  "CrossbowRequiemPlayer"
+ ],
+ "consecrated": [
+  "StaffConsecratePlayer"
+ ],
+ "DruidCrossSlash": [
+  "WolfCrossSlashPlayer",
+  "WolfPounceMarkPlayer"
+ ],
+ "DefianceBannerSkill": [
+  "DefianceBannerReservationPlayer",
+  "DefianceBannerPlayer"
+ ],
+ "DruidDevourShock": [
+  "WyvernDevourPlayer"
+ ],
+ "DreadBannerSkill": [
+  "DreadBannerReservationPlayer",
+  "DreadBannerPlayer"
+ ],
+ "BruteEarthquake": [
+  "EarthquakePlayer"
+ ],
+ "BruteEarthshatter": [
+  "EarthshatterPlayer"
+ ],
+ "MercEmergencyReload": [
+  "EmergencyReloadPlayer"
+ ],
+ "DruidEntangle": [
+  "EntanglePlayer"
+ ],
+ "CeaselessRageSkill": [
+  "EternalRagePlayer"
+ ],
+ "ExplosiveGrenade": [
+  "ExplosiveGrenadePlayer",
+  "FireBombSkeletonMinion",
+  "MMSVaalGuardGrenade"
+ ],
+ "DruidFeralInvocation": [
+  "MetaFeralInvocationPlayer"
+ ],
+ "DruidBearWarcry": [
+  "FerociousRoarMetaPlayer"
+ ],
+ "DruidFlameBreath": [
+  "WyvernFlameBreathPlayer"
+ ],
+ "FlashbangGrenade": [
+  "FlashGrenadePlayer"
+ ],
+ "WarriorForgeHammer": [
+  "ForgeHammerPlayer"
+ ],
+ "WarriorShieldingCry": [
+  "FortifyingCryPlayer",
+  "FortifyingCryShockwavePlayer"
+ ],
+ "DruidBearSlam": [
+  "FuriousSlamPlayer"
+ ],
+ "DruidFuryoftheMountain": [
+  "BearFuryOfTheMountainPlayer"
+ ],
+ "ToxicGrenade": [
+  "ToxicGrenadePlayer"
+ ],
+ "AmazonElementalInfusionSkillIcon": [
+  "GeminiSurgePlayer",
+  "AmazonTriggerElementalSurgePlayer"
+ ],
+ "BruteHammerOfTheGods": [
+  "HammerOfTheGodsPlayer"
+ ],
+ "HeraldOfAshSkill": [
+  "HeraldOfAshPlayer"
+ ],
+ "HeraldOfBloodSkill": [
+  "HeraldOfBloodPlayer"
+ ],
+ "BruteInfernalCry": [
+  "InfernalCryPlayer"
+ ],
+ "FireBurst": [
+  "InfernalCryCorpseExplosionPlayer"
+ ],
+ "WardingSteel": [
+  "IronWardPlayer",
+  "IronWardNovaPlayer"
+ ],
+ "BruteLeapSlam": [
+  "LeapSlamPlayer",
+  "WolfLeapAttackMinion"
+ ],
+ "RapidShotPhysical": [
+  "ArmourPiercingBoltsAmmoPlayer",
+  "ArmourPiercingBoltsPlayer"
+ ],
+ "PowerShotIncendiary": [
+  "ExplosiveShotAmmoPlayer",
+  "ExplosiveShotPlayer"
+ ],
+ "BurstShotPhysical": [
+  "FragmentationRoundsAmmoPlayer",
+  "FragmentationRoundsPlayer"
+ ],
+ "BurstShotStormblast": [
+  "GalvanicShardsAmmoPlayer",
+  "GalvanicShardsPlayer"
+ ],
+ "PowerShotPermafrost": [
+  "GlacialBoltAmmoPlayer",
+  "GlacialBoltPlayer"
+ ],
+ "SiegeCascadePermafrost": [
+  "HailstormRoundsAmmoPlayer",
+  "HailstormRoundsPlayer"
+ ],
+ "PowerShotPhysical": [
+  "HighVelocityRoundsAmmoPlayer",
+  "HighVelocityRoundsPlayer"
+ ],
+ "RapidShotPermafrost": [
+  "IceShardsAmmoPlayer",
+  "IceShardsPlayer"
+ ],
+ "BurstShotIncendiary": [
+  "IncendiaryShotAmmoPlayer",
+  "IncendiaryShotPlayer"
+ ],
+ "BurstShotPermafrost": [
+  "PermafrostBoltsAmmoPlayer",
+  "PermafrostBoltsPlayer"
+ ],
+ "PowerShotStormblast": [
+  "PlasmaBlastAmmoPlayer",
+  "PlasmaBlastPlayer"
+ ],
+ "RapidShotIncendiary": [
+  "RapidShotAmmoPlayer",
+  "RapidShotPlayer"
+ ],
+ "RapidShotStormblast": [
+  "ShockburstRoundsAmmoPlayer",
+  "ShockburstRoundsPlayer"
+ ],
+ "SiegeCascadePhysical": [
+  "SiegeCascadeAmmoPlayer",
+  "SiegeCascadePlayer"
+ ],
+ "SiegeCascadeStormblast": [
+  "StormblastBoltsAmmoPlayer",
+  "StormblastBoltsPlayer"
+ ],
+ "DruidLunarAssault": [
+  "LunarAssaultPlayer"
+ ],
+ "DruidLunarBlessing": [
+  "WolfLunarBlessingPlayer",
+  "WolfLunarBlessingBeamAttackPlayer"
+ ],
+ "BruteMagmaBarrier": [
+  "MagmaBarrierPlayer",
+  "MagmaSprayPlayer"
+ ],
+ "BruteMoltenBlast": [
+  "MoltenBlastPlayer"
+ ],
+ "VesselofWrath": [
+  "MoltenCrashPlayer"
+ ],
+ "GrenadeBallistaSkillIcon": [
+  "MetaMortarCannonPlayer"
+ ],
+ "DruidElectricSpittle": [
+  "OilBarragePlayer"
+ ],
+ "OilGrenade": [
+  "OilGrenadePlayer",
+  "MMSVaalGuardOilTrap"
+ ],
+ "OverwhelmingPressureSkill": [
+  "OverwhelmingPresencePlayer"
+ ],
+ "BrutePerfectStrike": [
+  "PerfectStrikePlayer"
+ ],
+ "DruidWolfLeapAttack": [
+  "WolfPouncePlayer"
+ ],
+ "DruidWolfHowl": [
+  "WolfPounceSummonWolfPlayer"
+ ],
+ "DruidBearRampage": [
+  "BearRampagePlayer"
+ ],
+ "BruteResonatingShield": [
+  "ResonatingShieldPlayer"
+ ],
+ "DruidRollingMagma": [
+  "RollingMagmaPlayer"
+ ],
+ "BruteDoubleSlam": [
+  "RollingSlamPlayer"
+ ],
+ "DruidWildBeast": [
+  "SavageFuryPlayer",
+  "SavageFuryActivePlayer"
+ ],
+ "BruteScavengedPlating": [
+  "ScavengedPlatingPlayer"
+ ],
+ "BruteSeismicCry": [
+  "SeismicCryPlayer"
+ ],
+ "MercShardDespoiler": [
+  "ShardScavengerPlayer"
+ ],
+ "BruteShieldCharge": [
+  "ShieldChargePlayer"
+ ],
+ "BruteShieldWall": [
+  "ShieldWallPlayer"
+ ],
+ "BruteShockwaveTotem": [
+  "ShockwaveTotemPlayer",
+  "ShockwaveTotemQuakePlayer"
+ ],
+ "MercArtilleryBallista": [
+  "SiegeBallistaPlayer",
+  "SiegeBallistaProjectilePlayer"
+ ],
+ "DruidSpellTotem": [
+  "SummonMetaTotemSpellTotemPlayer"
+ ],
+ "BruteStampede": [
+  "StampedePlayer"
+ ],
+ "BruteSunder": [
+  "SunderPlayer"
+ ],
+ "BruteSuperchargedSlam": [
+  "SuperchargedSlamPlayer"
+ ],
+ "DruidAwakenedForest": [
+  "ThrashingVinesPlayer"
+ ],
+ "CastLightningSpellOnHitSkill": [
+  "MetaCastLightningSpellOnHitPlayer"
+ ],
+ "LightningStormSkill": [
+  "ThunderstormPlayer"
+ ],
+ "TimeOfNeedSkill": [
+  "TimeOfNeedPlayer"
+ ],
+ "DruidTornado": [
+  "TornadoPlayer"
+ ],
+ "ValakosLuckLightningCoilSkill": [
+  "ValakosChargePlayer"
+ ],
+ "BruteVolcanicFissure": [
+  "VolcanicFissurePlayer"
+ ],
+ "DruidVolcano": [
+  "VolcanoPlayer"
+ ],
+ "ShockGrenade": [
+  "ShockGrenadePlayer"
+ ],
+ "WarBannerSkill": [
+  "WarBannerReservationPlayer",
+  "WarBannerPlayer"
+ ],
+ "DruidWalkingCalamity": [
+  "WalkingCalamityPlayer",
+  "WalkingCalamityMeteorPlayer"
+ ],
+ "DruidWingBlast": [
+  "WingBlastPlayer"
+ ],
+ "DruidSummonWolf": [
+  "WolfPackPlayer"
+ ],
+ "FreezingBolts": [
+  "FrostBoltSkeletonMageMinion"
+ ],
+ "iconshieldcharge": [
+  "TCAncestralLeagueKaruiHulk",
+  "TCTwilghtOrderSoldierCharge",
+  "TCExcavatorOrbCharge",
+  "GoreChargerCharge",
+  "TCHellscapePaleElite2Charge",
+  "TCRathbreakerDrivebyCharge"
+ ],
+ "MaceNotable2": [
+  "MPSAncestralTotemSpiritSoulCasterProjectile",
+  "FungalArtilleryMortar",
+  "MPSAbyssPaleEliteSnowBall",
+  "MPSCrawGullSpit",
+  "MPSKaruiCasterProjectile",
+  "MPSSpearfisherSpearThrow",
+  "MMSBaneSapling",
+  "MPSAbyssPaleEliteFireball",
+  "MPSAbyssPitArtillery",
+  "MPSAbyssPaleWalker2Fireball",
+  "MPSAbyssCocoon3BallSpit",
+  "MPSAbyssCocoon3BallSpitSmall",
+  "MPSArmourCasterBasic",
+  "MPSAzmeriPictStaffProj",
+  "MPSAzmeriPictStaffProj2",
+  "MPSBloodMageBloodProjectile",
+  "MPSBoneCultistNecromancerLightning",
+  "MPSBoneCultistZealotFire",
+  "MPSBoneCultistZealotLightning",
+  "MPSBreachEliteBoneProjectile",
+  "MPSBreachEliteFallenLunarisMonsterChaosSpark",
+  "MPSChaosGodTriHeadLizardBasicProjectile",
+  "MPSElectricStingRayProjectile",
+  "MPSExpeditionBoneCultistProjectiles",
+  "MPSHellscapeDemonFodderProj",
+  "MPSHellscapeFleshEliteBasicProj",
+  "MPSHellscapePaleHammerhead",
+  "MPSMercurialCasterEnrage",
+  "MPSRedSkeletonCaster",
+  "MPSSkeletonMancerBasicProj",
+  "MPSVaalBloodPriestProj",
+  "MPSVaalConstructCannon",
+  "MPSVaalHumanoidCannonNapalmMiniBlob",
+  "MPSVaalSunApparitionBasicProj",
+  "SpookyGhostLightningBounce",
+  "MPSStarfishVomit",
+  "MPSBrineMaidenIceProjectile",
+  "MPSTwilightSorcerorFireball",
+  "MPSTwilightClericProjectile",
+  "MPSRaptorDefenderExplosiveShot",
+  "MPSGoblinShamanBasicProj",
+  "MPSPlagueNymphRailGun",
+  "MPSTwilightOrderPlagueNymphRailGun"
+ ],
+ "TacticianDeathFromAboveSkillIcon": [
+  "DeathFromAboveDaemonMinion",
+  "SupportingFirePlayer"
+ ],
+ "SorceressSandDjinnCorpseBeetles": [
+  "CorpseBeetleExplode",
+  "CorpseBeetlesPlayer"
+ ],
+ "SorceressSummonWaterDjinn": [
+  "WaterBubbleWaterDjinn",
+  "PassiveTriggeredManaWaveWaterDjinn",
+  "SummonWaterDjinnPlayer"
+ ],
+ "SorceressWaterDjinnChiilldedGroundBurst": [
+  "ChilledGroundBurstWaterDjinn"
+ ],
+ "SorceressWaterDjinnESRechargeCommand": [
+  "ESRechargeForceRestartWaterDjinn"
+ ],
+ "SorceressWaterDjinnCommandOasis": [
+  "ChilledGroundOasisConvertWaterDjinn"
+ ],
+ "SorceressSummonFireDjinn": [
+  "LivingBombFireDjinn",
+  "FlameSliceFireDjinn",
+  "SummonFireDjinnPlayer"
+ ],
+ "SorceressFireDjinnFlameRunes": [
+  "FireRuneFireDjinn"
+ ],
+ "SorceressFireDjinnMeteoricSlam": [
+  "MeteorFireDjinn"
+ ],
+ "SorceressFireDjinnEmberSlash": [
+  "MassFusilladeFireDjinn"
+ ],
+ "SorceressSummonSandDjinn": [
+  "KnifeThrowSandDjinn",
+  "SummonSandDjinnPlayer"
+ ],
+ "SorceressSandDjinnExplosiveTeleport": [
+  "ExplosiveTeleportSandDjinn"
+ ],
+ "SorceressSandDjinnDaggerslamSkill": [
+  "HandSlamSandDjinn"
+ ],
+ "RoostOfTheRavenKingCommand": [
+  "TangmazuMadFlightMinion"
+ ],
+ "ThePackleaderCommandSkill": [
+  "GreatHuntPackleaderMinion"
+ ],
+ "DruidBearMaul": [
+  "CompanionBearMaul",
+  "BearMaulPlayer"
+ ],
+ "AbyssalLichApparitionSkill": [
+  "TriggeredAbyssalApparitionPlayer"
+ ],
+ "RangerBrewConcoctionPoisonSkill": [
+  "AcidicConcoctionPlayer"
+ ],
+ "DruidOracleSpellfluxSkill": [
+  "AlignFatePlayer"
+ ],
+ "BruteWarbringerDefenders": [
+  "AncestralSpiritsPlayer"
+ ],
+ "ExpeditionAnimusExhange": [
+  "AnimusExchangePlayer"
+ ],
+ "ExpeditionFalseLife": [
+  "MetaAnimusSplintersPlayer"
+ ],
+ "DruidShamanUnleashtheElementsSkill": [
+  "ApocalypsePlayer"
+ ],
+ "ShamanUnleashHailstorm": [
+  "ApocalypseColdPlayer"
+ ],
+ "ShamanUnleashMeteor": [
+  "ApocalypseFirePlayer"
+ ],
+ "ShamanUnleashLightningStrike": [
+  "ApocalypseLightningPlayer"
+ ],
+ "AcolyteOfChayulaSpecialNodeSkill": [
+  "ArchonOfChayulaPlayer",
+  "ArchonOfChayulaTornadoPlayer"
+ ],
+ "FluttermothSkillIcon": [
+  "AzmerianSwarmPlayer"
+ ],
+ "ThePackLeaderBaseMinionSkill": [
+  "SummonAzmerianWolfPlayer"
+ ],
+ "ExpeditionBitterDead": [
+  "BitterDeadPlayer"
+ ],
+ "RangerBrewConcoctionBleedSkill": [
+  "BleedingConcoctionPlayer"
+ ],
+ "PrimalistBloodBoilsSkillIcon": [
+  "BloodBoilPlayer"
+ ],
+ "BowDefaultSkill": [
+  "MeleeBowPlayer"
+ ],
+ "MurkshaftToads": [
+  "ExplodingPoisonToadPlayer"
+ ],
+ "DeadeyeMarkMetagemSkill": [
+  "MetaDeadeyeMarksPlayer"
+ ],
+ "CastOnCharm": [
+  "MetaCastOnCharmUsePlayer"
+ ],
+ "SpireofIreSkillIcon": [
+  "ChaosSpearTriggerChaosSurgePlayer"
+ ],
+ "ExpeditionRunewordHazard": [
+  "ConductiveRunesPlayer"
+ ],
+ "PowerShot": [
+  "MeleeCrossbowPlayer"
+ ],
+ "StandardBolts": [
+  "UnloadAmmoPlayer"
+ ],
+ "ChokingMistsSkillIcon": [
+  "CrushingFearPlayer"
+ ],
+ "WitchTransformDemon": [
+  "DemonFormPlayer"
+ ],
+ "ExpeditionDetonateLiving": [
+  "DetonateLivingPlayer"
+ ],
+ "MonkInvokerWildStrike": [
+  "ElementalExpressionTriggeredPlayer"
+ ],
+ "SorceressElementalStorm": [
+  "ElementalStormPlayer"
+ ],
+ "BruteWarbringerEncasedJade": [
+  "EncaseInJadePlayer"
+ ],
+ "ExpeditionWardforgedMinions": [
+  "EternalMarchPlayer"
+ ],
+ "RangerBrewConcoctionFireSkill": [
+  "ExplosiveConcoctionPlayer"
+ ],
+ "ExpeditionExplosiveTransmutation": [
+  "ExplosiveTransmutationPlayer",
+  "TriggeredExplosiveTransmutationExplosionPlayer"
+ ],
+ "SmithOfKitavaTriggerFireballsSkillIcon": [
+  "MetaCastFireSpellOnHitPlayer"
+ ],
+ "ExpeditionFragmentsofthePast": [
+  "FragmentsOfThePastPlayer"
+ ],
+ "ExpeditionFrostfireNova": [
+  "FrostflameNovaPlayer"
+ ],
+ "RangerBrewConcoctionLightningSkill": [
+  "FulminatingConcoctionPlayer"
+ ],
+ "HinekorasSightUnique": [
+  "FuturePastPlayer"
+ ],
+ "FrostFury": [
+  "GelidPalmPlayer"
+ ],
+ "TheRedemption": [
+  "MeleeGrenadeLauncherPlayer"
+ ],
+ "ExpeditionGrimPillars": [
+  "GrimPillarsPlayer"
+ ],
+ "Murkmaw": [
+  "HarbingerOfMadnessPlayer"
+ ],
+ "AtziriHeraldOfBlood": [
+  "UniqueAtziriHeraldPlayer"
+ ],
+ "MartialArtistSpectralBellSkill": [
+  "HollowFocusPlayer"
+ ],
+ "MartialArtistMantraofIllusionsSkill": [
+  "MetaHollowFormPlayer"
+ ],
+ "MartialArtistCarrySpectralBellSkill": [
+  "HollowResonancePlayer"
+ ],
+ "ExpeditionHollowShell": [
+  "HollowShellPlayer"
+ ],
+ "TemporalistSynchronisationofPainSkill": [
+  "InevitableAgonyPlayer"
+ ],
+ "MonkBreachWalk": [
+  "IntoTheBreachPlayer"
+ ],
+ "ExpeditionLeylines": [
+  "LeylinesPlayer"
+ ],
+ "BloodChannel": [
+  "LifeRemnantsPlayer"
+ ],
+ "OneHandMaceDefaultSkill": [
+  "Melee1HMacePlayer"
+ ],
+ "TwoHandMaceDefaultSkill": [
+  "Melee2HMacePlayer"
+ ],
+ "DualWieldMaceDefaultSkill": [
+  "MeleeMaceMacePlayer"
+ ],
+ "SmithOfKitavaCreateWeaponSkillIcon": [
+  "ManifestWeaponPlayer"
+ ],
+ "MonkInvokerMeditate": [
+  "MeditatePlayer"
+ ],
+ "NattblomSkillIcon": [
+  "MidnightStarPlayer"
+ ],
+ "RangerDeadeyeMirageSkill": [
+  "MetaMirageDeadeyePlayer"
+ ],
+ "MistRavenSummon": [
+  "SummonMistRavenPlayer"
+ ],
+ "DruidOracleRipFromTimeSkill": [
+  "MomentOfVulnerabilityPlayer"
+ ],
+ "HuntressBucklerParry": [
+  "ParryPlayer"
+ ],
+ "ElementalPowerSkillWand": [
+  "PinnacleOfPowerPlayer",
+  "TriggeredCraterPlayer"
+ ],
+ "ExpeditionVerisiumInfusion": [
+  "PoweredByVerisiumPlayer"
+ ],
+ "WildspeakerOwlFeathersSkill": [
+  "PrimalBountyPlayer"
+ ],
+ "UnarmedDefaultSkill": [
+  "MeleeUnarmedPlayer"
+ ],
+ "QuarterstaffDefaultSkill": [
+  "MeleeQuarterstaffPlayer"
+ ],
+ "ExpeditionRainofBlades": [
+  "RainOfBladesPlayer",
+  "RainOfBladesTriggeredPlayer"
+ ],
+ "BruteShieldBlock": [
+  "ShieldBlockPlayer"
+ ],
+ "ExpeditionRunicFortress": [
+  "RefutationPlayer"
+ ],
+ "ExpeditionRemnantsofKalguur": [
+  "MetaRemnantsOfKalguurPlayer"
+ ],
+ "DruidWyvernSwipe": [
+  "WyvernRendPlayer"
+ ],
+ "ExpeditionMarkofRepulsion": [
+  "CurseOfRepulsionPlayer",
+  "CurseOfRepulsionShockwavePlayer"
+ ],
+ "ChallengersAscentSkill": [
+  "RighteousDescentPlayer"
+ ],
+ "HuskofDreamsSkill": [
+  "SacredGroundPlayer"
+ ],
+ "PrimalistStabCorpseSkillIcon": [
+  "RitualSacrificePlayer"
+ ],
+ "ExpeditionKalguuranWard": [
+  "RunicReprievePlayer"
+ ],
+ "SerlesMasterwork": [
+  "RunicTemperingPlayer"
+ ],
+ "CrimsonChrysalis": [
+  "SanguineRevelryPlayer"
+ ],
+ "RangerBrewConcoctionColdSkill": [
+  "ShatteringConcoctionPlayer"
+ ],
+ "DruidFrozenClaws": [
+  "WolfShredPlayer"
+ ],
+ "ExpeditionVerisiumComet": [
+  "SkyfallPlayer"
+ ],
+ "icongroundslam": [
+  "SmashToSmithereensPlayer"
+ ],
+ "ShieldNightfall1": [
+  "NightfallSoaringMidnightPlayer"
+ ],
+ "ShieldNightfall2": [
+  "NightfallEmbraceTheFallPlayer"
+ ],
+ "WitchunterSpellAegis": [
+  "SorceryWardPlayer"
+ ],
+ "SpearDefaultSkill": [
+  "MeleeSpearOffHandPlayer"
+ ],
+ "TwoHandSpearDefaultSkill": [
+  "MeleeSpearPlayer"
+ ],
+ "HuntressIceSpear": [
+  "SpearThrowPlayer"
+ ],
+ "TheAncientOrder": [
+  "SpiritVesselPlayer"
+ ],
+ "HimindrygrSkillIcon": [
+  "StarbornOnslaughtPlayer"
+ ],
+ "WitchSummonInfernalFamiliar": [
+  "SummonInfernalHoundPlayer"
+ ],
+ "SmithOfKitavaImbueWeaponSkillIcon": [
+  "TemperWeaponPlayer",
+  "TemperWeaponCombustionPlayer"
+ ],
+ "SorceressTemporalistTemporalRift": [
+  "TemporalRiftPlayer"
+ ],
+ "Runeseeker": [
+  "TheStarsAnswerPlayer",
+  "TheStarsAnswerCometPlayer"
+ ],
+ "SorceressTemporalistTimeStop": [
+  "TimeFreezePlayer"
+ ],
+ "SorceressTemporalistReloadCooldown": [
+  "TimeSnapPlayer"
+ ],
+ "ExpeditionTriskelionCascade": [
+  "TriskelionCascadePlayer"
+ ],
+ "MonkInvokerUnboundAvatar": [
+  "UnboundAvatarPlayer"
+ ],
+ "GemBarrier": [
+  "VirtuousBarrierPlayer"
+ ],
+ "ExpeditionRunewordManifest": [
+  "VerisiumManifestationPlayer",
+  "TriggeredManifestRunePlayer"
+ ],
+ "WildspeakerVividStagsSkill": [
+  "VividStampedePlayer"
+ ],
+ "MonkVoidIllusion": [
+  "VoidIllusionPlayer"
+ ],
+ "ExpeditionCracklingBarrier": [
+  "VoltaicBarrierPlayer",
+  "VoltaicBarrierTriggeredChainLightningPlayer"
+ ],
+ "ExpeditionWardboundMinions": [
+  "WardboundMinionsPlayer"
+ ],
+ "WildspeakerBearSkill": [
+  "WildProtectorPlayer"
+ ],
+ "TheHollowMaskSkill": [
+  "AncientGiftsPlayer"
+ ],
+ "RainOfSpores": [
+  "AzmeriPictBowRainOfSpores"
+ ],
+ "rainofarrows": [
+  "RisenArbalestRainOfArrows"
+ ],
+ "iconarc": [
+  "JellyfishNettlerArc"
+ ],
+ "Interact": [
+  "KnockbackWavePlayer"
+ ],
+ "ExplosiveGrowth": [
+  "TriggeredExplosiveGrowthPlayerTwo",
+  "TriggeredExplosiveGrowthPlayer"
+ ],
+ "DeadlyCurrentSupportGem": [
+  "TriggeredDeadlyCurrentPlayer"
+ ],
+ "EmpoweredSparksSupportGem": [
+  "TriggeredSparkEmpowerPlayer",
+  "TriggeredEmpoweredSparkPlayer"
+ ],
+ "EnervatingNovaWeaponSkill": [
+  "EnervatingNovaPlayer"
+ ],
+ "burntground": [
+  "TriggeredFieryDeathPlayer"
+ ],
+ "ViciousHex": [
+  "DoomBlastPlayer"
+ ],
+ "LivingLightningSkill": [
+  "TriggeredLivingLightningPlayer",
+  "TriggeredLivingLightningPlayerTwo"
+ ],
+ "GroundingShocksSupport": [
+  "TriggeredStaticShocksPlayer"
+ ],
+ "DangerousResolveSupportGem": [
+  "TriggeredDeadlyResolvePlayer"
+ ],
+ "FanTheFlames": [
+  "TriggeredFanTheFlamesPlayer",
+  "TriggeredFanTheFlamesPlayerTwo"
+ ],
+ "SkitteringStone": [
+  "TriggeredSkitteringStonePlayer",
+  "TriggeredSkitteringStonePlayerTwo"
+ ]
+}

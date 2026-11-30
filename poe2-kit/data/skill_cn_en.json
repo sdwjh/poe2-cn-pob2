@@ -1,0 +1,90 @@
+[
+ {
+  "cn": "战矛突刺",
+  "asset": "TwoHandSpearDefaultSkill",
+  "pob2": "MeleeSpearPlayer"
+ },
+ {
+  "cn": "战矛飞掷",
+  "asset": "HuntressIceSpear",
+  "pob2": "SpearThrowPlayer"
+ },
+ {
+  "cn": "美德壁垒",
+  "asset": "GemBarrier",
+  "pob2": "VirtuousBarrierPlayer"
+ },
+ {
+  "cn": "火焰净化",
+  "asset": "PurityofFireWeaponSkill",
+  "pob2": "PurityOfFirePlayer"
+ },
+ {
+  "cn": "风舞者",
+  "asset": "RangerWindDancerSkill",
+  "pob2": "WindDancerPlayer"
+ },
+ {
+  "cn": "弹幕",
+  "asset": "RangerBarrageSkill",
+  "pob2": "BarragePlayer"
+ },
+ {
+  "cn": "能量球调节",
+  "asset": "ChargeMasteryDeath",
+  "pob2": "ChargeRegulationPlayer"
+ },
+ {
+  "cn": "旋风投枪",
+  "asset": "WindstormLanceSkillIcon",
+  "pob2": [
+   "WhirlwindLancePlayer",
+   "TriggeredSplinterExplosionHardyTotems"
+  ]
+ },
+ {
+  "cn": "元素异常状态时施放",
+  "asset": "CastonFreezeShockIgnite",
+  "pob2": "MetaCastOnElementalAilmentPlayer"
+ },
+ {
+  "cn": "旋龙",
+  "asset": "TwisterSkillIcon",
+  "pob2": "TwisterPlayer"
+ },
+ {
+  "cn": "寒冰之捷",
+  "asset": "HeraldOfIceSkill",
+  "pob2": "HeraldOfIcePlayer"
+ },
+ {
+  "cn": "闪电战矛",
+  "asset": "HuntressStormSpear",
+  "pob2": "LightningSpearPlayer"
+ },
+ {
+  "cn": "闪电之捷",
+  "asset": "HeraldOfThunderSkill",
+  "pob2": "HeraldOfThunderPlayer"
+ },
+ {
+  "cn": "元素汇流",
+  "asset": "ElementalConfluxSkill",
+  "pob2": "ElementalConfluxPlayer"
+ },
+ {
+  "cn": "幽灵舞步",
+  "asset": "MonkGhostDance",
+  "pob2": "GhostDancePlayer"
+ },
+ {
+  "cn": "回旋挥斩",
+  "asset": "HuntressWhirlingSlash",
+  "pob2": "WhirlingSlashPlayer"
+ },
+ {
+  "cn": "三位一体",
+  "asset": "HuntressTrinitySkillIcon",
+  "pob2": "TrinityPlayer"
+ }
+]

@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""国服角色 -> PoB2 的 8 步正式管线（每步有验收闸门）
+
+步骤（按用户定义）：
+  1 取全量数据      —— 12 个 WeGame 端点，一个不少
+  2 对齐 GGG 数据   —— 逐项对齐 GGG 的 id / base 名 / stat id / 资产名
+  3 分类            —— 按 GGG trade API 的 categories 分类（= poe2db 的口径）
+  4 词条与数值      —— 逐条抽词缀 + 该角色的实际数值
+  5 天赋树 + 升华   —— 1/2 套天赋对应 1/2 套武器；含传奇珠宝的改天赋点效果
+  6 技能/辅助石     —— 主技能 + 辅助宝石 + 装备技能等级词 + 传奇特效 + 血脉辅助石
+  7 武器组分算      —— 1 套 / 2 套绑定的技能分开算
+  8 提升方向        —— PoB2 逐项边际计算，得出该改哪里最赚
+
+用法:
+    python poe2/pipeline_formal.py <share_code> [--samples <dir>]
+"""
+import json, os, subprocess, sys, urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+DATA = HERE / "data"
+API = "https://www.wegame.com.cn/api/v1/wegame.pallas.poe2.Profile"
+ENDPOINTS = ["GetRoleInfo", "GetRoleKeyData", "GetPanelAttr", "GetEquipments",
+             "GetSkills", "GetTalentTree", "GetJewels", "GetRoleProfile",
+             "GetSkillsDps", "GetRoleSummary", "GetDimensionEvaluation",
+             "GetRolePlaySummary"]
+# GGG 权威分类（trade2/data/items 的 categories）
+GGG_CATEGORIES = ["accessory", "armour", "currency", "flask", "gem", "jewel",
+                  "map", "weapon", "sanctum", "wombgift", "microtransaction"]
+
+
+def jload(p, d=None):
+    try:
+        return json.loads(Path(p).read_text(encoding="utf-8"))
+    except Exception:
+        return d
+
+
+def step1_fetch(share, sdir):
+    sdir.mkdir(parents=True, exist_ok=True)
+    got = []
+    for m in ENDPOINTS:
+        body = {"share_code": share, "from_src": "poe2_helper"}
+        req = urllib.request.Request(
+            API + "/" + m, data=json.dumps(body).encode("utf-8"),
+            headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"},
+            method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                t = r.read().decode("utf-8", "replace")
+        except Exception as e:
+            t = json.dumps({"result": {"error_code": -1, "error_message": str(e)[:120]}})
+        (sdir / (m + ".json")).write_text(t, encoding="utf-8")
+        j = json.loads(t)
+        ok = j.get("result", {}).get("error_code") == 0
+        got.append((m, ok))
+    return got
+
+
+def step3_classify(sdir):
+    """GGG 分类：以 trade2/data/items 的 categories 为准（poe2db 同源）。"""
+    items = jload(DATA / "cn_items.json", {}) or {}
+    cats = items.get("result") or []
+    counts = {}
+    for c in cats:
+        counts[c["id"]] = len(c.get("entries") or [])
+    return {"categories": counts, "category_ids": [c["id"] for c in cats],
+            "ggg_categories": GGG_CATEGORIES}
+
+
+def step5_passives(chardata):
+    """1/2 套天赋 + 武器组绑定。"""
+    p = chardata.get("passives") or {}
+    return {
+        "hashes": len(p.get("hashes") or []),
+        "sets": {k: len(v) for k, v in (p.get("specialisations") or {}).items()},
+        "jewel_slots": len(p.get("jewel_data") or []),
+        "skill_overrides": len(p.get("skill_overrides") or {}),
+        "mastery_effects": len(p.get("mastery_effects") or {}),
+    }
+
+
+def step6_skills(chardata):
+    """技能 / 辅助宝石 / 装备技能等级 / 传奇特效 / 血脉辅助石。"""
+    skills = chardata.get("skills") or []
+    groups = []
+    for s in skills:
+        sups = [x.get("typeLine") for x in (s.get("socketedItems") or [])]
+        groups.append({"skill": s.get("typeLine"), "supports": sups,
+                       "n_supports": len(sups),
+                       "bloodline": [x for x in sups if "Bloodline" in x or "血脉" in x]})
+    # 装备上的技能等级词
+    lvl_mods = []
+    for e in chardata.get("equipment") or []:
+        for m in (e.get("explicitMods") or []):
+            d = m.get("description") or ""
+            if "Level of all" in d or "Level of" in d:
+                lvl_mods.append({"slot": e.get("inventoryId"), "mod": d})
+    return {"groups": groups, "skill_level_mods": lvl_mods}
+
+
+def main():
+    if len(sys.argv) < 2:
+        print(__doc__)
+        return 1
+    share = sys.argv[1]
+    sdir = ROOT / "samples" / (sys.argv[sys.argv.index("--samples") + 1]
+                               if "--samples" in sys.argv else "poe2-cn-wegame-single")
+    print("=== 步骤 1：取全量数据 ===")
+    got = step1_fetch(share, sdir)
+    bad = [m for m, ok in got if not ok]
+    print("  端点 %d 个，成功 %d，失败 %s" % (len(got), len(got) - len(bad), bad or "无"))
+    if bad:
+        print("  X 步骤1 未通过")
+        return 1
+    print("  OK 步骤1 通过（12/12）")
+
+    print("=== 步骤 2+3：转换 + 分类 ===")
+    subprocess.run([sys.executable, str(HERE / "wegame_to_char_data.py"),
+                    "--samples", str(sdir), "--out", "char_data.json"], check=True)
+    cd = jload(DATA / "char_data.json", {}) or {}
+    cls = step3_classify(sdir)
+    align = jload(DATA / "char_data_alignment.json", {}) or {}
+    print("  基础类型 %s/%s | 词缀 %s/%s | 未对齐 %s 项"
+          % (align.get("baseMapped"), align.get("baseTotal"),
+             align.get("modTranslated"), align.get("modTotal"),
+             align.get("unalignedCount")))
+    print("  GGG 分类: " + ", ".join("%s=%d" % (k, v) for k, v in sorted(cls["categories"].items())))
+
+    print("=== 步骤 5：天赋树 + 升华 ===")
+    ps = step5_passives(cd)
+    print("  " + json.dumps(ps, ensure_ascii=False))
+
+    print("=== 步骤 6：技能 / 辅助石 / 血脉 ===")
+    sk = step6_skills(cd)
+    for g in sk["groups"]:
+        if g["n_supports"]:
+            print("  %-26s 辅助 %d: %s" % (g["skill"], g["n_supports"],
+                                           ", ".join(g["supports"][:6])))
+    print("  装备上的技能等级词: %d 条" % len(sk["skill_level_mods"]))
+    for m in sk["skill_level_mods"][:6]:
+        print("     %s: %s" % (m["slot"], m["mod"]))
+
+    print("=== 步骤 7：1/2 套武器绑定的技能分开算 ===")
+    subprocess.run([sys.executable, str(HERE / "scan_all_dps.py")], check=True)
+    all_dps = jload(DATA / "all_skill_dps.json", []) or []
+    for r in all_dps[:8]:
+        print("  %-22s DPS %10.0f  组 %s  武器组 %s" %
+              (r.get("skill"), r.get("dps", 0), r.get("group"), r.get("weaponSet")))
+    if all_dps:
+        print("  ★ 主输出技能 = %s（%.0f）" % (all_dps[0]["skill"], all_dps[0]["dps"]))
+
+    out = {"step3_classification": cls, "step5_passives": ps,
+           "step6_skills": sk, "step7_skill_dps": all_dps}
+    (DATA / "pipeline_formal.json").write_text(
+        json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    print("\n产物: poe2/data/pipeline_formal.json")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

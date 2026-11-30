@@ -1,0 +1,37 @@
+{
+ "ascendancyToClass": {
+  "Abyssal Lich": "Witch",
+  "Acolyte of Chayula": "Monk",
+  "Amazon": "Huntress",
+  "Blood Mage": "Witch",
+  "Chronomancer": "Sorceress",
+  "Deadeye": "Ranger",
+  "Disciple of Varashta": "Sorceress",
+  "Gemling Legionnaire": "Mercenary",
+  "Infernalist": "Witch",
+  "Invoker": "Monk",
+  "Lich": "Witch",
+  "Martial Artist": "Monk",
+  "Oracle": "Druid",
+  "Pathfinder": "Ranger",
+  "Ritualist": "Huntress",
+  "Shaman": "Druid",
+  "Smith of Kitava": "Warrior",
+  "Spirit Walker": "Huntress",
+  "Stormweaver": "Sorceress",
+  "Tactician": "Mercenary",
+  "Titan": "Warrior",
+  "Warbringer": "Warrior",
+  "Witchhunter": "Mercenary"
+ },
+ "classes": {
+  "1": "Ranger",
+  "2": "Huntress",
+  "3": "Warrior",
+  "4": "Mercenary",
+  "5": "Druid",
+  "6": "Witch",
+  "7": "Sorceress",
+  "8": "Monk"
+ }
+}

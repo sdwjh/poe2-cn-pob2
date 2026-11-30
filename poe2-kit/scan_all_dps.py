@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""全 socket group DPS 扫描 —— 找出真正的输出技能与辅助技能
+
+PoB2 的 socket group 与武器组绑定（SkillsTab:1398 GetSocketGroupWeaponSet），
+同一技能在不同武器组下 DPS 差别巨大（本例 14054 vs 102386）。
+所以必须【逐组 × 逐武器组】扫描，取最大值作为该技能的真实 DPS。
+
+用法: python poe2/scan_all_dps.py
+"""
+import json, subprocess, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+PY = sys.executable
+
+
+def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("char", nargs="?", default="char_data.json")
+    ap.add_argument("--out", default=None, help="输出目录（变体模式；默认 data/）")
+    a = ap.parse_args()
+    char = a.char
+    out_dir = Path(a.out) if a.out else (HERE / "data")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    char_path = Path(char)
+    if not char_path.is_absolute():
+        char_path = HERE / "data" / char
+    pr = subprocess.run([PY, str(HERE / "run_lua.py"),
+                         str(ROOT / "poe2-engine" / "PoE2Game"),
+                         str(HERE / "diag_wsscan.lua"),
+                         str(char_path), "1",
+                         str(HERE / "pob2_adapter.lua")],
+                        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    lines = [l for l in pr.stdout.splitlines() if l.strip().startswith("{")]
+    if not lines:
+        print("PoB2 输出失败:", pr.stderr[-500:])
+        return 1
+    j = json.loads(lines[-1])
+    # 去重键 = (socket 组, 武器组)，不再按技能名去重。
+    # 旧版按技能名去重会丢行：同名技能出现在多个组（如 Spear Stab 在组 1 与组 19、
+    # Spear Throw 在组 3 与组 4）时只保留一行，导致其余组在 dps_by_group 里没有 DPS。
+    best = {}
+    for d in j.get("rows", []):
+        k = (d.get("gi"), d.get("ws"))
+        v = d.get("dps") or 0
+        if k not in best or v > best[k][0]:
+            best[k] = (v, d.get("gi"), d.get("ws"), d.get("hit"), d.get("speed"),
+                       d.get("crit"), d.get("skill"))
+    rows = sorted(best.values(), key=lambda x: -x[0])
+    print("=" * 84)
+    print("全技能 DPS 扫描（PoB2 口径）  角色: %s" % char)
+    print("=" * 84)
+    print("%-26s %12s %8s %6s %10s %7s %7s" % ("技能", "DPS", "组", "武器组", "每次命中", "攻速", "暴击"))
+    for v, gi, ws, hit, spd, crit, sk in rows:
+        print("%-26s %12.0f %8s %6s %10.1f %7.2f %6.2f%%" % (sk, v, gi, ws, hit or 0, spd or 0, crit or 0))
+    print("-" * 84)
+    print("★ 最高 DPS 技能 = %s（%.0f）" % (rows[0][6], rows[0][0]))
+    print("★ 其余为辅助/光环/升华技能（DPS 低或为 0）")
+    (out_dir / "all_skill_dps.json").write_text(
+        json.dumps([{"skill": v[6], "dps": v[0], "group": v[1], "weaponSet": v[2],
+                     "avgHit": v[3], "speed": v[4], "crit": v[5]} for v in rows],
+                   ensure_ascii=False, indent=1), encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,462 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""PoB2 桥接层（bridge）—— Agent 获取 PoB2 计算结果的唯一入口。
+
+硬约束（本层强制）：
+  1. 只读：只读管线产物，绝不写任何 PoB2 输入（XML/词缀行/辅助宝石行/珠宝条目）。
+     允许读取的文件（全部是管线产物，非 WeGame 原始数据）：
+        data/pob2_output.json          —— PoB2 计算结果（run_build.py 产出，含 ws1/ws2 面板与快照）
+        data/all_skill_dps.json        —— PoB2 全技能组 DPS 扫描（scan_all_dps.py 产出）
+        data/verify_all.json           —— G1~G4 闸门状态（verify_all.py 产出）
+        data/char_data_alignment.json  —— 转换器对齐报告（strict 状态来源）
+  2. 闸门/strict 不通过 => 所有分析工具拒绝（ok=false, refused=true），Agent 不得继续 BD 分析。
+  3. DPS 必须带四元组口径：组号 / 武器组 / 每次命中 / 暴击率。缺一项即失败，不猜测。
+  4. 面板按武器组分列（ws1 / ws2），不得只给一套数字。
+  5. 本层绝不直接调用 PoB2，绝不读 samples/ 原始 WeGame 数据。
+
+命令（输出 JSON，exit 0=成功 / 2=拒绝或失败）：
+  check-gates                 闸门 + strict 状态
+  main-dps                    主输出 DPS（四元组口径）
+  panel --ws {1|2}            按武器组取面板
+  skill-groups                19 个技能组及辅助宝石连接
+  items                       装备（PoB2 英文口径）
+  jewels                      珠宝（含天赋树影响标注）
+  deviations                  三条已知偏差（供回答面板差异时引用）
+  all                         以上全部（闸门红时只返回拒绝）
+"""
+import argparse, json, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+DEFAULT_DATA = HERE / "data"
+
+# 三条已知偏差（归属 PoB2，已定位、不追、勿修 —— 见 DEX-FINDING.md / DEVIATIONS.md）
+KNOWN_DEVIATIONS = [
+    {
+        "key": "life",
+        "deviation": "生命 +218（PoB2 1944 vs 游戏 1726）",
+        "cause": "美德壁垒(Virtuous Barrier) Mote 数：PoB2 按技能宝石个数近似瞬时状态，CN API 不提供该值",
+        "owner": "PoB2 瞬时状态模型",
+        "action": "不追、勿修",
+    },
+    {
+        "key": "fire_resist",
+        "deviation": "火抗 +11（PoB2 80 vs 游戏 69）",
+        "cause": "火焰净化光环取值（PoB2 +47 / 游戏 +36）+ 抗性封顶口径差异",
+        "owner": "PoB2 内部算法（光环取值与封顶口径）",
+        "action": "不追、勿修",
+    },
+    {
+        "key": "dex",
+        "deviation": "敏捷 -10（PoB2 171 vs 游戏 181）",
+        "cause": "差 10 = 2 个「+5 Dex」普通节点；skill_overrides 的 14 个 override 节点两边完全一致(70 点)，普通节点由 TreeData 0_5 决定，skill_overrides 覆盖不了",
+        "owner": "PoB2 TreeData 0_5 与游戏树状态不一致",
+        "action": "不追、勿修（ModParser:6319 空实现 P12 也不要修）",
+    },
+]
+
+# 珠宝天赋树影响判定（按 GGG 原版措辞，数据驱动，不猜数值）
+TREE_IMPACT_PATTERNS = [
+    ("Allocated without being connected", "resonance", "共鸣范围内天赋可脱离树连接分配"),
+    ("Can Allocate Passive Skills from", "allocation_source", "可从其它职业起点分配天赋点"),
+    ("Notable Passive Skills in Radius", "notable_rewrite", "范围内天赋点的数值被改写"),
+    ("Remembrancing", "conquered_rewrite", "范围内天赋点被 Kalguur 征服改写"),
+    ("Glorifying", "conquered_rewrite", "范围内天赋点被 Abyssals 征服改写"),
+]
+
+
+class Bridge:
+    def __init__(self, data_dir=None):
+        self.data = Path(data_dir) if data_dir else DEFAULT_DATA
+
+    # ---------- 只读管线产物 ----------
+    def _load(self, name):
+        p = self.data / name
+        if not p.is_file():
+            return None
+        try:
+            return json.loads(p.read_text(encoding="utf-8-sig"))
+        except Exception as e:
+            return {"__error__": "%s: %s" % (type(e).__name__, e)}
+
+    # ---------- 闸门 + strict ----------
+    def check_gates(self):
+        va = self._load("verify_all.json")
+        if va is None:
+            return {"ok": False, "refused": True,
+                    "reason": "闸门报告缺失（verify_all.json 不存在）：管线未跑，拒绝分析"}
+        if "__error__" in va:
+            return {"ok": False, "refused": True, "reason": "闸门报告损坏: %s" % va["__error__"]}
+        gates = va.get("gates") or []
+        red = [g for g in gates if not g.get("pass")]
+        strict = self._load("char_data_alignment.json")
+        strict_fail = None
+        if strict is None:
+            strict_fail = "对齐报告缺失（char_data_alignment.json 不存在）：转换器未跑，拒绝分析"
+        elif "__error__" in strict:
+            strict_fail = "对齐报告损坏: %s" % strict["__error__"]
+        else:
+            unres = strict.get("lexiconUnresolved") or []
+            if unres:
+                strict_fail = "转换器 --strict 失败（词典未解析 %d 项）：%s" % (
+                    strict.get("lexiconUnresolvedCount", len(unres)), "; ".join(unres[:5]))
+        ok = (not red) and va.get("allPass") is not False and strict_fail is None
+        out = {
+            "ok": ok,
+            "allPass": va.get("allPass"),
+            "gates": [{"gate": g.get("gate"), "name": g.get("name"),
+                       "pass": bool(g.get("pass")), "exit": g.get("exit")} for g in gates],
+            "strict": {"pass": strict_fail is None,
+                       "reason": strict_fail or "lexiconUnresolved 为空"},
+        }
+        if red:
+            out["refused"] = True
+            out["reason"] = "闸门为红: " + ", ".join(
+                "%s(%s)" % (g.get("gate"), g.get("name")) for g in red) + " —— 拒绝分析"
+        elif strict_fail:
+            out["refused"] = True
+            out["reason"] = strict_fail + " —— 拒绝分析"
+        return out
+
+    def _require_ready(self):
+        g = self.check_gates()
+        if not g.get("ok"):
+            return {"ok": False, "refused": True, "reason": g.get("reason")}
+        return None
+
+    # ---------- 工具 ----------
+    def get_main_dps(self):
+        bad = self._require_ready()
+        if bad:
+            return bad
+        rows = self._load("all_skill_dps.json")
+        if not rows:
+            return {"ok": False, "reason": "all_skill_dps.json 缺失或为空：请先跑 scan_all_dps.py"}
+        top = max(rows, key=lambda r: r.get("dps") or 0)
+        missing = [k for k in ("group", "weaponSet", "avgHit", "crit") if top.get(k) is None]
+        if missing:
+            return {"ok": False,
+                    "reason": "主输出 DPS 口径不完整，缺 %s（不得猜测）" % "/".join(missing)}
+        return {
+            "ok": True,
+            "skill": top.get("skill"),
+            "group": top["group"],
+            "weaponSet": top["weaponSet"],
+            "dps": round(top["dps"], 1),
+            "avgHit": round(top["avgHit"], 1),
+            "crit": round(top["crit"], 1),
+            "caliber": "组 %s / 武器组 %s / 每次命中 %.0f / 暴击 %.1f%%" % (
+                top["group"], top["weaponSet"], top["avgHit"], top["crit"]),
+        }
+
+    def get_panel_by_weapon_set(self, ws):
+        bad = self._require_ready()
+        if bad:
+            return bad
+        if ws not in (1, 2):
+            return {"ok": False, "reason": "weapon_set 只能是 1 或 2，收到 %r" % (ws,)}
+        out = self._load("pob2_output.json")
+        if not out:
+            return {"ok": False, "reason": "pob2_output.json 缺失：请先跑 run_build.py"}
+        panels = out.get("panels") or {}
+        key = "ws%d" % ws
+        p = panels.get(key)
+        if not p:
+            return {"ok": False,
+                    "reason": "pob2_output.json 无 panels.%s（旧产物？请重跑 run_build.py 生成 ws1/ws2 双面板）" % key}
+        if p.get("weaponSet") != ws:
+            return {"ok": False,
+                    "reason": "面板口径失效：%s 的 weaponSet=%s（应为 %s）" % (key, p.get("weaponSet"), ws)}
+        m, pl = p.get("main") or {}, p.get("player") or {}
+        return {"ok": True, "weaponSet": ws,
+                "mainSocketGroup": p.get("mainSocketGroup"), "groupName": p.get("groupName"),
+                "panel": {
+                    "life": m.get("Life"), "mana": m.get("Mana"), "spirit": m.get("Spirit"),
+                    "energyShield": m.get("EnergyShield"), "evasion": m.get("Evasion"),
+                    "armour": m.get("Armour"), "ward": m.get("Ward"),
+                    "str": pl.get("Str"), "dex": pl.get("Dex"), "int": pl.get("Int"),
+                    "fireResist": pl.get("FireResist"), "coldResist": pl.get("ColdResist"),
+                    "lightningResist": pl.get("LightningResist"),
+                    "chaosResist": pl.get("ChaosResist")},
+                "note": "面板按武器组分列；三条已知偏差见 deviations 工具（生命+218/火抗+11/敏捷-10 均归属 PoB2，勿修）"}
+
+    def get_skill_groups(self):
+        bad = self._require_ready()
+        if bad:
+            return bad
+        out = self._load("pob2_output.json")
+        if not out:
+            return {"ok": False, "reason": "pob2_output.json 缺失：请先跑 run_build.py"}
+        sgs = out.get("socketGroupsDetail")
+        if not sgs:
+            return {"ok": False, "reason": "pob2_output.json 无 socketGroupsDetail（旧产物？请重跑 run_build.py）"}
+        rows = self._load("all_skill_dps.json") or []
+        eff = {}
+        for r in rows:
+            if r.get("group") is not None:
+                eff.setdefault(r["group"], r.get("weaponSet"))
+        for g in sgs:
+            g["effectiveWeaponSet"] = eff.get(g.get("group"))
+        return {"ok": True, "count": len(sgs), "socketGroups": sgs,
+                "note": ("weaponSetLabel=静态绑定(Both/Set1/Set2)；effectiveWeaponSet=扫描口径（该组技能实际生效的武器组）。"
+                         "同一技能在不同武器组的 DPS 可能差数倍（如 Spear Stab ws1=50384 vs ws2=134534）")}
+
+    def get_equipped_items(self):
+        bad = self._require_ready()
+        if bad:
+            return bad
+        out = self._load("pob2_output.json")
+        if not out:
+            return {"ok": False, "reason": "pob2_output.json 缺失：请先跑 run_build.py"}
+        items = out.get("items")
+        if items is None:
+            return {"ok": False, "reason": "pob2_output.json 无 items 快照（旧产物？请重跑 run_build.py）"}
+        return {"ok": True, "count": len(items), "items": items,
+                "note": ("名称为 PoB2 英文口径（unique 名+base）。稀有装备的 CN 名被 PoB2 自身 sanitiseText"
+                         "（Common.lua:345 把非 ASCII 换为 '?'）破坏，PoB2 侧显示为 '?'；英文口径以 baseName 为准，"
+                         "cnName 为管线输入原始名（对照用）。珠宝见 jewels 工具")}
+
+    def get_jewels(self):
+        bad = self._require_ready()
+        if bad:
+            return bad
+        out = self._load("pob2_output.json")
+        if not out:
+            return {"ok": False, "reason": "pob2_output.json 缺失：请先跑 run_build.py"}
+        jewels = out.get("jewels")
+        if jewels is None:
+            return {"ok": False, "reason": "pob2_output.json 无 jewels 快照（旧产物？请重跑 run_build.py）"}
+        res = []
+        for j in jewels:
+            kinds, descs = [], []
+            for line in j.get("modLines") or []:
+                for pat, kind, desc in TREE_IMPACT_PATTERNS:
+                    if pat.lower() in line.lower() and kind not in kinds:
+                        kinds.append(kind)
+                        descs.append(desc)
+            res.append({"slot": j.get("slot"), "name": j.get("name"),
+                        "baseName": j.get("baseName"), "modLines": j.get("modLines"),
+                        "affectsTree": bool(kinds), "treeImpact": kinds, "treeImpactDesc": descs})
+        n_tree = sum(1 for r in res if r["affectsTree"])
+        return {"ok": True, "count": len(res), "affectsTreeCount": n_tree, "jewels": res,
+                "note": "affectsTree 由 PoB2 解析出的 GGG 原版措辞判定（共鸣/职业起点/天赋数值改写/征服改写），不猜数值"}
+
+    def get_dps_rows(self):
+        """全部 DPS 扫描行（供边际收益扫描提取指定技能行，如 Twister）。"""
+        bad = self._require_ready()
+        if bad:
+            return bad
+        rows = self._load("all_skill_dps.json")
+        if not rows:
+            return {"ok": False, "reason": "all_skill_dps.json 缺失或为空：请先跑 scan_all_dps.py"}
+        return {"ok": True, "rows": rows}
+
+    def get_build_state(self):
+        """构建状态快照（供边际收益扫描校验珠宝替换未动天赋树/武器组口径）。"""
+        bad = self._require_ready()
+        if bad:
+            return bad
+        out = self._load("pob2_output.json")
+        if not out:
+            return {"ok": False, "reason": "pob2_output.json 缺失：请先跑 run_build.py"}
+        return {"ok": True,
+                "allocatedNodes": out.get("allocatedNodes"),
+                "mainSocketGroup": out.get("mainSocketGroup"),
+                "weaponSet": out.get("weaponSet"),
+                "jewels": [{"slot": j.get("slot"), "name": j.get("name"),
+                            "jewelRadiusIndex": j.get("jewelRadiusIndex"),
+                            "jewelRadiusLabel": j.get("jewelRadiusLabel"),
+                            "conquered": j.get("conquered")} for j in (out.get("jewels") or [])]}
+
+    def get_group_facts(self):
+        """每个 socket group 的结构事实（PoB2 原生标签，不含技能名硬编码）。
+
+        来源：load_probe.lua 快照的 groupFacts 段（PoB2 自己解析的
+        gemType / gem tags / grantedEffect.skillTypes）。
+        """
+        bad = self._require_ready()
+        if bad:
+            return bad
+        out = self._load("pob2_output.json")
+        if not out:
+            return {"ok": False, "reason": "pob2_output.json 缺失：请先跑 run_build.py"}
+        facts = out.get("groupFacts")
+        if facts is None:
+            return {"ok": False,
+                    "reason": "pob2_output.json 无 groupFacts（旧产物？请用新版 load_probe.lua 重跑 run_build.py）"}
+        return {"ok": True, "count": len(facts), "groups": facts,
+                "note": ("boundWeaponSet 为 PoB2 静态绑定（both/ws1/ws2）；"
+                         "activeSkill.skillTypes 为 PoB2 SkillType 枚举名（grantedEffect.skillTypes）；"
+                         "gemType/tags 来自 PoB2 Data/Gems.lua 的宝石定义")}
+
+    def get_include_in_full_dps(self):
+        """{group_id: includeInFullDPS(bool)} 映射：哪些组被 PoB2 计入 Full DPS。
+
+        字段来源：load_probe.lua 从 socketGroup.includeInFullDPS 采集（PoB2 SkillsTab.lua:295
+        读 XML 属性）。includeInFullDPS 是 PoB UI 层设置，游戏导出 char_data.json 不含该状态，
+        导入后为 nil；PoB2 Calcs.lua:314 把 nil 视为不计入（当前产物 FullDPS=0 佐证）。
+        探针未采集该字段（旧产物）时拒绝，不猜。
+        """
+        bad = self._require_ready()
+        if bad:
+            return bad
+        out = self._load("pob2_output.json")
+        if not out:
+            return {"ok": False, "reason": "pob2_output.json 缺失：请先跑 run_build.py"}
+        facts = out.get("groupFacts")
+        if facts is None:
+            return {"ok": False,
+                    "reason": "pob2_output.json 无 groupFacts（旧产物？请用新版 load_probe.lua 重跑 run_build.py）"}
+        missing = [g.get("group") for g in facts if "includeInFullDPS" not in g]
+        if missing:
+            return {"ok": False,
+                    "reason": "探针未采集 includeInFullDPS：组 %s（请用新版 load_probe.lua 重跑 run_build.py）" % missing}
+        return {"ok": True, "count": len(facts),
+                "includeInFullDps": {str(g["group"]): bool(g["includeInFullDPS"]) for g in facts},
+                "note": ("true=该组计入 Full DPS 计算（PoB UI 勾选）；false=不计入。"
+                         "游戏导出无 UI 状态时全部为 false（PoB2 Calcs.lua:314 把 nil 视为不计入，"
+                         "当前产物 FullDPS=0 佐证）")}
+
+    def get_alloc_mode_facts(self):
+        """allocMode 分布：哪些天赋节点只属于武器组 1 / 武器组 2 / 两组共用。
+
+        allocMode 是 PoB2 PassiveSpec 的原语：0=两组共用，1=仅武器组1，2=仅武器组2。
+        """
+        bad = self._require_ready()
+        if bad:
+            return bad
+        out = self._load("pob2_output.json")
+        if not out:
+            return {"ok": False, "reason": "pob2_output.json 缺失：请先跑 run_build.py"}
+        facts = out.get("allocModeFacts")
+        if not facts:
+            return {"ok": False,
+                    "reason": "pob2_output.json 无 allocModeFacts（旧产物？请用新版 load_probe.lua 重跑 run_build.py）"}
+        return {"ok": True,
+                "shared": facts.get("shared") or [],
+                "ws1": facts.get("ws1") or [],
+                "ws2": facts.get("ws2") or [],
+                "ws1Count": len(facts.get("ws1") or []),
+                "ws2Count": len(facts.get("ws2") or []),
+                "sharedCount": len(facts.get("shared") or []),
+                "note": "allocMode=1 节点仅在武器组1生效；=2 仅在武器组2生效；=0 两组共用"}
+
+    def get_jewel_facts(self):
+        """珠宝改树证据（PoB2 解析结果 + 实际生效范围）。"""
+        bad = self._require_ready()
+        if bad:
+            return bad
+        out = self._load("pob2_output.json")
+        if not out:
+            return {"ok": False, "reason": "pob2_output.json 缺失：请先跑 run_build.py"}
+        facts = out.get("jewelFacts")
+        if facts is None:
+            return {"ok": False,
+                    "reason": "pob2_output.json 无 jewelFacts（旧产物？请用新版 load_probe.lua 重跑 run_build.py）"}
+        return {"ok": True, "count": len(facts), "jewels": facts,
+                "note": ("fromNothingKeystone=resonance → 共鸣（可跨节点分配）；"
+                         "alternateClassStart → 跨职业起点分配；"
+                         "hasFuncList/timeLostRadiusOverride → 半径内天赋改写")}
+
+    def get_mote_facts(self):
+        """Mote 机制证据：技能 statSet 里出现 *MoteSkillCount 倍率的技能组。"""
+        bad = self._require_ready()
+        if bad:
+            return bad
+        out = self._load("pob2_output.json")
+        if not out:
+            return {"ok": False, "reason": "pob2_output.json 缺失：请先跑 run_build.py"}
+        facts = out.get("moteFacts")
+        if facts is None:
+            return {"ok": False,
+                    "reason": "pob2_output.json 无 moteFacts（旧产物？请用新版 load_probe.lua 重跑 run_build.py）"}
+        return {"ok": True, "count": len(facts), "motes": facts,
+                "note": "Mote 机制 = 技能 statSet 使用 *MoteSkillCount 倍率（PoB2 CalcSetup 的 Mote 计数）"}
+
+    def get_ascendancy_facts(self):
+        """升华节点事实（用于 ascendancy_override 判定）。"""
+        bad = self._require_ready()
+        if bad:
+            return bad
+        out = self._load("pob2_output.json")
+        if not out:
+            return {"ok": False, "reason": "pob2_output.json 缺失：请先跑 run_build.py"}
+        facts = out.get("ascendancyFacts")
+        if facts is None:
+            return {"ok": False,
+                    "reason": "pob2_output.json 无 ascendancyFacts（旧产物？请用新版 load_probe.lua 重跑 run_build.py）"}
+        return {"ok": True, "nodes": facts.get("nodes") or [],
+                "secondaryMapPresent": bool(facts.get("secondaryMapPresent")),
+                "note": "已分配升华节点（PoB2 spec.allocNodes 中 ascendancyName 非空）"}
+
+    def get_known_deviations(self):
+        return {"ok": True, "deviations": KNOWN_DEVIATIONS,
+                "note": "三条偏差均已定位到 PoB2 内部机制：不追、勿修；任何「让面板对上」的改动都会破坏已 100% 的数据层"}
+
+    # ---------- 汇总 ----------
+    def get_all(self):
+        g = self.check_gates()
+        if not g.get("ok"):
+            return {"ok": False, "refused": True, "reason": g.get("reason"), "gates": g}
+        return {"ok": True,
+                "gates": g,
+                "mainDps": self.get_main_dps(),
+                "panelWs1": self.get_panel_by_weapon_set(1),
+                "panelWs2": self.get_panel_by_weapon_set(2),
+                "skillGroups": self.get_skill_groups(),
+                "items": self.get_equipped_items(),
+                "jewels": self.get_jewels(),
+                "deviations": self.get_known_deviations()}
+
+
+def main():
+    ap = argparse.ArgumentParser(description="PoB2 桥接层（只读管线产物）")
+    ap.add_argument("cmd", choices=["check-gates", "main-dps", "panel", "skill-groups",
+                                    "items", "jewels", "dps-rows", "build-state", "deviations", "all",
+                                    "group-facts", "alloc-modes", "jewel-facts", "mote-facts",
+                                    "ascendancy-facts", "include-full-dps"])
+    ap.add_argument("--ws", type=int, default=None, help="武器组 1|2（panel 用）")
+    ap.add_argument("--data-dir", default=None, help="管线产物目录（测试用）")
+    a = ap.parse_args()
+    b = Bridge(a.data_dir)
+    if a.cmd == "check-gates":
+        r = b.check_gates()
+    elif a.cmd == "main-dps":
+        r = b.get_main_dps()
+    elif a.cmd == "panel":
+        if a.ws is None:
+            print(json.dumps({"ok": False, "reason": "panel 需要 --ws 1|2"}, ensure_ascii=False))
+            return 2
+        r = b.get_panel_by_weapon_set(a.ws)
+    elif a.cmd == "skill-groups":
+        r = b.get_skill_groups()
+    elif a.cmd == "items":
+        r = b.get_equipped_items()
+    elif a.cmd == "jewels":
+        r = b.get_jewels()
+    elif a.cmd == "dps-rows":
+        r = b.get_dps_rows()
+    elif a.cmd == "build-state":
+        r = b.get_build_state()
+    elif a.cmd == "deviations":
+        r = b.get_known_deviations()
+    elif a.cmd == "group-facts":
+        r = b.get_group_facts()
+    elif a.cmd == "alloc-modes":
+        r = b.get_alloc_mode_facts()
+    elif a.cmd == "jewel-facts":
+        r = b.get_jewel_facts()
+    elif a.cmd == "mote-facts":
+        r = b.get_mote_facts()
+    elif a.cmd == "ascendancy-facts":
+        r = b.get_ascendancy_facts()
+    elif a.cmd == "include-full-dps":
+        r = b.get_include_in_full_dps()
+    else:
+        r = b.get_all()
+    print(json.dumps(r, ensure_ascii=False, indent=1))
+    return 0 if r.get("ok") else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

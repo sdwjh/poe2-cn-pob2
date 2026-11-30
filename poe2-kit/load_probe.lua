@@ -1,0 +1,452 @@
+local GAME_DIR = (arg and arg[1]) or "."
+package.path = table.concat({
+	GAME_DIR .. "/?.lua", GAME_DIR .. "/?/init.lua",
+	GAME_DIR .. "/lua/?.lua", GAME_DIR .. "/lua/?/init.lua",
+	package.path or "",
+}, ";")
+package.cpath = table.concat({ GAME_DIR .. "/?.dll", package.cpath or "" }, ";")
+
+local _RAW_STDOUT, _RAW_STDERR = io.stdout, io.stderr
+local _S, _E = io.stdout, io.stderr
+function print(...)
+	local t = {}
+	for i = 1, select("#", ...) do t[i] = tostring((select(i, ...))) end
+	_RAW_STDERR:write(table.concat(t, "\t"), "\n")
+	_RAW_STDERR:flush()
+end
+
+dofile("_SimpleGraphic.def.lua")
+
+-- HeadlessWrapper 提供但 _SimpleGraphic.def.lua 没有的
+function GetVirtualScreenSize() return 1920, 1080 end
+
+local orig_require = require
+function require(name)
+	if name == "lcurl.safe" or name == "lcurl" then return nil end
+	return orig_require(name)
+end
+
+-- _SimpleGraphic.def.lua 的 LoadModule/PLoadModule 是空桩，必须自己实现
+local function _pob_loadfile(nm)
+	local cands = { nm, nm .. ".lua" }
+	for _, c in ipairs(cands) do
+		local f = loadfile(c)
+		if f then return f end
+	end
+	return nil, "cannot open " .. tostring(nm)
+end
+function LoadModule(nm, ...)
+	local f, e = _pob_loadfile(nm)
+	if f then return f(...) end
+	error("LoadModule() error loading '" .. tostring(nm) .. "': " .. tostring(e))
+end
+function PLoadModule(nm, ...)
+	local f, e = _pob_loadfile(nm)
+	if f then return PCall(f, ...) end
+	error("PLoadModule() error loading '" .. tostring(nm) .. "': " .. tostring(e))
+end
+
+__callbackTable__ = __callbackTable__ or {}
+function runCallback(name, ...)
+	if __callbackTable__[name] then return __callbackTable__[name](...)
+	elseif __mainObject__ and __mainObject__[name] then return __mainObject__[name](__mainObject__, ...) end
+end
+
+dofile("Launch.lua")
+__mainObject__.continuousIntegrationMode = os.getenv("CI")
+runCallback("OnInit")
+runCallback("OnFrame")
+build = __mainObject__.main.modes["BUILD"]
+
+-- PoB2 国服构筑加载探针（v3：使用适配层 + 输出完整分析数据）
+-- 用法: python run_lua.py <game_dir> load_probe.lua <char_data.json> [mainSocketGroup] [adapter] [weaponSet]
+--   adapter 缺省 = pob2_adapter.lua；weaponSet=2 → 第二武器组（char4 面板口径 = ws2）
+local INPUT = (arg and arg[2]) or "char_data.json"
+local MAIN_GROUP = tonumber((arg and arg[3]) or "")
+local WS = tonumber((arg and arg[5]) or "")  -- 武器组：2 = 第二武器组（伤害组）；缺省 = 第一武器组
+local json = require("dkjson")
+local function readAll(path)
+	local f = io.open(path, "rb")
+	if not f then return nil end
+	local t = f:read("*a"); f:close(); return t
+end
+local raw = readAll(INPUT)
+if not raw then error("cannot open " .. tostring(INPUT)) end
+local data = json.decode(raw)
+if not data then error("cannot decode input json") end
+
+-- 载入 PoB2 适配层（处理 PoB2 自身缺陷，见 pob2_adapter.lua 头部说明）
+local adapterPath = (arg and arg[4]) or "pob2_adapter.lua"
+adapterPath = adapterPath:gsub("\\", "/")
+local adapter = dofile(adapterPath)
+adapter.apply(build, data)
+
+-- 1) 装备 + 技能 / 天赋树 + 珠宝
+build.importTab:ImportItemsAndSkills(data)
+build.importTab:ImportPassiveTreeAndJewels(data)
+for _s, slot in pairs(build.itemsTab.slots or {}) do
+	if slot.selItemId and slot.selItemId ~= 0 then
+		local itm = build.itemsTab.items[slot.selItemId]
+		if itm and itm.armourData then itm:BuildModList() end
+	end
+end
+
+-- ws2 自动选组：WS=2 且未显式给组号时，取第一个武器组 2 的技能组（桥接层面板口径）
+if WS == 2 and not MAIN_GROUP then
+	for gi, sg in ipairs(build.skillsTab.socketGroupList or {}) do
+		if build.skillsTab:GetSocketGroupWeaponSet(sg) == 2 then MAIN_GROUP = gi break end
+	end
+end
+
+-- 2) 主技能组（必须在天赋分配前设定；武器组口径由 arg[5] 指定，char4 面板口径 = ws2）
+if MAIN_GROUP then build.mainSocketGroup = MAIN_GROUP end
+
+-- 3) 天赋强制分配（适配层 A3）
+local nAlloc = adapter.allocTree(build, data)
+
+-- 4) 唯一一次计算（A4：多次计算会因武器组切换污染数值）
+if WS == 2 then build.itemsTab.activeItemSet.useSecondWeaponSet = true end
+build.buildFlag = true
+runCallback("OnFrame")
+build.calcsTab:BuildOutput()
+-- 武器组口径自检：报告里的 weaponSet 必须等于请求的 WS，否则 stderr 警告（分析层据此判定口径失效）
+if WS and build.calcsTab.mainEnv and build.calcsTab.mainEnv.weaponSet ~= WS then
+	print("[WARN] weaponSet mismatch: expected " .. tostring(WS) .. " got " .. tostring(build.calcsTab.mainEnv and build.calcsTab.mainEnv.weaponSet))
+end
+
+-- 5) 输出：面板 + 玩家 + 完整分析数据
+local env = build.calcsTab.mainEnv
+local po = env.player.output
+local mo = build.calcsTab.mainOutput or {}
+local report = { ok = true, allocatedNodes = nAlloc,
+	mainSocketGroup = build.mainSocketGroup, weaponSet = env.weaponSet }
+local sg = build.skillsTab.socketGroupList[build.mainSocketGroup]
+if sg then
+	local nm = "?"
+	for _, g in ipairs(sg.gemList or {}) do if nm == "?" then nm = g.nameSpec or "?" end end
+	report.groupName = nm
+	report.gems = {}
+	for _, g in ipairs(sg.gemList or {}) do
+		report.gems[#report.gems+1] = { name = g.nameSpec or g.name, level = g.level or 0 }
+	end
+end
+report.main = { TotalDPS = mo.TotalDPS, Life = mo.Life, EnergyShield = mo.EnergyShield,
+	Mana = mo.Mana, Spirit = mo.Spirit, Armour = mo.Armour, Evasion = mo.Evasion, Ward = mo.Ward,
+	AverageDamage = mo.AverageDamage, Speed = mo.Speed, CritChance = mo.CritChance }
+report.player = { Str = po.Str, Dex = po.Dex, Int = po.Int,
+	FireResist = po.FireResist, ColdResist = po.ColdResist,
+	LightningResist = po.LightningResist, ChaosResist = po.ChaosResist,
+	Deflection = po.DeflectionRating or po.Deflection,
+	EvadeChance = po.EvadeChance, TotalAttr = po.TotalAttr }
+-- 构筑分析所需的输出（伤害构成 / 暴击 / 攻速 / 异常状态）
+local ana = {}
+for _, k in ipairs({ "TotalDPS","TotalDot","WithDotDPS","AverageDamage","AverageHit","CritChance",
+	"PreEffectiveCritChance","CritMultiplier","Speed","HitSpeed","HitChance",
+	"Accuracy","AccuracyHitChanceUncapped","TotalDot","WithDotDPS",
+	"IgniteDPS","WithIgniteDPS","BleedDPS","WithBleedDPS","PoisonDPS",
+	"PhysicalDamage","FireDamage","ColdDamage","LightningDamage","ChaosDamage",
+	"TotalDamage","EffectiveCritChance","ArmourDefense","EvadeChance" }) do
+	if po[k] ~= nil then ana[k] = po[k] end
+	if mo[k] ~= nil then ana[k] = mo[k] end
+end
+-- 输出全部数值型 output 键（供 Python 侧挑取构筑分析所需指标）
+report.outputAll = {}
+for k, v in pairs(po) do
+	if type(v) == "number" then report.outputAll[k] = v end
+end
+report.analysis = ana
+-- 增伤乘区：breakdown 是 dict（按段名索引，非数组）。取核心技能的乘区链供分析层用。
+--   每段是 PoB2 算好的乘区链字符串（base / x N (increased) / x N (more) / = 结果）。
+report.breakdown = {}
+local bd = env.player.breakdown
+if bd then
+	for _, sec in ipairs({"TotalDPS","AverageHit","CritChance","Duration","Speed","GemLevel","Mana"}) do
+		if type(bd[sec]) == "table" then report.breakdown[sec] = bd[sec] end
+	end
+	-- 各元素伤害的乘区：base / increased(x N) / more(x N) / total / source
+	report.breakdown.damageTypes = {}
+	for _, el in ipairs({"Physical","Fire","Cold","Lightning","Chaos"}) do
+		if type(bd[el]) == "table" and bd[el].damageTypes then
+			report.breakdown.damageTypes[el] = bd[el].damageTypes
+		end
+	end
+end
+-- 属性驱动增伤：已应用 mod 里以属性为系数的 keystone（如 "per 100 maximum Mana"），
+-- 用来告诉分析层 increased 乘区是靠哪个属性堆起来的。
+report.scalingMods = {}
+local function scanML(ml, depth)
+	if not ml or depth > 6 then return end
+	for _, mod in ipairs(ml) do
+		if type(mod) == "table" and mod.name then
+			local n = tostring(mod.name):lower()
+			if n:find("maximum") or n:find("mana") or n:find("per %d") or n:find("for each") then
+				report.scalingMods[#report.scalingMods+1] = tostring(mod.name)
+			end
+		end
+	end
+	scanML(ml.parent, depth + 1)
+end
+scanML(env.player.mainSkill and env.player.mainSkill.skillModList, 0)
+report.itemsEquipped = 0
+for _n, slot in pairs(build.itemsTab.slots or {}) do
+	if slot.selItemId and slot.selItemId ~= 0 then report.itemsEquipped = report.itemsEquipped + 1 end
+end
+report.socketGroups = #(build.skillsTab.socketGroupList or {})
+-- 6) 桥接层快照（pob2_bridge.py 读取；全部来自 PoB2 自身解析结果 = 英文口径）
+-- PoB2 sanitiseText(Common.lua:345) 把非 ASCII 字节换为 "?"，稀有 CN 名在 PoB2 侧必然 "?"；
+-- cnName 为管线输入（char_data.equipment）原始名，供桥接层对照（非 WeGame 原始数据）。
+local cnName = {}
+local slotMap = { ["Weapon"] = "Weapon 1", ["Offhand"] = "Weapon 2", ["Weapon2"] = "Weapon 1 Swap", ["Offhand2"] = "Weapon 2 Swap", ["Helm"] = "Helmet", ["BodyArmour"] = "Body Armour", ["Gloves"] = "Gloves", ["Boots"] = "Boots", ["Amulet"] = "Amulet", ["Ring"] = "Ring 1", ["Ring2"] = "Ring 2", ["Ring3"] = "Ring 3", ["Belt"] = "Belt", ["IncursionArmLeft"] = "Arm 2", ["IncursionArmRight"] = "Arm 1", ["IncursionLegLeft"] = "Leg 2", ["IncursionLegRight"] = "Leg 1" }
+for _, eq in ipairs(data.equipment or {}) do
+	local sn
+	if eq.inventoryId == "PassiveJewels" then
+		local js = build.latestTree.jewelSlots and build.latestTree.jewelSlots[eq.x + 1]
+		if js then sn = "Jewel " .. js end
+	elseif eq.inventoryId == "Flask" then
+		sn = (eq.x > 1) and ("Charm " .. (eq.x - 1)) or ("Flask " .. (eq.x + 1))
+	else
+		sn = slotMap[eq.inventoryId]
+	end
+	if sn and eq.name and eq.name ~= "" then cnName[sn] = eq.name end
+end
+report.items = {}
+for slotName, slot in pairs(build.itemsTab.slots or {}) do
+	if slot.selItemId and slot.selItemId ~= 0 and not slotName:find("^Jewel") then
+		local itm = build.itemsTab.items[slot.selItemId]
+		if itm then
+			local modNames = {}
+			if type(itm.modList) == "table" then
+				for _, m in ipairs(itm.modList) do
+					if type(m) == "table" and m.name then modNames[#modNames+1] = m.name end
+				end
+			end
+			table.sort(modNames)
+			report.items[#report.items+1] = {
+				slot = slotName,
+				name = itm.name or "?",
+				baseName = itm.baseName or "",
+				title = itm.title or "",
+				corrupted = itm.corrupted and true or false,
+				cnName = cnName[slotName] or "",
+				modNames = modNames,
+			}
+		end
+	end
+end
+report.jewels = {}
+for slotName, slot in pairs(build.itemsTab.slots or {}) do
+	if slot.selItemId and slot.selItemId ~= 0 and slotName:find("^Jewel") then
+		local itm = build.itemsTab.items[slot.selItemId]
+		if itm then
+			local lines = {}
+			for _, ml in ipairs(itm.explicitModLines or {}) do lines[#lines+1] = tostring(ml.line) end
+			report.jewels[#report.jewels+1] = {
+				slot = slotName,
+				name = itm.name or "?",
+				baseName = itm.baseName or "",
+				jewelRadiusIndex = itm.jewelRadiusIndex or 0,
+				jewelRadiusLabel = itm.jewelRadiusLabel or "",
+				conquered = (function()
+					local s = table.concat(lines, " ")
+					if s:find("Remembrancing") then return "Remembrancing" end
+					if s:find("Glorifying") then return "Glorifying" end
+					return ""
+				end)(),
+				modLines = lines,
+				cnName = cnName[slotName] or "",
+			}
+		end
+	end
+end
+report.socketGroupsDetail = {}
+for gi, sg in ipairs(build.skillsTab.socketGroupList or {}) do
+	local gems = {}
+	for _, g in ipairs(sg.gemList or {}) do
+		gems[#gems+1] = { name = g.nameSpec or g.name or "?", level = g.level or 0,
+			support = g.support and true or false }
+	end
+	report.socketGroupsDetail[#report.socketGroupsDetail+1] = {
+		group = gi,
+		weaponSet = build.skillsTab:GetSocketGroupWeaponSet(sg),
+		weaponSetLabel = build.skillsTab:GetSocketGroupWeaponSetLabel(sg),
+		label = sg.label or "",
+		gems = gems,
+	}
+end
+
+-- ===== 结构层事实快照（build_structure.py 只经桥接层消费本段） =====
+-- 1) 每组：绑定武器组（set1/set2 静态绑定）+ 主动技能标签 + 辅助宝石类型
+local ST = rawget(_G, "SkillTypeName") or {}
+local function skillTypeNames(st)
+	local out = {}
+	if type(st) == "table" then
+		for k, v in pairs(st) do
+			if v then out[#out+1] = (ST[k] or ("Type" .. tostring(k))) end
+		end
+	end
+	table.sort(out)
+	return out
+end
+local function gemTagList(tg)
+	local out = {}
+	if type(tg) == "table" then
+		for k, v in pairs(tg) do if v then out[#out+1] = k end end
+	end
+	table.sort(out)
+	return out
+end
+report.groupFacts = {}
+for gi, sg in ipairs(build.skillsTab.socketGroupList or {}) do
+	local gf = {
+		group = gi, label = sg.label or "",
+		boundWeaponSet = (sg.set1 ~= false and sg.set2 ~= false) and "both" or (sg.set2 and "ws2" or "ws1"),
+		includeInFullDPS = sg.includeInFullDPS == true,
+		activeSkill = nil, supports = {},
+	}
+	for _, gem in ipairs(sg.gemList or {}) do
+		local gd = gem.gemData
+		local ge = gem.grantedEffect or (gd and gd.grantedEffect)
+		local entry = {
+			name = gem.nameSpec or gem.name or "?",
+			gemType = gd and gd.gemType or "?",
+			gemFamily = gd and gd.gemFamily or "",
+			tags = gd and gemTagList(gd.tags) or {},
+			skillTypes = ge and skillTypeNames(ge.skillTypes) or {},
+		}
+		if gem.support then
+			gf.supports[#gf.supports+1] = entry
+		else
+			gf.activeSkill = entry
+		end
+	end
+	report.groupFacts[#report.groupFacts+1] = gf
+end
+
+-- 2) allocMode 分布（0=两武器组共用 / 1=仅武器组1 / 2=仅武器组2）
+report.allocModeFacts = { shared = {}, ws1 = {}, ws2 = {} }
+for id, node in pairs(build.spec.allocNodes or {}) do
+	local bucket = (node.allocMode == 1) and "ws1" or (node.allocMode == 2) and "ws2" or "shared"
+	table.insert(report.allocModeFacts[bucket], { id = id, name = node.name or "?", dn = node.dn or "" })
+end
+
+-- 3) 珠宝改树证据（GGG 原版措辞 + PoB2 解析出的实际生效范围）
+report.jewelFacts = {}
+for slotName, slot in pairs(build.itemsTab.slots or {}) do
+	if slot.selItemId and slot.selItemId ~= 0 and slotName:find("^Jewel") then
+		local itm = build.itemsTab.items[slot.selItemId]
+		local nodeId = tonumber(slotName:match("^Jewel (%d+)"))
+		local jd = itm.jewelData or {}
+		local rad = itm.jewelRadiusIndex
+		local node = nodeId and build.spec.nodes[nodeId]
+		local radiusAlloc, radiusNotable = 0, 0
+		if node and node.nodesInRadius and rad and node.nodesInRadius[rad] then
+			for nid in pairs(node.nodesInRadius[rad]) do
+				local n = build.spec.nodes[nid]
+				if n and n.alloc then
+					radiusAlloc = radiusAlloc + 1
+					if n.type == "Notable" then radiusNotable = radiusNotable + 1 end
+				end
+			end
+		end
+		-- resonance（keystone 半径）内已分配但未连接起点的节点数
+		local ksAlloc, ksDisconnected = 0, 0
+		if jd.fromNothingKeystone and build.spec.tree and build.spec.tree.keystoneMap then
+			local ks = build.spec.tree.keystoneMap[jd.fromNothingKeystone]
+			if ks and ks.nodesInRadius and rad and ks.nodesInRadius[rad] then
+				for nid in pairs(ks.nodesInRadius[rad]) do
+					local n = build.spec.nodes[nid]
+					if n and n.alloc then
+						ksAlloc = ksAlloc + 1
+						if n.connectedToStart == false then ksDisconnected = ksDisconnected + 1 end
+					end
+				end
+			end
+		end
+		-- 跨职业起点分配的节点数（Split Personality）：
+		-- PoB2 的 AlternateClassStart 会把该职业起点当作 path 根，
+		-- 故"该起点的 path 链上存在已分配节点"即代表该机制真实参与了分配。
+		local altAlloc = 0
+		if jd.alternateClassStart and build.spec.tree and build.spec.tree.classStartNodeNameMap then
+			local sid = build.spec.tree.classStartNodeNameMap[jd.alternateClassStart]
+			if sid then
+				for _, n in pairs(build.spec.allocNodes or {}) do
+					if n.path then
+						for _, pid in ipairs(n.path) do
+							if pid == sid then altAlloc = altAlloc + 1 break end
+						end
+					end
+				end
+			end
+		end
+		-- PoB2 原生标记：node.intuitiveLeapLikesAffecting —— 该节点的分配依赖
+		-- "可脱离连接分配"类珠宝（PoB2 在 radius 内珠宝生效时填充此字段）
+		local leapLike = {}
+		for _, n in pairs(build.spec.allocNodes or {}) do
+			if n.intuitiveLeapLikesAffecting then
+				for _, an in ipairs(n.intuitiveLeapLikesAffecting) do
+					local itemId = build.spec.jewels and build.spec.jewels[an.id]
+					local item = itemId and build.itemsTab.items[itemId]
+					if item and item.name == itm.name then
+						leapLike[#leapLike+1] = { id = n.id, dn = n.dn or "", type = n.type }
+					end
+				end
+			end
+		end
+		report.jewelFacts[#report.jewelFacts+1] = {
+			slot = slotName, name = itm.name, baseName = itm.baseName,
+			jewelRadiusIndex = rad, jewelRadiusLabel = itm.jewelRadiusLabel,
+			fromNothingKeystone = jd.fromNothingKeystone or "",
+			alternateClassStart = jd.alternateClassStart or "",
+			timeLostRadiusOverride = jd.timeLostJewelRadiusOverride or 0,
+			hasFuncList = jd.funcList ~= nil,
+			radiusAllocatedNodes = radiusAlloc, radiusNotableNodes = radiusNotable,
+			keystoneAllocatedNodes = ksAlloc, keystoneDisconnectedNodes = ksDisconnected,
+			alternateStartAllocatedNodes = altAlloc,
+			leapLikeAffectedNodes = leapLike,
+		}
+	end
+end
+
+-- 4) Mote 机制（美德壁垒 Mote）：技能 statSet 里出现 *MoteSkillCount 倍率
+report.moteFacts = {}
+for gi, sg in ipairs(build.skillsTab.socketGroupList or {}) do
+	for _, gem in ipairs(sg.gemList or {}) do
+		if not gem.support then
+			local ge = gem.grantedEffect or (gem.gemData and gem.gemData.grantedEffect)
+			local vars = {}
+			if ge and ge.statSets then
+				for _, ss in ipairs(ge.statSets) do
+					for _, ml in pairs(ss.statMap or {}) do
+						if type(ml) == "table" then
+							for _, m in ipairs(ml) do
+								if type(m) == "table" then
+									for _, arg in ipairs(m) do
+										if type(arg) == "table" and type(arg.var) == "string" and arg.var:find("Mote") then
+											vars[#vars+1] = arg.var
+										end
+									end
+								end
+							end
+						end
+					end
+				end
+			end
+			if #vars > 0 then
+				table.sort(vars)
+				report.moteFacts[#report.moteFacts+1] = { group = gi, skill = gem.nameSpec or "?", vars = vars }
+			end
+		end
+	end
+end
+
+-- 5) 升华节点（ascendancy_override 判定依据）
+report.ascendancyFacts = { nodes = {}, secondaryMapPresent = false }
+for id, node in pairs(build.spec.allocNodes or {}) do
+	if node.ascendancyName then
+		table.insert(report.ascendancyFacts.nodes, { id = id, ascendancyName = node.ascendancyName, dn = node.dn or "", type = node.type })
+	end
+end
+if build.spec.tree and build.spec.tree.secondaryAscendNameMap then report.ascendancyFacts.secondaryMapPresent = true end
+
+_RAW_STDOUT:write(json.encode(report), "\n")
+_RAW_STDOUT:flush()

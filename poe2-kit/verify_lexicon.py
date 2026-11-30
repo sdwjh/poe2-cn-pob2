@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""★ 词典 100% 闸门：逐域比对 GGG 原版全集的覆盖率
+
+基准：
+  base   <- PoB2 Data/Bases/*.lua        （GGG 原版基础类型）
+  rune   <- PoB2 Data/ModRunes.lua       （GGG 原版雕纹/灵核/魔偶）
+  unique <- PoB2 Data/Uniques/*.lua      （GGG 原版传奇）
+  gem_*  <- PoB2 Data/Gems.lua           （GGG 原版技能/辅助宝石）
+词缀：GGG stat id 锚定（stat_templates）
+
+任一域 < 100% => 退出码 1（严格模式，阻止带病进入计算）
+"""
+import json, re, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE / "data"
+G = HERE.parent / "poe2-engine" / "PoE2Game"
+
+
+def load(n, d=None):
+    try:
+        return json.loads((DATA / n).read_text(encoding="utf-8"))
+    except Exception:
+        return d
+
+
+def ggg_bases():
+    s = set()
+    for f in (G / "Data" / "Bases").glob("*.lua"):
+        s |= set(re.findall(r'^itemBases\["((?:[^"\\]|\\.)+)"\]',
+                              f.read_text(encoding="utf-8"), re.M))
+    return s
+
+
+def ggg_runes():
+    t = (G / "Data" / "ModRunes.lua").read_text(encoding="utf-8")
+    return set(re.findall(r'^\t\["((?:[^"\\]|\\.)+)"\]\s*=\s*\{', t, re.M))
+
+
+def ggg_uniques():
+    s = set()
+    for f in (G / "Data" / "Uniques").glob("*.lua"):
+        for m in re.finditer(r'\[\[\s*([\s\S]*?)\]\]', f.read_text(encoding="utf-8")):
+            h = m.group(1).split("\n")[0].strip()
+            if h and not h.startswith("--"):
+                s.add(h.split(",")[0].strip())
+    return s
+
+
+def ggg_gems():
+    """返回 (主动宝石名集合, 辅助宝石名集合)。
+    ★ PoB2 的 Gems.lua 用 gameId 区分：辅助宝石 = gameId 里含 "Support"。
+    """
+    t = (G / "Data" / "Gems.lua").read_text(encoding="utf-8")
+    skill, sup = set(), set()
+    for m in re.finditer(r'\["(Metadata/Items/Gems/[^"]+)"\]\s*=\s*\{(.*?)\n\t\},', t, re.S):
+        gid, body = m.group(1), m.group(2)
+        nm = re.search(r'name = "([^"]+)"', body)
+        if not nm:
+            continue
+        (sup if "Support" in gid else skill).add(nm.group(1))
+    return skill, sup
+
+
+# ★ PoB2 内部占位名（技能变体模板），不是 GGG 物品/宝石，不计入覆盖率分母
+POB2_INTERNAL = {"Companion: {0}", "Spectre: {0}"}
+
+
+# ★ PoB2 的存储形式：GGG 名字里的重音被 ASCII 化（Mjölner -> Mjolner、
+#   Mórrigan -> Morrigan），少数 unique 被简写（Guiding Palm of the Heart ->
+#   Guiding Palm）。因此闸门用【ASCII 归一化后的键】比较，
+#   前提是：归一化后必须能在词典里找到对应条目（否则仍算缺失）。
+def _akey(s):
+    import unicodedata
+    s = unicodedata.normalize("NFKD", str(s or ""))
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+def main():
+    lex = load("lexicon.json") or {}
+    dom = lex.get("domains") or {}
+    gskill, gsup = ggg_gems()
+    targets = [
+        ("base", ggg_bases()),
+        ("rune", ggg_runes()),
+        ("unique", ggg_uniques()),
+        ("gem_support", gsup),
+        ("gem_skill", gskill),
+    ]
+    print("=" * 76)
+    print("词典 100% 闸门（基准 = GGG 原版全集）")
+    print("=" * 76)
+    allok = True
+    for name, ggg in targets:
+        d = dom.get(name) or {}
+        have = set((d.get("en") or {}).keys())
+        ggg = {g for g in ggg if g not in POB2_INTERNAL}
+        have_a = {_akey(x) for x in have}
+        miss = sorted(g for g in ggg if g not in have and _akey(g) not in have_a)
+        pct = 100.0 * (len(ggg) - len(miss)) / max(1, len(ggg))
+        ok = not miss
+        allok = allok and ok
+        print("\n[%s] GGG=%-5d 覆盖=%-5d %6.2f%%  %s"
+              % (name, len(ggg), len(ggg) - len(miss), pct, "OK" if ok else "X"))
+        for m in miss[:25]:
+            print("      X " + m)
+        if len(miss) > 25:
+            print("      ... 共 %d 项" % len(miss))
+    st = lex.get("stats") or []
+    print("\n[stats] GGG stat id 锚定词缀模板 %d 条" % len(st))
+    print("=" * 76)
+    print("闸门: %s" % ("通过（全部 100%%）" if allok else "未通过 —— 转换层必须先补齐词典"))
+    return 0 if allok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

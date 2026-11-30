@@ -1,0 +1,183 @@
+# PoE2 CN → PoB2：按你的目标算，不猜你的 BD
+
+> **不猜 BD，你说了算。**
+> PoE2 国服角色数据 → Path of Building 2 精确计算 → **按你明确说出的目标**给出提升方向。
+
+English: A user-goal-driven Path of Building 2 calculator for Path of Exile 2 China (Tencent/WeGame) — we compute exactly what you ask for, and we never guess your build.
+
+```bash
+# 1. 一句话算你的角色（WeGame 分享码，免登录只读）
+python poe2-kit/run_e2e.py --share <share_code>
+
+# 2. 按目标算：你说提升旋龙，就只算旋龙
+python poe2-kit/run_e2e.py --data-dir <目录> --goal "提升旋龙伤害"
+
+# 3. 跑测试（离线，自动跳过 --share 网络用例）
+python poe2-kit/run_all_tests.py
+```
+
+---
+
+## 这和 poe2brain 有什么区别
+
+**poe2brain** 走国际服 poe.ninja 数据和 MCP 工具链；**本项目**解决的是两件不同的事：
+
+1. **国服 WeGame 数据源 → PoB2 的 100% 保真转换**，四道闸门全绿才算通过；
+2. **用户目标驱动的定向计算** —— 你说"提升旋龙"，就只算旋龙，不猜你的主输出是什么。
+
+| | poe2brain | 本项目 |
+|---|---|---|
+| 数据源 | 国际服 poe.ninja / trade | **国服 WeGame 助手 API**（免登录、只读） |
+| 工具形态 | MCP 工具链（45 个 CLI+MCP 工具） | **确定性 Python 工具层，无 LLM 参与判定** |
+| 计算目标 | 构筑级综合分析 | **用户指定目标**（技能 / 面板字段），目标未说就澄清 |
+| 保真校验 | — | **四道闸门**（词典完整 / 数据完整 / 数值一致 / 物品原值） |
+| 授权 | GPL-3.0 | MIT（本项目代码） |
+
+---
+
+## 当前状态
+
+- **302 项断言全过**（bridge 28 / scan 14 / structure 137 / attribution 18 / agent_api 77 / agent_qa 28）
+- **四道闸门全绿**：G1 词典完整 · G2 数据完整 · G3 数值一致 · G4 物品原值
+- **三条已知偏差归属 PoB2，不追、不修**：生命 +218 / 火抗 +11 / 敏捷 −10
+- **上半部闭环已完成**：定位 → 扫描 → 澄清 → 边界告知，四件事闭环；用户说什么就精确算什么
+
+### 上半部做了什么
+
+| 环节 | 工具 | 行为 |
+|---|---|---|
+| 定位 | `resolve_goal(goal_text)` | 词典 + 关键词表确定性映射，**不调 LLM**。唯一命中 → high；多候选 → 列候选让你选；未命中 → 澄清 |
+| 扫描 | `scan_for_goal(goal_text)` | 复用边际扫描的变体构造，**按目标的变化排序**（不以全局主输出排序） |
+| 澄清 | 内建于两者 | 技能命中多组 / 词典未收录 / 面板关键词命中多字段 → **问你，不猜** |
+| 边界告知 | 内建于两者 | 跨武器组增益 PoB2 算不了（issue #510）→ **明说算不了，不假装能算** |
+
+工具层**没有 LLM**：role / archetype / 主输出 / 目标定位全部是确定性规则。
+结构层自动判定只作**参考信息**，不构成你的 BD 结论 —— 你的目标只有你说出来才算数。
+
+---
+
+## 前置条件
+
+| 项 | 要求 |
+|---|---|
+| **操作系统** | **Windows**（PoB2 无头宿主用 ctypes 加载 PoB2 自带的 `runtime/lua51.dll`，当前只在 Windows 跑通） |
+| **Python** | 3.11+（开发环境 3.11.9；代码未使用 3.12 专属语法） |
+| **PoB2 源码** | **需要你自行准备**，本仓库不含（见下） |
+| **网络** | 仅 `--share` 模式需要访问 WeGame；PoB2 计算本身离线可跑 |
+| **环境变量** | 无头运行需设 `CI=1`（避免 PoB2 弹窗阻塞进程） |
+
+### 准备 PoB2 源码（手动，第一轮不写自动安装）
+
+本仓库**不含** PoB2 源码（约 417 MB，第三方项目，遵循其 MIT 协议）。
+你需要一份合并后的 `PoE2Game/` 目录（`src/` 与 `runtime/` 两层合并）：
+
+```text
+<工作区>/
+├── poe2-engine/
+│   └── PoE2Game/          <- PoB2 源码（你自备）
+│       ├── lua51.dll       <- 必须是 patched LuaJIT
+│       ├── Classes/ Data/ Modules/ TreeData/ lua/ ...
+├── samples/               <- 离线样本（可选）
+└── poe2-kit/              <- 本仓库
+```
+
+获取方式（脚本已随包，在 `poe2-kit/` 下执行）：
+
+```bash
+python install_poe2_engine.py     # 下载 PoB2 tarball + manifest SHA1 校验
+python merge_engine_layout.py     # 把 src/ + runtime/ 合并成 PoE2Game/
+```
+
+**路径怎么配（不用改代码）**：引擎路径按 `<kit同级>/poe2-engine/PoE2Game` 解析。
+所以把引擎放在 `poe2-kit/` 的**同级目录**、名为 `poe2-engine` 即可；
+`run_lua.py` 也接受把 game_dir 作为第一个位置参数直接传绝对路径。
+
+### 在哪个目录下运行
+
+**所有命令都在 `poe2-kit/` 目录下执行。** 脚本内部用 `HERE / "data"` 定位词典与产物，
+把 `poe2-kit/` 整个目录移走或改名会导致找不到数据（这是有意为之：路径固定 = 行为可预测）。
+
+```bash
+cd poe2-kit
+python run_e2e.py --share <share_code>
+```
+
+---
+
+## 目录结构
+
+```text
+poe2-kit/          运行必需的最小集：数据管线 / 闸门 / 桥接层 / 结构层 / Agent 入口 / 词典
+poe2-dev/          开发与回归工具：扫描工具 / 9 个 test_*.py / 调试探针 / 开发文档
+samples/minimal/   最小样本（1 个 char_data.json），供测试引用
+```
+
+`poe2-dev/` 依赖 `poe2-kit/` 的代码与扫描产物，**单独跑不起来**（正常现象）。
+
+### 仓库里有什么、没有什么
+
+**有**：代码（`poe2-kit/` / `poe2-dev/`）、词典与对照表（`poe2-kit/data/`）、
+`samples/minimal/char_data.json`（1 个最小样本，账号信息已脱敏）。
+
+**没有**（都是可重建产物或体积/隐私敏感的东西，已被 `.gitignore` 排除）：
+
+- `data/scan/` 的 62 个变体产物（约 9.7 MB）——可由 marginal_scan.py / scan_for_goal 重建
+- `pob2_output.json` / `all_skill_dps.json` / `build_structure.json` / `records_full.jsonl` / `pareto.json`
+- **原始 WeGame 端点样本**（含账号 openid / QQ 号 / 分享码）——含个人标识，不进公开仓库；
+  闸门 G2/G3/G4 需要它，请用**你自己的** share_code 现场生成（见下）
+- PoB2 源码（约 417 MB，第三方）
+
+> 所以：克隆本仓库后，**离线跑不了完整测试套件** —— 它还需要 PoB2 引擎、当前角色的产物，
+> 以及原始样本（闸门要用）。这三样都是本地准备项，见下面的「前置条件」。
+
+用你自己的 share_code 生成样本与产物：
+
+```bash
+cd poe2-kit
+python pipeline_formal.py <share_code>     # 抓取 -> data/char_data.json + 对齐报告
+python run_build.py                        # -> data/pob2_output.json
+python scan_all_dps.py                     # -> data/all_skill_dps.json
+python verify_all.py --json                # 四道闸门
+python build_structure.py --data-dir data
+python run_all_tests.py                    # 全部断言
+```
+
+### 产物不进仓库
+
+`pob2_output.json` / `all_skill_dps.json` / `build_structure.json` /
+`records_full.jsonl` / `pareto.json` / `data/scan/` 全部是**可重建产物**，
+已被 `.gitignore` 排除。重建方式：
+
+```bash
+cd poe2-kit
+python wegame_to_char_data.py --samples ../samples/minimal --out char_data.json
+python run_build.py            # -> data/pob2_output.json
+python scan_all_dps.py         # -> data/all_skill_dps.json
+python verify_all.py --json    # -> data/verify_all.json
+python build_structure.py --data-dir data
+```
+
+---
+
+## 已知限制
+
+1. **三条已知偏差**（生命 +218 / 火抗 +11 / 敏捷 −10）**归属 PoB2，不追、不修**。
+   详见 [DEVIATIONS.md](poe2-dev/DEVIATIONS.md)：PoB2 把美德壁垒的 Mote 数近似成"当前技能组宝石个数"，
+   而不是游戏里的实际累积数；无修正入口，改它需要改 PoB2 本体。
+2. **`--share` 依赖 WeGame 网络**。官方助手 API 不可达时转换器优雅退出（exit 2），
+   可改用本地 `char_data.json`。
+3. **天赋节点扫描未做**。当前只做技能组与面板字段级的目标定向计算，天赋侧留待后续。
+4. **市场对接暂停**。交易侧另需 `POESESSID` 与 cookie，受限流约束（600 次 / 3 小时），暂不推进。
+5. **仅 Windows 跑通**。PoB2 无头宿主用 ctypes 加载 `lua51.dll`；macOS / Linux 需另做移植。
+
+---
+
+## License 与免责声明
+
+- **本项目代码以 MIT 协议授权**（见 [LICENSE](LICENSE)）。
+- `pob2_adapter.lua` 等对 PoB2 的修改 / 嵌入部分遵循 **PoB2 的 MIT 协议**；
+  PoB2 来源：[PathOfBuildingCommunity/PathOfBuilding-PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2)。
+- **免责声明**：本项目为 fan-made，与 Grinding Gear Games 无任何隶属或背书关系。
+  Path of Exile 与 Path of Building 的商标归其各自所有者所有。
+  游戏数据版权归腾讯游戏所有；本项目仅做**只读**访问与本地计算。
+  数值以你本地 PoB2 实算为准，使用本工具的风险自负。

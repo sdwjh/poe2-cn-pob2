@@ -1,0 +1,5731 @@
+[
+ {
+  "name": "The Anvil",
+  "base": "Bloodstone Amulet",
+  "mods": [
+   "Variant: Pre 0.2.0",
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:life}+(30-40) to maximum Life",
+   "{tags:speed}10% reduced Movement Speed",
+   "{tags:speed}10% reduced Skill Speed",
+   "{tags:defences}(25-50)% increased Armour"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Astramentis",
+  "base": "Stellar Amulet",
+  "mods": [
+   "Variant: Pre 0.2.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:attribute}+(5-7) to all Attributes",
+   "{tags:physical,attack}-4 Physical Damage taken from Attack Hits"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Beacon of Azis",
+  "base": "Solar Amulet",
+  "mods": [
+   "Implicits: 1",
+   "+(10-15) to Spirit",
+   "{tags:mana}+(60-100) to maximum Mana",
+   "+30 to Spirit",
+   "30% increased Light Radius",
+   "Critical Hits ignore Enemy Monster Elemental Resistances"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Carnage Heart",
+  "base": "Amber Amulet",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:attribute}+(10-15) to Strength",
+   "{tags:life}20% reduced maximum Life",
+   "{tags:attribute}+(10-20) to all Attributes",
+   "{tags:fire,cold,lightning}+(10-20)% to all Elemental Resistances"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Choir of the Storm",
+  "base": "Jade Amulet",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 2",
+   "Grants Skill: Level (1-20) Lightning Bolt",
+   "{tags:attribute}+(10-15) to Dexterity",
+   "{tags:lightning}Critical Hits Ignore Enemy Monster Lightning Resistance",
+   "Trigger Lightning Bolt Skill on Critical Hit"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Defiance of Destiny",
+  "base": "Jade Amulet",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.2.1",
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:attribute}+(10-15) to Dexterity",
+   "{tags:life}(6-10)% increased maximum Life",
+   "{tags:attribute}+(10-20) to Strength",
+   "{tags:mana}(25-40)% increased Mana Regeneration Rate"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "The Everlasting Gaze",
+  "base": "Azure Amulet",
+  "mods": [
+   "Variant: Pre 0.2.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:mana}(20-30)% increased Mana Regeneration Rate",
+   "{tags:mana}(40-60)% increased Mana Regeneration Rate"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Eventide Petals",
+  "base": "Veridical Chain",
+  "mods": [
+   "Implicits: 2",
+   "Grants Skill: Level (1-20) Midnight Zenith",
+   "+(30-40) to maximum Runic Ward",
+   "(30-50)% increased Critical Hit Chance",
+   "{tags:attribute}+(25-35) to Intelligence",
+   "(30-50)% increased Light Radius",
+   "Ice Crystals have (-3-3)% reduced maximum Life per 5% Cold Resistance you have"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Eye of Chayula",
+  "base": "Gold Amulet",
+  "mods": [
+   "Variant: Pre 0.2.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "(12-20)% increased Rarity of Items found",
+   "{tags:life}(20-30)% reduced maximum Life",
+   "{tags:attribute}+(10-15) to all Attributes"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Fireflower",
+  "base": "Solar Amulet",
+  "mods": [
+   "Variant: Pre 0.2.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "+(10-15) to Spirit",
+   "{tags:fire}+(1-4) to Level of all Fire Skills",
+   "{tags:mana}(30-40)% increased Mana Regeneration Rate",
+   "{tags:fire}Take 100 Fire Damage when you Ignite an Enemy"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Fixation of Yix",
+  "base": "Stellar Amulet",
+  "mods": [
+   "Implicits: 1",
+   "{tags:attribute}+(5-7) to all Attributes",
+   "{tags:life}+100 to maximum Life",
+   "Allies in your Presence have (30-50)% increased Critical Hit Chance",
+   "Allies in your Presence have (30-50)% increased Critical Damage Bonus",
+   "{tags:attack,speed}Allies in your Presence have (10-20)% increased Attack Speed",
+   "{tags:caster,speed}Allies in your Presence have (10-20)% increased Cast Speed",
+   "50% reduced Presence Area of Effect"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Hinekora's Sight",
+  "base": "Stellar Amulet",
+  "mods": [
+   "Implicits: 2",
+   "Grants Skill: Level (1-20) Future-Past",
+   "{tags:attribute}+(5-7) to all Attributes",
+   "{tags:attack}+(300-600) to Accuracy Rating",
+   "{tags:defences}+(300-600) to Evasion Rating",
+   "Cannot be Blinded"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Idol of Uldurn",
+  "base": "Crimson Amulet",
+  "mods": [
+   "Version: Pre 0.5.0",
+   "Version: Current",
+   "Implicits: 1",
+   "{tags:life}(2-4) Life Regeneration per second",
+   "{tags:life}+(60-80) to maximum Life",
+   "{tags:attribute}+(10-20) to Dexterity",
+   "{version:2}(20-40)% reduced Presence Area of Effect",
+   "{version:2}(10-15)% increased Spirit",
+   "Skills have +1 to Limit"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Igniferis",
+  "base": "Crimson Amulet",
+  "mods": [
+   "Implicits: 1",
+   "{tags:life}(2-4) Life Regeneration per second",
+   "{tags:fire}+(10-20)% to Fire Resistance",
+   "{tags:mana}(20-30)% increased Mana Regeneration Rate",
+   "25% increased Light Radius",
+   "Life Recovery from Regeneration is not applied",
+   "Every 4 seconds, Recover 1 Life for every 0.2 Life Recovery per second from Regeneration"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Immaculate Adherence",
+  "base": "Solar Amulet",
+  "mods": [
+   "Implicits: 1",
+   "+(10-15) to Spirit",
+   "{unscalable}{tags:life,mana}100% of Damage is taken from Mana before Life",
+   "{tags:defences}Cannot have Energy Shield",
+   "{tags:defences}Convert 100% of maximum Energy Shield to maximum Divinity",
+   "(0-100)% increased maximum Divinity",
+   "20% reduced maximum Divinity per Corrupted Item Equipped",
+   "{tags:life,mana}Skills Cost Divinity instead of Mana or Life"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Ligurium Talisman",
+  "base": "Lapis Amulet",
+  "mods": [
+   "Implicits: 1",
+   "{tags:attribute}+(10-15) to Intelligence",
+   "{tags:defences}+(30-40) to maximum Energy Shield",
+   "+(25-35) to Spirit",
+   "{tags:attribute}+(20-30) to Intelligence",
+   "Life Regeneration is applied to Energy Shield instead"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "The Pandemonius",
+  "base": "Lapis Amulet",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:attribute}+(10-15) to Intelligence",
+   "{tags:cold}Damage Penetrates 75% Cold Resistance",
+   "Blind Chilled enemies on Hit"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Revered Resin",
+  "base": "Amber Amulet",
+  "mods": [
+   "Implicits: 1",
+   "{tags:attribute}+(10-15) to Strength",
+   "{tags:life}+(40-60) to maximum Life",
+   "{tags:life}(20-30)% increased Flask Life Recovery rate",
+   "Life Flasks gain (0.17-0.25) charges per Second"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Rondel of Fragility",
+  "base": "Lunar Amulet",
+  "mods": [
+   "Implicits: 1",
+   "{tags:defences}+(20-30) to maximum Energy Shield",
+   "{tags:speed}(15-30)% increased Skill Speed",
+   "(20-30)% increased Critical Hit Chance",
+   "{tags:fire,cold,lightning}-30% to all Elemental Resistances",
+   "(30-50)% increased Damage"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Serpent's Egg",
+  "base": "Gold Amulet",
+  "mods": [
+   "Implicits: 1",
+   "(12-20)% increased Rarity of Items found",
+   "{tags:attribute}+(10-20) to all Attributes",
+   "{tags:chaos}+(17-23)% to Chaos Resistance",
+   "{tags:mana}(20-30)% increased Mana Regeneration Rate",
+   "Gain an additional Charge when you gain a Charge"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Stone of Lazhwar",
+  "base": "Lapis Amulet",
+  "mods": [
+   "Implicits: 1",
+   "{tags:attribute}+(10-15) to Intelligence",
+   "{tags:mana}+(50-100) to maximum Mana",
+   "{tags:caster,speed}(15-25)% increased Cast Speed",
+   "+(15-25)% to Block Chance while holding a Focus"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Surefooted Sigil",
+  "base": "Jade Amulet",
+  "mods": [
+   "Implicits: 1",
+   "{tags:attribute}+(10-15) to Dexterity",
+   "{tags:life}+(40-60) to maximum Life",
+   "{tags:attribute}+(5-15) to Dexterity",
+   "+1 metre to Dodge Roll distance",
+   "50% increased Evasion Rating if you've Dodge Rolled Recently"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Strugglescream",
+  "base": "Stellar Amulet",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:attribute}+(5-7) to all Attributes"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Ungil's Harmony",
+  "base": "Azure Amulet",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:mana}(20-30)% increased Mana Regeneration Rate",
+   "{tags:life}+(30-50) to maximum Life",
+   "{tags:mana}+(30-50) to maximum Mana",
+   "+(60-100) to Stun Threshold",
+   "You have no Critical Damage Bonus"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Xoph's Blood",
+  "base": "Amber Amulet",
+  "mods": [
+   "Variant: Pre 0.3.0",
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:attribute}+(10-15) to Strength",
+   "{tags:life}(10-20)% increased maximum Life"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Yoke of Suffering",
+  "base": "Bloodstone Amulet",
+  "mods": [
+   "Variant: Pre 0.2.1",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:life}+(30-40) to maximum Life",
+   "{tags:fire,cold,lightning}+(10-15)% to all Elemental Resistances",
+   "{tags:fire,cold,lightning}(15-30)% increased Elemental Damage"
+  ],
+  "file": "amulet.lua"
+ },
+ {
+  "name": "Bijouborne",
+  "base": "Double Belt",
+  "mods": [
+   "Implicits: 3",
+   "Grants Skill: Level (1-20) Cast on Charm Use",
+   "(20-30)% increased Charm Charges gained",
+   "+(50-100) to maximum Mana",
+   "(10-50)% reduced Charm Effect Duration",
+   "+2 Charm Slots",
+   "+(15-25) to Dexterity",
+   "(20-30)% increased Charm Charges gained"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Birthright Buckle",
+  "base": "Wide Belt",
+  "mods": [
+   "Implicits: 2",
+   "(20-30)% increased Flask Charges gained",
+   "+(100-150) to Armour",
+   "(10-15)% reduced Flask Charges used",
+   "(20-30)% increased Flask Charges gained",
+   "Life Flasks used while on Low Life apply Recovery Instantly",
+   "Mana Flasks used while on Low Mana apply Recovery Instantly"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Byrnabas",
+  "base": "Wide Belt",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "Implicits: 2",
+   "(20-30)% increased Flask Charges gained",
+   "+(40-60) to maximum Mana",
+   "(7-12) Life Regeneration per second",
+   "Cannot be Shocked"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Cat O' Nine Tails",
+  "base": "Utility Belt",
+  "mods": [
+   "Implicits: 2",
+   "20% of Flask Recovery applied Instantly",
+   "+(120-200) to maximum Life",
+   "Regenerate 5% of maximum Life per second if you have been Hit Recently",
+   "(25-50)% increased Life Recovery rate",
+   "Life Recovery other than Flasks cannot Recover Life to above Low Life",
+   "Gain Physical Thorns damage equal to 8% - 12% of maximum Life"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Coward's Legacy",
+  "base": "Mail Belt",
+  "mods": [
+   "Implicits: 2",
+   "(10-15)% reduced Flask Charges used",
+   "-(20-10) to Strength",
+   "+(20-30) to Dexterity",
+   "(30-40)% increased Life and Mana Recovery from Flasks",
+   "You are considered on Low Life while at 75% of maximum Life or below instead"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Darkness Enthroned",
+  "base": "Fine Belt",
+  "mods": [
+   "Variant: Helmet",
+   "Variant: Body Armour",
+   "Variant: Gloves",
+   "Variant: Boots",
+   "Variant: Shield",
+   "Implicits: 2",
+   "Flasks gain 0.17 charges per Second",
+   "(50-100)% increased effect of Socketed Augment Items"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "The Gnashing Sash",
+  "base": "Wide Belt",
+  "mods": [
+   "Implicits: 2",
+   "(20-30)% increased Flask Charges gained",
+   "(15-35)% increased Flask Life Recovery rate",
+   "+(17-23)% to Chaos Resistance",
+   "Lose 5% of maximum Life per second",
+   "Life Recovery from Flasks can Overflow Maximum Life"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Goregirdle",
+  "base": "Plate Belt",
+  "mods": [
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "Implicits: 3",
+   "+(20-30) to Strength",
+   "(10-20) Life Regeneration per second",
+   "Defend with 200% of Armour",
+   "Maximum Physical Damage Reduction is 50%"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Headhunter",
+  "base": "Heavy Belt",
+  "mods": [
+   "Implicits: 2",
+   "(20-30)% increased Stun Threshold",
+   "+(40-60) to maximum Life",
+   "+(20-40) to Strength",
+   "+(20-40) to Dexterity",
+   "When you kill a Rare monster, you gain its Modifiers for 60 seconds"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Infernoclasp",
+  "base": "Plate Belt",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "Implicits: 3",
+   "+(100-150) to Armour",
+   "+(10-20) to Strength",
+   "+(3-5)% to Maximum Fire Resistance"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Ingenuity",
+  "base": "Utility Belt",
+  "mods": [
+   "Variant: Pre 0.2.0",
+   "Variant: Pre 0.2.0F",
+   "Variant: Current",
+   "Implicits: 2",
+   "20% of Flask Recovery applied Instantly"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Keelhaul",
+  "base": "Linen Belt",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "Implicits: 2",
+   "(20-30)% increased Mana Recovery from Flasks",
+   "(-25-25)% reduced Flask Life Recovery rate",
+   "(-25-25)% reduced Flask Mana Recovery rate"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Mageblood",
+  "base": "Utility Belt",
+  "mods": [
+   "Selected Variant: 1",
+   "Selected Alt Variant: 2",
+   "Selected Alt Variant Two: 3",
+   "Selected Alt Variant Three: 4",
+   "Allow Duplicate Variants: true",
+   "Variant: Legacy of Amethyst",
+   "Variant: Legacy of Basalt",
+   "Variant: Legacy of Bismuth",
+   "Variant: Legacy of Diamond",
+   "Variant: Legacy of Gold",
+   "Variant: Legacy of Granite",
+   "Variant: Legacy of Jade",
+   "Variant: Legacy of Quicksilver",
+   "Variant: Legacy of Ruby",
+   "Variant: Legacy of Sapphire",
+   "Variant: Legacy of Silver",
+   "Variant: Legacy of Stibnite",
+   "Variant: Legacy of Sulphur",
+   "Variant: Legacy of Topaz",
+   "Implicits: 2",
+   "20% of Flask Recovery applied Instantly",
+   "All Mage's Legacies have (25-50)% increased effect per duplicate Mage's Legacy you have"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Meginord's Girdle",
+  "base": "Rawhide Belt",
+  "mods": [
+   "Implicits: 2",
+   "(20-30)% increased Life Recovery from Flasks",
+   "+(40-50) to Strength",
+   "+(10-15)% to Cold Resistance",
+   "50% increased Flask Charges used",
+   "100% increased Flask Charges gained"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Midnight Braid",
+  "base": "Rawhide Belt",
+  "mods": [
+   "Implicits: 2",
+   "(20-30)% increased Life Recovery from Flasks",
+   "+(30-50) to maximum Mana",
+   "+(5-10)% to all Elemental Resistances",
+   "50% of Damage taken Recouped as Mana"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Ryslatha's Coil",
+  "base": "Ornate Belt",
+  "mods": [
+   "Implicits: 2",
+   "(10-15)% reduced Charm Charges used",
+   "+(80-100) to maximum Life",
+   "(30-50)% increased Flask Life Recovery rate",
+   "(30-40)% more maximum Physical Attack Damage",
+   "(30-40)% less minimum Physical Attack Damage"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Shavronne's Satchel",
+  "base": "Fine Belt",
+  "mods": [
+   "Implicits: 2",
+   "Flasks gain 0.17 charges per Second",
+   "(20-30)% reduced Flask Life Recovery rate",
+   "+(20-30) to Intelligence",
+   "(20-30)% increased Flask Charges gained",
+   "Life Recovery from Flasks also applies to Energy Shield"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Soul Tether",
+  "base": "Long Belt",
+  "mods": [
+   "Implicits: 2",
+   "(15-20)% increased Charm Effect Duration",
+   "+(40-60) to maximum Energy Shield",
+   "+(20-30) to Intelligence",
+   "You lose 5% of maximum Energy Shield per second",
+   "Excess Life Recovery from Leech is applied to Energy Shield"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Umbilicus Immortalis",
+  "base": "Linen Belt",
+  "mods": [
+   "Implicits: 2",
+   "(20-30)% increased Mana Recovery from Flasks",
+   "(30-40)% reduced Flask Effect Duration",
+   "+(20-30) to Intelligence",
+   "Minions have (20-30)% increased maximum Life",
+   "Your Life Flask also applies to your Minions",
+   "Minions cannot Die while affected by a Life Flask",
+   "(20-30)% increased Flask Charges gained"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Waistgate",
+  "base": "Heavy Belt",
+  "mods": [
+   "Implicits: 2",
+   "(20-30)% increased Stun Threshold",
+   "+(50-80) to maximum Life",
+   "+(50-80) to maximum Mana",
+   "(20-30)% increased Flask Life Recovery rate",
+   "(20-30)% increased Flask Mana Recovery rate",
+   "Life and Mana Flasks can be equipped in either slot"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Zerphi's Genesis",
+  "base": "Heavy Belt",
+  "mods": [
+   "Variant: Pre 0.2.0f",
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "Implicits: 2",
+   "(20-30)% increased Stun Threshold",
+   "50% of Charges consumed by used Charms are granted to your Life Flasks",
+   "+(10-30) to Strength",
+   "Corrupted Blood cannot be inflicted on you"
+  ],
+  "file": "belt.lua"
+ },
+ {
+  "name": "Atziri's Splendour",
+  "base": "Sacrificial Regalia",
+  "mods": [
+   "Selected Variant: 1",
+   "Selected Alt Variant: 5",
+   "Variant: Helmet",
+   "Variant: Gloves",
+   "Variant: Boots",
+   "Variant: Shield",
+   "Variant: Armour/Evasion/Energy Shield",
+   "Variant: Armour",
+   "Variant: Evasion",
+   "Variant: Energy Shield",
+   "Variant: Armour/Evasion",
+   "Variant: Armour/Energy Shield",
+   "Variant: Evasion/Energy Shield",
+   "Implicits: 1",
+   "+1 to Level of all Corrupted Skill Gems",
+   "Only Soul Cores can be Socketed in this item",
+   "+(10-20)% to all Elemental Resistances",
+   "Skills from Corrupted Gems have 50% of Mana Costs Converted to Life Costs"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Blackbraid",
+  "base": "Fur Plate",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.3.0",
+   "Variant: Current",
+   "+(5-15) to Strength",
+   "+(5-15) to Intelligence",
+   "+(40-60) to Stun Threshold"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Bramblejack",
+  "base": "Rusted Cuirass",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+(60-100) to Stun Threshold",
+   "250% of Melee Physical Damage taken reflected to Attacker"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "The Brass Dome",
+  "base": "Champion Cuirass",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.4.0",
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "+(200-300) to Stun Threshold",
+   "Take no Extra Damage from Critical Hits"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Edyrn's Tusks",
+  "base": "Iron Cuirass",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(120-160)% increased Armour",
+   "50% reduced Slowing Potency of Debuffs on You",
+   "(15-20) to (25-30) Physical Thorns damage"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Geofri's Sanctuary",
+  "base": "Revered Vestments",
+  "mods": [
+   "Implicits: 1",
+   "+1% to all Maximum Elemental Resistances",
+   "(150-200)% increased Armour",
+   "+(10-20)% to all Elemental Resistances",
+   "Your maximum Energy Shield is equal to (200-300)% of your Strength",
+   "Maximum Energy Shield cannot be Converted",
+   "Regenerate 2 Life per second for every 10 Intelligence",
+   "Zealot's Oath"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Greed's Embrace",
+  "base": "Vaal Cuirass",
+  "mods": [
+   "50% increased Strength Requirement",
+   "20% reduced Movement Speed",
+   "(100-150)% increased Armour",
+   "(30-50)% increased Rarity of Items found",
+   "+(20-30)% to Fire Resistance"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "The Road Warrior",
+  "base": "Raider Plate",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "Moving while Bleeding doesn't cause you to take extra damage"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Kaom's Heart",
+  "base": "Conqueror Plate",
+  "mods": [
+   "Variant: Pre 0.2.1",
+   "Variant: Current",
+   "Implicits: 1",
+   "(30-40)% increased Stun Threshold",
+   "You have no Spirit"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Kingsguard",
+  "base": "Full Plate",
+  "mods": [
+   "+(60-80) to maximum Life",
+   "+(40-60) to maximum Mana",
+   "+(5-10)% to all Elemental Resistances",
+   "25% reduced Endurance Charge Duration",
+   "Recover 5% of maximum Life for each Endurance Charge consumed"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Titanrot Cataphract",
+  "base": "Maraketh Cuirass",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "10% reduced Dexterity",
+   "10% reduced Intelligence",
+   "You have no Life Regeneration"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Wandering Reliquary",
+  "base": "Steel Plate",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(50-100)% increased Armour",
+   "+(40-60) to maximum Mana",
+   "+(10-20) to Strength",
+   "50% of Physical Damage prevented Recouped as Life"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Ashrend",
+  "base": "Pathfinder Coat",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+(40-60) to maximum Life",
+   "Cannot be Ignited",
+   "-10 Physical Damage taken from Attack Hits"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "The Auspex",
+  "base": "Exquisite Vest",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Mist Raven",
+   "(210-240)% increased Evasion Rating",
+   "+(70-120) to maximum Life",
+   "100% increased Attribute Requirements",
+   "Chance to Deflect is Lucky while on Low Life",
+   "Enemies in your Presence gain 1 Gruelling Madness each second",
+   "Raven-Touched"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Briskwrap",
+  "base": "Rhoahide Coat",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.3.0",
+   "Variant: Current",
+   "(40-60)% increased Flask Life Recovery rate",
+   "(40-60)% increased Flask Mana Recovery rate",
+   "+(20-30) to Dexterity",
+   "+(20-30)% to Cold Resistance"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Bristleboar",
+  "base": "Leather Vest",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+(40-60) to maximum Life",
+   "Gain 10 Rage when Critically Hit by an Enemy"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Dustbloom",
+  "base": "Studded Vest",
+  "mods": [
+   "(100-150)% increased Evasion Rating",
+   "+(20-30)% to Cold Resistance",
+   "Maximum 10 Fragile Regrowth",
+   "0.5% of maximum Life Regenerated per second per Fragile Regrowth",
+   "10% increased Mana Regeneration Rate per Fragile Regrowth",
+   "Lose all Fragile Regrowth when Hit",
+   "Gain 1 Fragile Regrowth each second"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Foxshade",
+  "base": "Quilted Vest",
+  "mods": [
+   "+(50-70) to Evasion Rating",
+   "+(20-30) to Dexterity",
+   "10% increased Movement Speed when on Full Life",
+   "100% increased Evasion Rating when on Full Life"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Hyrri's Ire",
+  "base": "Armoured Vest",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "(30-40)% increased Elemental Ailment Threshold",
+   "+(30-40) to Dexterity",
+   "Evasion Rating is doubled if you have not been Hit Recently"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Quatl's Molt",
+  "base": "Serpentscale Coat",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.3.0",
+   "Variant: Current",
+   "+(17-23)% to Chaos Resistance",
+   "(10-20) Life Regeneration per second",
+   "Cannot be Poisoned"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Queen of the Forest",
+  "base": "Smuggler Coat",
+  "mods": [
+   "Variant: Pre 0.2.0",
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "(250-300)% increased Evasion Rating",
+   "-(15-10)% to Fire Resistance",
+   "+(25-30)% to Cold Resistance",
+   "+(10-15)% to Lightning Resistance"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "The Rat Cage",
+  "base": "Scout's Vest",
+  "mods": [
+   "(100-150)% increased Evasion Rating",
+   "+300 to maximum Life",
+   "25% reduced Attribute Requirements",
+   "100% of Fire Damage from Hits taken as Physical Damage"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Sands of Silk",
+  "base": "Shrouded Vest",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Blink",
+   "(50-100)% increased Evasion Rating",
+   "+(50-80) to maximum Mana",
+   "+(10-20) to Dexterity",
+   "+(10-20) to Intelligence",
+   "+(10-15)% to Fire Resistance",
+   "(15-30)% increased Cooldown Recovery Rate"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Yriel's Fostering",
+  "base": "Strider Vest",
+  "mods": [
+   "(100-150)% increased Evasion Rating",
+   "+(80-120) to maximum Life",
+   "+(10-30) to Spirit",
+   "(40-60)% reduced Poison Duration on you",
+   "(40-60)% reduced Duration of Bleeding on You",
+   "You can have two Companions of different types"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Bitterbloom",
+  "base": "Feathered Robe",
+  "mods": [
+   "(50-100)% increased Energy Shield",
+   "+(50-100) to maximum Mana",
+   "50% increased Energy Shield Recharge Rate",
+   "Energy Shield Recharge starts when you use a Mana Flask"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "The Black Doubt",
+  "base": "Hexer's Robe",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(60-100)% increased Energy Shield",
+   "+(10-30) to Intelligence",
+   "Damage over Time bypasses your Energy Shield",
+   "While not on Full Life, Sacrifice 10% of maximum Mana per Second to Recover that much Life"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Cloak of Defiance",
+  "base": "Havoc Raiment",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "(50-100)% increased Energy Shield",
+   "+(100-150) to maximum Mana"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Cloak of Flame",
+  "base": "Silk Robe",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "+(30-50)% to Fire Resistance",
+   "(30-50)% reduced Ignite Duration on you",
+   "25 to 35 Fire Thorns damage"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "The Covenant",
+  "base": "Altar Robe",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "(100-150)% increased Energy Shield",
+   "+(100-150) to maximum Life"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Ghostwrithe",
+  "base": "Tattered Robe",
+  "mods": [
+   "Variant: Pre 0.2.0",
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "+100 to maximum Energy Shield",
+   "+(29-37)% to Chaos Resistance"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Gloamgown",
+  "base": "Elementalist Robe",
+  "mods": [
+   "(100-140)% increased Energy Shield",
+   "+(30-40) to Spirit",
+   "+(25-35)% to Cold Resistance",
+   "1000% increased Energy Shield Recharge Rate",
+   "Your base Energy Shield Recharge Delay is 10 seconds"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Necromantle",
+  "base": "Bone Raiment",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+(40-60) to maximum Life",
+   "+(30-50) to maximum Mana",
+   "Minions gain (20-30)% of their maximum Life as Extra maximum Energy Shield",
+   "Minions Revive 50% faster"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Prayers for Rain",
+  "base": "Keth Raiment",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(60-100)% increased Energy Shield",
+   "+(10-15) to Intelligence",
+   "30% slower start of Energy Shield Recharge",
+   "Energy Shield Recharge is not interrupted by Damage if Recharge began Recently"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Silks of Veneration",
+  "base": "Enlightened Robe",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "(40-50)% increased Mana Regeneration Rate",
+   "+(30-50) to Spirit",
+   "+(20-30) to Intelligence",
+   "(30-50)% increased Energy Shield Recharge Rate",
+   "Current Energy Shield also grants Elemental Damage reduction"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Temporalis",
+  "base": "Silk Robe",
+  "mods": [
+   "Variant: Pre 0.2.0",
+   "Variant: Current",
+   "+(100-150) to maximum Energy Shield",
+   "+(10-20)% to all Elemental Resistances",
+   "(5-30)% of Damage taken Recouped as Life",
+   "(5-30)% of Damage taken Recouped as Mana"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Tetzlapokal's Desire",
+  "base": "Votive Raiment",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(100-150)% increased Energy Shield",
+   "+(20-30) to Strength",
+   "+(17-23)% to Chaos Resistance",
+   "Life Recharges"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Vis Mortis",
+  "base": "Plated Raiment",
+  "mods": [
+   "(70-100)% increased Energy Shield",
+   "+(70-100) to maximum Mana",
+   "Minions have 50% reduced maximum Life",
+   "Minions have Unholy Might"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "The Barrow Dweller",
+  "base": "Rogue Armour",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(60-100)% increased Armour and Evasion",
+   "-(20-10)% to Fire Resistance",
+   "+50% to Cold Resistance",
+   "50% chance to Avoid Death from Hits"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Belly of the Beast",
+  "base": "Explorer Armour",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(100-150)% increased Armour and Evasion",
+   "+(100-150) to maximum Life",
+   "+(100-150) to Stun Threshold",
+   "Life Recovery from Flasks is instant"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Coat of Red",
+  "base": "Chain Mail",
+  "mods": [
+   "(80-100)% increased Armour and Evasion",
+   "+(80-100) to maximum Life",
+   "+(75-150) to Stun Threshold",
+   "25% chance to be inflicted with Bleeding when Hit"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "The Coming Calamity",
+  "base": "Heroic Armour",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 4",
+   "Grants Skill: Level (1-20) Herald of Ash",
+   "Grants Skill: Level (1-20) Herald of Ice",
+   "Grants Skill: Level (1-20) Herald of Thunder",
+   "+(60-80) to maximum Life",
+   "+(30-40)% to all Elemental Resistances",
+   "Enemies in your Presence have no Elemental Resistances"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Doryani's Prototype",
+  "base": "Scale Mail",
+  "mods": [
+   "(50-100)% increased Armour and Evasion",
+   "+(60-80) to maximum Life",
+   "+100% of Armour also applies to Lightning Damage",
+   "Enemies in your Presence have Lightning Resistance equal to yours",
+   "Lightning Resistance does not affect Lightning damage taken"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "The Fallen Formation",
+  "base": "Lamellar Mail",
+  "mods": [
+   "(100-200)% increased Armour and Evasion",
+   "+(20-30) to Strength",
+   "+(20-30) to Dexterity",
+   "(8-12) Life Regeneration per second",
+   "-20 to maximum Valour",
+   "Banners always have maximum Valour"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Irongrasp",
+  "base": "Vagabond Armour",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(100-150)% increased Armour and Evasion",
+   "+(100-150) to Stun Threshold",
+   "Iron Grip",
+   "Iron Will"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Lightning Coil",
+  "base": "Ancestral Mail",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Valako's Charge",
+   "(80-120)% increased Armour and Evasion",
+   "+(80-100) to maximum Life",
+   "+(20-30) to Dexterity",
+   "-(40-30)% to Lightning Resistance"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Pariah's Embrace",
+  "base": "Cloaked Mail",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.3.0",
+   "Variant: Current",
+   "(50-80)% increased Armour and Evasion",
+   "+50 to Spirit",
+   "(10-15) Life Regeneration per second"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Perfidy",
+  "base": "Knight Armour",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Enemies in your Presence are Intimidated"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Pragmatism",
+  "base": "Explorer Armour",
+  "mods": [
+   "(200-300)% increased Armour and Evasion",
+   "+(10-20)% to all Elemental Resistances",
+   "-17% to Chaos Resistance",
+   "Charms use no Charges"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "The Sunken Vessel",
+  "base": "Knight Armour",
+  "mods": [
+   "(120-180)% increased Armour and Evasion",
+   "+(80-120) to maximum Life",
+   "30% reduced Life Recovery rate",
+   "33% chance to avoid Projectiles",
+   "Physical Damage of Enemies Hitting you is Unlucky",
+   "Convert All Armour to Evasion Rating"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Widow's Reign",
+  "base": "Knight Armour",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "(100-150)% increased Armour and Evasion",
+   "+(100-150) to maximum Life",
+   "+(17-23)% to Chaos Resistance",
+   "+(200-300) to Ailment Threshold"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Couture of Crimson",
+  "base": "Gilded Vestments",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "(50-100)% increased Armour and Energy Shield",
+   "Life Leech can Overflow Maximum Life",
+   "(40-60)% reduced Duration of Bleeding on You"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Decree of Loyalty",
+  "base": "Ancient Mail",
+  "mods": [
+   "(200-300)% increased Armour and Energy Shield",
+   "+(15-25) to Strength and Intelligence",
+   "+(1-5)% to Maximum Chaos Resistance",
+   "Convert 1% of maximum Life to twice as much Armour per 1% Chaos Resistance above 0%",
+   "Defend with (150-200)% of Armour while you have Energy Shield",
+   "Damage over Time cannot bypass your Energy Shield"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Enfolding Dawn",
+  "base": "Pilgrim Vestments",
+  "mods": [
+   "(50-100)% increased Armour and Energy Shield",
+   "+100 to Spirit",
+   "+(5-15)% to all Elemental Resistances",
+   "Gain no inherent bonus from Intelligence"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Reverie",
+  "base": "Shaman Mantle",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: 0.5.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "(100-150)% increased Armour and Energy Shield",
+   "-10% to Fire Resistance"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Icetomb",
+  "base": "Mail Vestments",
+  "mods": [
+   "+(20-30) to Strength",
+   "+(20-30) to Intelligence",
+   "+(30-40)% to Cold Resistance",
+   "Gain Cold Thorns Damage equal to (10-18)% of your maximum Mana"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "The Mutable Star",
+  "base": "Cleric Vestments",
+  "mods": [
+   "(100-150)% increased Armour and Energy Shield",
+   "(50-100)% increased Energy Shield Recharge Rate",
+   "(25-35) Life Regeneration per second",
+   "(30-50)% reduced Ignite Duration on you",
+   "Defend against Hits as though you had 1% more Armour per 1% current Energy Shield",
+   "(30-50)% reduced Duration of Bleeding on You"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Sacrosanctum",
+  "base": "Corvus Mantle",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "+(20-30) to Spirit",
+   "(80-120)% increased Armour and Energy Shield",
+   "+(20-30) to Strength",
+   "+(20-30) to Intelligence",
+   "+(17-23)% to Chaos Resistance",
+   "Damage taken Recouped as Life is also Recouped as Energy Shield"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Soul Mantle",
+  "base": "Sacrificial Mantle",
+  "mods": [
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "(80-120)% increased Armour and Energy Shield",
+   "+10 to Strength",
+   "+15 to Intelligence",
+   "+1 to maximum number of Summoned Totems",
+   "Inflicts a random Curse on you when your Totems die, ignoring Curse limit"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "The Unleashed",
+  "base": "Revered Vestments",
+  "mods": [
+   "Implicits: 1",
+   "+1% to all Maximum Elemental Resistances",
+   "(150-250)% increased Armour and Energy Shield",
+   "+(10-20) to Strength and Intelligence",
+   "(15-25)% of Damage taken from Hits bypasses Energy Shield if Energy Shield is below half",
+   "Gain 1 Runic Binding on Hit with Spells, no more than once every 0.5 seconds",
+   "Lose all Runic Bindings when you Shapeshift to gain that much Unbound Potential"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Voll's Protector",
+  "base": "{variant:1}Ironclad Vestments",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "25% reduced maximum Mana",
+   "25% chance to gain a Power Charge on Critical Hit"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Waveshaper",
+  "base": "Tideseer Mantle",
+  "mods": [
+   "+(100-200) to maximum Energy Shield",
+   "+(20-40) to Spirit",
+   "+(25-35)% to Fire Resistance",
+   "+(25-35)% to Cold Resistance",
+   "Increases and Reductions to Mana Regeneration Rate also",
+   "apply to Energy Shield Recharge Rate",
+   "Gain (30-50)% of Maximum Mana as Armour"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Apron of Emiran",
+  "base": "Hermit Garb",
+  "mods": [
+   "(30-50)% increased Evasion and Energy Shield",
+   "+(10-20) to Dexterity",
+   "Bleeding you inflict is Aggravated",
+   "(40-60)% reduced Duration of Bleeding on You"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Cospri's Will",
+  "base": "Assassin Garb",
+  "mods": [
+   "Implicits: 2",
+   "Grants Skill: Level (1-20) Withering Presence",
+   "5% increased Movement Speed",
+   "(150-200)% increased Evasion and Energy Shield",
+   "+(23-29)% to Chaos Resistance",
+   "Curses you inflict have infinite Duration",
+   "Curses you inflict can affect Hexproof Enemies",
+   "Withered you inflict has infinite Duration"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "The Dancing Mirage",
+  "base": "Wayfarer Jacket",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+(10-20)% to Lightning Resistance",
+   "20% less Damage taken if you have not been Hit Recently",
+   "100% increased Evasion Rating if you have been Hit Recently"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Forgotten Warden",
+  "base": "Primal Markings",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Spirit Vessel",
+   "+(70-100) to Deflection Rating per 50 missing Energy Shield",
+   "(200-300)% increased Evasion and Energy Shield",
+   "+(20-30) to Dexterity",
+   "Companions have (30-50)% increased maximum Life",
+   "(10-15)% of Damage from Deflected Hits is taken from Damageable Companion's Life before you"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Gloomform",
+  "base": "Waxed Jacket",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(100-150)% increased Evasion Rating",
+   "+(10-20) to Dexterity",
+   "20% reduced Light Radius",
+   "You have a Smoke Cloud around you while stationary"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Redflare Conduit",
+  "base": "Anchorite Garb",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+(50-70) to maximum Mana",
+   "20% chance to gain a Power Charge on Hit",
+   "Lose all Power Charges on reaching maximum Power Charges",
+   "Shocks you when you reach maximum Power Charges"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Sierran Inheritance",
+  "base": "Marabout Garb",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "(50-80)% increased Evasion and Energy Shield",
+   "-15% to Cold Resistance",
+   "+(30-40)% to Lightning Resistance",
+   "The Effect of Chill on you is reversed"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Zerphi's Serape",
+  "base": "Scalper's Jacket",
+  "mods": [
+   "(60-80)% increased Evasion and Energy Shield",
+   "+(40-60) to maximum Mana",
+   "50% increased Attribute Requirements",
+   "(-30-30)% reduced Life Regeneration rate",
+   "(-30-30)% reduced Mana Regeneration Rate",
+   "Soul Eater"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Morior Invictus",
+  "base": "Grand Regalia",
+  "mods": [
+   "Selected Variant: 29",
+   "Selected Alt Variant: 3",
+   "Selected Alt Variant Two: 6",
+   "Selected Alt Variant Three: 9",
+   "Variant: Spirit (Pre 0.2.0)",
+   "Variant: Spirit (Pre 0.4.0)",
+   "Variant: Spirit",
+   "Variant: Life (Pre 0.2.0)",
+   "Variant: Life (Pre 0.4.0)",
+   "Variant: Life",
+   "Variant: Mana (Pre 0.2.0)",
+   "Variant: Mana (Pre 0.4.0)",
+   "Variant: Mana",
+   "Variant: Global Defences (Pre 0.2.0)",
+   "Variant: Global Defences (Pre 0.4.0)",
+   "Variant: Global Defences",
+   "Variant: Item Rarity (Pre 0.2.0)",
+   "Variant: All Resistances (Pre 0.2.0)",
+   "Variant: All Resistances (Pre 0.4.0)",
+   "Variant: All Resistances",
+   "Variant: Attributes (Pre 0.2.0)",
+   "Variant: Attributes (Pre 0.4.0)",
+   "Variant: Attributes",
+   "Variant: Chaos Resistance (Pre 0.4.0)",
+   "Variant: Chaos Resistance",
+   "Variant: Stun Threshold (Pre 0.4.0)",
+   "Variant: Stun Threshold",
+   "Variant: Life Regeneration (Pre 0.4.0)",
+   "Variant: Life Regeneration",
+   "Variant: Reduced Crit Damage (Pre 0.4.0)",
+   "Variant: Reduced Crit Damage",
+   "Variant: Pre 0.4.0",
+   "Variant: Current"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Skin of the Loyal",
+  "base": "Garment",
+  "mods": [
+   "+(5-40)% to all Elemental Resistances",
+   "Elemental Ailment Threshold is increased by Uncapped Chaos Resistance",
+   "Armour is increased by Uncapped Fire Resistance",
+   "Energy Shield is increased by Uncapped Cold Resistance",
+   "Evasion Rating is increased by Uncapped Lightning Resistance"
+  ],
+  "file": "body.lua"
+ },
+ {
+  "name": "Tabula Rasa",
+  "base": "Garment",
+  "mods": [],
+  "file": "body.lua"
+ },
+ {
+  "name": "Atziri's Step",
+  "base": "Cinched Boots",
+  "mods": [
+   "30% increased Movement Speed",
+   "(80-120)% increased Evasion Rating",
+   "+(70-100) to maximum Life",
+   "Gain Deflection Rating equal to (40-60)% of Evasion Rating",
+   "-(12-6)% to amount of Damage Prevented by Deflection",
+   "Cannot be Light Stunned by Deflected Hits"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Birth of Fury",
+  "base": "Stone Greaves",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+(40-60) to maximum Life",
+   "Drop Ignited Ground while moving, which lasts 8 seconds and Ignites as though dealing Fire Damage equal to 10% of your maximum Life"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Corpsewade",
+  "base": "Iron Greaves",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Decompose",
+   "10% increased Movement Speed",
+   "(30-50)% increased Armour",
+   "+(5-10) to Strength",
+   "Trigger Decompose every 1.2 metres travelled"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "The Infinite Pursuit",
+  "base": "Bronze Greaves",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "10% increased Movement Speed",
+   "(100-150)% increased Armour",
+   "+(80-100) to maximum Life",
+   "(80-100)% increased Chance to be afflicted by Ailments when Hit"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Legionstride",
+  "base": "Rough Greaves",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+10% to Block chance",
+   "-10 Physical damage taken from Projectile Attacks"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Trampletoe",
+  "base": "Trimmed Greaves",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(50-100)% increased Armour",
+   "50% increased Attribute Requirements",
+   "Deal 30% of Overkill damage to enemies within 2 metres of the enemy killed"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Briarpatch",
+  "base": "Laced Boots",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(10-20)% increased Movement Speed",
+   "+(40-60) to maximum Life",
+   "+(60-80) to Stun Threshold"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Bushwhack",
+  "base": "Lizardscale Boots",
+  "mods": [
+   "(15-25)% increased Movement Speed",
+   "(50-80)% increased Evasion Rating",
+   "+(10-20) to Dexterity",
+   "Physical Damage is Pinning"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Gamblesprint",
+  "base": "Embossed Boots",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(100-140)% increased Evasion Rating",
+   "+(10-15) to Dexterity",
+   "Gain 0% to 40% increased Movement Speed at random when Hit, until Hit again"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Thunderstep",
+  "base": "Steeltoe Boots",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(40-60)% increased Evasion Rating",
+   "+(3-5)% to Maximum Lightning Resistance"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Bones of Ullr",
+  "base": "Lattice Sandals",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.3.0",
+   "Variant: Current",
+   "(40-60)% increased Energy Shield"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Luminous Pace",
+  "base": "Straw Sandals",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "10% increased Movement Speed",
+   "+(5-10) to Intelligence",
+   "(20-30)% reduced Energy Shield Recharge Rate",
+   "100% faster start of Energy Shield Recharge"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Wanderlust",
+  "base": "Wrapped Sandals",
+  "mods": [
+   "20% increased Movement Speed",
+   "+(10-20) to maximum Energy Shield",
+   "+5 to Dexterity",
+   "Your speed is unaffected by Slows"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Windscream",
+  "base": "Feathered Sandals",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(50-100)% increased Energy Shield",
+   "+(10-20) to Intelligence",
+   "Curses have no Activation Delay"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Wondertrap",
+  "base": "Silk Slippers",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "50% increased Rarity of Items found when on Low Life"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Darkray Vectors",
+  "base": "Braced Sabatons",
+  "mods": [
+   "(50-100)% increased Armour and Evasion",
+   "+(20-30)% to Lightning Resistance",
+   "25% reduced Light Radius",
+   "5% increased Movement Speed per Frenzy Charge",
+   "+1 to Maximum Frenzy Charges"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "The Knight-errant",
+  "base": "Mail Sabatons",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "10% increased Movement Speed",
+   "(30-50)% increased Armour and Evasion",
+   "+(30-50) to Stun Threshold",
+   "Iron Reflexes"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Obern's Bastion",
+  "base": "Stacked Sabatons",
+  "mods": [
+   "(150-200)% increased Armour and Evasion",
+   "(20-25) Life Regeneration per second",
+   "200% increased Stun Recovery",
+   "(30-50)% reduced Chill Duration on you",
+   "(30-50)% reduced Freeze Duration on you",
+   "(30-50)% reduced Shock duration on you"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Shankgonne",
+  "base": "Covered Sabatons",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Black Powder Blitz",
+   "(80-100)% increased Armour and Evasion",
+   "(10-20)% increased Rarity of Items found",
+   "+(15-25)% to Fire Resistance",
+   "Gain Deflection Rating equal to 20% of Armour",
+   "+(200-300) to Stun Threshold",
+   "You cannot Sprint"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Decree of Flight",
+  "base": "Ancient Leggings",
+  "mods": [
+   "30% increased Movement Speed",
+   "(150-200)% increased Armour and Energy Shield",
+   "(20-30)% faster Dodge Roll",
+   "Gain Guard equal to (10-20)% of missing Energy Shield for 4 seconds when you Dodge Roll",
+   "Maximum amount of Guard is based on maximum Energy Shield instead",
+   "Divine Flight"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Wake of Destruction",
+  "base": "Secured Leggings",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(30-60)% increased Armour and Energy Shield",
+   "Adds 1 to (30-50) Lightning damage to Attacks",
+   "Drop Shocked Ground while moving, lasting 8 seconds"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Beetlebite",
+  "base": "Velour Shoes",
+  "mods": [
+   "(20-30)% increased Movement Speed",
+   "(60-120)% increased Evasion and Energy Shield",
+   "Aggravate Bleeding on Enemies when they Enter your Presence",
+   "100% increased Thorns damage"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Ghostmarch",
+  "base": "Threaded Shoes",
+  "mods": [
+   "Variant: Pre 0.4.0.",
+   "Variant: Current",
+   "(100-150)% increased Evasion and Energy Shield",
+   "+(30-50) to maximum Mana",
+   "+(17-23)% to Chaos Resistance",
+   "Dodge Roll passes through Enemies"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Powertread",
+  "base": "Hunting Shoes",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "(60-80)% increased Evasion and Energy Shield",
+   "+(10-20) to Intelligence",
+   "+1 to Maximum Power Charges"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Ab Aeterno",
+  "base": "Grand Cuisses",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "(15-30)% increased Movement Speed",
+   "Dodge Roll avoids all Hits"
+  ],
+  "file": "boots.lua"
+ },
+ {
+  "name": "Death's Harp",
+  "base": "Dualstring Bow",
+  "mods": [
+   "Variant: 0.2.0",
+   "Variant: 0.3.0",
+   "Variant: 0.5.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "+50% Surpassing chance to fire an additional Arrow",
+   "Gain (20-30) Life per enemy killed",
+   "Gain (12-18) Mana per enemy killed"
+  ],
+  "file": "bow.lua"
+ },
+ {
+  "name": "Doomfletch",
+  "base": "Composite Bow",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Adds (5-7) to (10-12) Physical Damage",
+   "+10 to Dexterity",
+   "(30-50)% increased Mana Regeneration Rate"
+  ],
+  "file": "bow.lua"
+ },
+ {
+  "name": "Fairgraves' Curse",
+  "base": "Artillery Bow",
+  "mods": [
+   "Implicits: 2",
+   "Grants Skill: Level (1-20) Phantasmal Arrow",
+   "50% reduced Projectile Range",
+   "Adds (76-98) to (126-193) Fire Damage",
+   "(30-50)% increased Flammability Magnitude",
+   "(10-20)% increased Ignite Magnitude",
+   "30% reduced Life Recovery rate",
+   "-30 Physical Damage taken from Hits",
+   "Attack Hits inflict Spectral Fire for 8 seconds"
+  ],
+  "file": "bow.lua"
+ },
+ {
+  "name": "Ironbound",
+  "base": "Warden Bow",
+  "mods": [
+   "Implicits: 1",
+   "(25-35)% chance to Chain an additional time",
+   "+(100-150) to Armour",
+   "(5-10)% increased Attack Speed",
+   "+12% to Block chance",
+   "(3-5)% increased Block chance per 100 total Item Armour on Equipped Armour Items",
+   "Hits with this weapon have (1-2) to (4-5) Added Physical Damage per 1% Block Chance",
+   "Arrows Return if they have Pierced a target which had Fully Broken Armour"
+  ],
+  "file": "bow.lua"
+ },
+ {
+  "name": "Periphery",
+  "base": "Heartwood Shortbow",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Azmerian Swarms",
+   "Adds (48-59) to (75-97) Fire Damage",
+   "Adds (35-53) to (65-80) Cold Damage",
+   "Adds (1-8) to (123-152) Lightning Damage",
+   "(8-14)% increased Attack Speed",
+   "Elemental Damage from Hits Contributes to Flammability, Ignite, and Chill Magnitudes, Freeze Buildup, and Shock Chance"
+  ],
+  "file": "bow.lua"
+ },
+ {
+  "name": "Lioneye's Glare",
+  "base": "Heavy Bow",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "(150-240)% increased Physical Damage",
+   "+(300-500) to Accuracy Rating",
+   "10% increased Attack Speed",
+   "+(20-30) to Dexterity",
+   "+2 metres to Dodge Roll distance if you haven't Dodge Rolled Recently",
+   "-1 metre to Dodge Roll distance if you've Dodge Rolled Recently"
+  ],
+  "file": "bow.lua"
+ },
+ {
+  "name": "Quill Rain",
+  "base": "Shortbow",
+  "mods": [
+   "100% increased Attack Speed",
+   "+(10-20) to Dexterity",
+   "(50-100)% increased Arrow Speed",
+   "40% less Attack Damage"
+  ],
+  "file": "bow.lua"
+ },
+ {
+  "name": "Slivertongue",
+  "base": "Zealot Bow",
+  "mods": [
+   "Adds (40-48) to (65-72) Physical Damage",
+   "+(4-6)% to Critical Hit Chance",
+   "Leeches (5-8)% of Physical Damage as Life",
+   "Leeches (4-7)% of Physical Damage as Mana",
+   "Arrows Fork",
+   "Arrows Pierce all targets after Forking"
+  ],
+  "file": "bow.lua"
+ },
+ {
+  "name": "Splinterheart",
+  "base": "Recurve Bow",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+(50-70) to Accuracy Rating",
+   "(20-30)% increased Projectile Speed",
+   "Projectiles Split towards +2 targets"
+  ],
+  "file": "bow.lua"
+ },
+ {
+  "name": "Voltaxic Rift",
+  "base": "Fanatic Bow",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "(10-15)% increased Attack Speed",
+   "100% of Lightning Damage Converted to Chaos Damage",
+   "Chaos Damage from Hits also Contributes to Shock Chance"
+  ],
+  "file": "bow.lua"
+ },
+ {
+  "name": "Widowhail",
+  "base": "Crude Bow",
+  "mods": [
+   "(150-250)% increased bonuses gained from Equipped Quiver"
+  ],
+  "file": "bow.lua"
+ },
+ {
+  "name": "Double Vision",
+  "base": "Dyad Crossbow",
+  "mods": [
+   "Implicits: 2",
+   "Grants Skill: Level (1-20) Gemini Surge",
+   "Loads an additional bolt",
+   "Adds (14-21) to (25-37) Physical Damage",
+   "+5% to Critical Hit Chance",
+   "(15-25)% increased Reload Speed",
+   "When you reload, triggers Gemini Surge to alternately",
+   "gain (2-6) Cold Surges or (2-6) Fire Surges"
+  ],
+  "file": "crossbow.lua"
+ },
+ {
+  "name": "The Last Lament",
+  "base": "Desolate Crossbow",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Compose Requiem",
+   "(250-300)% increased Physical Damage",
+   "(10-20)% increased Attack Speed",
+   "(40-60)% reduced Reload Speed",
+   "Leeches (5-10)% of Physical Damage as Life",
+   "(10-20)% chance to load a bolt into all Crossbow skills on Kill",
+   "Sacrifice 300 Life to not consume the last bolt when firing"
+  ],
+  "file": "crossbow.lua"
+ },
+ {
+  "name": "Mist Whisper",
+  "base": "Makeshift Crossbow",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "Gain 5 Mana per enemy killed",
+   "(30-50)% increased Freeze Buildup"
+  ],
+  "file": "crossbow.lua"
+ },
+ {
+  "name": "Rampart Raptor",
+  "base": "Tense Crossbow",
+  "mods": [
+   "Implicits: 1",
+   "(20-30)% increased Bolt Speed",
+   "(40-60)% increased Physical Damage",
+   "(30-40)% increased Attack Speed",
+   "30% reduced Reload Speed",
+   "Bolts fired by Crossbow Attacks have 100% chance to not",
+   "expend Ammunition if you've Reloaded Recently"
+  ],
+  "file": "crossbow.lua"
+ },
+ {
+  "name": "Redemption",
+  "base": "Trarthan Cannon",
+  "mods": [
+   "Implicits: 1",
+   "Cannot load or fire Ammunition",
+   "(300-400)% increased Physical Damage",
+   "Hits with this Weapon have no Critical Damage Bonus",
+   "(20-40)% reduced Cooldown Recovery Rate",
+   "Gain 1 Explosive Rhythm every (2-3) times you use a Grenade Skill",
+   "Remove all Explosive Rhythm on reaching 10 to gain Explosive Fervour for 10 Seconds"
+  ],
+  "file": "crossbow.lua"
+ },
+ {
+  "name": "Blood of the Warrior",
+  "base": "Gargantuan Life Flask",
+  "mods": [
+   "90% less Life Recovered",
+   "Effect is not removed when Unreserved Life is Filled",
+   "(15-30)% of Damage taken during effect Recouped as Life",
+   "Gain (3-5) Rage when Hit by an Enemy during effect",
+   "No Inherent loss of Rage during effect",
+   "(25-50)% increased Duration"
+  ],
+  "file": "flask.lua"
+ },
+ {
+  "name": "Olroth's Resolve",
+  "base": "Ultimate Life Flask",
+  "mods": [
+   "Version: Pre 0.4.0",
+   "Version: Pre 0.5.0",
+   "Version: Current",
+   "{version:1,2}Instant Recovery",
+   "(100-150)% increased Charges per use",
+   "{version:3}Regenerate (2.5-5)% of maximum Runic Ward per second during Effect",
+   "{version:3}Gain Guard equal to Current Runic Ward for 10 seconds when Effect ends",
+   "{version:1}Excess Life Recovery added as Guard for 10 seconds",
+   "{version:2}Excess Life Recovery added as Guard for 20 seconds"
+  ],
+  "file": "flask.lua"
+ },
+ {
+  "name": "Opportunity",
+  "base": "Ultimate Life Flask",
+  "mods": [
+   "Effect is not removed when Unreserved Life is Filled",
+   "Cannot be Used manually",
+   "Used when you release a skill with Perfect Timing",
+   "Skills have (80-120)% longer Perfect Timing window during effect",
+   "(100-150)% increased Amount Recovered",
+   "(25-50)% reduced Recovery rate",
+   "(50-75)% reduced Charges per use"
+  ],
+  "file": "flask.lua"
+ },
+ {
+  "name": "Lavianga's Spirits",
+  "base": "Gargantuan Mana Flask",
+  "mods": [
+   "This Flask cannot be Used but applies its Effect constantly",
+   "(70-80)% reduced Amount Recovered"
+  ],
+  "file": "flask.lua"
+ },
+ {
+  "name": "Melting Maelstrom",
+  "base": "Ultimate Mana Flask",
+  "mods": [
+   "Variant: Pre 0.2.0",
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Effect is not removed when Unreserved Mana is Filled",
+   "(200-250)% increased Duration",
+   "Deals 25% of current Mana as Chaos Damage to you when Effect ends"
+  ],
+  "file": "flask.lua"
+ },
+ {
+  "name": "Uhtred's Chalice",
+  "base": "Transcendent Mana Flask",
+  "mods": [
+   "(200-300)% increased Amount Recovered",
+   "70% reduced Recovery rate",
+   "(50-60)% reduced Charges",
+   "Lose 5% Life per second while you have no Runic Ward during Effect",
+   "Mana Recovery from Flasks can Overflow maximum Mana during Effect"
+  ],
+  "file": "flask.lua"
+ },
+ {
+  "name": "Arakaali's Gift",
+  "base": "Antidote Charm",
+  "mods": [
+   "Implicits: 1",
+   "Used when you become Poisoned",
+   "Recover Life equal to (15-20)% of Mana Flask's Recovery Amount when used",
+   "Recover Mana equal to (15-20)% of Life Flask's Recovery Amount when used"
+  ],
+  "file": "flask.lua"
+ },
+ {
+  "name": "Beira's Anguish",
+  "base": "Dousing Charm",
+  "mods": [
+   "Implicits: 1",
+   "Used when you become Ignited",
+   "(20-25)% Chance to gain a Charge when you kill an enemy",
+   "Creates Ignited Ground for 4 seconds when used, Igniting enemies as though dealing Fire damage equal to 500% of your maximum Life"
+  ],
+  "file": "flask.lua"
+ },
+ {
+  "name": "The Black Cat",
+  "base": "Grounding Charm",
+  "mods": [
+   "Implicits: 1",
+   "Used when you become Shocked",
+   "(10-20)% increased Duration",
+   "Lightning Damage of Enemies Hitting you is Unlucky during effect"
+  ],
+  "file": "flask.lua"
+ },
+ {
+  "name": "Breath of the Mountains",
+  "base": "Sapphire Charm",
+  "mods": [
+   "Implicits: 1",
+   "Used when you take Cold damage from a Hit",
+   "(10-15)% reduced Charges per use",
+   "Grants a Power Charge on use"
+  ],
+  "file": "flask.lua"
+ },
+ {
+  "name": "The Fall of the Axe",
+  "base": "Silver Charm",
+  "mods": [
+   "Implicits: 1",
+   "Used when you are affected by a Slow",
+   "Grants Onslaught during effect"
+  ],
+  "file": "flask.lua"
+ },
+ {
+  "name": "For Utopia",
+  "base": "Stone Charm",
+  "mods": [
+   "Implicits: 1",
+   "Used when you become Stunned",
+   "Defend with 200% of Armour during effect"
+  ],
+  "file": "flask.lua"
+ },
+ {
+  "name": "Forsaken Bangle",
+  "base": "Amethyst Charm",
+  "mods": [
+   "Implicits: 1",
+   "Used when you take Chaos damage from a Hit",
+   "(15-25)% increased Duration",
+   "50% of Chaos damage you prevent when Hit Recouped as Life and Mana during effect"
+  ],
+  "file": "flask.lua"
+ },
+ {
+  "name": "Nascent Hope",
+  "base": "Thawing Charm",
+  "mods": [
+   "Implicits: 1",
+   "Used when you become Frozen",
+   "(20-25)% Chance to gain a Charge when you kill an enemy",
+   "Energy Shield Recharge starts on use"
+  ],
+  "file": "flask.lua"
+ },
+ {
+  "name": "Ngamahu's Chosen",
+  "base": "Ruby Charm",
+  "mods": [
+   "Implicits: 1",
+   "Used when you take Fire damage from a Hit",
+   "(30-40)% increased Charges",
+   "Grants up to your maximum Rage on use"
+  ],
+  "file": "flask.lua"
+ },
+ {
+  "name": "Rite of Passage",
+  "base": "Golden Charm",
+  "mods": [
+   "Variant: Owl",
+   "Variant: Serpent",
+   "Variant: Primate",
+   "Variant: Bear",
+   "Variant: Boar",
+   "Variant: Ox",
+   "Variant: Wolf",
+   "Variant: Stag",
+   "Variant: Cat",
+   "Implicits: 1",
+   "Used when you kill a Rare or Unique enemy"
+  ],
+  "file": "flask.lua"
+ },
+ {
+  "name": "Sanguis Heroum",
+  "base": "Staunching Charm",
+  "mods": [
+   "Implicits: 1",
+   "Used when you start Bleeding",
+   "Gains (0.15-0.2) Charges per Second",
+   "Creates Consecrated Ground on use"
+  ],
+  "file": "flask.lua"
+ },
+ {
+  "name": "Valako's Roar",
+  "base": "Topaz Charm",
+  "mods": [
+   "Implicits: 1",
+   "Used when you take Lightning damage from a Hit",
+   "(30-40)% increased Charges gained",
+   "Grants a Frenzy Charge on use"
+  ],
+  "file": "flask.lua"
+ },
+ {
+  "name": "Apep's Supremacy",
+  "base": "Voodoo Focus",
+  "mods": [
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "(100-200)% increased Energy Shield",
+   "(30-50)% increased Energy Shield Recharge Rate",
+   "20% of Elemental damage from Hits taken as Chaos damage",
+   "+25% chance to be Poisoned"
+  ],
+  "file": "focus.lua"
+ },
+ {
+  "name": "Carrion Call",
+  "base": "Engraved Focus",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+(30-40) to maximum Energy Shield",
+   "Minions have (20-30)% increased maximum Life",
+   "(20-30)% increased Mana Regeneration Rate",
+   "Minions' Resistances are equal to yours"
+  ],
+  "file": "focus.lua"
+ },
+ {
+  "name": "Deathrattle",
+  "base": "Twig Focus",
+  "mods": [
+   "+(10-20) to maximum Energy Shield",
+   "(20-40)% increased Spell Damage",
+   "+(5-10) to Intelligence",
+   "20% chance for Energy Shield Recharge to start when you Kill an Enemy"
+  ],
+  "file": "focus.lua"
+ },
+ {
+  "name": "Effigy of Cruelty",
+  "base": "Antler Focus",
+  "mods": [
+   "Variant: Pre 0.3.0",
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "+(20-30) to maximum Energy Shield",
+   "+10 to Intelligence",
+   "+(7-13)% to Chaos Resistance"
+  ],
+  "file": "focus.lua"
+ },
+ {
+  "name": "The Eternal Spark",
+  "base": "Crystal Focus",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(50-70)% increased Energy Shield",
+   "+5% to Maximum Lightning Resistance",
+   "+(20-30)% to Lightning Resistance"
+  ],
+  "file": "focus.lua"
+ },
+ {
+  "name": "Rathpith Globe",
+  "base": "Sacred Focus",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "(60-100)% increased Energy Shield",
+   "+(60-100) to maximum Life",
+   "Non-Channelling Spells cost an additional 6% of your maximum Life"
+  ],
+  "file": "focus.lua"
+ },
+ {
+  "name": "Serpent's Lesson",
+  "base": "Tonal Focus",
+  "mods": [
+   "+(60-100) to maximum Life",
+   "+(60-100) to maximum Mana",
+   "You count as on Low Life while at 35% of maximum Mana or below",
+   "You count as on Low Mana while at 35% of maximum Life or below"
+  ],
+  "file": "focus.lua"
+ },
+ {
+  "name": "Threaded Light",
+  "base": "Woven Focus",
+  "mods": [
+   "(50-70)% increased Energy Shield",
+   "(30-40)% increased Mana Regeneration Rate",
+   "20% increased Light Radius",
+   "(8-12)% increased Spell Damage per 10 Spirit"
+  ],
+  "file": "focus.lua"
+ },
+ {
+  "name": "Atziri's Acuity",
+  "base": "Moulded Mitts",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "Implicits: 1"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Dreadfist",
+  "base": "Bolstered Mitts",
+  "mods": [
+   "(60-100)% increased Armour",
+   "(20-30)% increased Critical Damage Bonus",
+   "Critical Hits inflict Impale",
+   "Critical Hits cannot Extract Impale",
+   "(20-31) to (32-49) Physical Thorns damage"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Facebreaker",
+  "base": "Stocky Mitts",
+  "mods": [
+   "(30-50)% increased Stun Buildup",
+   "1% more Unarmed Damage per 5 Strength",
+   "+0.3 metres to Melee Strike Range while Unarmed",
+   "+1 to Armour per Strength",
+   "Can Attack as though using a One Handed Mace while both of your hand slots are empty",
+   "Unarmed Attacks that would use an Equipped One Hand Mace's damage use this Item's damage"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Hateforge",
+  "base": "Moulded Mitts",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Gain a random Charge on reaching Maximum Rage, no more than once every (3-6) seconds",
+   "Lose all Rage on reaching Maximum Rage"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Lochtonial Caress",
+  "base": "Tempered Mitts",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(10-15)% increased Skill Speed",
+   "+(40-60) to maximum Life",
+   "(10-15)% reduced maximum Mana",
+   "Share Charges with Allies in your Presence"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Empire's Grasp",
+  "base": "Titan Mitts",
+  "mods": [
+   "(150-200)% increased Armour",
+   "+(20-30) to Strength",
+   "Gain (30-50) Life per enemy killed",
+   "(10-20)% increased Global Physical Damage",
+   "Knockback direction is reversed"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Treefingers",
+  "base": "Riveted Mitts",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "(30-60)% increased Armour",
+   "Giant's Blood"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Grip of Winter",
+  "base": "Firm Bracers",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(30-50)% increased Evasion Rating",
+   "Adds (3-5) to (6-8) Cold damage to Attacks",
+   "(40-50)% increased Freeze Buildup",
+   "(20-30)% increased Magnitude of Chill you inflict"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Horror's Flight",
+  "base": "Engraved Bracers",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Crushing Fear",
+   "(200-300)% increased Evasion Rating",
+   "(7-17)% increased Attack Speed",
+   "+(13-23) to Dexterity",
+   "Adds (19-23) to (31-37) Chaos Damage to Attacks",
+   "Gain 1 Fear Incarnate when you Cull a target",
+   "Raven-Touched"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Idle Hands",
+  "base": "Sectioned Bracers",
+  "mods": [
+   "(40-60)% increased Evasion Rating",
+   "+(60-100) to Accuracy Rating",
+   "+(5-10) to Intelligence",
+   "25% increased Attack Speed while on Full Mana",
+   "You count as on Full Mana while at 90% of maximum Mana or above"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Maligaro's Virtuosity",
+  "base": "Fine Bracers",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "(60-80)% increased Evasion Rating",
+   "(20-30)% increased Critical Hit Chance",
+   "5% increased Attack Speed",
+   "+(10-20) to Dexterity",
+   "Your Critical Damage Bonus is 250%"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Northpaw",
+  "base": "Suede Bracers",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.2.0",
+   "Variant: Current"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Snakebite",
+  "base": "Spined Bracers",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(40-60)% increased Evasion Rating",
+   "+(7-17)% to Chaos Resistance",
+   "Targets can be affected by +1 of your Poisons at the same time"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Candlemaker",
+  "base": "Sombre Gloves",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(50-80)% increased Energy Shield",
+   "Flammability Magnitude is doubled"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Demon Stitcher",
+  "base": "Intricate Gloves",
+  "mods": [
+   "+(40-60) to maximum Energy Shield",
+   "+(80-120) to maximum Life",
+   "(6-12)% increased Cast Speed",
+   "Sacrifice (5-15)% of maximum Life to gain that much Energy Shield when you Cast a Spell"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Doedre's Tenure",
+  "base": "Stitched Gloves",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "100% increased Spell Damage",
+   "(15-25)% reduced Cast Speed",
+   "+(10-15) to Intelligence"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Essentia Sanguis",
+  "base": "Furtive Wraps",
+  "mods": [
+   "(50-70)% increased Evasion and Energy Shield",
+   "Adds 1 to (30-50) Lightning damage to Attacks",
+   "+(15-25) to Intelligence",
+   "+(25-35)% to Lightning Resistance",
+   "Life Leech is Converted to Energy Shield Leech"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Kitoko's Current",
+  "base": "Jewelled Gloves",
+  "mods": [
+   "(30-50)% increased Energy Shield",
+   "+(10-20) to Dexterity",
+   "(10-15)% reduced Attack and Cast Speed",
+   "Lightning damage from Hits Contributes to Electrocution Buildup"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Leopold's Applause",
+  "base": "Embroidered Gloves",
+  "mods": [
+   "(60-100)% increased Energy Shield",
+   "+(60-100) to maximum Mana",
+   "(10-15)% increased Rarity of Items found",
+   "Damage Penetrates 10% Elemental Resistances",
+   "Your Hits can Penetrate Elemental Resistances down to a minimum of -50%"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Nightscale",
+  "base": "Pauascale Gloves",
+  "mods": [
+   "(60-100)% increased Energy Shield",
+   "(30-50)% increased Critical Hit Chance",
+   "+(10-20) to Intelligence",
+   "+(20-30)% to Cold Resistance",
+   "150% increased Mana Regeneration Rate if you've dealt a Critical Hit Recently",
+   "Cannot Regenerate Mana if you haven't dealt a Critical Hit Recently"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Painter's Servant",
+  "base": "Torn Gloves",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "33% of Elemental Damage Converted to Cold Damage",
+   "33% of Elemental Damage Converted to Fire Damage",
+   "33% of Elemental Damage Converted to Lightning Damage"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Aerisvane's Wings",
+  "base": "Burnished Gauntlets",
+  "mods": [
+   "(50-70)% increased Armour and Evasion",
+   "(5-10)% increased Attack Speed",
+   "+(20-30) to Intelligence",
+   "Decimating Strike"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Aurseize",
+  "base": "Layered Gauntlets",
+  "mods": [
+   "(40-60)% increased Armour and Evasion",
+   "(40-50)% increased Rarity of Items found",
+   "Lose 2% of maximum Life on Kill"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Death Articulated",
+  "base": "Ornate Gauntlets",
+  "mods": [
+   "(100-150)% increased Armour and Evasion",
+   "(5-10)% increased Attack Speed",
+   "+(17-23)% to Chaos Resistance",
+   "Lose 5% of maximum Life per second",
+   "Regenerate 5 Rage per second",
+   "No Inherent loss of Rage"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Deathblow",
+  "base": "Doubled Gauntlets",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(100-150)% increased Armour and Evasion",
+   "Gain (20-30) Life per enemy killed",
+   "Gain (20-30) Mana per enemy killed",
+   "Culling Strike"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Jarngreipr",
+  "base": "Ringmail Gauntlets",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "Adds (2-3) to (5-6) Physical Damage to Attacks",
+   "+(30-50) to maximum Life",
+   "(4-8)% increased Attack Speed",
+   "Strength can satisfy other Attribute Requirements of Melee Weapons and Melee Skills"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Valako's Vice",
+  "base": "Plate Gauntlets",
+  "mods": [
+   "(50-100)% increased Armour and Evasion",
+   "(5-10)% increased Attack Speed",
+   "+(20-30) to Strength",
+   "+(20-30) to Dexterity",
+   "+(30-50)% to Lightning Resistance",
+   "100% of Fire damage Converted to Lightning damage"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Blueflame Bracers",
+  "base": "Goldcast Cuffs",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+(10-20) to Intelligence",
+   "+(5-15)% to Fire Resistance",
+   "+(5-15)% to Cold Resistance",
+   "100% of Fire Damage Converted to Cold Damage"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Gravebind",
+  "base": "Rope Cuffs",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(40-60)% increased Armour and Energy Shield",
+   "20% increased Rarity of Items found",
+   "Your other Modifiers to Rarity of Items found do not apply",
+   "Gain (7-10) Life per enemy killed",
+   "Gain (4-6) Mana per enemy killed",
+   "Enemies in your Presence killed by anyone count as being killed by you instead"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "The Prisoner's Manacles",
+  "base": "Kalguuran Cuffs",
+  "mods": [
+   "(200-300)% increased Armour and Energy Shield",
+   "+100 to maximum Life",
+   "100% increased Attribute Requirements",
+   "+(20-40)% to Lightning Resistance",
+   "(15-30) Life Regeneration per second",
+   "Debuffs you inflict have (20-30)% increased Slow Magnitude",
+   "Cannot Immobilise enemies"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Shackles of the Wretched",
+  "base": "Aged Cuffs",
+  "mods": [
+   "(30-50)% increased Armour and Energy Shield",
+   "You cannot be Chilled for 6 seconds after being Chilled",
+   "You cannot be Frozen for 6 seconds after being Frozen",
+   "You cannot be Ignited for 6 seconds after being Ignited",
+   "You cannot be Shocked for 6 seconds after being Shocked",
+   "Curses you inflict are reflected back to you"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Blessed Bonds",
+  "base": "Linen Wraps",
+  "mods": [
+   "+(60-100) to Evasion Rating",
+   "+(30-50) to maximum Energy Shield",
+   "Gain (25-35) Mana per enemy killed",
+   "Inflict Cold Exposure on Igniting an Enemy",
+   "Inflict Fire Exposure on Shocking an Enemy",
+   "Inflict Lightning Exposure on Critical Hit"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Hand of Wisdom and Action",
+  "base": "Variant: Pre 0.2.0",
+  "mods": [
+   "Variant: Current",
+   "+(15-25) to Dexterity",
+   "+(15-25) to Intelligence",
+   "Adds 1 to 10 Lightning Damage to Attacks per 20 Intelligence"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Killjoy",
+  "base": "Linen Wraps",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(30-60)% increased Evasion and Energy Shield",
+   "+(30-50) to maximum Life",
+   "Flasks do not recover Life",
+   "On-Kill Effects happen twice"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Plaguefinger",
+  "base": "Gauze Wraps",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "(30-50)% increased Evasion and Energy Shield",
+   "(4-6)% increased Attack Speed",
+   "All Damage from Hits Contributes to Poison Magnitude"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Thunderfist",
+  "base": "Utility Wraps",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Crackling Palm",
+   "(1-111)% increased Evasion and Energy Shield",
+   "(1-11)% increased Attack Speed",
+   "+(1-33)% to Lightning Resistance",
+   "Adds 1 to (77-111) Lightning Damage to Unarmed Melee Hits",
+   "+(0.1-1.1)% to Unarmed Melee Attack Critical Hit Chance"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Sine Aequo",
+  "base": "Grand Manchettes",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "(10-15)% increased Skill Speed",
+   "Immobilise enemies at 50% buildup instead of 100%"
+  ],
+  "file": "gloves.lua"
+ },
+ {
+  "name": "Black Sun Crest",
+  "base": "Wrapped Greathelm",
+  "mods": [
+   "(50-80)% increased Armour",
+   "(5-15)% increased Strength",
+   "(5-15)% increased Dexterity",
+   "(5-15)% increased Intelligence",
+   "20% reduced Light Radius"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Blood Price",
+  "base": "Fierce Greathelm",
+  "mods": [
+   "(80-120)% increased Armour",
+   "(10-15) Life Regeneration per second",
+   "+(100-150) to Stun Threshold",
+   "(30-60)% increased Presence Area of Effect",
+   "Enemies in your Presence have at least 10% of Life Reserved"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Corona of the Red Sun",
+  "base": "Warrior Greathelm",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+(100-150) to Accuracy Rating",
+   "+(60-80) to maximum Life",
+   "25% increased Light Radius",
+   "Leeching Life from your Hits causes Allies in your Presence to also Leech the same amount of Life"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Deidbell",
+  "base": "Elite Greathelm",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(60-100)% increased Armour",
+   "(20-30)% increased Warcry Speed",
+   "Warcries Explode Corpses dealing 10% of their Life as Physical Damage",
+   "Warcry Skills have (20-30)% increased Area of Effect"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Ezomyte Peak",
+  "base": "Soldier Greathelm",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(50-100)% increased Armour",
+   "(10-20)% increased Area of Effect",
+   "Unwavering Stance"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Horns of Bynden",
+  "base": "Rusted Greathelm",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(5-15)% increased Rarity of Items found",
+   "+(20-30) to Strength",
+   "Gain 1 Rage on Melee Hit",
+   "Every Rage also grants 1% increased Armour"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Thrillsteel",
+  "base": "Spired Greathelm",
+  "mods": [
+   "Onslaught"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Wings of Caelyn",
+  "base": "Rusted Greathelm",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(5-15)% increased Rarity of Items found",
+   "+(20-30) to Dexterity",
+   "Gain 1 Rage on Melee Hit",
+   "Every Rage also grants 1% increased Stun Threshold"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Alpha's Howl",
+  "base": "Armoured Cap",
+  "mods": [
+   "(80-100)% increased Evasion Rating",
+   "+100 to Spirit",
+   "+(50-75)% to Cold Resistance",
+   "Presence Radius is doubled"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "The Black Insignia",
+  "base": "Corsair Cap",
+  "mods": [
+   "(70-100)% increased Evasion Rating",
+   "(10-20)% increased Rarity of Items found",
+   "+(15-25)% to Lightning Resistance",
+   "Gain Tailwind on Critical Hit, no more than once per second",
+   "Lose all Tailwind when Hit"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Constricting Command",
+  "base": "Viper Cap",
+  "mods": [
+   "Variant: Pre 0.3.0",
+   "Variant: Current",
+   "+(80-120) to maximum Life",
+   "+(10-15) to all Attributes",
+   "(8-12) Life Regeneration per second"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Elevore",
+  "base": "Hunter Hood",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "(50-80)% increased Evasion Rating"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Goldrim",
+  "base": "Felt Cap",
+  "mods": [
+   "+(30-50) to Evasion Rating",
+   "10% increased Rarity of Items found",
+   "+(25-35)% to all Elemental Resistances"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Heatshiver",
+  "base": "Velvet Cap",
+  "mods": [
+   "(50-70)% increased Evasion Rating",
+   "+(60-100) to maximum Mana",
+   "+(20-30)% to Fire Resistance",
+   "+(20-30)% to Cold Resistance",
+   "Gain 1% of Cold damage as Extra Fire damage per 1% Chill Magnitude on enemy"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Innsmouth",
+  "base": "Shabby Hood",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "25% reduced maximum Mana",
+   "+(10-20)% to Cold Resistance",
+   "+(13-19)% to Chaos Resistance",
+   "100% increased Mana Regeneration Rate"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Myris Uxor",
+  "base": "Covert Hood",
+  "mods": [
+   "(40-60)% increased Evasion Rating",
+   "+(100-150) to Accuracy Rating",
+   "+(40-60) to maximum Mana",
+   "100% increased Culling Strike Threshold"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Radiant Grief",
+  "base": "Lace Hood",
+  "mods": [
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "(80-100)% increased Evasion Rating",
+   "+(15-25)% to Fire Resistance",
+   "30% increased Light Radius"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Starkonja's Head",
+  "base": "Leatherbound Hood",
+  "mods": [
+   "(100-200)% increased Evasion Rating",
+   "(15-25)% increased Critical Hit Chance",
+   "+(30-40) to Dexterity",
+   "150% increased Global Evasion Rating when on Low Life",
+   "15% of Damage from Hits is taken from your Damageable Companion's Life before you"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Atziri's Disdain",
+  "base": "Gold Circlet",
+  "mods": [
+   "Variant: 0.2.0",
+   "Variant: Current"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Crown of Eyes",
+  "base": "Vermeil Circlet",
+  "mods": [
+   "(100-140)% increased Energy Shield",
+   "+(150-200) to Accuracy Rating",
+   "+(10-15) to all Attributes",
+   "-10% to Fire Resistance",
+   "Increases and Reductions to Spell damage also apply to Attacks"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Crown of Thorns",
+  "base": "Twig Circlet",
+  "mods": [
+   "+(100-150) to maximum Energy Shield",
+   "Lose 5 Life when you use a Skill",
+   "(3-5) to (6-10) Physical Thorns damage",
+   "Pain Attunement"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "The Devouring Diadem",
+  "base": "Wicker Tiara",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(60-100)% increased Energy Shield",
+   "+(10-20) to Intelligence",
+   "+(13-19)% to Chaos Resistance",
+   "Every 3 seconds, Consume a nearby Corpse to Recover 20% of maximum Life"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Forbidden Gaze",
+  "base": "Chain Tiara",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(60-100)% increased Energy Shield",
+   "+(3-5)% to Maximum Cold Resistance",
+   "25% reduced Light Radius"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Indigon",
+  "base": "Magus Tiara",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "+(80-120) to maximum Mana",
+   "Mana Recovery other than Regeneration cannot Recover Mana"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Mask of the Stitched Demon",
+  "base": "Feathered Tiara",
+  "mods": [
+   "(120-160)% increased Energy Shield",
+   "+(17-23)% to Chaos Resistance",
+   "Cannot have Energy Shield",
+   "Regenerate 0.05 Life per second per Maximum Energy Shield"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Sandstorm Visage",
+  "base": "Chain Tiara",
+  "mods": [
+   "Variant: Pre 0.2.0",
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "+(80-120) to maximum Energy Shield",
+   "+(20-30) to Dexterity",
+   "Enemies in your Presence are Blinded"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Scold's Bridle",
+  "base": "Jade Tiara",
+  "mods": [
+   "+(75-150) to maximum Energy Shield",
+   "(60-100)% increased Spell Damage",
+   "+(80-100) to maximum Mana",
+   "15% reduced Cast Speed",
+   "Take (25-100)% of Mana Costs you pay for Skills as Physical Damage"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Visage of Ayah",
+  "base": "Beaded Circlet",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(50-80)% increased Energy Shield",
+   "(10-15)% increased Rarity of Items found",
+   "(20-30)% increased Critical Hit Chance",
+   "Eldritch Battery"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Assailum",
+  "base": "Closed Helm",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "+(200-400) to Accuracy Rating",
+   "(30-50)% increased Critical Hit Chance",
+   "Skills have a (100-150)% longer Perfect Timing window"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "The Bringer of Rain",
+  "base": "Decorated Helm",
+  "mods": [
+   "Variant: Pre 0.2.1",
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "(600-800)% increased Armour and Evasion",
+   "+(200-300) to Accuracy Rating",
+   "(30-60) Life Regeneration per second",
+   "Can't use Body Armour",
+   "You can wield Two-Handed Axes, Maces and Swords in one hand"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Decree of Acuity",
+  "base": "Ancient Visor",
+  "mods": [
+   "(150-250)% increased Armour and Evasion",
+   "+(25-35) to Dexterity",
+   "Gain (15-30)% of Evasion Rating as extra Armour",
+   "You are Blind",
+   "The Effect of Blind on you is reversed"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Erian's Cobble",
+  "base": "Guarded Helm",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Greymake",
+  "base": "Brimmed Helm",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "+(30-50) to Strength",
+   "+(30-50) to Dexterity",
+   "+(30-50) to Intelligence",
+   "-1 to all Attributes per Level"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Ironride",
+  "base": "Visored Helm",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(60-80)% increased Armour and Evasion",
+   "+(30-50) to maximum Mana",
+   "+(10-15)% to Lightning Resistance",
+   "You have no Accuracy Penalty at Distance"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "The Smiling Knight",
+  "base": "Cowled Helm",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+(50-100) to Accuracy Rating",
+   "(15-25)% increased Critical Hit Chance",
+   "Aggravate Bleeding on targets you Critically Hit with Attacks"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "The Vile Knight",
+  "base": "Shielded Helm",
+  "mods": [
+   "(60-100)% increased Armour and Evasion",
+   "+(75-125) to Accuracy Rating",
+   "(10-15) Life Regeneration per second",
+   "Deal 4% increased Damage with Hits to Rare or Unique Enemies for each second they've ever been in your Presence, up to a maximum of 200%"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Bronzebeard",
+  "base": "Horned Crown",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "10% reduced Movement Speed",
+   "(50-100)% increased Armour and Energy Shield",
+   "(35-50)% reduced Effect of Chill on you",
+   "(35-50)% reduced Magnitude of Ignite on you",
+   "(35-50)% reduced effect of Shock on you"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Cornathaum",
+  "base": "Heavy Crown",
+  "mods": [
+   "(10-20)% increased Rarity of Items found",
+   "+(40-50) to Intelligence",
+   "30% increased Light Radius",
+   "5% increased Experience gain"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Crown of the Pale King",
+  "base": "Cultist Crown",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(50-100)% increased Armour and Energy Shield",
+   "+(40-80) to maximum Life",
+   "10% increased Rarity of Items found",
+   "Thorns can Retaliate against all Hits"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Crown of the Victor",
+  "base": "Iron Crown",
+  "mods": [
+   "Variant: Pre 0.2.0",
+   "Variant: Current",
+   "+1 to Level of all Skills",
+   "Gain 10 Life per enemy killed",
+   "Gain 10 Mana per enemy killed"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "The Deepest Tower",
+  "base": "Spiritbone Crown",
+  "mods": [
+   "(70-130)% increased Armour and Energy Shield",
+   "+(70-100) to maximum Life",
+   "+(17-23)% to Chaos Resistance",
+   "50% reduced Presence Area of Effect",
+   "10% reduced Light Radius",
+   "Enemies in your Presence count as being on Low Life"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Keeper of the Arc",
+  "base": "Spiritbone Crown",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "(15-25) Life Regeneration per second",
+   "(15-25)% increased Mana Regeneration Rate"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Vestige of Darkness",
+  "base": "Tenebrous Crown",
+  "mods": [
+   "(150-200)% increased Armour and Energy Shield",
+   "+(20-30) to Strength and Intelligence",
+   "Physical damage from Hits Contributes to Chill Magnitude and Freeze Buildup",
+   "Enemies in your Presence are Blinded",
+   "The Bodach haunts your Presence"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Veil of the Night",
+  "base": "Martyr Crown",
+  "mods": [
+   "50% increased maximum Life",
+   "+(10-20) to all Attributes",
+   "40% reduced Light Radius",
+   "You have no Elemental Resistances"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Atsak's Sight",
+  "base": "Veiled Mask",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+(10-20) to Dexterity",
+   "+(10-20) to Intelligence",
+   "Critical Hits Poison the enemy"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Glimpse of Chaos",
+  "base": "Tribal Mask",
+  "mods": [
+   "Can be modified while Corrupted",
+   "+(50-150) to maximum Life",
+   "+(50-150) to maximum Mana",
+   "+(-30-30)% to Fire Resistance",
+   "+(-30-30)% to Cold Resistance",
+   "+(-30-30)% to Lightning Resistance",
+   "Chaos Resistance is zero"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "The Hollow Mask",
+  "base": "Hewn Mask",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "+(60-80) to maximum Life",
+   "15% additional Physical Damage Reduction",
+   "-10% to all Elemental Resistances"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Leer Cast",
+  "base": "Hooded Mask",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+(30-50) to maximum Life",
+   "+(30-50) to maximum Mana",
+   "Allies in your Presence deal 50% increased Damage",
+   "25% reduced Damage"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Mask of the Sanguimancer",
+  "base": "Face Mask",
+  "mods": [
+   "+(20-25) to Evasion Rating",
+   "+(10-15) to maximum Energy Shield",
+   "(20-40)% increased Critical Hit Chance for Spells",
+   "+(10-20) to Strength",
+   "+(10-20) to Intelligence",
+   "Blood Magic"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Mind of the Council",
+  "base": "Death Mask",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "+(60-90) to maximum Mana",
+   "+(20-30)% to Lightning Resistance",
+   "Attacks cost an additional 6% of your maximum Mana",
+   "Attacks have Added maximum Lightning Damage equal to (6-9)% of maximum Mana"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "The Three Dragons",
+  "base": "Solid Mask",
+  "mods": [
+   "(40-60)% increased Evasion and Energy Shield",
+   "+(10-20)% to all Elemental Resistances",
+   "Fire Damage from Hits Contributes to Shock Chance instead of Flammability and Ignite Magnitudes",
+   "Cold Damage from Hits Contributes to Flammability and Ignite Magnitudes instead of Chill Magnitude or Freeze Buildup",
+   "Lightning Damage from Hits Contributes to Freeze Buildup instead of Shock Chance"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "The Vertex",
+  "base": "Tribal Mask",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Equipment",
+   "Variant: Skill Gems",
+   "(100-150)% increased Evasion and Energy Shield",
+   "(20-30)% increased Critical Hit Chance",
+   "+(13-17)% to Chaos Resistance"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "Solus Ipse",
+  "base": "Grand Visage",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "+(60-100) to maximum Mana",
+   "25% increased Light Radius",
+   "Equipment and Skill Gems have 25% increased Attribute Requirements"
+  ],
+  "file": "helmet.lua"
+ },
+ {
+  "name": "The Adorned",
+  "base": "Diamond",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Limited to: 1"
+  ],
+  "file": "jewel.lua"
+ },
+ {
+  "name": "Controlled Metamorphosis",
+  "base": "Diamond",
+  "mods": [
+   "Version: Pre 0.4.0",
+   "Version: Current",
+   "Selected Variant: 4",
+   "Variant: Very Small Ring",
+   "Variant: Small Ring",
+   "Variant: Medium-Small Ring",
+   "Variant: Medium Ring",
+   "Variant: Medium-Large Ring",
+   "Variant: Large Ring",
+   "Variant: Very Large Ring",
+   "Variant: Massive Ring",
+   "Limited to: 1",
+   "Radius: Variable",
+   "Passives in Radius can be Allocated without being connected to your tree",
+   "-(20-5)% to all Elemental Resistances",
+   "{version:1}-(23-3)% to Chaos Resistance"
+  ],
+  "file": "jewel.lua"
+ },
+ {
+  "name": "Grand Spectrum",
+  "base": "Ruby",
+  "mods": [
+   "Limited to: 3",
+   "2% increased Maximum Life per socketed Grand Spectrum"
+  ],
+  "file": "jewel.lua"
+ },
+ {
+  "name": "Grand Spectrum",
+  "base": "Emerald",
+  "mods": [
+   "Limited to: 3",
+   "2% increased Spirit per socketed Grand Spectrum"
+  ],
+  "file": "jewel.lua"
+ },
+ {
+  "name": "Grand Spectrum",
+  "base": "Sapphire",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Limited to: 3"
+  ],
+  "file": "jewel.lua"
+ },
+ {
+  "name": "Split Personality",
+  "base": "Ruby",
+  "mods": [
+   "Variant: Mercenary",
+   "Variant: Ranger",
+   "Variant: Shadow",
+   "Variant: Sorceress",
+   "Variant: Templar",
+   "Variant: Warrior",
+   "Limited to: 1",
+   "Corrupted"
+  ],
+  "file": "jewel.lua"
+ },
+ {
+  "name": "Voices",
+  "base": "Sapphire",
+  "mods": [
+   "Variant: 2 Sinister Sockets",
+   "Variant: 3 Sinister Sockets",
+   "Variant: 4 Sinister Sockets",
+   "Limited to: 1",
+   "Corrupted"
+  ],
+  "file": "jewel.lua"
+ },
+ {
+  "name": "Heroic Tragedy",
+  "base": "Timeless Jewel",
+  "mods": [
+   "Limited to: 1 Historic",
+   "Variant: Vorana",
+   "Variant: Medved",
+   "Variant: Olroth",
+   "Radius: Very Large",
+   "Passives in radius are Conquered by the Kalguur",
+   "Historic"
+  ],
+  "file": "jewel.lua"
+ },
+ {
+  "name": "Undying Hate",
+  "base": "Timeless Jewel",
+  "mods": [
+   "Limited to: 1 Historic",
+   "Variant: Amanamu",
+   "Variant: Kulemak",
+   "Variant: Kurgal",
+   "Variant: Tecrod",
+   "Variant: Ulaman",
+   "Radius: Very Large",
+   "Passives in radius are Conquered by the Abyssals",
+   "Historic"
+  ],
+  "file": "jewel.lua"
+ },
+ {
+  "name": "Brutus' Lead Sprinkler",
+  "base": "Morning Star",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Molten Shower",
+   "Hits with this Weapon have 5% chance to Trigger Molten Shower per 25 Strength",
+   "(80-120)% increased Physical Damage",
+   "(5-10)% increased Attack Speed",
+   "+(15-25) to Strength",
+   "5 to 10 Added Attack Fire Damage per 25 Strength"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Brynhand's Mark",
+  "base": "Wooden Club",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+(30-50) to Accuracy Rating",
+   "Causes Double Stun Buildup"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Frostbreath",
+  "base": "Slim Mace",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "All Damage from Hits with this Weapon Contributes to Freeze Buildup",
+   "Culling Strike against Frozen Enemies"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Marohi Erqi",
+  "base": "Totemic Greatclub",
+  "mods": [
+   "Implicits: 1",
+   "Crushes Enemies on Hit",
+   "+150 Strength Requirement",
+   "(600-700)% increased Physical Damage",
+   "-(300-200) to Accuracy Rating",
+   "35% reduced Attack Speed",
+   "Causes (40-60)% increased Stun Buildup",
+   "Heavy Stuns Enemies that are on Full Life"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Mjölner",
+  "base": "Torment Club",
+  "mods": [
+   "Variant: Pre 0.2.1",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Thundergod's Wrath",
+   "+200 Intelligence Requirement",
+   "+100 Strength Requirement",
+   "(10-20)% increased Attack Speed"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Nebuloch",
+  "base": "Brigand Mace",
+  "mods": [
+   "Adds (39-48) to (69-79) Physical Damage",
+   "+(20-30)% to Critical Damage Bonus",
+   "Adds (25-36) to (44-55) Chaos damage",
+   "Attacks consume an Endurance Charge to Critically Hit",
+   "Take 100 Chaos damage per second per Endurance Charge"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Olrovasara",
+  "base": "Torment Club",
+  "mods": [
+   "Variant: Pre 0.2.0",
+   "Variant: Current",
+   "+(300-400) to Accuracy Rating",
+   "(5-30)% increased Attack Speed",
+   "On Hitting an enemy, gains maximum added Lightning damage equal to",
+   "the enemy's Power for 20 seconds, up to a total of 500"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Sadist's Mercy",
+  "base": "Flanged Mace",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Harbinger of Madness",
+   "(240-300)% increased Physical Damage",
+   "+(5-8)% to Critical Hit Chance",
+   "(14-22)% increased Attack Speed",
+   "Hits with this Weapon inflict (2-5) Gruelling Madness",
+   "Enemies in your Presence have additional Power equal to their Gruelling Madness"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Sculpted Suffering",
+  "base": "Warpick",
+  "mods": [
+   "Variant: Pre 0.3.0",
+   "Variant: Current",
+   "Implicits: 2",
+   "Adds (21-26) to (25-31) Physical Damage",
+   "(10-15)% increased Attack Speed",
+   "Breaks Armour equal to 40% of damage from Hits with this weapon",
+   "Fully Armour Broken enemies you kill with Hits Shatter"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Seeing Stars",
+  "base": "{variant:1,2}Plated Mace",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "(10-20)% increased Attack Speed",
+   "Energy Generation is doubled"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Trenchtimbre",
+  "base": "Spiked Club",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.2.0",
+   "Variant: Current",
+   "(20-30)% increased Attack Speed",
+   "Increases and Reductions to Minion Attack Speed also affect you"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Wylund's Stake",
+  "base": "Smithing Hammer",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "Hits Break (30-50) Armour",
+   "Inflicts Elemental Exposure when this Weapon Fully Breaks Armour"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Brain Rattler",
+  "base": "Studded Greatclub",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "(10-15)% increased Attack Speed",
+   "All damage with this Weapon causes Electrocution buildup"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Chober Chaber",
+  "base": "Leaden Greathammer",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "+100 Intelligence Requirement",
+   "+(80-100) to maximum Mana",
+   "Increases and Reductions to Minion Damage also affect you"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "The Empty Roar",
+  "base": "Cultist Greathammer",
+  "mods": [
+   "Implicits: 1",
+   "Strikes deal Splash Damage",
+   "Adds (25-35) to (40-50) Physical Damage",
+   "Leeches 10% of Physical Damage as Life",
+   "(10-20)% chance to cause Bleeding on Hit",
+   "All Attacks count as Empowered Attacks",
+   "Cannot use Warcries"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "The Hammer of Faith",
+  "base": "Giant Maul",
+  "mods": [
+   "Variant: Pre 0.2.1",
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "10% reduced Attack Speed",
+   "+10% to all Elemental Resistances",
+   "50% increased Mana Regeneration Rate"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Hoghunt",
+  "base": "Felled Greatclub",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+15% to Critical Hit Chance",
+   "10% reduced Attack Speed",
+   "+10 to Strength",
+   "Maim on Critical Hit"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Hrimnor's Hymn",
+  "base": "Oak Greathammer",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "Implicits: 1",
+   "Causes (20-40)% increased Stun Buildup",
+   "+(10-15) to Strength",
+   "Gain (10-20) Life per enemy killed",
+   "Slam Skills you use yourself cause an additional Aftershock"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Quecholli",
+  "base": "Crumbling Maul",
+  "mods": [
+   "Implicits: 1",
+   "Causes Enemies to Explode on Critical kill, for 10% of their Life as Physical Damage",
+   "(100-150)% increased Physical Damage",
+   "+(10-15) to all Attributes",
+   "Gain 30 Life per enemy killed",
+   "Hits with this Weapon have no Critical Damage Bonus",
+   "This Weapon's Critical Hit Chance is 100%"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Serle's Grit",
+  "base": "Kalguuran Forgehammer",
+  "mods": [
+   "Implicits: 2",
+   "Grants Skill: Level (1-20) Runic Tempering",
+   "Maximum Quality is 40%",
+   "Adds (23-30) to (35-55) Physical Damage",
+   "+(20-30) to Strength",
+   "Skills which Empower an Attack have (10-20)% chance to not count that Attack",
+   "(40-50) to (80-100) added Physical Thorns damage per Runic Plate"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Tidebreaker",
+  "base": "Pointed Maul",
+  "mods": [
+   "(120-150)% increased Physical Damage",
+   "+(2-3) to Level of all Melee Skills",
+   "+(20-30) to Intelligence",
+   "Causes (150-200)% increased Stun Buildup",
+   "All Damage from Hits with this Weapon Contributes to Chill Magnitude"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Twisted Empyrean",
+  "base": "Aberrant Sledge",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Starborn Onslaught",
+   "(80-100)% increased Physical Damage",
+   "Adds (150-200) to (350-400) Cold Damage",
+   "+(300-400) to maximum Mana",
+   "+(4-6)% to Critical Hit Chance",
+   "(10-20)% of Damage is taken from Mana before Life",
+   "Attacks with this Weapon have Added Cold Damage equal to (6-8)% to (10-12)% of maximum Mana",
+   "Convert 100% of Fire Damage with Mace Skills to Cold Damage"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Trephina",
+  "base": "Forge Maul",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "Implicits: 1",
+   "Crushes Enemies on Hit",
+   "(10-15)% increased Attack Speed",
+   "Causes (30-50)% increased Stun Buildup",
+   "Always deals Critical Hits against Heavy Stunned Enemies"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Shyaba",
+  "base": "Temple Maul",
+  "mods": [
+   "+50 Dexterity Requirement",
+   "-15 Strength Requirement",
+   "(80-120)% increased Physical Damage",
+   "50% increased Attack Speed",
+   "(15-25)% increased Light Radius",
+   "Always Hits"
+  ],
+  "file": "mace.lua"
+ },
+ {
+  "name": "Asphyxia's Wrath",
+  "base": "Broadhead Quiver",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "Implicits: 1",
+   "Adds 1 to 3 Physical Damage to Attacks",
+   "Attacks Gain (5-10)% of Damage as Extra Cold Damage",
+   "(5-10)% increased Attack Speed",
+   "+(5-10)% to Cold Resistance",
+   "Enemies Chilled by your Hits increase damage taken by Chill Magnitude"
+  ],
+  "file": "quiver.lua"
+ },
+ {
+  "name": "Beyond Reach",
+  "base": "Visceral Quiver",
+  "mods": [
+   "Implicits: 1",
+   "(20-30)% increased Critical Hit Chance for Attacks",
+   "(10-15)% reduced Attack Speed",
+   "Attacks Gain (10-20)% of Physical Damage as extra Chaos Damage",
+   "Chaos Damage from Hits also Contributes to Freeze Buildup",
+   "Chaos Damage from Hits also Contributes to Electrocute Buildup"
+  ],
+  "file": "quiver.lua"
+ },
+ {
+  "name": "Blackgleam",
+  "base": "Fire Quiver",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "Implicits: 1",
+   "Adds 3 to 5 Fire damage to Attacks",
+   "Attacks Gain (5-10)% of Damage as Extra Fire Damage",
+   "+(30-50) to maximum Mana",
+   "50% increased Flammability Magnitude",
+   "Projectiles Pierce all Ignited enemies"
+  ],
+  "file": "quiver.lua"
+ },
+ {
+  "name": "Cadiro's Gambit",
+  "base": "Primed Quiver",
+  "mods": [
+   "Implicits: 1",
+   "(7-10)% increased Attack Speed",
+   "Each Arrow fired is a Crescendo, Splinter, Reversing, Diamond, Covetous, or Blunt Arrow"
+  ],
+  "file": "quiver.lua"
+ },
+ {
+  "name": "Drillneck",
+  "base": "Penetrating Quiver",
+  "mods": [
+   "Implicits: 1",
+   "100% chance to Pierce an Enemy",
+   "+(60-90) to maximum Life",
+   "(8-12)% increased Attack Speed",
+   "Gain Deflection Rating equal to (24-32)% of Evasion Rating",
+   "Attack Projectiles Return if they Pierced at least (2-4) times",
+   "Projectiles deal (42-64)% increased Damage with Hits for each time they have Pierced",
+   "Projectiles have (42-64)% increased Critical Hit chance for each time they have Pierced"
+  ],
+  "file": "quiver.lua"
+ },
+ {
+  "name": "The Lethal Draw",
+  "base": "Sacral Quiver",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "Gain (2-3) Life per Enemy Hit with Attacks",
+   "(5-10)% increased Attack Speed",
+   "Gain 5 Life per Enemy Hit with Attacks",
+   "(15-25)% chance to Pierce an Enemy"
+  ],
+  "file": "quiver.lua"
+ },
+ {
+  "name": "Murkshaft",
+  "base": "Toxic Quiver",
+  "mods": [
+   "Implicits: 2",
+   "Grants Skill: Level (1-20) Bursting Fen Toad",
+   "(20-30)% chance to Poison on Hit with Attacks",
+   "Adds (6-10) to (13-17) Physical Damage to Attacks",
+   "Gain (10-15) Mana per enemy killed",
+   "(10-20)% increased Poison Duration",
+   "(20-30)% chance to Poison on Hit with Attacks",
+   "Blind Targets when you Poison them"
+  ],
+  "file": "quiver.lua"
+ },
+ {
+  "name": "Rearguard",
+  "base": "Blunt Quiver",
+  "mods": [
+   "Variant: Pre 0.3.0",
+   "Variant: Current",
+   "Implicits: 2",
+   "Adds (7-11) to (14-20) Physical Damage to Attacks",
+   "+(150-200) to Armour",
+   "(20-30)% increased Projectile Speed",
+   "+(15-25)% to Block chance"
+  ],
+  "file": "quiver.lua"
+ },
+ {
+  "name": "Andvarius",
+  "base": "Gold Ring",
+  "mods": [
+   "Implicits: 1",
+   "(6-15)% increased Rarity of Items found",
+   "(50-70)% increased Rarity of Items found",
+   "{tags:attribute}+10 to Dexterity",
+   "{tags:fire,cold,lightning}-20% to all Elemental Resistances"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Berek's Grip",
+  "base": "Two-Stone Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:cold,lightning}+(12-16)% to Cold and Lightning Resistances",
+   "{tags:attribute}+(10-20) to Dexterity and Intelligence",
+   "{tags:cold,lightning}+(10-20)% to Cold and Lightning Resistances",
+   "Hits against you have (35-50)% reduced Critical Hit Chance while you are Chilled",
+   "{tags:lightning}Wind Skills which can be boosted by Elemental Ground Surfaces count",
+   "{tags:lightning}as being boosted by Shocked Ground"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Berek's Pass",
+  "base": "Two-Stone Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:fire,cold}+(12-16)% to Fire and Cold Resistances",
+   "{tags:attribute}+(10-20) to Strength and Intelligence",
+   "{tags:fire,cold}+(10-20)% to Fire and Cold Resistances",
+   "{tags:life}Regenerate (1-2)% of maximum Life per second while Ignited",
+   "{tags:cold}Wind Skills which can be boosted by Elemental Ground Surfaces count",
+   "{tags:cold}as being boosted by Chilled Ground"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Berek's Respite",
+  "base": "Two-Stone Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:fire,lightning}+(12-16)% to Fire and Lightning Resistances",
+   "{tags:attribute}+(10-20) to Strength and Dexterity",
+   "{tags:fire,lightning}+(10-20)% to Fire and Lightning Resistances",
+   "(15-25)% increased Critical Damage Bonus while Shocked",
+   "{tags:fire}Wind Skills which can be boosted by Elemental Ground Surfaces count",
+   "{tags:fire}as being boosted by Ignited Ground"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Blackflame",
+  "base": "Amethyst Ring",
+  "mods": [
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:chaos}+(7-13)% to Chaos Resistance",
+   "{tags:mana}(15-30)% increased Mana Regeneration Rate",
+   "{tags:fire}Ignite you inflict deals Chaos Damage instead of Fire Damage"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Blackheart",
+  "base": "Iron Ring",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:physical,attack}Adds 1 to 4 Physical Damage to Attacks",
+   "{tags:life}(3-6) Life Regeneration per second",
+   "25% chance to Intimidate Enemies for 4 seconds on Hit"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Blistering Bond",
+  "base": "Ruby Ring",
+  "mods": [
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:fire}+(20-30)% to Fire Resistance",
+   "{tags:life}+(40-60) to maximum Life",
+   "{tags:fire}+(20-30)% to Fire Resistance",
+   "{tags:cold}-(15-10)% to Cold Resistance",
+   "{tags:fire}You take Fire Damage instead of Physical Damage from Bleeding"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "The Burrower",
+  "base": "Topaz Ring",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:lightning}+(20-30)% to Lightning Resistance",
+   "{tags:lightning}+(20-30)% to Lightning Resistance",
+   "{tags:lightning}Lightning Damage of Enemies Hitting you is Unlucky"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Bursting Decay",
+  "base": "Unset Ring",
+  "mods": [
+   "Implicits: 1",
+   "Grants 1 additional Skill Slot",
+   "(15-25)% increased Rarity of Items found",
+   "{tags:chaos}+(17-23)% to Chaos Resistance",
+   "Lose 5% of maximum Life per second",
+   "{tags:physical}Attacks have added Physical damage equal to 3% of maximum Life"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Call of the Brotherhood",
+  "base": "Topaz Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:lightning}+(20-30)% to Lightning Resistance",
+   "{tags:attribute}+(10-20) to Intelligence",
+   "{tags:mana}(25-35)% increased Mana Regeneration Rate",
+   "{tags:cold}(20-30)% increased Freeze Buildup",
+   "100% of Lightning Damage Converted to Cold Damage"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Cracklecreep",
+  "base": "Ruby Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:fire}+(20-30)% to Fire Resistance",
+   "{tags:fire}(20-30)% increased Fire Damage",
+   "{tags:life}(3.1-6) Life Regeneration per second",
+   "{tags:mana}(20-30)% increased Mana Regeneration Rate",
+   "Ignites you inflict spread to other Enemies that stay within 1.5 metres for 1 second"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Death Rush",
+  "base": "Emerald Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:attack}+(120-160) to Accuracy Rating",
+   "{tags:attack}+(75-125) to Accuracy Rating",
+   "{tags:defences}+(75-125) to Evasion Rating",
+   "{tags:life,physical,attack}Leech 5% of Physical Attack Damage as Life",
+   "You gain Onslaught for 4 seconds on Kill"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Doedre's Damning",
+  "base": "Lazuli Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:mana}+(20-30) to maximum Mana",
+   "{tags:fire,cold,lightning}+(5-15)% to all Elemental Resistances",
+   "{tags:mana}Gain (1-10) Mana per enemy killed",
+   "{tags:caster}You can apply an additional Curse"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Dream Fragments",
+  "base": "Sapphire Ring",
+  "mods": [
+   "Variant: Pre 0.2.0",
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:cold}+(20-30)% to Cold Resistance",
+   "{tags:mana}(30-50)% increased Mana Regeneration Rate",
+   "You cannot be Chilled or Frozen"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Eshtera's Path",
+  "base": "Ring",
+  "mods": [
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "You can only Socket Sapphire Jewels in this item",
+   "(10-20)% increased Rarity of Items found",
+   "{tags:attribute}+(10-20) to all Attributes"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Evergrasping Ring",
+  "base": "Pearl Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:caster,speed}(7-10)% increased Cast Speed",
+   "{tags:mana}+(60-100) to maximum Mana",
+   "{tags:chaos}Allies in your Presence Gain (15-25)% of Damage as Extra Chaos Damage",
+   "{tags:chaos}Enemies in your Presence Gain (6-12)% of Damage as Extra Chaos Damage"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Gifts from Above",
+  "base": "Prismatic Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:fire,cold,lightning}+(7-10)% to all Elemental Resistances",
+   "(20-30)% increased Critical Hit Chance",
+   "(20-30)% increased Light Radius",
+   "(20-30)% increased Rarity of Items Dropped by Enemies killed with a Critical Hit",
+   "You have Consecrated Ground around you while stationary"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Glowswarm",
+  "base": "Lazuli Ring",
+  "mods": [
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:mana}+(20-30) to maximum Mana",
+   "{tags:mana}+(40-60) to maximum Mana",
+   "{tags:mana}(20-30)% increased Flask Mana Recovery rate",
+   "Mana Flasks gain (0.17-0.25) charges per Second"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Heartbound Loop",
+  "base": "Pearl Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:caster,speed}(7-10)% increased Cast Speed",
+   "{tags:life,minion}Minions have (10-15)% increased maximum Life",
+   "{tags:life}(10-15) Life Regeneration per second",
+   "{tags:mana}(20-40)% increased Mana Regeneration Rate",
+   "{tags:physical}300 Physical Damage taken on Minion Death",
+   "{tags:minion}Minions Revive (10-15)% faster"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Icefang Orbit",
+  "base": "Iron Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:physical,attack}Adds 1 to 4 Physical Damage to Attacks",
+   "{tags:physical,attack}Adds (5-7) to (9-13) Physical Damage to Attacks",
+   "{tags:attribute}+(20-30) to Dexterity",
+   "(10-20)% chance to Poison on Hit",
+   "{tags:cold}All Damage taken from Hits while Poisoned Contributes to Magnitude of Chill on you",
+   "{tags:cold}All Damage from Hits against Poisoned targets Contributes to Chill Magnitude",
+   "(15-25)% increased Magnitude of Poison you inflict"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Kalandra's Touch",
+  "base": "Ring",
+  "mods": [
+   "Reflects opposite Ring",
+   "Mirrored"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Levinstone",
+  "base": "Topaz Ring",
+  "mods": [
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:lightning}+(20-30)% to Lightning Resistance",
+   "{tags:mana}+(40-60) to maximum Mana",
+   "{tags:lightning}(10-20)% increased chance to Shock"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Ming's Heart",
+  "base": "Amethyst Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:chaos}+(7-13)% to Chaos Resistance",
+   "{tags:life}20% reduced maximum Life",
+   "{tags:chaos}Gain (30-40)% of Damage as Extra Chaos Damage",
+   "{tags:defences}30% reduced Global Armour, Evasion and Energy Shield"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Original Sin",
+  "base": "Amethyst Ring",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:chaos}+(7-13)% to Chaos Resistance",
+   "100% of Elemental Damage Converted to Chaos Damage"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Perandus Seal",
+  "base": "Gold Ring",
+  "mods": [
+   "Implicits: 1",
+   "(6-15)% increased Rarity of Items found",
+   "{tags:mana}+(30-50) to maximum Mana",
+   "{tags:attribute}+(5-10) to all Attributes",
+   "(10-15)% increased Quantity of Gold Dropped by Slain Enemies"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Polcirkeln",
+  "base": "Sapphire Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:cold}+(20-30)% to Cold Resistance",
+   "{tags:cold}(20-30)% increased Cold Damage",
+   "{tags:mana}+(40-60) to maximum Mana",
+   "{tags:attribute}+(10-15) to Strength",
+   "Enemies Chilled by your Hits can be Shattered as though Frozen"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Prized Pain",
+  "base": "Iron Ring",
+  "mods": [
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:physical,attack}Adds 1 to 4 Physical Damage to Attacks",
+   "{tags:attribute}+(20-30) to Strength",
+   "Skills Gain 10% of Mana Cost as Extra Life Cost",
+   "{tags:physical}(24-35) to (36-53) Physical Thorns damage"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Safrin's Resolve",
+  "base": "Ring",
+  "mods": [
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "You can only Socket Ruby Jewels in this item",
+   "(10-20)% increased Rarity of Items found",
+   "{tags:attribute}+(10-20) to all Attributes"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Seed of Cataclysm",
+  "base": "Lazuli Ring",
+  "mods": [
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "{tags:mana}+(20-30) to maximum Mana",
+   "{tags:caster}(30-50)% increased Critical Hit Chance for Spells",
+   "{tags:chaos}+(13-17)% to Chaos Resistance",
+   "{tags:mana}10% increased Mana Cost of Skills"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Snakepit",
+  "base": "Pearl Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:caster,speed}(7-10)% increased Cast Speed",
+   "{tags:caster}(20-30)% increased Spell Damage",
+   "{tags:caster,speed}(10-15)% increased Cast Speed",
+   "Left ring slot: Projectiles from Spells cannot Chain",
+   "Left ring slot: Projectiles from Spells Fork",
+   "Right ring slot: Projectiles from Spells Chain +1 times",
+   "Right ring slot: Projectiles from Spells cannot Fork",
+   "Projectiles from Spells cannot Pierce"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "The Taming",
+  "base": "Prismatic Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:fire,cold,lightning}+(7-10)% to all Elemental Resistances",
+   "{tags:fire,cold,lightning}+(10-20)% to all Elemental Resistances",
+   "{tags:fire,cold,lightning}(10-20)% increased Damage for each type of Elemental Ailment on Enemy",
+   "Wind Skills which can be boosted by Elemental Ground Surfaces can be boosted by multiple Elemental Ground Surfaces",
+   "Wind Skills which can be boosted by Elemental Ground Surfaces count",
+   "as being boosted by Ignited, Shocked, and Chilled Ground"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Thief's Torment",
+  "base": "Emerald Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:attack}+(120-160) to Accuracy Rating",
+   "(30-40)% increased Rarity of Items found",
+   "{tags:fire,cold,lightning}+(10-15)% to all Elemental Resistances",
+   "{tags:life,attack}Gain 25 Life per Enemy Hit with Attacks",
+   "Can't use other Rings",
+   "{tags:mana,attack}Gain 15 Mana per Enemy Hit with Attacks",
+   "{tags:caster}50% reduced Duration of Curses on you"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Veilpiercer",
+  "base": "Amethyst Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:chaos}+(7-13)% to Chaos Resistance",
+   "{tags:mana}+(60-100) to maximum Mana",
+   "{tags:attribute}+(15-25) to Intelligence",
+   "Curses you inflict can affect Hexproof Enemies",
+   "{tags:caster}Curses you inflict spread to enemies within 3 metres when Cursed enemy dies",
+   "Gain 1 Dark Whisper every second there is a Cursed Enemy in your Presence",
+   "(20-40)% increased Damage with Hits against targets in your Presence"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Venopuncture",
+  "base": "Iron Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:physical,attack}Adds 1 to 4 Physical Damage to Attacks",
+   "{tags:physical,attack}Adds (5-7) to (9-13) Physical Damage to Attacks",
+   "{tags:attribute}+(20-30) to Strength",
+   "{tags:cold}All Damage taken from Hits while Bleeding Contributes to Magnitude of Chill on you",
+   "{tags:cold}All Damage from Hits against Bleeding targets Contributes to Chill Magnitude",
+   "(10-20)% chance to inflict Bleeding on Hit",
+   "{tags:physical,attack}(15-25)% increased Magnitude of Bleeding you inflict"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Ventor's Gamble",
+  "base": "Gold Ring",
+  "mods": [
+   "Variant: Pre 0.2.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "(6-15)% increased Rarity of Items found",
+   "{tags:life}+(0-80) to maximum Life",
+   "+(0-20) to Spirit",
+   "{tags:fire}+(-40-40)% to Fire Resistance",
+   "{tags:cold}+(-40-40)% to Cold Resistance",
+   "{tags:lightning}+(-40-40)% to Lightning Resistance"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Vigilant View",
+  "base": "Emerald Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:attack}+(120-160) to Accuracy Rating",
+   "{tags:attack}+(100-150) to Accuracy Rating",
+   "{tags:defences}+(100-150) to Evasion Rating",
+   "(10-20)% increased Rarity of Items found",
+   "{tags:attribute}+(20-30) to Dexterity",
+   "Enemies have an Accuracy Penalty against you based on Distance",
+   "Maximum Chance to Evade is 50%"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Whisper of the Brotherhood",
+  "base": "Sapphire Ring",
+  "mods": [
+   "Implicits: 1",
+   "{tags:cold}+(20-30)% to Cold Resistance",
+   "{tags:speed}(5-10)% increased Skill Speed",
+   "{tags:attribute}+(10-20) to Dexterity",
+   "{tags:mana}(25-35)% increased Mana Regeneration Rate",
+   "100% of Cold Damage Converted to Lightning Damage"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "Zaida's Longevity",
+  "base": "Ring",
+  "mods": [
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "You can only Socket Emerald Jewels in this item",
+   "(10-20)% increased Rarity of Items found",
+   "{tags:attribute}+(10-20) to all Attributes"
+  ],
+  "file": "ring.lua"
+ },
+ {
+  "name": "The Dark Defiler",
+  "base": "Rattling Sceptre",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Skeletal Warrior Minion",
+   "+(20-30) to maximum Mana",
+   "+(5-10) to Intelligence",
+   "(10-30)% increased Mana Regeneration Rate"
+  ],
+  "file": "sceptre.lua"
+ },
+ {
+  "name": "Font of Power",
+  "base": "Omen Sceptre",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Malice",
+   "(30-50)% increased Spirit",
+   "+(40-60) to maximum Mana",
+   "(20-30)% increased Mana Regeneration Rate",
+   "When a Party Member in your Presence Casts a Spell, you",
+   "Sacrifice 20% of Mana and they Leech that Mana"
+  ],
+  "file": "sceptre.lua"
+ },
+ {
+  "name": "Guiding Palm",
+  "base": "Shrine Sceptre",
+  "mods": [
+   "Variant: Fire (Pre 0.2.1 )",
+   "Variant: Cold (Pre 0.2.1 )",
+   "Variant: Lightning (Pre 0.2.1 )",
+   "Variant: Fire",
+   "Variant: Cold",
+   "Variant: Lightning",
+   "Implicits: 3",
+   "50% of your Base Life Regeneration is granted to Allies in your Presence",
+   "+(5-10) to all Attributes",
+   "25% increased Light Radius"
+  ],
+  "file": "sceptre.lua"
+ },
+ {
+  "name": "Guiding Palm of the Eye",
+  "base": "Shrine Sceptre",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Purity of Ice",
+   "Gain 25% of Damage as Extra Cold Damage",
+   "Allies in your Presence deal (15-23) to (28-35) added Attack Cold Damage",
+   "50% of your Base Life Regeneration is granted to Allies in your Presence",
+   "+(20-30) to Intelligence",
+   "25% increased Light Radius",
+   "Grants effect of Guided Freezing Shrine"
+  ],
+  "file": "sceptre.lua"
+ },
+ {
+  "name": "Guiding Palm of the Heart",
+  "base": "Shrine Sceptre",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Purity of Fire",
+   "Gain 25% of Damage as Extra Fire Damage",
+   "Allies in your Presence deal (15-23) to (28-35) added Attack Fire Damage",
+   "50% of your Base Life Regeneration is granted to Allies in your Presence",
+   "+(20-30) to Strength",
+   "25% increased Light Radius",
+   "Grants effect of Guided Meteoric Shrine"
+  ],
+  "file": "sceptre.lua"
+ },
+ {
+  "name": "Guiding Palm of the Mind",
+  "base": "Shrine Sceptre",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Purity of Lightning",
+   "Gain 25% of Damage as Extra Lightning Damage",
+   "Allies in your Presence deal 1 to (56-70) added Attack Lightning Damage",
+   "50% of your Base Life Regeneration is granted to Allies in your Presence",
+   "+(20-30) to Dexterity",
+   "25% increased Light Radius",
+   "Grants effect of Guided Tempest Shrine"
+  ],
+  "file": "sceptre.lua"
+ },
+ {
+  "name": "Palm of the Dreamer",
+  "base": "Shrine Sceptre",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Impurity",
+   "Allies in your Presence deal (13-17) to (25-37) added Attack Chaos Damage",
+   "+(7-13) to all Attributes",
+   "23% reduced Light Radius",
+   "(-13-13)% reduced Skill Effect Duration",
+   "Gain 27% of Damage as Extra Chaos Damage",
+   "Grants effect of Dreaming Gloom Shrine"
+  ],
+  "file": "sceptre.lua"
+ },
+ {
+  "name": "Sacred Flame",
+  "base": "Shrine Sceptre",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Purity of Fire",
+   "Gain (40-60)% of Damage as Extra Fire Damage",
+   "Allies in your Presence Regenerate (2-3)% of their Maximum Life per second",
+   "Allies in your Presence Gain (20-30)% of Damage as Extra Fire Damage",
+   "Enemies in your Presence Resist Elemental Damage based on their Lowest Resistance"
+  ],
+  "file": "sceptre.lua"
+ },
+ {
+  "name": "Sylvan's Effigy",
+  "base": "Stoic Sceptre",
+  "mods": [
+   "Implicits: 2",
+   "Grants Skill: Level (1-20) Discipline",
+   "Grants Skill: Level (1-20) Azmerian Wolf",
+   "(50-75)% increased Spirit",
+   "Allies in your Presence Regenerate (50-100) Life per second",
+   "+(6-12) to all Attributes",
+   "Companions deal (50-100)% increased damage to your Marked targets",
+   "You can have any number of Companions of different types"
+  ],
+  "file": "sceptre.lua"
+ },
+ {
+  "name": "Chernobog's Pillar",
+  "base": "Blacksteel Tower Shield",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "(100-150)% increased Armour",
+   "+(30-40)% to Fire Resistance",
+   "+(23-29)% to Chaos Resistance",
+   "+(150-200) to Stun Threshold",
+   "Gain 1% of damage as Fire damage per 1% Chance to Block"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Dionadair",
+  "base": "Splintered Tower Shield",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "(60-80)% increased Armour",
+   "+(10-15) to Strength",
+   "Double Stun Threshold while Shield is Raised"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Doomgate",
+  "base": "Braced Tower Shield",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.3.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "(100-150)% increased Armour",
+   "Enemies are Culled on Block"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Lycosidae",
+  "base": "Rampart Tower Shield",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.3.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "(60-100)% increased Armour",
+   "Accuracy Rating is Doubled"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Nightfall",
+  "base": "Fortress Tower Shield",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "+150 Strength Requirement",
+   "(10-20)% increased Block chance",
+   "(350-450)% increased Armour",
+   "+(30-40)% to Cold Resistance",
+   "(10-20)% of Fire damage taken as Cold damage",
+   "(10-20)% of Lightning damage taken as Cold damage"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Redblade Banner",
+  "base": "Heraldric Tower Shield",
+  "mods": [
+   "Variant: Pre 0.3.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "(60-100)% increased Armour",
+   "+(20-30) to Strength",
+   "+(100-150) to Stun Threshold",
+   "Enemies in your Presence count as having double Power"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "The Surrender",
+  "base": "{variant:1}Stone Tower Shield",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "(40-60)% increased Block chance",
+   "(150-200)% increased Armour",
+   "+(150-200) to Stun Threshold",
+   "Recover 4% of maximum Life when you Block"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Svalinn",
+  "base": "Crucible Tower Shield",
+  "mods": [
+   "Variant: Pre 0.3.0",
+   "Variant: Pre 0.4.0",
+   "Variant: Pre 0.5.0",
+   "Variant: Current",
+   "Implicits: 2",
+   "Grants Skill: Raise Shield",
+   "Grants Skill: Level (1-20) Cast on Block",
+   "Chance to Block Damage is Lucky"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "The Wailing Wall",
+  "base": "Effigial Tower Shield",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "10% reduced Movement Speed",
+   "(100-150)% increased Armour",
+   "+(100-150) to Stun Threshold",
+   "Cannot use Shield Skills"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Window to Paradise",
+  "base": "Barricade Tower Shield",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "(60-120)% increased Armour",
+   "+(60-100) to maximum Mana",
+   "+(10-15)% to all Elemental Resistances",
+   "Inflict Elemental Exposure to Enemies 3 metres in front of you",
+   "for 4 seconds, every 0.25 seconds while raised"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Wulfsbane",
+  "base": "Painted Tower Shield",
+  "mods": [
+   "Version: Pre 0.3.0",
+   "Version: Current",
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "+(40-60) to maximum Life",
+   "+(10-15) to Strength",
+   "+(60-80) to Stun Threshold",
+   "{version:2}Intimidate Enemies on Block for 8 seconds",
+   "{version:1}Permanently Intimidate enemies on Block"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Bloodbarrier",
+  "base": "Iron Buckler",
+  "mods": [
+   "Variant: Pre 0.3.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Parry",
+   "+(13-17)% to Chaos Resistance",
+   "(5-10) Life Regeneration per second",
+   "Inflict Corrupted Blood for 5 seconds on Block, dealing 50% of",
+   "your maximum Life as Physical damage per second"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Calgyra's Arc",
+  "base": "Ornate Buckler",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Parry",
+   "(60-100)% increased Evasion Rating",
+   "+(60-100) to maximum Mana",
+   "+(10-20) to Intelligence",
+   "Infinite Parry Range",
+   "50% increased Parried Debuff Duration"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Dunkelhalt",
+  "base": "Leather Buckler",
+  "mods": [
+   "Variant: Pre 0.3.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Parry",
+   "+(20-30) to Evasion Rating",
+   "You take 50% of damage from Blocked Hits",
+   "50% increased Parried Debuff Magnitude"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Kaltenhalt",
+  "base": "Ridged Buckler",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Parry",
+   "(80-120)% increased Evasion Rating",
+   "+5% to Maximum Cold Resistance",
+   "+40% to Cold Resistance",
+   "Modifiers to Stun Buildup apply to Freeze Buildup instead for Parry",
+   "100% of Parry Physical Damage Converted to Cold Damage",
+   "25 to 35 Cold Thorns damage"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Nocturne",
+  "base": "Wooden Buckler",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Parry",
+   "+(60-80) to maximum Mana",
+   "+(10-15)% to all Elemental Resistances",
+   "20% increased Accuracy Rating",
+   "Parried enemies take more Spell Damage instead of more Attack Damage",
+   "100% increased Parried Debuff Duration"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Rondel de Ezo",
+  "base": "Plated Buckler",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Parry",
+   "(50-150)% increased Evasion Rating",
+   "+(10-20) to Dexterity",
+   "5 Life Regeneration per second",
+   "100% increased Block chance against Projectiles",
+   "Curse Enemies with Enfeeble on Block"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Silverthorne",
+  "base": "Spiked Buckler",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Parry",
+   "(60-100)% increased Evasion Rating",
+   "+(10-15)% to all Elemental Resistances",
+   "Parrying applies 10 Stacks of Critical Weakness",
+   "100% increased Parry Damage"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Sunsplinter",
+  "base": "Array Buckler",
+  "mods": [
+   "Selected Variant: 1",
+   "Selected Alt Variant: 7",
+   "Variant: Max Res: 1 Fire, 2 Cold, 3 Lightning",
+   "Variant: Max Res: 1 Fire, 3 Cold, 2 Lightning",
+   "Variant: Max Res: 2 Fire, 1 Cold, 3 Lightning",
+   "Variant: Max Res: 2 Fire, 3 Cold, 1 Lightning",
+   "Variant: Max Res: 3 Fire, 1 Cold, 2 Lightning",
+   "Variant: Max Res: 3 Fire, 2 Cold, 1 Lightning",
+   "Variant: Level: 2 Cold, 1 Fire, 3 Lightning",
+   "Variant: Level: 3 Cold, 1 Fire, 2 Lightning",
+   "Variant: Level: 1 Cold, 2 Fire, 3 Lightning",
+   "Variant: Level: 3 Cold, 2 Fire, 1 Lightning",
+   "Variant: Level: 1 Cold, 3 Fire, 2 Lightning",
+   "Variant: Level: 2 Cold, 3 Fire, 1 Lightning",
+   "Implicits: 1",
+   "Grants Skill: Parry",
+   "(100-300)% increased Evasion Rating"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Arvil's Wheel",
+  "base": "Hardwood Targe",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "(60-100)% increased Armour and Evasion",
+   "Lose 1% of maximum Life on Kill",
+   "Lose 1% of maximum Mana on Kill",
+   "(30-50)% increased Skill Effect Duration"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Eyes of the Runefather",
+  "base": "Venerable Defender",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "(300-400)% increased Armour and Evasion",
+   "+(40-50)% to Cold Resistance",
+   "Off-hand Hits inflict Runefather's Challenge",
+   "Inflicts Runefather's Challenge on enemies 6 metres in front of you when raised, no more than once every 2 seconds",
+   "Gain 1 Runefather's Boast per Power of targets affected by Runefather's Challenge you kill"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Feathered Fortress",
+  "base": "Crescent Targe",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "No Movement Speed Penalty while Shield is Raised"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Merit of Service",
+  "base": "Pelage Targe",
+  "mods": [
+   "Variant: Pre 0.3.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "(60-80)% increased Armour and Evasion",
+   "+(60-80) to Stun Threshold",
+   "Allies in your Presence have Block Chance equal to yours"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Alkem Eira",
+  "base": "Blazon Crest Shield",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.3.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "(30-50)% increased Armour and Energy Shield",
+   "Damage Blocked is Recouped as Mana"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Crest of Ardura",
+  "base": "Jingling Crest Shield",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "(60-100)% increased Armour and Energy Shield",
+   "+(10-20) to Intelligence",
+   "(30-50)% increased Mana Regeneration Rate",
+   "(30-50)% increased Cooldown Recovery Rate"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Mahuxotl's Machination",
+  "base": "Omen Crest Shield",
+  "mods": [
+   "Variant: Pre 0.2.0",
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "(333-666)% increased Armour and Energy Shield"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Oaksworn",
+  "base": "Variant: Pre 0.2.0",
+  "mods": [
+   "Variant: Pre 0.3.0",
+   "Variant: Current",
+   "Sigil Crest Shield",
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "(80-120)% increased Armour and Energy Shield",
+   "+(17-23)% to Chaos Resistance"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Prism Guardian",
+  "base": "Sectarian Crest Shield",
+  "mods": [
+   "Variant: Pre 0.2.1",
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "(150-200)% increased Armour and Energy Shield",
+   "+(20-30) to Dexterity",
+   "+(10-20)% to all Elemental Resistances"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Rise of the Phoenix",
+  "base": "Omen Crest Shield",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "+5% to Maximum Fire Resistance",
+   "+(20-25)% to Fire Resistance",
+   "+25% to Fire Resistance while on Low Life",
+   "Regenerate 3% of maximum Life per second",
+   "Regenerate 3% of maximum Life per second while on Low Life"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Saffell's Frame",
+  "base": "Emblem Crest Shield",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Raise Shield",
+   "+(15-25)% to Fire Resistance",
+   "+(15-25)% to Cold Resistance",
+   "+(15-25)% to Lightning Resistance",
+   "Cannot Block",
+   "Modifiers to Maximum Block Chance instead apply to Maximum Resistances"
+  ],
+  "file": "shield.lua"
+ },
+ {
+  "name": "Atziri's Contempt",
+  "base": "Pronged Spear",
+  "mods": [
+   "Implicits: 2",
+   "Grants Skill: Spear Throw",
+   "Grants Skill: Level (1-20) Shattering Spite",
+   "(100-120)% increased Physical Damage",
+   "Adds (83-97) to (123-153) Fire Damage",
+   "Adds 1 to (193-207) Lightning Damage",
+   "(10-16)% increased Attack Speed",
+   "(60-80)% increased Presence Area of Effect",
+   "Spear Skills inflict a Bloodstone Lance on Hit, up to a maximum of 30 on each target"
+  ],
+  "file": "spear.lua"
+ },
+ {
+  "name": "Chainsting",
+  "base": "Hunting Spear",
+  "mods": [
+   "Implicits: 2",
+   "Grants Skill: Spear Throw",
+   "(15-25)% chance to Maim on Hit",
+   "Adds (13-17) to (22-28) Physical Damage",
+   "+(100-150) to Accuracy Rating",
+   "10% increased Attack Speed",
+   "All Damage from Hits with this Weapon Contributes to Pin Buildup",
+   "(20-30)% increased Projectile Speed with this Weapon"
+  ],
+  "file": "spear.lua"
+ },
+ {
+  "name": "Daevata's Wind",
+  "base": "War Spear",
+  "mods": [
+   "Implicits: 2",
+   "Grants Skill: Spear Throw",
+   "(25-35)% increased Projectile Speed with this Weapon",
+   "Adds (10-15) to (21-26) Physical Damage",
+   "+100 to Evasion Rating",
+   "(10-20)% increased Attack Speed",
+   "(30-60)% increased Melee Damage if you've dealt a Projectile Attack Hit in the past eight seconds",
+   "(30-60)% increased Projectile Damage if you've dealt a Melee Hit in the past eight seconds"
+  ],
+  "file": "spear.lua"
+ },
+ {
+  "name": "The Ordained",
+  "base": "Grand Spear",
+  "mods": [
+   "Implicits: 3",
+   "Grants Skill: Spear Throw",
+   "Grants Skill: Level (1-20) Righteous Descent",
+   "25% increased Melee Strike Range with this weapon",
+   "(150-250)% increased Physical Damage",
+   "Adds 1 to (200-300) Lightning Damage",
+   "+(5-8)% to Critical Hit Chance",
+   "Life Leech recovers based on your Lightning damage as well as Physical damage",
+   "Create a Fragment of Divinity in your Presence every 4 seconds"
+  ],
+  "file": "spear.lua"
+ },
+ {
+  "name": "Saitha's Spear",
+  "base": "Barbed Spear",
+  "mods": [
+   "Implicits: 2",
+   "Grants Skill: Spear Throw",
+   "Bleeding you inflict deals Damage (10-20)% faster",
+   "Adds (14-26) to (27-32) Physical Damage",
+   "Adds (33-41) to (47-53) Fire Damage",
+   "(15-25)% chance to cause Bleeding on Hit",
+   "Aggravating any Bleeding with this Weapon also Aggravates all Ignites on the target",
+   "(25-40)% chance to Aggravate Bleeding on Hit"
+  ],
+  "file": "spear.lua"
+ },
+ {
+  "name": "Splinter of Lorrata",
+  "base": "Hardwood Spear",
+  "mods": [
+   "Variant: Pre 0.3.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Spear Throw",
+   "Adds (2-3) to (6-8) Physical Damage",
+   "20% increased Melee Strike Range with this weapon",
+   "Any number of Poisons from this Weapon can affect a target at the same time",
+   "Always Poison on Hit with this weapon"
+  ],
+  "file": "spear.lua"
+ },
+ {
+  "name": "Skysliver",
+  "base": "Winged Spear",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Spear Throw",
+   "No Physical Damage",
+   "Adds 1 to (80-120) Lightning Damage",
+   "(15-30)% increased Attack Speed",
+   "(50-100)% increased chance to Shock",
+   "Rolls only the minimum or maximum Damage value for each Damage Type"
+  ],
+  "file": "spear.lua"
+ },
+ {
+  "name": "Spire of Ire",
+  "base": "Helix Spear",
+  "mods": [
+   "Variant: Pre 0.2.1",
+   "Variant: Current",
+   "Implicits: 2",
+   "Grants Skill: Spear Throw",
+   "Grants Skill: Level (1-20) Chaotic Surge",
+   "(15-20)% increased Attack Speed",
+   "When you Consume a Charge Trigger Chaotic Surge to gain 2 Chaos Surges",
+   "Life Leech recovers based on your Chaos damage instead of Physical damage"
+  ],
+  "file": "spear.lua"
+ },
+ {
+  "name": "Tangletongue",
+  "base": "Forked Spear",
+  "mods": [
+   "Variant: Pre 0.3.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Spear Throw",
+   "Adds (14-18) to (30-36) Physical Damage",
+   "+(15-25) to Intelligence",
+   "Bifurcates Critical Hits",
+   "10% of Skill Mana Costs Converted to Life Costs"
+  ],
+  "file": "spear.lua"
+ },
+ {
+  "name": "Tyranny's Grip",
+  "base": "Ironhead Spear",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Spear Throw",
+   "(150-200)% increased Physical Damage",
+   "(10-15)% reduced Attack Speed",
+   "+(15-30) to Strength",
+   "Strikes deal Splash Damage",
+   "Knocks Back Enemies on Hit",
+   "Cannot use Projectile Attacks"
+  ],
+  "file": "spear.lua"
+ },
+ {
+  "name": "Atziri's Rule",
+  "base": "Reflecting Staff",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Mirror of Refraction",
+   "(10-20)% increased maximum Life",
+   "+(3-5) to Level of all Corrupted Spell Skill Gems",
+   "(10-20)% increased Cast Speed",
+   "+(20-30) to Intelligence",
+   "Spells which cost Life Gain (80-120)% of Damage as Extra Physical Damage"
+  ],
+  "file": "staff.lua"
+ },
+ {
+  "name": "The Burden of Shadows",
+  "base": "Chiming Staff",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Sigil of Power",
+   "(20-30)% increased Cast Speed",
+   "Skill Mana Costs Converted to Life Costs",
+   "Skills gain 1% of Damage as Chaos Damage per 3 Life Cost"
+  ],
+  "file": "staff.lua"
+ },
+ {
+  "name": "Dusk Vigil",
+  "base": "Ashen Staff",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 2",
+   "Grants Skill: Level (1-20) Firebolt",
+   "Grants Skill: Level (1-20) Ember Fusillade",
+   "Gain (5-10) Life per enemy killed",
+   "25% increased Mana Regeneration Rate",
+   "Trigger Ember Fusillade Skill on casting a Spell"
+  ],
+  "file": "staff.lua"
+ },
+ {
+  "name": "Earthbound",
+  "base": "Voltaic Staff",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 2",
+   "Grants Skill: Level (1-20) Lightning Bolt",
+   "Grants Skill: Level (1-20) Spark",
+   "(10-20)% increased Cast Speed",
+   "(20-30)% increased Mana Regeneration Rate",
+   "Trigger Spark Skill on killing a Shocked Enemy"
+  ],
+  "file": "staff.lua"
+ },
+ {
+  "name": "The Raven's Flock",
+  "base": "Perching Staff",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Spiraling Conspiracy",
+   "(8-16)% increased Cast Speed",
+   "+(20-30) to Intelligence",
+   "Minions deal (80-120)% increased Damage",
+   "Minions have (10-20)% chance to inflict Gruelling Madness on Hit",
+   "(30-50)% increased Spirit Reservation Efficiency"
+  ],
+  "file": "staff.lua"
+ },
+ {
+  "name": "The Searing Touch",
+  "base": "Pyrophyte Staff",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Solar Orb",
+   "(80-120)% increased Fire Damage",
+   "(10-20)% increased Cast Speed",
+   "100% increased Flammability Magnitude",
+   "100% increased Ignite Magnitude"
+  ],
+  "file": "staff.lua"
+ },
+ {
+  "name": "Sire of Shards",
+  "base": "Chiming Staff",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Sigil of Power",
+   "(80-120)% increased Spell Damage",
+   "(10-20)% increased Cast Speed",
+   "+(5-10)% to all Elemental Resistances",
+   "20% increased Light Radius",
+   "Spells fire 4 additional Projectiles",
+   "Spells fire Projectiles in a circle"
+  ],
+  "file": "staff.lua"
+ },
+ {
+  "name": "Taryn's Shiver",
+  "base": "Gelid Staff",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Freezing Shards",
+   "(10-20)% increased Cast Speed"
+  ],
+  "file": "staff.lua"
+ },
+ {
+  "name": "The Whispering Ice",
+  "base": "Permafrost Staff",
+  "mods": [
+   "Variant: Pre 0.4.0",
+   "Variant: Current",
+   "Implicits: 2",
+   "Grants Skill: Level (1-20) Heart of Ice",
+   "Grants Skill: Level (1-20) Icestorm",
+   "(10-20)% reduced Cast Speed"
+  ],
+  "file": "staff.lua"
+ },
+ {
+  "name": "The Blood Thorn",
+  "base": "Wrapped Quarterstaff",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+(10-15) to Strength",
+   "Causes Bleeding on Hit",
+   "(4-5) to (8-10) Physical Thorns damage"
+  ],
+  "file": "staff.lua"
+ },
+ {
+  "name": "Collapsing Horizon",
+  "base": "Wyrm Quarterstaff",
+  "mods": [
+   "+(5-10)% to Critical Hit Chance",
+   "+(2-4) to Level of all Elemental Skills",
+   "100% increased Elemental Damage",
+   "Trigger skills refund half of Energy spent"
+  ],
+  "file": "staff.lua"
+ },
+ {
+  "name": "Duality",
+  "base": "Warding Quarterstaff",
+  "mods": [
+   "Implicits: 1",
+   "+(30-50) to maximum Runic Ward",
+   "(200-300)% increased Physical Damage",
+   "+(20-30)% to Critical Damage Bonus",
+   "(12-22)% increased Attack Speed",
+   "Gain Finality for 0.5 seconds per Combo expended when using Skills",
+   "Gain (500-1000) Guard for 0.5 seconds per Combo expended when using Skills"
+  ],
+  "file": "staff.lua"
+ },
+ {
+  "name": "Matsya",
+  "base": "Crescent Quarterstaff",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+(3-5)% to Critical Hit Chance",
+   "(15-20)% increased Attack Speed",
+   "(25-40)% increased Mana Regeneration Rate",
+   "Skills reserve 50% less Spirit"
+  ],
+  "file": "staff.lua"
+ },
+ {
+  "name": "Nazir's Judgement",
+  "base": "Steelpoint Quarterstaff",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Pre 0.3.0",
+   "Variant: Current",
+   "+(50-100) to Accuracy Rating",
+   "(10-20)% increased Stun Duration",
+   "Dazes on Hit"
+  ],
+  "file": "staff.lua"
+ },
+ {
+  "name": "Pillar of the Caged God",
+  "base": "Variant: Pre 0.2.0",
+  "mods": [
+   "Variant: Current",
+   "Long Quarterstaff",
+   "Implicits: 1",
+   "16% increased Melee Strike Range with this weapon",
+   "10% increased Weapon Damage per 10 Strength"
+  ],
+  "file": "staff.lua"
+ },
+ {
+  "name": "The Sentry",
+  "base": "Gothic Quarterstaff",
+  "mods": [
+   "Variant: Pre 0.1.1",
+   "Variant: Current",
+   "+20% to Fire Resistance",
+   "100% increased Flammability Magnitude",
+   "30% increased Light Radius"
+  ],
+  "file": "staff.lua"
+ },
+ {
+  "name": "The Unborn Lich",
+  "base": "Ravenous Staff",
+  "mods": [
+   "Crafted: true",
+   "Selected Variant: 7",
+   "Selected Alt Variant: 8",
+   "Selected Alt Variant Two: 9",
+   "Selected Alt Variant Three: 10",
+   "Variant: His Dark Horizon",
+   "Variant: His Foul Emergence",
+   "Variant: His Grave Command",
+   "Variant: His Scattering Calamity",
+   "Variant: His Vile Intrusion",
+   "Variant: His Winnowing Flame",
+   "Variant: Elemental Damage and Ailment Duration",
+   "Variant: Spirit and Spirit Reservation Efficiency",
+   "Variant: Chaos Damage and Curse",
+   "Variant: Spell Physical Damage and Bleed Chance",
+   "Variant: Chaos Damage and Explode",
+   "Variant: Unholy Might",
+   "Implicits: 7",
+   "Grants Skill: Level (1-20) Feast of Flesh",
+   "(60-80)% increased Desecrated Modifier magnitudes"
+  ],
+  "file": "staff.lua"
+ },
+ {
+  "name": "Amor Mandragora",
+  "base": "Changeling Talisman",
+  "mods": [
+   "Adds (16-20) to (23-27) Physical Damage",
+   "+(8-15) to Intelligence",
+   "(10-15)% increased Skill Effect Duration",
+   "Enemies in your Presence are Hindered",
+   "Gain 1 Druidic Prowess for every 20 total Rage spent"
+  ],
+  "file": "talisman.lua"
+ },
+ {
+  "name": "The Flesh Poppet",
+  "base": "Vicious Talisman",
+  "mods": [
+   "(90-120)% increased Physical Damage",
+   "(7-13)% increased Attack Speed",
+   "+(7-13) to all Attributes",
+   "(30-40)% reduced Presence Area of Effect",
+   "Copy a random Modifier from each enemy in your Presence when",
+   "you Shapeshift to an Animal form",
+   "Modifiers gained this way are lost after 30 seconds or when you next Shapeshift"
+  ],
+  "file": "talisman.lua"
+ },
+ {
+  "name": "Fury of the King",
+  "base": "Ashbark Talisman",
+  "mods": [
+   "Implicits: 2",
+   "Grants Skill: Level (1-20) Molten Crash",
+   "(50-80)% increased Flammability Magnitude",
+   "Adds (503-589) to (647-713) Fire Damage",
+   "(15-20)% reduced Attack Speed",
+   "+(30-40) to Strength",
+   "Bear Skills Convert 80% of Physical Damage to Fire Damage",
+   "Skills which require Glory generate (2-5) Glory every 2 seconds",
+   "Enemies in your Presence have Exposure"
+  ],
+  "file": "talisman.lua"
+ },
+ {
+  "name": "Hysseg's Claw",
+  "base": "Familial Talisman",
+  "mods": [
+   "Implicits: 2",
+   "Grants Skill: Level (1-20) Cackling Companions",
+   "Minions deal (30-50)% increased Damage",
+   "(70-100)% increased Physical Damage",
+   "5% increased Movement Speed",
+   "+(8-15) to Strength",
+   "+(8-15) to Intelligence",
+   "(5-8)% increased Damage per Minion"
+  ],
+  "file": "talisman.lua"
+ },
+ {
+  "name": "Spiteful Floret",
+  "base": "Nettle Talisman",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Sanguine Revelry",
+   "(60-90)% increased Physical Damage",
+   "(6-10)% increased Attack Speed",
+   "+(7-14) to Strength",
+   "(20-30)% chance to cause Bleeding on Hit",
+   "Every 5 Rage also grants 5% of Damage taken Recouped as Life"
+  ],
+  "file": "talisman.lua"
+ },
+ {
+  "name": "Surge of the Tide",
+  "base": "Lumbering Talisman",
+  "mods": [
+   "(250-300)% increased Physical Damage",
+   "(30-50)% increased Armour",
+   "(10-15)% reduced Attack Speed",
+   "+(20-30) to Strength",
+   "Every second Slam Skill you use while Shapeshifted is Ancestrally Boosted",
+   "Every second Strike Skill you use while Shapeshifted is Ancestrally Boosted"
+  ],
+  "file": "talisman.lua"
+ },
+ {
+  "name": "Adonia's Ego",
+  "base": "Siphoning Wand",
+  "mods": [
+   "Implicits: 2",
+   "Grants Skill: Level (1-20) Power Siphon",
+   "Grants Skill: Pinnacle of Power",
+   "+(100-150) to maximum Mana",
+   "+3 to Level of all Spell Skills",
+   "(15-30)% increased Cast Speed",
+   "-10% to all Elemental Resistances per Power Charge",
+   "+(-1-1) to Maximum Power Charges"
+  ],
+  "file": "wand.lua"
+ },
+ {
+  "name": "Cursecarver",
+  "base": "Acrid Wand",
+  "mods": [
+   "Variant: Elemental Weakness",
+   "Variant: Vulnerability",
+   "Variant: Despair",
+   "Variant: Enfeeble",
+   "Variant: Temporal Chains",
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Decompose",
+   "(80-100)% increased Spell Damage",
+   "(10-20)% increased Cast Speed",
+   "Lose 10 Life per enemy killed",
+   "(30-50)% increased Mana Regeneration Rate"
+  ],
+  "file": "wand.lua"
+ },
+ {
+  "name": "Enezun's Charge",
+  "base": "Volatile Wand",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Volatile Dead",
+   "(80-100)% increased Spell Damage",
+   "(30-50)% increased Critical Hit Chance for Spells",
+   "Gain (10-15) Mana per enemy killed",
+   "25% chance to not destroy Corpses when Consuming Corpses"
+  ],
+  "file": "wand.lua"
+ },
+ {
+  "name": "Lifesprig",
+  "base": "Attuned Wand",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Mana Drain",
+   "+(10-20) to maximum Mana",
+   "+(1-3) to Level of all Spell Skills",
+   "(5-10)% increased Cast Speed",
+   "Leeches 1% of maximum Life when you Cast a Spell"
+  ],
+  "file": "wand.lua"
+ },
+ {
+  "name": "Liminal Coil",
+  "base": "Twisted Wand",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Coiling Bolts",
+   "(71-113)% increased Spell Damage",
+   "(7-13)% increased Cast Speed",
+   "Magnitudes of Curses you inflict are zero",
+   "Curses you inflict ignore Curse limit",
+   "Spell Hits Gain (23-31)% of Damage as Extra Chaos Damage per Curse on target",
+   "Spell Hits Gain (23-31)% of Damage as Extra Physical Damage per Curse on target"
+  ],
+  "file": "wand.lua"
+ },
+ {
+  "name": "Runeseeker's Call",
+  "base": "Runic Fork",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) The Stars Answer",
+   "Only Runes can be Socketed in this item",
+   "200% increased effect of Socketed Runes"
+  ],
+  "file": "wand.lua"
+ },
+ {
+  "name": "Sanguine Diviner",
+  "base": "Bone Wand",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Bone Blast",
+   "(80-100)% increased Spell Damage",
+   "Gain (10-15) Life per enemy killed",
+   "25% chance to inflict Bleeding on Hit",
+   "25% of Spell Mana Cost Converted to Life Cost"
+  ],
+  "file": "wand.lua"
+ },
+ {
+  "name": "The Wicked Quill",
+  "base": "Withered Wand",
+  "mods": [
+   "Implicits: 1",
+   "Grants Skill: Level (1-20) Chaos Bolt",
+   "(60-100)% increased Spell Damage",
+   "+(60-100) to maximum Mana",
+   "+(7-13)% to Chaos Resistance",
+   "Spells have a 25% chance to inflict Withered for 4 seconds on Hit"
+  ],
+  "file": "wand.lua"
+ }
+]
