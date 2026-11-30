@@ -1,5 +1,7 @@
 # AGENT-API.md —— Agent 工具入口（agent_api.py）I/O 契约
 
+> Agent 使用入口的快速说明见仓库根目录 `skills/poe2-cn/SKILL.md`，详细 I/O 契约见本文。
+
 单一入口 `poe2/agent_api.py`，五个工具全部**只读**、**无 LLM**、**不新增数据读取路径**：
 管线产物（pob2_output.json / all_skill_dps.json）只经 `pob2_bridge.Bridge` 读取；
 结构层/扫描层产物（build_structure.json / records_full.jsonl / pareto.json）按现有约定读取。
