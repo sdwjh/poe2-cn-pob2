@@ -56,6 +56,63 @@ python poe2-kit/run_all_tests.py
 
 ---
 
+## 快速开始
+
+三条命令，**在仓库根目录执行**（脚本内部所有路径都相对脚本自身定位，所以在哪执行都能找到词典与产物；
+也可以 `cd poe2-kit` 后用不带目录前缀的写法）。
+
+### 1. 一句话算你的角色
+
+```bash
+# 需要你本地已有 PoB2 源码（见「前置条件」）与 WeGame 网络
+python poe2-kit/run_e2e.py --share <share_code>
+```
+
+预期输出（节选）：
+
+```text
+[1/8] 取全量数据 ... ok
+[8/8] 提升方向 ... ok
+bd_report.md 已写出: .../poe2-kit/bd_report.md
+主输出口径: 组 11 / 武器组 2 / 每次命中 377165.6 / 暴击 64.6% / DPS 1447736.4613753
+```
+
+### 2. 按目标算：你说提升旋龙，就只算旋龙
+
+```bash
+python poe2-kit/run_e2e.py --data-dir <目录> --goal "提升旋龙伤害"
+```
+
+预期输出（节选）：
+
+```text
+bd_report.md（按用户目标计算）已写出: .../poe2-kit/bd_report.md
+目标定位: 提升旋龙伤害 -> skill_dps | 扫描 10 条按目标排序
+```
+
+报告结构：**目标定位 → 当前值 → 定向扫描 Top N（按你的目标变化排序）→ 面板副作用 → PoB2 边界提示**；
+结构层的自动判定降为附录，标注「内部参考，不构成结论」。
+
+> 目标没定位到是**合法结果**，不是报错：工具会列出当前 19 个技能组问你指认，退出码仍是 0。
+
+### 3. 跑测试
+
+```bash
+python poe2-kit/run_all_tests.py   # 离线，自动跳过 --share 网络用例
+```
+
+预期输出（节选）：
+
+```json
+{
+  "layers": { "bridge": {"pass": 28, "fail": 0, ...}, ... },
+  "total": { "pass": 302, "fail": 0, "skipped": 1 },
+  "exit_code": 0
+}
+```
+
+---
+
 ## 前置条件
 
 | 项 | 要求 |
@@ -144,6 +201,9 @@ python run_all_tests.py                    # 全部断言
 
 ### 产物不进仓库
 
+> 注意结构层产物有**两份**：`data/build_structure.json`（端到端与 `run_e2e.py` 读）
+> 与根目录 `build_structure.json`（扫描与多数单测读）。上面两条命令各产一份。
+
 `pob2_output.json` / `all_skill_dps.json` / `build_structure.json` /
 `records_full.jsonl` / `pareto.json` / `data/scan/` 全部是**可重建产物**，
 已被 `.gitignore` 排除。重建方式：
@@ -154,7 +214,10 @@ python wegame_to_char_data.py --samples ../samples/minimal --out char_data.json
 python run_build.py            # -> data/pob2_output.json
 python scan_all_dps.py         # -> data/all_skill_dps.json
 python verify_all.py --json    # -> data/verify_all.json
-python build_structure.py --data-dir data
+python run_e2e.py --data-dir data       # -> data/build_structure.json + bd_report.md
+python build_structure.py --data-dir data       # -> build_structure.json（根目录那份）
+python marginal_scan.py --ids 11 --tag full     # -> data/scan/ + records_full.jsonl（约 20-40 分钟）
+python pareto_scan.py --data-dir data           # -> data/scan/pareto.json
 ```
 
 ---

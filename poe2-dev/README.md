@@ -14,10 +14,10 @@
 #   <根>/poe2-artifacts/         <- 产物
 #   <根>/poe2-engine/PoE2Game/    <- PoB2 源码（自备）
 
-# 跑全量回归（在 kit 目录下执行，测试脚本在 dev 包）
+# 跑全量回归（测试文件与测试入口同在 kit 目录）
 cd ..\poe2-kit
-copy ..\poe2-dev\test_*.py .
 python run_all_tests.py
+# 需要先有产物：pob2_output.json / all_skill_dps.json / build_structure.json 等
 ```
 
 ## 内容
@@ -25,10 +25,10 @@ python run_all_tests.py
 | 类别 | 内容 |
 |---|---|
 | 扫描工具 | pareto_scan.py（Pareto 前沿 + 贡献归因） |
-| 测试 | 9 个 test_*.py（桥接/扫描/结构层/归因/Agent 工具/Agent 问答/目标驱动） |
+| 测试 | 9 个 test_*.py **在 poe2-kit/**（与 run_all_tests.py 同目录，测试按自身目录解析 data/ 路径） |
 | 调试探针 | scan_probe.lua / scan_cand_probe.lua / scan_lib_probe.lua / dump_classes.lua |
 | 开发文档 | EXTENSIONS.md / FORMULA.md / DEVIATIONS.md / JEWELS-15.md / MARKET-CN.md / ALIGNMENT-REPORT.md |
-| 最小样本 | samples-mini/（3 个角色，826 KB）：转换器 + G2/G3/G4 闸门的离线输入 |
+| 最小样本 | samples-mini/（3 个角色，826 KB）：转换器 + G2/G3/G4 闸门的离线输入；**公开仓库不提交**（含账号标识），见根 README |
 
 完整样本集（5 个角色 / 1.14 MB）与 PoB2 源码（约 417 MB）**不进任何包**。
 
