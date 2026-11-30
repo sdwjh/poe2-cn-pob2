@@ -33,14 +33,12 @@ python poe2-kit/run_all_tests.py
 | 保真校验 | — | **四道闸门**（词典完整 / 数据完整 / 数值一致 / 物品原值） |
 | 授权 | GPL-3.0 | MIT（本项目代码） |
 
-> 另有一个独立的 PoE2 专用引擎 poe2brain（GPL-3.0），其 README 明确致敬 pob4agents；本项目与两者均无代码关联。
-
 ---
 
 ## 这和 pob4agents（PoE1/PoE2 双轨）有什么区别
 
 **pob4agents**（GPL-3.0）是对话式 Agent 工具链（PoE1/PoE2 双轨）：Agent 自主诊断、给建议、执行 solvers。
-其 pob2 轨道已覆盖 WeGame 导入、涂灌/符文/精魂、双武器组、抗性补满、做装概率等；
+其 pob2 轨道已覆盖 WeGame 导入、涂油（涂灌）/符文/精魂、双武器组、抗性补满、做装概率等；
 本项目的差异不在功能覆盖面，而在**分工方式**：数值判定由确定性工具层完成，Agent 只负责解释。
 
 | | pob4agents（pob2 轨道） | 本项目（poe2-cn） |
@@ -54,7 +52,9 @@ python poe2-kit/run_all_tests.py
 
 差异一句话：**前置校验 vs 后置诊断** —— pob4agents 由 Agent 在计算后诊断并标注边界；
 本项目在数据进 PoB2 之前用闸门把保真度校验完，计算层再按用户明确的目标只算不猜。
-它已覆盖的能力（涂灌、精魂、做装概率等）本项目未全部覆盖，具体实现细节请参阅其仓库。
+它已覆盖的能力（涂油、精魂、做装概率等）本项目未全部覆盖，具体实现细节请参阅其仓库。
+
+> 另：poe2brain（GPL-3.0）的 README 明确致敬 pob4agents；本项目与两者均无代码关联。
 
 ---
 
@@ -147,7 +147,7 @@ python poe2-kit/run_all_tests.py   # 离线，自动跳过 --share 网络用例
 | **网络** | 仅 `--share` 模式需要访问 WeGame；PoB2 计算本身离线可跑 |
 | **环境变量** | 无头运行需设 `CI=1`（避免 PoB2 弹窗阻塞进程） |
 
-### 准备 PoB2 源码（手动，第一轮不写自动安装）
+### 准备 PoB2 源码（脚本辅助下载合并 + 手动确认 lua51.dll 是 patched 版本）
 
 本仓库**不含** PoB2 源码（约 417 MB，第三方项目，遵循其 MIT 协议）。
 你需要一份合并后的 `PoE2Game/` 目录（`src/` 与 `runtime/` 两层合并）：
@@ -168,6 +168,9 @@ python poe2-kit/run_all_tests.py   # 离线，自动跳过 --share 网络用例
 python install_poe2_engine.py     # 下载 PoB2 tarball + manifest SHA1 校验
 python merge_engine_layout.py     # 把 src/ + runtime/ 合并成 PoE2Game/
 ```
+
+脚本自动下载合并，但 **lua51.dll 需要你确认是 patched LuaJIT 版本（非原版）**；
+如果脚本下载的版本不匹配，用 PoB2 社区发布包里的 `runtime/lua51.dll` 替换。
 
 **路径怎么配（不用改代码）**：引擎路径按 `<kit同级>/poe2-engine/PoE2Game` 解析。
 所以把引擎放在 `poe2-kit/` 的**同级目录**、名为 `poe2-engine` 即可；
