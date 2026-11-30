@@ -254,6 +254,14 @@ python pareto_scan.py --data-dir data           # -> data/scan/pareto.json
 3. **天赋节点扫描未做**。当前只做技能组与面板字段级的目标定向计算，天赋侧留待后续。
 4. **市场对接暂停**。交易侧另需 `POESESSID` 与 cookie，受限流约束（600 次 / 3 小时），暂不推进。
 5. **仅 Windows 跑通**。PoB2 无头宿主用 ctypes 加载 `lua51.dll`；macOS / Linux 需另做移植。
+6. **PoB2 不建模词缀声明清单**（`poe2-kit/POB2-NOT-MODELED.md`）。6 条国服词缀在 PoB2 侧无法作为装备词缀表达：
+   3 条羁绊效果建模在雕纹 bonded 路径（`ModRunes.lua` bonded 表 + `Classes/Item.lua:1134-1135` 明确
+   "Bonded is display text, not modifier syntax"），CN 羁绊行不是装备词缀；
+   2 条负数词缀 + 1 条点燃免疫 utility 的英文措辞不在 GGG tradeable stat 清单
+   （`Data/TradeSiteStats.lua` 搜索 0 命中）→ stat id 配对词典必然无对，转换器按设计不猜。
+   闸门 G3/G2-B 据声明放行并列入 `verify_all.json` 的 `declared_not_modeled`（供核对，不在 allPass 判定路径）。
+   防放水：每条声明必须带 PoB2 源码文件 + 行号依据，查不清依据的不得进清单、留在 G3 红里。
+   详见 [POB2-NOT-MODELED.md](poe2-kit/POB2-NOT-MODELED.md)。
 
 ---
 
