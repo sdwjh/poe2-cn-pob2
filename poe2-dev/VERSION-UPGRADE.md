@@ -145,7 +145,7 @@ python poe2-kit/run_e2e.py --data-dir <各角色产物目录> --goal "<对应目
 
 ## Step 7 CI 检查
 
-**做什么**：确认 GitHub Actions 的 test workflow 仍绿（跑 test_light.py 37 项离线断言）。
+**做什么**：确认 GitHub Actions 的 test workflow 仍绿（跑 test_light.py 39 项离线断言）。
 
 **命令**：
 
@@ -154,7 +154,7 @@ python poe2-kit/run_e2e.py --data-dir <各角色产物目录> --goal "<对应目
 # 远端：GitHub Actions -> Actions 页签看 test workflow
 ```
 
-**预期**：37 项全过。数据层变化可能影响 L1 词典完整性（新版 GGG 数据新增技能/装备时）
+**预期**：39 项全过。数据层变化可能影响 L1 词典完整性（新版 GGG 数据新增技能/装备时）
 和 L2 定位逻辑（词典结构变了时）。
 
 **红了怎么办**：先确认 test_light.py 的用例是依赖旧数据还是真的代码坏了：

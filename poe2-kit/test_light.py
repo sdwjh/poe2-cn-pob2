@@ -233,6 +233,14 @@ def test_static():
     src2 = (HERE / "marginal_scan.py").read_text(encoding="utf-8")
     check("L5.3 marginal_scan 无硬编码组号/技能名",
           "Twister" not in src2 and "group=11" not in src2 and "group = 11" not in src2)
+    # L5.4 护栏自证：每条规则都必须仍会触发（空转的护栏等于没有护栏）
+    import guardrails
+    st = guardrails.self_test()
+    check("L5.4 护栏自证（每条规则仍会触发）", st.get("ok"), str(st.get("failed_rules")))
+    # L5.5 护栏规则本身：不得含 PoE1 专属术语
+    g = guardrails.check()
+    check("L5.5 手写映射无 PoE1 术语/编造措辞", g.get("ok"),
+          "; ".join(v.get("detail", "") for v in (g.get("violations") or []))[:200])
 
 
 # ============================================================ L6 闸门拒绝路径

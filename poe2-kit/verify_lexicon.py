@@ -111,8 +111,25 @@ def main():
     st = lex.get("stats") or []
     print("\n[stats] GGG stat id 锚定词缀模板 %d 条" % len(st))
     print("=" * 76)
-    print("闸门: %s" % ("通过（全部 100%%）" if allok else "未通过 —— 转换层必须先补齐词典"))
-    return 0 if allok else 1
+    # ---- 护栏：防 PoE1 术语/编造措辞混进 PoE2 转换层（PoE2 专用工具）----
+    guard_ok = True
+    try:
+        import guardrails
+        g = guardrails.check()
+        for s in (g.get("skipped") or []):
+            print("  护栏跳过 %s: %s" % (s.get("rule_id"), s.get("reason")))
+        for v in (g.get("violations") or []):
+            guard_ok = False
+            print("      X 护栏 %s: %s" % (v.get("rule_id"), v.get("detail")))
+            print("        位置: %s" % v.get("where"))
+            print("        建议: %s" % v.get("remediation"))
+        print("  护栏: %s（检查 %d 条手写映射）" % (
+            "通过" if guard_ok else "未通过", g.get("checked", 0)))
+    except Exception as e:
+        print("  护栏: 未能运行（%s）" % str(e)[:120])
+    print("=" * 76)
+    print("闸门: %s" % ("通过（全部 100%%）" if (allok and guard_ok) else "未通过 —— 转换层必须先补齐词典"))
+    return 0 if (allok and guard_ok) else 1
 
 
 if __name__ == "__main__":
