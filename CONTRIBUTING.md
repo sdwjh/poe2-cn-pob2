@@ -10,7 +10,6 @@
 ### 1. 跑测试是硬性要求
 
 **PR 必须让 `python poe2-kit/run_all_tests.py` 全过**（`--share` 网络用例除外，默认自动跳过）。
-CI 会自动跑，红了就是红。
 
 ```bash
 cd poe2-kit
