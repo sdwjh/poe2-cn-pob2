@@ -32,6 +32,7 @@ def fmt_quad(q):
 def build_report(res, cand, par, summary):
     L = ["# BD 报告（端到端）", ""]
     _render_intent(L, res, None)
+    _render_output_source_audit(L, res)
     _render_group_table(L, res, None)
     g = res["gates"]
     L.append("## 闸门状态")
@@ -206,6 +207,41 @@ def _render_intent(L, res, gres):
     L.append("")
 
 
+def _render_output_source_audit(L, res):
+    """输出源体检（通用检查，结构层判定，报告只负责呈现）。
+
+    回答两个问题：哪些组是能用的输出源（PoB2 算出了伤害）、哪些组算不了（为什么）。
+    """
+    audit = ((res.get("structure") or {}).get("output_source_audit") or {})
+    if not audit:
+        return
+    comp = audit.get("computable_output_sources") or []
+    zero = audit.get("zero_output_groups") or []
+    L.append("## 输出源体检")
+    L.append("")
+    if comp:
+        L.append("- 可算的输出源（PoB2 给出了伤害）: %s" % "; ".join(
+            "组%s %s %s" % (c.get("group_id"), c.get("skill"), _num(c.get("dps")))
+            for c in comp))
+    else:
+        L.append("- 可算的输出源: 无（没有任何组被 PoB2 算出伤害）")
+    if zero:
+        L.append("- 算不了的组:")
+        for z in zero:
+            L.append("  - 组%s %s · role=%s · %s" % (
+                z.get("group_id"), z.get("skill"), z.get("role") or "未知", z.get("message")))
+    else:
+        L.append("- 算不了的组: 无")
+    counts = audit.get("counts") or {}
+    if counts.get("mechanism_unmodeled"):
+        L.append("- 结论: 有 %d 个组的机制未被 PoB2 识别，它们不能作为输出源；"
+                  "换这类组的装备不会体现在任何可算组的 DPS 上。" % counts["mechanism_unmodeled"])
+    if counts.get("unexplained_zero") or counts.get("role_unknown"):
+        L.append("- 结论: 另有 %d 个 0 值组原因未验证（不猜）。" % (
+            (counts.get("unexplained_zero") or 0) + (counts.get("role_unknown") or 0)))
+    L.append("")
+
+
 def _render_group_table(L, res, gres):
     """渲染「技能 / 组 / 武器组 / 可算性」确认表（目标定位之后、扫描之前）。"""
     L.append("## 技能 / 组 / 武器组 / 可算性（确认表）")
@@ -374,6 +410,7 @@ def build_goal_report(res, gres, summary):
         L.append("- 未执行定向扫描（目标未定位，不猜）。")
         L.append("")
         _render_intent(L, res, gres)
+        _render_output_source_audit(L, res)
         _render_group_table(L, res, gres)
         return "\n".join(L)
     if gres.get("needs_clarification"):
@@ -389,6 +426,7 @@ def build_goal_report(res, gres, summary):
         L.append("- 澄清: %s" % gres.get("question"))
         L.append("")
         _render_intent(L, res, gres)
+        _render_output_source_audit(L, res)
         _render_group_table(L, res, gres)
         return "\n".join(L)
     t = gres["target"]
@@ -416,6 +454,7 @@ def build_goal_report(res, gres, summary):
             L.append("- 口径提示: %s" % c)
     L.append("")
     _render_intent(L, res, gres)
+    _render_output_source_audit(L, res)
     _render_group_table(L, res, gres)
     # Top N 只列"对目标组有影响"的候选（Δ≠0）；Δ=0 的另计一句，避免它们挤占位置。
     _eff = [r for r in gres["records"] if _delta_effect(r) == "effect"]

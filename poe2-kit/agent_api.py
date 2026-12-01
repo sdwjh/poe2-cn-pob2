@@ -116,6 +116,7 @@ def get_structure_summary(structure_path=None):
                                        "note": cwl.get("note")},
             "pob2_boundaries_counts": bd.get("counts", {}),
             "panel_comparability": pc,
+            "output_source_audit": st.get("output_source_audit") or {},
             "role_distribution": roles,
             "group_count": len(st["skill_groups"]),
             "archetype": st["build_archetype"]["primary_tag"],
