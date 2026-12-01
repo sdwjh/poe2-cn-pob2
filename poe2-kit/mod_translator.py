@@ -40,6 +40,26 @@ FALLBACKS = [
     # ★ GGG 原版措辞；PoB2 的 ModParser 缺这条规则，由适配层 A11 补上
     (r"^可被\[ElementalGround\|元素地面效果\]加持的\[Wind\|风系技能\]视作\n?被\[(.+?)\]加持$",
      "Wind Skills which can be boosted by Elemental Ground Surfaces count as being boosted by {N} Ground"),
+    # ★ GGG 原版措辞，但 GGG 的 CN stat 清单（Data/TradeSiteStats.lua）未收录，
+    #   装备上确实存在 —— 补充映射（来源为 PoB2 侧 GGG 数据行号）。
+    #   [Attack|攻击]速度降低 N% -> "N% reduced Attack Speed"
+    #   GGG: Data/ModCache.lua:4453（"5% reduced Attack Speed"；同族 10/13/15/18/20/35%
+    #        见 1740/2135/2476/2653/3050/3984）。PoB2 可解析：
+    #        ModParser:65 通用 "%d%% reduced" -> RED，:770 "attack speed" -> Speed(Attack)。
+    (r"^\[Attack\|攻击\]速度降低 (\d+)%$", "{N}% reduced Attack Speed"),
+    #   [Presence|在场]范围降低 N% -> "N% reduced Presence Area of Effect"
+    #   GGG: Data/ModCache.lua:2490（"15% reduced Presence Area of Effect"；同族 20/25/30/35/40/50%
+    #        见 3067/3461/3846/3988/4263/4686）。PoB2 可解析：ModParser:660
+    #        "presence area of effect" -> PresenceArea。
+    (r"^\[Presence\|在场\]范围降低 (\d+)%$", "{N}% reduced Presence Area of Effect"),
+    #   你[Critical|暴击][Hit|击中]的敌人生命回复速度降低 N%，持续 M 秒
+    #   -> "Enemies you Critically Hit get N% reduced Life Regeneration Rate for M seconds"
+    #   GGG: Data/ModRunes.lua:10208、Data/ModScalability.lua:8958、
+    #        Data/StatDescriptions/stat_descriptions.lua:127270。
+    #   注：该 stat 在 PoB2 的 ModParser 无对应规则 -> 文本对齐但数值不生效
+    #        （只影响"敌人生命回复"，不影响玩家自身面板）。
+    (r"^(?:手套:\s*)?你\[Critical\|暴击\]\[Hit\|击中\]的敌人生命回复速度降低 (\d+)%，持续 (\d+) 秒$",
+     "Enemies you Critically Hit get {N1}% reduced Life Regeneration Rate for {N2} seconds"),
 ]
 
     # 无法用 PoB2 表达的（进 unaligned，不猜）
@@ -77,6 +97,19 @@ KW_EXPAND = {
   "Life": "生命", "Mana": "魔力", "Evasion": "闪避", "Armour": "护甲",
   "Bonus": "加成", "Total": "总计", "Maximum": "上限",
 }
+
+
+def _apply_groups(rep: str, groups) -> str:
+    """把 FALLBACKS 替换模板里的 {N1}/{N2}/... 按捕获组序号回填；{N} 等价于第一个捕获组。
+
+    一条国服词缀可能带多个数字（如"降低 100%，持续 4 秒"），需要逐个回填。
+    """
+    out = rep
+    for i, g in enumerate(groups or [], 1):
+        out = out.replace("{N%d}" % i, g)
+    if groups:
+        out = out.replace("{N}", groups[0])
+    return out
 
 
 def _sk(s: str) -> str:
@@ -199,8 +232,7 @@ class ModTranslator:
             _m2 = re.match(_pat, line)
             if _m2:
                 _g = [g for g in _m2.groups() if g is not None]
-                _v = _g[0] if _g else ""
-                return _rep.replace("{N}", _v)
+                return _apply_groups(_rep, _g)
         for _pat in UNSUPPORTED:
             if re.match(_pat, line):
                 return None
@@ -235,8 +267,7 @@ class ModTranslator:
                 _m2 = re.match(_pat, _try)
                 if _m2:
                     _g = [g for g in _m2.groups() if g is not None]
-                    _v = _g[0] if _g else ""
-                    _out = _rep.replace("{N}", _v)
+                    _out = _apply_groups(_rep, _g)
                     if _bonded and _try == _core and not _out.startswith("Bonded:"):
                         _out = "Bonded: " + _out
                     return _out
