@@ -270,6 +270,24 @@ def get_output_source_contributions(structure_path=None, reuse=False):
                      "完全不掉 = 该组对 PoB2 输出无影响（机制未建模 / 跨武器组不计入）。")}
 
 
+def solve_attribute(target_field, scan_dir=None, data_dir=None):
+    """属性收益求解：在候选变体里找最能提高目标属性的组合，并列出代价。
+
+    复用扫描层已算好的变体产物（不重跑 PoB2、不依赖目标词）。
+    组合只列候选、不估收益 —— 精确值需逐个跑 PoB2。
+    """
+    import solver
+    deltas = solver.collect_variant_deltas(scan_dir=scan_dir, data_dir=data_dir)
+    if not deltas:
+        return {"ok": False, "reason": "没有可用的变体产物（先跑一次扫描）"}
+    r = solver.solve(deltas, target_field=target_field)
+    r["variants_considered"] = len(deltas)
+    skipped = [d for d in deltas if d.get("id") == "__skipped_foreign__"]
+    if skipped:
+        r["skipped_foreign_variants"] = skipped[0].get("skipped_foreign")
+    return r
+
+
 def get_pareto(scan_dir=None):
     """Pareto 前沿及每个组合的归因 contributions。缺产物 -> 标注未扫描。"""
     p = Path(scan_dir or SCAN) / "pareto.json"
@@ -578,6 +596,20 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
         try:
             if not reuse:
                 vdir = _run_variant_pipeline(ms, v, base_char, idx_map, ws_groups)
+            elif _char is not None:
+                # 复用旧产物前核对归属：变体目录名不带角色标识，换角色后旧产物仍在 scan/ 里，
+                # 拿它跟新基线比会得到完全失真的差值（实测出现过跨角色污染）。
+                try:
+                    import solver as _solver
+                    if not _solver.variant_belongs_to(vdir, _char):
+                        records.append({"variant_id": v["id"], "original": v.get("old"),
+                                        "replacement": v.get("new"), "target": None,
+                                        "target_delta": None, "panel_side_effects": {},
+                                        "confidence": "low", "pob2_boundary_note": None,
+                                        "unresolved_reason": "变体产物属于别的角色，已跳过（目录名不含角色标识）"})
+                        continue
+                except Exception:
+                    pass
             if not (vdir / _PIPELINE_OUT).is_file() or not (vdir / _DPS_ROWS).is_file():
                 records.append({"variant_id": v["id"], "original": v.get("old"),
                                 "replacement": v.get("new"), "target": None,

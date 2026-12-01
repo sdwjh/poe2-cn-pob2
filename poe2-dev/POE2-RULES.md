@@ -123,7 +123,8 @@
 2. `python poe2-kit/guardrails.py` —— 检查手写映射的英文目标在 GGG 数据里仍存在、且无 PoE1 术语混入。
 3. `python poe2-kit/ground.py "<某机制>"` —— 对关键机制复核 PoB2 建模状态。
 4. `python poe2-kit/verify_all.py --json` —— 四道闸门仍全绿（词典/数据/数值/物品原值）。
-5. 若 PoB2 新增/删除了 GGG 词缀：`python poe2-kit/build_lexicon.py` + `fill_lexicon.py` 重建词典，
-   再跑 `verify_lexicon.py` 确认回到 100%（步骤细节见 `poe2-dev/VERSION-UPGRADE.md`）。
+5. 若 PoB2 新增/删除了 GGG 词缀：用**开发工作树**里的 `build_lexicon.py` + `fill_lexicon.py` 重建词典
+   （这两个脚本不在公开仓库，需在开发工作树 `poe2/` 下执行），再跑
+   `python poe2-kit/verify_lexicon.py` 确认回到 100%（步骤细节见 `poe2-dev/VERSION-UPGRADE.md`）。
 
 **本文只写"本项目算得准"所依赖的规则**，不是 PoE2 全部规则；未定位到实现的条目已标注，不作结论。

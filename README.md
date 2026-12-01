@@ -204,6 +204,8 @@ skills/poe2-cn/    Agent Skill 文件（挂载到 Claude Code / DSH 等客户端
 ### 仓库里有什么、没有什么
 
 **有**：代码（`poe2-kit/` / `poe2-dev/`）、词典与对照表（`poe2-kit/data/`）、
+独立查询工具（`ground.py` 机制建模状态 / `guardrails.py` 术语与措辞护栏 /
+`check_rules_refs.py` 规则文档行号校验 / `solver.py` 属性收益求解 / `asset_bridge.py` 资产名兜底）、
 `samples/minimal/char_data.json`（1 个最小样本）—— **样本已脱敏，不含 openid / role_id / share_code / 账号标识；字段结构保留供测试引用**。
   脱敏的是身份字段（`character.name` -> `Sample Character`，`character.accountName` -> `sample-account`）；
   游戏数据本身（技能组、装备、珠宝、天赋）保持原样 —— 那是工具的测试输入。
@@ -211,7 +213,7 @@ skills/poe2-cn/    Agent Skill 文件（挂载到 Claude Code / DSH 等客户端
 
 **没有**（都是可重建产物或体积/隐私敏感的东西，已被 `.gitignore` 排除）：
 
-- `data/scan/` 的 62 个变体产物（约 9.7 MB）——可由 marginal_scan.py / scan_for_goal 重建
+- `data/scan/` 下的变体产物（数量随角色的候选装备/珠宝数而变）——可由 marginal_scan.py / scan_for_goal 重建
 - `pob2_output.json` / `all_skill_dps.json` / `build_structure.json` / `records_full.jsonl` / `pareto.json`
 - **原始 WeGame 端点样本**（含账号 openid / QQ 号 / 分享码）——含个人标识，不进公开仓库；
   闸门 G2/G3/G4 需要它，请用**你自己的** share_code 现场生成（见下）
