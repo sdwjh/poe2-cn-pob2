@@ -33,6 +33,7 @@ def build_report(res, cand, par, summary):
     L = ["# BD 报告（端到端）", ""]
     _render_intent(L, res, None)
     _render_output_source_audit(L, res)
+    _render_output_source_contributions(L, res)
     _render_group_table(L, res, None)
     g = res["gates"]
     L.append("## 闸门状态")
@@ -204,6 +205,50 @@ def _render_intent(L, res, gres):
     if _swg.get("count"):
         L.append("- 以下技能 PoB2 未建组、伤害算不了: %s" % ", ".join(
             (it.get("skill") or "?") for it in (_swg.get("items") or [])))
+    L.append("")
+
+
+def _render_output_source_contributions(L, res):
+    """输出源贡献度（消融法）：哪些组改动会影响主输出，哪些完全不影响。"""
+    try:
+        contrib = api.get_output_source_contributions()
+    except Exception as e:
+        L.append("## 输出源贡献度（消融法）")
+        L.append("")
+        L.append("- 取不到消融结果（%s）" % str(e)[:140])
+        L.append("")
+        return
+    if not contrib.get("ok"):
+        L.append("## 输出源贡献度（消融法）")
+        L.append("")
+        L.append("- 取不到消融结果（%s）" % (contrib.get("reason") or "未知原因"))
+        L.append("")
+        return
+    mo = contrib.get("main_output") or {}
+    L.append("## 输出源贡献度（消融法）")
+    L.append("")
+    L.append("- 基线主输出: 组%s %s（武器组 %s）DPS %s" % (
+        mo.get("group"), mo.get("skill"), mo.get("weapon_set"), _num(mo.get("dps"))))
+    L.append("- 做法: 逐个移除非主输出组，看主输出组 DPS 掉多少；掉得多 = 该组对输出有贡献，"
+             "完全不掉 = 该组对 PoB2 的输出没有影响。")
+    L.append("")
+    for i in (contrib.get("items") or []):
+        if i.get("status") != "ok":
+            L.append("- 组%s %s · role=%s · 未决（%s）" % (
+                i.get("group_id"), i.get("skill"), i.get("role") or "未知", i.get("reason")))
+            continue
+        _d = i.get("delta_dps") or 0
+        _p = i.get("delta_pct")
+        _tag = "无影响（消融后主输出 DPS 不变）" if abs(_d) < 1e-6 else "影响主输出 DPS"
+        L.append("- 组%s %s · role=%s · 消融后 DPS %s（Δ %s%s）· %s" % (
+            i.get("group_id"), i.get("skill"), i.get("role") or "未知",
+            _num(i.get("after_dps")), _num(_d),
+            ("，%s%%" % _num(_p)) if _p is not None else "", _tag))
+    counts = contrib.get("counts") or {}
+    if counts.get("no_effect"):
+        L.append("")
+        L.append("- 结论: %d 个组对 PoB2 的主输出没有影响（消融后 DPS 不变）——"
+                 "改这些组的装备/辅助不会体现在可算的主输出上。" % counts["no_effect"])
     L.append("")
 
 
@@ -455,6 +500,7 @@ def build_goal_report(res, gres, summary):
     L.append("")
     _render_intent(L, res, gres)
     _render_output_source_audit(L, res)
+    _render_output_source_contributions(L, res)
     _render_group_table(L, res, gres)
     # Top N 只列"对目标组有影响"的候选（Δ≠0）；Δ=0 的另计一句，避免它们挤占位置。
     _eff = [r for r in gres["records"] if _delta_effect(r) == "effect"]

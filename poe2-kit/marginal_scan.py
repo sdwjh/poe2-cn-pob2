@@ -79,12 +79,15 @@ def _slug(name):
     return s or "x"
 
 
-def build_variants(structure):
+def build_variants(structure, include_ablation=False):
     """由 build_structure.json 推导扫描变体（不硬编码组号）。
 
     structure 来自 build_structure.py（只经桥接层取数），提供：
       main_damage_skill.socket_group_id / skill_name / weapon_set
       skill_groups[].id / role / supports
+
+    include_ablation=True 时额外产出"技能组消融"变体（逐组移除，看主输出 DPS 掉多少），
+    用于定位输出源；默认不产出，避免污染常规 what-if 扫描。
     """
     main_id = structure["main_damage_skill"]["socket_group_id"]
     groups = {g["id"]: g for g in structure.get("skill_groups", [])}
@@ -109,6 +112,15 @@ def build_variants(structure):
                                 old=sup, new=cand, role=g.get("role")))
     out.extend(EQUIP_VARIANTS)
     out.extend(JEWEL_VARIANTS)
+    # ③ 技能组消融（输出源定位）：逐个移除非主输出组，看主输出组 DPS 掉多少。
+    #    组号来自结构层，不硬编码；主输出组不消融（它是基线本身）。
+    if include_ablation:
+        for gid, g in sorted(groups.items()):
+            if gid == main_id:
+                continue
+            out.append(dict(id="abl_g%s" % gid, dim="技能组消融", kind="group_remove",
+                            group=gid, old=g.get("active_skill"), new=None,
+                            role=g.get("role")))
     return out
 
 
@@ -171,6 +183,12 @@ def apply_variant(base, v, idx_map):
                 break
         else:
             raise RuntimeError("未找到装备槽 %s" % v["slot"])
+    elif v["kind"] == "group_remove":
+        # 整组移除：下标由调用方用组签名解析（group_skill_index）后放进 idx_map
+        _i = idx_map.get(v["group"])
+        if _i is None:
+            raise RuntimeError("组 %s 未解析到 char_data 技能下标" % v["group"])
+        c["skills"].pop(_i)
     elif v["kind"] == "jewel_remove":
         c["jewels"] = [j for j in c["jewels"] if j.get("x") != v["x"]]
     elif v["kind"] == "jewel_swap":
