@@ -593,6 +593,65 @@ def build_skills_without_group(bridge, char):
     return out
 
 
+ZERO_OUTPUT_VERDICTS = {
+    "support_only": "辅助/工具类组，0 属正常（不是输出源）",
+    "mechanism_unmodeled": "PoB2 未识别该组机制，该组伤害不可算（不能作为输出源）",
+    "unexplained_zero": "该组 DPS=0，原因未验证（不猜）",
+    "role_unknown": "role 未知，DPS=0 原因未验证（不猜）",
+}
+
+
+def build_output_source_audit(group_out, boundary_entries):
+    """输出源体检（通用检查，不针对任何具体角色或 BD）。
+
+    判定每个技能组是"可算的输出源"还是"算不了的组"：
+      - DPS > 0                      -> 可算的输出源
+      - role 缺失                     -> role_unknown
+      - 机制未被 PoB2 识别（不论 role）    -> mechanism_unmodeled（优先：PoB2 连机制都不认）
+      - role 属于辅助/工具/光环/旗帜/位移/触发 -> support_only（这类组 0 属正常）
+      - role 属于伤害类但机制已识别        -> unexplained_zero（原因未验证）
+    """
+    unrec = {e.get("group_id") for e in (boundary_entries or []) if e.get("computed") is None}
+    computable = []
+    zero = []
+    for g in (group_out or []):
+        gid = g.get("id")
+        role = g.get("role")
+        ev = g.get("evidence") or {}
+        dps = ev.get("dps") or 0
+        item = {"group_id": gid, "skill": g.get("active_skill"), "role": role,
+                "dps": dps, "weapon_set": ev.get("dpsWeaponSet")}
+        if dps > 0:
+            computable.append(item)
+            continue
+        if role is None:
+            verdict = "role_unknown"
+        elif gid in unrec:
+            # 机制未被 PoB2 识别 —— 比"辅助类天生 0 属正常"更强的事实，优先判定
+            verdict = "mechanism_unmodeled"
+        elif role in ("utility", "aura", "herald", "movement", "trigger"):
+            verdict = "support_only"
+        else:
+            verdict = "unexplained_zero"
+        item["verdict"] = verdict
+        item["message"] = ZERO_OUTPUT_VERDICTS[verdict]
+        zero.append(item)
+    return {
+        "computable_output_sources": computable,
+        "zero_output_groups": zero,
+        "counts": {
+            "computable": len(computable),
+            "zero_total": len(zero),
+            "mechanism_unmodeled": sum(1 for z in zero if z["verdict"] == "mechanism_unmodeled"),
+            "support_only": sum(1 for z in zero if z["verdict"] == "support_only"),
+            "unexplained_zero": sum(1 for z in zero if z["verdict"] == "unexplained_zero"),
+            "role_unknown": sum(1 for z in zero if z["verdict"] == "role_unknown"),
+        },
+        "note": ("输出源体检：可算的输出源 = PoB2 给出了伤害的组；算不了的组按 role 与机制识别状态分类。"
+                 "判定规则通用，不针对具体角色或 BD。"),
+    }
+
+
 def main():
     ap = argparse.ArgumentParser(description="BD 结构提取层（只经桥接层读数据）")
     ap.add_argument("--data-dir", default=None, help="管线产物目录（默认 poe2/data）")
@@ -992,6 +1051,8 @@ def main():
     support_to_main = build_support_to_main(group_out, weapon_set_role)
     cross_weapon_set_links = build_cross_weapon_set_links(group_out)
     pob2_computation_boundaries = build_pob2_computation_boundaries(group_out, cross_weapon_set_links)
+    # 输出源体检：group_out 与边界清单都就绪后再算（通用检查，不针对具体角色）
+    output_source_audit = build_output_source_audit(group_out, pob2_computation_boundaries.get("entries"))
     panel_comparability = build_panel_comparability(b, weapon_set_role)
 
     out = {
@@ -1002,6 +1063,7 @@ def main():
                          "get_equipped_items()", "get_panel_by_weapon_set(1|2)", "get_known_deviations()"],
         "main_damage_skill": main_skill,
         "skill_groups": group_out,
+        "output_source_audit": output_source_audit,
         "skills_without_group": {
             "count": len(skills_without_group),
             "items": skills_without_group,
