@@ -12,7 +12,7 @@ python poe2-kit/run_e2e.py --share <share_code>
 # 2. 按目标算：你说提升旋龙，就只算旋龙
 python poe2-kit/run_e2e.py --data-dir <目录> --goal "提升旋龙伤害"
 
-# 3. 跑测试（离线，自动跳过 --share 网络用例）
+# 3. 跑测试（自动跳过 --share 网络用例）
 python poe2-kit/run_all_tests.py
 ```
 
@@ -122,8 +122,10 @@ bd_report.md（按用户目标计算）已写出: .../poe2-kit/bd_report.md
 ### 3. 跑测试
 
 ```bash
-python poe2-kit/run_all_tests.py   # 离线，自动跳过 --share 网络用例
+python poe2-kit/run_all_tests.py   # 全量；自动跳过 --share 网络用例（需先备齐 PoB2 与产物）
 ```
+
+> 全量 302 项断言需本地备齐 PoB2 与产物后跑；CI 跑的离线子集与全量的关系见「CI 跑什么」一节。
 
 预期输出（节选）：
 
@@ -248,6 +250,7 @@ cd poe2-kit && python run_all_tests.py
 > 这三样 CI 环境都没有，所以 CI 只能跑离线子集。PR 描述里请附**本地**的全量测试输出。
 
 需要 PoB2 引擎或产物的用例**没有被删掉**，它们原封不动留在 `run_all_tests.py` 的全量里。
+
 ### 产物不进仓库
 
 > 注意结构层产物有**两份**：`data/build_structure.json`（端到端与 `run_e2e.py` 读）
