@@ -157,6 +157,30 @@ def get_improvement_candidates(scan_dir=None):
 
 
 # ---------------------------------------------------------------- 4. get_pareto
+def get_skill_dps_rows(structure_path=None):
+    """当前角色各技能组的 DPS 行（组 × 武器组），供报告展示"这个角色各组现在多少 DPS"。
+
+    只读：数据经桥接层 get_dps_rows()（读全组扫描产物），不自行 open 管线产物。
+    注意：全组扫描产物由 scan_all_dps.py 写全组行；只跑 run_build.py 时它是单行
+    （变体口径），此时本工具只返回那一行 —— 调用方需据此判断数据是否完整。
+    """
+    b = _bridge()
+    bad = b.check_gates()
+    if not bad.get("ok"):
+        return bad
+    rows = b.get_dps_rows()
+    if not rows.get("ok"):
+        return rows
+    out = []
+    for r in rows.get("rows") or []:
+        out.append({"group": r.get("group"), "skill": r.get("skill"),
+                    "weapon_set": r.get("weaponSet"), "dps": r.get("dps"),
+                    "avg_hit": r.get("avgHit"), "crit": r.get("crit")})
+    out.sort(key=lambda x: (-(x.get("dps") or 0), x.get("group") or 0))
+    return {"ok": True, "rows": out, "count": len(out),
+            "note": "按该组最高 DPS 行排序；DPS=0 的组也在列表里（表示 PoB2 未给出该组伤害）"}
+
+
 def get_pareto(scan_dir=None):
     """Pareto 前沿及每个组合的归因 contributions。缺产物 -> 标注未扫描。"""
     p = Path(scan_dir or SCAN) / "pareto.json"

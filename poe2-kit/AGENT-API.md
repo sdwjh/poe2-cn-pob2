@@ -82,6 +82,18 @@ Q2 生存基线直读，不必现算）；
 每个组合的 `contributions[]` 带归因（id/original/replacement/affectedRole/affectedGroupId/
 affectedWeaponSet/effectKind/affectedDeltaDps/attributionSource/confidence）。缺产物 → scanned:false + "未扫描"。
 
+## 4b. get_skill_dps_rows(structure_path=None)
+
+**当前角色各技能组的 DPS 行**（组 × 武器组），供报告展示“这个角色现在各组多少 DPS”，
+也用于把“DPS=0 的组”（PoB2 未给出该组伤害，如机制未识别的技能组）显式说明。
+
+返回 `{ok, rows:[{group, skill, weapon_set, dps, avg_hit, crit}], count, note}`，按该组最高 DPS 行排序。
+
+- 数据源：桥接层 `get_dps_rows()`（读 `all_skill_dps.json`），**不新增读取路径**。
+- 闸门/strict 不通过 → `{ok:false, reason}`（与其它工具一致）。
+- 注意：`all_skill_dps.json` 由 `scan_all_dps.py` 写全组行；只跑 `run_build.py` 时它是**单行**
+  （变体口径），此时 rows 很少 —— 报告里会据此提示“先跑 scan_all_dps.py”。
+
 ## 5. explain_deviation(key, **kwargs)
 
 三条已知偏差（life / fire_resist / dex）：返回
