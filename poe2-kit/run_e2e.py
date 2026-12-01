@@ -188,6 +188,24 @@ def _render_group_table(L, res, gres):
     L.append("")
 
 
+def _candidate_mods(name):
+    """按替换物名取候选池里的全部词缀（复用 marginal_scan 已加载的候选池，不新增读取路径）。
+
+    取不到就返回 None —— 不猜词缀、不用引擎 mod 名兜底。
+    """
+    if not name:
+        return None
+    try:
+        import marginal_scan as ms
+    except Exception:
+        return None
+    for pool in (getattr(ms, "CAND_EQ", {}) or {}, getattr(ms, "CAND_JW", {}) or {}):
+        entry = pool.get(name)
+        if entry:
+            return entry.get("explicitLines") or []
+    return None
+
+
 def _fmt_target(t):
     """把内部 target 结构转成人类可读表述（不泄漏内部字典）。"""
     if not isinstance(t, dict):
@@ -360,6 +378,15 @@ def build_goal_report(res, gres, summary):
                 L.append("    - %s 面板副作用: %s" % (ws, ", ".join(parts)))
         if rec.get("pob2_boundary_note"):
             L.append("    - PoB2 边界: %s" % rec["pob2_boundary_note"])
+        # Δ≠0 的记录：并列列出「替换物词缀 + 面板变化 + Δ」三样事实，并说明因果边界。
+        # 措辞只用事实词（并列 / 同时出现 / 相关），不写因果。
+        if not _delta_zero:
+            _mods = _candidate_mods(rec.get("replacement"))
+            if _mods:
+                L.append("    - 替换物词缀: %s" % "; ".join(str(x) for x in _mods))
+                L.append("    - 说明: 以上为替换物全部词缀；其中哪些贡献了 Δ，PoB2 不提供拆分。")
+            L.append("    - 说明: Δ 与上述面板变化同时出现；PoB2 不提供按词缀拆 DPS，"
+                     "此处为并列事实而非因果拆解。")
     L.append("")
     L.append("> 注：dex/life/fireResist 的差值含 PoB2 已知偏差，仅供参考，不代表真实变化。")
     L.append("")
