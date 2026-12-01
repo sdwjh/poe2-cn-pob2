@@ -626,10 +626,22 @@ def build_goal_report(res, gres, summary, budget_result=None):
                 L.append("- 单件最优: 无候选能提高该属性（换这些装备不会带来该属性收益）")
             _cb = budget_result.get("combos") or []
             if _cb:
+                _skipped = budget_result.get("combos_skipped_same_slot")
                 L.append("- 两件组合候选（只列组合，不估收益）:")
+                if _skipped:
+                    L.append("  （已排除 %d 个同槽位组合 —— 同时换两件同部位的装备没有意义）" % _skipped)
                 for _c in _cb:
                     L.append("  - %s · 该属性合计 %s" % (
                         " + ".join(_c.get("items") or []), _num(_c.get("target_delta"))))
+                    _v = _c.get("verified_result") or {}
+                    if _v.get("ok"):
+                        L.append("      实跑精确值: DPS Δ %s（精确）· %s %s" % (
+                            _num(_v.get("exact_dps_delta")),
+                            _b.get("label"), _num((_v.get("panel_delta") or {}).get(_b.get("field")))))
+                    elif _v:
+                        L.append("      实跑失败: %s" % (_v.get("reason") or "未知原因"))
+                    else:
+                        L.append("      未实跑（未验证）")
             for _a in (budget_result.get("assumptions") or []):
                 L.append("- 假设: %s" % _a)
             L.append("")
@@ -658,6 +670,8 @@ def main():
     ap.add_argument("--scan-reuse", action="store_true", help="目标模式下复用已有变体产物（不重跑管线）")
     ap.add_argument("--target-field", default=None,
                     help="目标属性（spirit/mana/life/energyShield/evasion/armour）：求最能提高该属性的候选组合")
+    ap.add_argument("--verify-combos", type=int, default=0,
+                    help="对前 N 个组合真的跑 PoB2 出精确值（每个组合都要跑一次 PoB2，较慢）")
     a = ap.parse_args()
 
     if a.data_dir:
@@ -698,6 +712,17 @@ def main():
         if a.target_field:
             try:
                 budget_result = api.solve_attribute(a.target_field)
+                if a.verify_combos:
+                    _verified = []
+                    for _c in (budget_result.get("combos") or [])[:a.verify_combos]:
+                        try:
+                            _v = api.verify_combination(_c.get("items") or [])
+                        except Exception as e:
+                            _v = {"ok": False, "reason": str(e)[:160]}
+                        _c["verified_result"] = _v
+                        if _v.get("ok"):
+                            _verified.append(_v)
+                    budget_result["verified_count"] = len(_verified)
             except Exception as e:
                 budget_result = {"ok": False, "reason": str(e)[:160]}
         report = build_goal_report(res, gres, summary, budget_result)

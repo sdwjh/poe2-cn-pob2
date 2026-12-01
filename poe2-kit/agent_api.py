@@ -270,22 +270,56 @@ def get_output_source_contributions(structure_path=None, reuse=False):
                      "完全不掉 = 该组对 PoB2 输出无影响（机制未建模 / 跨武器组不计入）。")}
 
 
-def solve_attribute(target_field, scan_dir=None, data_dir=None):
+def solve_attribute(target_field, scan_dir=None, data_dir=None, pool_size=8):
     """属性收益求解：在候选变体里找最能提高目标属性的组合，并列出代价。
 
     复用扫描层已算好的变体产物（不重跑 PoB2、不依赖目标词）。
-    组合只列候选、不估收益 —— 精确值需逐个跑 PoB2。
+    组合只列候选、不估收益 —— 精确值需逐个跑 PoB2（用 verify_combination）。
     """
     import solver
-    deltas = solver.collect_variant_deltas(scan_dir=scan_dir, data_dir=data_dir)
+    deltas, variants = solver.collect_variant_deltas(scan_dir=scan_dir, data_dir=data_dir,
+                                                     variants=_current_variants())
     if not deltas:
         return {"ok": False, "reason": "没有可用的变体产物（先跑一次扫描）"}
-    r = solver.solve(deltas, target_field=target_field)
+    r = solver.solve(deltas, target_field=target_field, pool_size=pool_size)
     r["variants_considered"] = len(deltas)
     skipped = [d for d in deltas if d.get("id") == "__skipped_foreign__"]
     if skipped:
         r["skipped_foreign_variants"] = skipped[0].get("skipped_foreign")
     return r
+
+
+def _current_variants():
+    """当前角色的变体定义（供组合冲突判定用）。取不到就返回空列表。"""
+    try:
+        import marginal_scan as ms
+        sp = STRUCTURE
+        cp = DATA / "char_data.json"
+        if not sp.is_file() or not cp.is_file():
+            return []
+        structure = json.loads(sp.read_text(encoding="utf-8"))
+        ch = json.loads(cp.read_text(encoding="utf-8"))
+        return ms.build_variants(structure, char=ch)
+    except Exception:
+        return []
+
+
+def verify_combination(variant_ids, scan_dir=None, data_dir=None):
+    """精确验证一个组合（真正跑 PoB2）—— 单件效果不可简单相加，组合必须实跑。"""
+    import solver
+    import marginal_scan as ms
+    base_char_path = DATA / "char_data.json"
+    if not base_char_path.is_file():
+        return {"ok": False, "reason": "char_data.json 缺失：%s" % base_char_path}
+    base_char = json.loads(base_char_path.read_text(encoding="utf-8"))
+    by_id = {v["id"]: v for v in _current_variants()}
+    base = _bridge(data_dir)
+    p1 = base.get_panel_by_weapon_set(1)
+    p2 = base.get_panel_by_weapon_set(2)
+    ws_groups = (p1.get("mainSocketGroup"), p2.get("mainSocketGroup"))
+    return solver.verify_combination(variant_ids, by_id, base_char,
+                                     data_dir=data_dir or DATA, ws_groups=ws_groups,
+                                     scan_dir=scan_dir)
 
 
 def get_pareto(scan_dir=None):

@@ -117,6 +117,15 @@ spirit / mana / life / energyShield / evasion / armour。
 - 这是**属性收益**求解，不是「预算分配」求解（后者需要升华/精魂槽规则）。
 - 属性上限见 `poe2-dev/POE2-RULES.md`（本项目不写死上限常量，故不做超限判定）。
 
+## 4e. verify_combination(variant_ids, scan_dir=None, data_dir=None)
+
+**精确验证一个组合**（真正跑 PoB2）：单件效果不可简单相加（两件都改 DPS 时尤其如此），
+所以组合必须实跑。返回 `{ok, combination_id, items, exact_dps_delta, base_dps, after_dps, panel_delta}`。
+
+- 每个组合要跑一次 PoB2（run_build + scan_all_dps），所以**配合剪枝只验前几个**。
+- 同槽位变体（同部位两件装备 / 同一颗珠宝）会被拒绝 —— 同时应用没有意义（后者覆盖前者）。
+- 组合候选的生成已排除同槽位冲突，并按单件收益剪枝（只取前 pool_size 个进组合池）。
+
 ## 5. explain_deviation(key, **kwargs)
 
 三条已知偏差（life / fire_resist / dex）：返回
