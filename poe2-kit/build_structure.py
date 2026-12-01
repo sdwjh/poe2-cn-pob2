@@ -422,6 +422,31 @@ def build_cross_weapon_set_links(group_out):
     return {"links": links, "count": len(links), "note": note}
 
 
+def build_panel_comparability(bridge, weapon_set_role):
+    """面板可比性判定（通用规则，不含任何角色/装备/数量信息）。
+
+    规则：当角色存在多武器组，且 PoB2 在资源计算里发生了"某资源 -> 目标资源"的转换时，
+    目标资源类数值（Mana 及其派生，如 per-100-mana 增伤）按**当前武器组**口径计算；
+    游戏端两套武器组同时在身，另一武器组的装备不参与 PoB2 的计算环境。
+    -> 这类数值不可与游戏内直接比较（只同口径可比）。
+    判据全部来自结构层/产物，不硬编码角色名、角色 ID、装备或数量。
+    """
+    multi_ws = ("ws1" in (weapon_set_role or {})) and ("ws2" in (weapon_set_role or {}))
+    facts = bridge.get_resource_conversion_facts()
+    convs = facts.get("conversions") or [] if facts.get("ok") else []
+    targets = sorted({c.get("to") for c in convs if c.get("to")})
+    affected = bool(convs) and multi_ws
+    return {
+        "multi_weapon_set": multi_ws,
+        "resource_conversions": convs,
+        "affected_resources": targets if affected else [],
+        "not_directly_comparable": affected,
+        "note": ("多武器组 + 资源转换：目标资源类数值按当前武器组口径计算，"
+                 "游戏端两套武器组同时在身 -> 不可与游戏内直接比较（PoB2 不支持武器组切换，issue #510）"
+                 if affected else "未检出影响面板可比性的条件"),
+    }
+
+
 def build_pob2_computation_boundaries(group_out, links):
     """PoB2 计算边界：每个联动/辅助组对主输出的效果 PoB2 是否计入主输出数字。
 
@@ -925,6 +950,7 @@ def main():
     support_to_main = build_support_to_main(group_out, weapon_set_role)
     cross_weapon_set_links = build_cross_weapon_set_links(group_out)
     pob2_computation_boundaries = build_pob2_computation_boundaries(group_out, cross_weapon_set_links)
+    panel_comparability = build_panel_comparability(b, weapon_set_role)
 
     out = {
         "schema_version": "1.2",
@@ -940,6 +966,7 @@ def main():
         "support_to_main": support_to_main,
         "cross_weapon_set_links": cross_weapon_set_links,
         "pob2_computation_boundaries": pob2_computation_boundaries,
+        "panel_comparability": panel_comparability,
         "build_archetype": archetype,
         "mechanic_dependencies": deps,
         "known_deviations": {
