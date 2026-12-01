@@ -117,6 +117,38 @@ def build_report(res, cand, par, summary):
     return "\n".join(L)
 
 
+def _ws_caveat(res, gres):
+    """口径提示：双武器组 / 未计入机制 / 跨武器组联动。只提醒，不改数值、不下结论。
+
+    背景：PoB2 不支持武器组切换（issue #510），双武器组角色上两套武器的效果会合并进
+    同一环境计算，得到的 DPS 与游戏内"当前装备"的数不是同一个口径（游戏端是临时切武器）。
+    """
+    out = []
+    st = res.get("structure") or {}
+    wsr = st.get("weapon_set_role") or {}
+    dual = ("ws1" in wsr) and ("ws2" in wsr)
+    bnd = st.get("pob2_computation_boundaries") or {}
+    counts = bnd.get("counts") or {}
+    missed = (counts.get("false") or 0) + (counts.get("partial") or 0)
+    cwl = st.get("cross_weapon_set_links") or {}
+    if dual:
+        out.append("双武器组口径：PoB2 不支持武器组切换（issue #510），本表 DPS 是两套武器合并进"
+                   "同一环境后的计算值，绝对值不可直接与游戏内比较；同一口径下的相对排序可用。")
+    if cwl.get("count"):
+        out.append("本角色存在 %d 处跨武器组联动（%s），PoB2 算不了这部分，相关数字里不含它。"
+                   % (cwl.get("count"), ", ".join(cwl.get("mechanisms") or []) or "机制未列"))
+    if missed:
+        out.append("另有 %d 个技能组的机制未被 PoB2 完整计入（跨武器组增益不计入，issue #510），"
+                   "详见「PoB2 边界提示」节。" % missed)
+    unres = counts.get("unresolved") or 0
+    if unres:
+        names = [e.get("active_skill") for e in (bnd.get("entries") or [])
+                 if e.get("computed") is None and e.get("active_skill")]
+        out.append("另有 %d 个技能组的机制未被识别（%s），PoB2 是否把它们计入计算环境未验证（不猜）；"
+                   "这些组上的数字请当作参考。" % (unres, "、".join(names) or "组名未列"))
+    return out
+
+
 def build_goal_report(res, gres, summary):
     """按用户目标计算模式：目标定位 -> 当前值 -> 定向扫描 Top N -> 面板副作用 -> PoB2 边界。
 
@@ -152,16 +184,21 @@ def build_goal_report(res, gres, summary):
         L.append("- 澄清: %s" % gres.get("question"))
         return "\n".join(L)
     t = gres["target"]
+    caveats = _ws_caveat(res, gres)
     if gres["kind"] == "skill_dps":
         L.append("- 定位: skill_dps -> 组 %s（%s，绑定 %s），confidence=%s" % (
             t["socket_group_id"], t["active_skill"], t["bound_weapon_set"], gres["confidence"]))
         L.append("- 当前值: 组 %s DPS = %s（武器组 %s）" % (
             t["socket_group_id"], gres.get("baseline"), t.get("current_dps_weapon_set")))
+        for c in caveats:
+            L.append("- 口径提示: %s" % c)
     else:
         L.append("- 定位: panel_stat -> %s（%s），confidence=%s" % (
             t["stat_key"], t["panel_field"], gres["confidence"]))
         L.append("- 当前值: ws1=%s ws2=%s" % (
             (gres.get("baseline") or {}).get("ws1"), (gres.get("baseline") or {}).get("ws2")))
+        for c in caveats:
+            L.append("- 口径提示: %s" % c)
     L.append("")
     L.append("## 定向扫描 Top %d（按目标变化排序，不以全局主输出排序）" % len(gres["records"]))
     L.append("")
@@ -195,7 +232,10 @@ def build_goal_report(res, gres, summary):
     L.append("")
     notes = sorted({r["pob2_boundary_note"] for r in gres["records"] if r.get("pob2_boundary_note")})
     if not notes:
-        L.append("- （本目标无跨武器组边界问题；数值只来自 PoB2，不猜）")
+        if caveats:
+            L.append("- （本目标的变体记录未附边界注释；本角色的口径提示见「目标定位」节）")
+        else:
+            L.append("- （本目标无跨武器组边界问题；数值只来自 PoB2，不猜）")
     for n in notes:
         L.append("- %s" % n)
     L.append("")
