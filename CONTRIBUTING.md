@@ -18,7 +18,7 @@ python run_all_tests.py
 
 当前基线：**302 项断言全过**（bridge 28 / scan 14 / structure 137 / attribution 18 / agent_api 77 / agent_qa 28）。
 
-> **CI 只跑离线子集**（`poe2-kit/test_light.py`，39 项断言），不依赖 PoB2 引擎与管线产物，
+> **CI 只跑离线子集**（`poe2-kit/test_light.py`，40 项断言），不依赖 PoB2 引擎与管线产物，
 > CI 会自动跑它，红了就是红。**CI 绿 ≠ 全量绿**：全量 302 项断言需本地备齐 PoB2 与产物后跑
 > `run_all_tests.py`，PR 描述里请附你本地的全量测试输出。
 > CI 只能跑离线子集的原因：全量要先算出产物，而产物需要 **PoB2 引擎（Windows 专用）**、
