@@ -117,6 +117,16 @@ def build_report(res, cand, par, summary):
     return "\n".join(L)
 
 
+def _num(v, nd=2):
+    """数值格式化：None -> "—"，否则按 nd 位小数（报告可读性，不改数值本身）。"""
+    if v is None:
+        return "—"
+    try:
+        return round(float(v), nd)
+    except (TypeError, ValueError):
+        return str(v)
+
+
 def _ws_caveat(res, gres):
     """口径提示：双武器组 / 未计入机制 / 跨武器组联动。只提醒，不改数值、不下结论。
 
@@ -194,18 +204,25 @@ def build_goal_report(res, gres, summary):
         L.append("- 定位: skill_dps -> 组 %s（%s，绑定 %s），confidence=%s" % (
             t["socket_group_id"], t["active_skill"], t["bound_weapon_set"], gres["confidence"]))
         L.append("- 当前值: 组 %s DPS = %s（武器组 %s）" % (
-            t["socket_group_id"], gres.get("baseline"), t.get("current_dps_weapon_set")))
+            t["socket_group_id"], _num(gres.get("baseline")), t.get("current_dps_weapon_set")))
         for c in caveats:
             L.append("- 口径提示: %s" % c)
     else:
         L.append("- 定位: panel_stat -> %s（%s），confidence=%s" % (
             t["stat_key"], t["panel_field"], gres["confidence"]))
         L.append("- 当前值: ws1=%s ws2=%s" % (
-            (gres.get("baseline") or {}).get("ws1"), (gres.get("baseline") or {}).get("ws2")))
+            _num((gres.get("baseline") or {}).get("ws1")),
+            _num((gres.get("baseline") or {}).get("ws2"))))
         for c in caveats:
             L.append("- 口径提示: %s" % c)
     L.append("")
-    L.append("## 定向扫描 Top %d（按目标变化排序，不以全局主输出排序）" % len(gres["records"]))
+    _shown = len(gres["records"])
+    _scanned = gres.get("scanned") or _shown
+    L.append("## 定向扫描 Top %d / 共 %d 个候选（按目标变化排序，不以全局主输出排序）" % (_shown, _scanned))
+    if _scanned > _shown:
+        L.append("")
+        L.append("> 只列出变化最大的 %d 个候选；未列出的候选变化更小（**最差情况未列出**，"
+                 "换错可能比这里显示的更差）。" % _shown)
     L.append("")
     if not gres["records"]:
         L.append("- 无变体（scan_dims 未匹配到维度）")
@@ -218,6 +235,18 @@ def build_goal_report(res, gres, summary):
         if rec.get("unresolved_reason"):
             L.append("    - 未决: %s" % rec["unresolved_reason"])
         side = rec.get("panel_side_effects") or {}
+        # Δ=0 的解释（弱解释，只用已有字段，不猜原因）：面板无变化 = 对该组完全没有影响；
+        # 面板有变化 = 只改了面板数值，对该组 DPS 无影响。
+        if isinstance(d, dict):
+            _vals = [v for v in d.values() if v is not None]
+            _delta_zero = (not _vals) or all(abs(float(v)) < 1e-9 for v in _vals)
+        else:
+            _delta_zero = d is not None and abs(float(d)) < 1e-9
+        if _delta_zero:
+            if not side:
+                L.append("    - 说明: 该变体未改变任何面板数值，对该组 DPS 无影响")
+            else:
+                L.append("    - 说明: 该变体只改变了面板数值，对该组 DPS 无影响")
         for ws in ("ws1", "ws2"):
             sd = side.get(ws) or {}
             if sd:
