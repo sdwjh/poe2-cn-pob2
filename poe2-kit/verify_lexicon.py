@@ -16,7 +16,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
-G = HERE.parent / "poe2-engine" / "PoE2Game"
+import engine_path
+G = engine_path.find_engine()
 
 
 def load(n, d=None):
@@ -79,6 +80,12 @@ def _akey(s):
     return re.sub(r"[^a-z0-9]", "", s.lower())
 
 def main():
+    if G is None:
+        # 没有 PoB2 引擎数据 -> GGG 基准集不存在 -> 无法判定覆盖率。
+        # 明确说明并返回非 0（"查不了"不等于"通过"），但不要抛异常糊掉原因。
+        print("未找到 PoB2 引擎数据（GGG 基准集在引擎里），无法判定词典覆盖率")
+        print("  尝试过的位置见 poe2-kit/engine_path.py")
+        return 2
     lex = load("lexicon.json") or {}
     dom = lex.get("domains") or {}
     gskill, gsup = ggg_gems()

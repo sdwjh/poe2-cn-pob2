@@ -21,8 +21,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ENGINE_DATA = HERE.parent.parent / "poe2-engine" / "PoE2Game" / "Data"
-ENGINE_MODULES = HERE.parent.parent / "poe2-engine" / "PoE2Game" / "Modules"
+import engine_path
+ENGINE_DATA = engine_path.engine_data()
+ENGINE_MODULES = engine_path.engine_modules()
 
 # R2：PoE1 专属术语（保守清单：只列确定不在 PoE2 的；机制名/传奇名）
 POE1_TERMS_EN = [
@@ -41,7 +42,7 @@ _PARSER_FILES = ["ModParser.lua"]
 
 def _load_engine_text():
     """读 PoB2 的 GGG 词缀数据 + ModParser 规则文本（找不到就返回 None）。"""
-    if not ENGINE_DATA.is_dir():
+    if ENGINE_DATA is None or not ENGINE_DATA.is_dir():
         return None
     chunks = []
     for f in _GGG_FILES:
@@ -49,6 +50,8 @@ def _load_engine_text():
         if p.is_file():
             chunks.append(p.read_text(encoding="utf-8", errors="replace").lower())
     for f in _PARSER_FILES:
+        if ENGINE_MODULES is None:
+            break
         p = ENGINE_MODULES / f
         if p.is_file():
             chunks.append(p.read_text(encoding="utf-8", errors="replace").lower())
