@@ -236,7 +236,8 @@ def test_static():
     # L5.4 护栏自证：每条规则都必须仍会触发（空转的护栏等于没有护栏）
     import guardrails
     st = guardrails.self_test()
-    check("L5.4 护栏自证（每条规则仍会触发）", st.get("ok"), str(st.get("failed_rules")))
+    check("L5.4 护栏自证（每条规则仍会触发）", st.get("ok"),
+          "failed=%s skipped=%s" % (st.get("failed_rules"), st.get("skipped_rules")))
     # L5.5 护栏规则本身：不得含 PoE1 专属术语
     g = guardrails.check()
     check("L5.5 手写映射无 PoE1 术语/编造措辞", g.get("ok"),
