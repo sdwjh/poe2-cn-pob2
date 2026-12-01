@@ -234,7 +234,7 @@ def get_output_source_contributions(structure_path=None, reuse=False):
         try:
             idx_map = {gid: ms.group_skill_index(base, base_char, gid)}
             vdir = SCAN / v["id"]
-            if not (reuse and (vdir / "all_skill_dps.json").is_file()):
+            if not (reuse and (vdir / _DPS_ROWS).is_file()):
                 _run_variant_pipeline(ms, v, base_char, idx_map, ws_groups)
             vr = _bridge(vdir).get_dps_rows()
             after = None
