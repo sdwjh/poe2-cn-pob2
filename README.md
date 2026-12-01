@@ -192,7 +192,7 @@ python run_e2e.py --share <share_code>
 
 ```text
 poe2-kit/          运行必需的最小集：数据管线 / 闸门 / 桥接层 / 结构层 / Agent 入口 / 词典
-poe2-dev/          开发与回归工具：扫描工具 / 9 个 test_*.py / 调试探针 / 开发文档
+poe2-dev/          开发与回归工具：扫描工具 / 10 个 test_*.py / 调试探针 / 开发文档
 samples/minimal/   最小样本（1 个 char_data.json），供测试引用
 skills/poe2-cn/    Agent Skill 文件（挂载到 Claude Code / DSH 等客户端的技能目录）
 ```
