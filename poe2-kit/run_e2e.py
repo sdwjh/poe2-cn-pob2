@@ -619,7 +619,9 @@ def build_goal_report(res, gres, summary, budget_result=None):
                                      if k != _b.get("field"))
                     L.append("  - %s · 该属性 %s%s · DPS Δ %s" % (
                         _s.get("id"), _b.get("label"), _num(_s.get("target_delta")),
-                        ("，代价: " + _cost) if _cost else "", _num(_s.get("dps_delta"))))
+                        _num(_s.get("dps_delta"))))
+                    if _cost:
+                        L.append("      代价: %s" % _cost)
             else:
                 L.append("- 单件最优: 无候选能提高该属性（换这些装备不会带来该属性收益）")
             _cb = budget_result.get("combos") or []
