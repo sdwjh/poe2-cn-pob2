@@ -140,6 +140,11 @@ def _ws_caveat(res, gres):
     if missed:
         out.append("另有 %d 个技能组的机制未被 PoB2 完整计入（跨武器组增益不计入，issue #510），"
                    "详见「PoB2 边界提示」节。" % missed)
+    pc = st.get("panel_comparability") or {}
+    if pc.get("not_directly_comparable"):
+        res_txt = "、".join(pc.get("affected_resources") or []) or "目标资源"
+        out.append("%s 类数值按当前武器组口径计算（PoB2 不支持武器组切换，issue #510），"
+                   "游戏端两套武器组同时在身：不可与游戏内直接比较，同口径可比。" % res_txt)
     unres = counts.get("unresolved") or 0
     if unres:
         names = [e.get("active_skill") for e in (bnd.get("entries") or [])

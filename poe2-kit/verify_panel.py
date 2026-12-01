@@ -39,6 +39,7 @@ def num(v):
 
 
 from sample_match import role_of_sample as _role_of_sample, match_sample
+from pob2_bridge import Bridge  # noqa: E402 桥接层（唯一 PoB2 结果读取通道）
 
 
 def main(argv):
@@ -135,6 +136,18 @@ def main(argv):
         items = [(s.get("name"), s.get("total_dps")) for s in sk if isinstance(s, dict)]
     for k, v in items[:12]:
         print("   %-26s %s" % (k, v))
+    # ---- 可比性说明（通用规则，不含角色/装备/数量信息）----
+    facts = None
+    try:
+        facts = Bridge(HERE / "data").get_resource_conversion_facts()
+    except Exception:
+        facts = None
+    if facts and facts.get("ok") and facts.get("conversions"):
+        print("")
+        print("[可比性] 检测到资源转换: " + ", ".join(
+            "%s -> %s" % (c.get("from"), c.get("to")) for c in facts["conversions"]))
+        print("          PoB2 按槽位逐件转换（只覆盖当前计算环境在身的装备槽）；")
+        print("          多武器组角色上另一武器组的装备不参与 -> 该类资源数值与游戏内不是同一口径。")
     return 0
 
 

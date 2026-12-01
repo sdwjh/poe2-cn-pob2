@@ -24,7 +24,7 @@
   deviations                  三条已知偏差（供回答面板差异时引用）
   all                         以上全部（闸门红时只返回拒绝）
 """
-import argparse, json, sys
+import argparse, json, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -403,6 +403,39 @@ class Bridge:
                 "note": "三条偏差均已定位到 PoB2 内部机制：不追、勿修；任何「让面板对上」的改动都会破坏已 100% 的数据层"}
 
     # ---------- 汇总 ----------
+    def get_resource_conversion_facts(self):
+        """资源转换事实：哪些资源被转换成了哪些资源（通用判据，不含任何角色信息）。
+
+        PoB2 的防御资源池转换框架按**槽位逐件**转换
+        （Modules/CalcDefence.lua:1400-1421：breakdown.slot(slot, "<来源> to <目标> conversion")，
+        标签是运行时拼装的，所以这里按标签模式反解资源类型，不写死具体资源名）。
+        因为转换只覆盖当前计算环境里在身的装备槽，多武器组角色上"另一武器组在身"的装备
+        不参与转换（PoB2 不支持武器组切换，issue #510）。
+        """
+        bad = self._require_ready()
+        if bad:
+            return bad
+        out = self._load("pob2_output.json")
+        if not out:
+            return {"ok": False, "reason": "pob2_output.json 缺失：请先跑 run_build.py"}
+        pairs = []
+        for _key, bd in (out.get("breakdown") or {}).items():
+            if not isinstance(bd, dict):
+                continue
+            for slot in (bd.get("slots") or []):
+                label = str(slot.get("sourceName") or "")
+                m = re.match(r"^(.+?) to (.+?) conversion$", label)
+                if not m:
+                    continue
+                pair = {"from": m.group(1), "to": m.group(2)}
+                if pair not in pairs:
+                    pairs.append(pair)
+        return {"ok": True,
+                "conversions": pairs,
+                "per_slot": True,
+                "note": ("PoB2 按槽位逐件转换（CalcDefence.lua），只覆盖当前计算环境在身的装备槽；"
+                         "多武器组角色上另一武器组的装备不参与")}
+
     def get_all(self):
         g = self.check_gates()
         if not g.get("ok"):

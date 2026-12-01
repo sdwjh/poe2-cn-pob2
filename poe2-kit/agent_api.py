@@ -103,6 +103,7 @@ def get_structure_summary(structure_path=None):
     s2m_counts = {b: len(s2m.get(b) or []) for b in ("bound_both", "bound_core_ws", "bound_support_ws")}
     cwl = st.get("cross_weapon_set_links") or {}
     bd = st.get("pob2_computation_boundaries") or {}
+    pc = st.get("panel_comparability") or {}
     return {"ok": True,
             "main_output": {"group": m["socket_group_id"], "weapon_set": m["weapon_set"],
                             "skill": m["skill_name"], "dps_quadruple": m.get("dps_quadruple"),
@@ -114,6 +115,7 @@ def get_structure_summary(structure_path=None):
                                        "mechanisms": [l.get("mechanism") for l in (cwl.get("links") or [])],
                                        "note": cwl.get("note")},
             "pob2_boundaries_counts": bd.get("counts", {}),
+            "panel_comparability": pc,
             "role_distribution": roles,
             "group_count": len(st["skill_groups"]),
             "archetype": st["build_archetype"]["primary_tag"],
