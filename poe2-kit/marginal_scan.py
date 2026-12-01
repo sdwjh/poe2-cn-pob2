@@ -89,7 +89,11 @@ def build_item_variants(char, equip_candidates=None, jewel_candidates=None, max_
     # 装备：每个在身的槽位，换成候选池里同槽位基底的候选
     by_slot = {}
     for c in eq_cands:
-        by_slot.setdefault((c.get("baseName") or "").strip(), []).append(c)
+        # 候选池的装备条目基底在 name 里（"Beacon of Azis, Solar Amulet" -> Solar Amulet）
+        _nm = str(c.get("name") or "")
+        _base = (_nm.split(", ", 1)[1] if ", " in _nm else (c.get("baseName") or "")).strip()
+        if _base:
+            by_slot.setdefault(_base, []).append(c)
     for e in (char.get("equipment") or []):
         slot = e.get("inventoryId")
         base = (e.get("baseType") or "").strip()
