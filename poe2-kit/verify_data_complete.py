@@ -71,7 +71,12 @@ def descs(item, key):
 
 
 def main():
-    sdir = ROOT / "samples" / (sys.argv[1] if len(sys.argv) > 1 else "poe2-cn-wegame-char3")
+    # 样本目录：--samples/位置参数优先，否则按当前角色(data/char_data.json)自动匹配配套样本
+    import sample_match
+    sdir, err = sample_match.resolve_samples(DATA / "char_data.json", ROOT / "samples", sys.argv[1:])
+    if err:
+        print("样本解析失败: %s" % err)
+        return 1
     cd = jload(DATA / "char_data.json", {}) or {}
     cn_eq = jload(sdir / "GetEquipments.json", {}) or {}
     cn_sk = jload(sdir / "GetSkills.json", {}) or {}

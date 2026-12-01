@@ -6,6 +6,16 @@
   A 游戏连接原值 = GetRoleKeyData（角色级）+ GetEquipments.properties（物品级）  <- 唯一基准
   B 腾讯 AI 面板  = GetPanelAttr（含 estimated_*，仅参考）
   C 截图                                                              <- 不用
+
+用法:
+  python poe2-kit/verify_panel.py
+      当前角色：data/char_data.json，样本目录按角色身份(name+level)在 samples/ 下自动匹配
+  python poe2-kit/verify_panel.py --samples samples/poe2-cn-wegame-char3 --ws 2
+      指定样本目录与武器组口径
+
+武器组口径（--ws）：
+  1 = 第一武器组（默认）。国服属性面板显示的是"当前装备"，实测对应第一武器组。
+  2 = 第二武器组（load_probe.lua 的第 6 个参数；以前这里没传，导致两个 ws 返回同一套面板）。
 """
 import json, re, subprocess, sys
 from pathlib import Path
@@ -13,7 +23,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 PY = sys.executable
-SAMPLES = ROOT / "samples" / "poe2-cn-wegame-char3"
 
 
 def jload(p):
@@ -29,15 +38,46 @@ def num(v):
         return None
 
 
-def main():
-    cd = jload(HERE / "data" / "char_data.json")
-    kd = jload(SAMPLES / "GetRoleKeyData.json")["data"]
-    pa = jload(SAMPLES / "GetPanelAttr.json")
+from sample_match import role_of_sample as _role_of_sample, match_sample
+
+
+def main(argv):
+    cd_path = HERE / "data" / "char_data.json"
+    samples = None
+    ws = 1
+    i = 0
+    while i < len(argv):
+        if argv[i] == "--samples" and i + 1 < len(argv):
+            samples = Path(argv[i + 1]); i += 2; continue
+        if argv[i] == "--ws" and i + 1 < len(argv):
+            ws = int(argv[i + 1]); i += 2; continue
+        if argv[i] == "--char" and i + 1 < len(argv):
+            cd_path = Path(argv[i + 1]); i += 2; continue
+        i += 1
+    if not cd_path.is_file():
+        print("找不到当前角色数据：%s（先跑转换器/管线）" % cd_path)
+        return 1
+    if samples is None:
+        samples, err = match_sample(cd_path)
+        if err:
+            print(err)
+            return 1
+    else:
+        samples = samples.resolve()
+    kd_p = samples / "GetRoleKeyData.json"
+    if not kd_p.is_file():
+        print("样本目录不可用（缺 GetRoleKeyData.json）：%s" % samples)
+        return 1
+    cd = jload(cd_path)
+    kd = jload(kd_p)["data"]
+    pa = jload(samples / "GetPanelAttr.json")
+    # load_probe.lua 参数：<char_data> [mainSocketGroup] [adapter] [weaponSet]
+    # weaponSet 是第 6 个位置参数（arg[5]）——以前没传，WS 永远缺省 => 只能算第一武器组
     pr = subprocess.run([PY, str(HERE / "run_lua.py"),
                          str(ROOT / "poe2-engine" / "PoE2Game"),
                          str(HERE / "load_probe.lua"),
-                         str(HERE / "data" / "char_data.json"), "1",
-                         str(HERE / "pob2_adapter.lua")],
+                         str(cd_path.resolve()), "1",
+                         str(HERE / "pob2_adapter.lua"), str(ws)],
                         capture_output=True, text=True, encoding="utf-8", errors="replace")
     lines = [l for l in pr.stdout.splitlines() if l.strip().startswith("{")]
     if not lines:
@@ -61,7 +101,8 @@ def main():
         ("chaos_res", num(ra.get("chaos_resistance")), p.get("ChaosResist")),
     ]
     print("=" * 62)
-    print("面板验收  基准 = GetRoleKeyData (游戏连接原值)  角色: %s" % (cd.get("character") or {}).get("name"))
+    print("面板验收  基准 = GetRoleKeyData (游戏连接原值)  角色: %s  样本: %s  武器组口径: ws%d"
+          % ((cd.get("character") or {}).get("name"), samples.name, ws))
     print("=" * 62)
     print("%-14s %10s %10s %9s" % ("attr", "PoB2", "game", "diff"))
     ok = tot = 0
@@ -76,16 +117,26 @@ def main():
         print("%-14s %10.1f %10.1f %9.1f  %s" % (name, pob, g, d, mark))
     print("-" * 62)
     print("一致 %d / %d" % (ok, tot))
+    if ws == 2:
+        print("注：ws2 口径。游戏属性面板显示的是当前装备（=ws1），ws2 只在技能 DPS 口径上出现；")
+        print("    双武器组角色上 PoB2 不支持武器组切换（issue #510），两套武器的效果会合并计算。")
     print("")
     print("[参考] GetPanelAttr (腾讯 AI 面板, 仅参考):")
-    for k in ("armour", "evasion_rating", "estimated_evasion_chance", "life", "energy_shield", "mana"):
-        print("   %-28s %s" % (k, pa.get(k)))
+    for k in ("armour", "evasion_rating", "estimated_evasion_chance",
+              "life", "energy_shield", "mana"):
+        if isinstance(pa, dict) and k in pa:
+            print("   %-26s %s" % (k, pa[k]))
     print("")
-    print("[参考] GetRoleKeyData.skills (游戏原值 DPS):")
-    for s in (kd.get("skills") or []):
-        print("   %-34s %s" % (s.get("name"), s.get("total_dps")))
+    print("[参考] GetRoleKeyData.skills (游戏原值 DPS，已是显示口径):")
+    sk = kd.get("skills") or []
+    if isinstance(sk, dict):
+        items = list(sk.items())
+    else:
+        items = [(s.get("name"), s.get("total_dps")) for s in sk if isinstance(s, dict)]
+    for k, v in items[:12]:
+        print("   %-26s %s" % (k, v))
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
