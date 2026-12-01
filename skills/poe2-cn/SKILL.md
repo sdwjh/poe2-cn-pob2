@@ -31,6 +31,7 @@ description: PoE2 国服（WeGame）角色 → Path of Building 2 精确计算 �
 | `scan_for_goal` | 按目标变化排序的定向扫描 |
 | `explain_deviation` | 三条偏差说明；不接受修正参数 |
 | `get_pob2_boundaries` | PoB2 计算边界（`true`/`false`/`partial`/`pob2_not_modeled`） |
+| `get_skill_dps_rows` | 当前角色各技能组 DPS（组 × 武器组），DPS=0 的组也在列表里 |
 
 详细 I/O 契约见 `poe2-kit/AGENT-API.md`。
 

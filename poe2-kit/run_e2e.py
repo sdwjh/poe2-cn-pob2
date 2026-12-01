@@ -273,6 +273,26 @@ def build_goal_report(res, gres, summary):
     for n in notes:
         L.append("- %s" % n)
     L.append("")
+    L.append("## 当前角色各技能组 DPS（基线，用于对照上面每个变体的变化）")
+    L.append("")
+    try:
+        _rows = api.get_skill_dps_rows()
+    except Exception as e:
+        _rows = {"ok": False, "reason": str(e)}
+    if not _rows.get("ok"):
+        L.append("- 取不到各组 DPS（%s）" % (_rows.get("reason") or "未知原因"))
+    else:
+        for _r in _rows.get("rows") or []:
+            _d = _r.get("dps")
+            _mark = "" if (_d or 0) > 0 else "   <- PoB2 未给出该组伤害（DPS=0）"
+            L.append("- 组 %s %s（武器组 %s）: DPS %s%s" % (
+                _r.get("group"), _r.get("skill"), _r.get("weapon_set"),
+                _num(_d), _mark))
+        if _rows.get("count") and _rows["count"] <= 2:
+            L.append("")
+            L.append("> 只列出 %d 行 —— 全组扫描产物（all_skill_dps.json）不完整，"
+                     "先跑 scan_all_dps.py 再看这一节。" % _rows["count"])
+    L.append("")
     L.append("## 附录：结构层自动判定（内部参考，不构成结论）")
     L.append("")
     m = res["structure"]["main_damage_skill"]
