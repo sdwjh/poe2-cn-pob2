@@ -23,6 +23,11 @@ def main():
     if not DOC.is_file():
         print("找不到规则文档: %s" % DOC)
         return 2
+    if not ENGINE.is_dir():
+        # 没有 PoB2 引擎数据就**无法校验**行号 —— 这不是"引用失效"（CI 环境就是如此）。
+        # 跳过并明确标注，不把"查不了"当成"坏了"。
+        print("未找到 PoB2 引擎目录（%s），跳过行号校验" % ENGINE)
+        return 0
     doc = DOC.read_text(encoding="utf-8")
     cache = {}
     bad = []
@@ -56,8 +61,6 @@ def main():
     if bad:
         print("请更新 poe2-dev/POE2-RULES.md 的行号（引擎升级后行号会漂移）")
         return 1
-    if not (ENGINE.is_dir()):
-        print("（未找到 PoB2 引擎目录，跳过实际核对）")
     return 0
 
 
