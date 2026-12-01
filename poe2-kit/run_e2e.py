@@ -228,7 +228,10 @@ def build_goal_report(res, gres, summary):
         L.append("- 无变体（scan_dims 未匹配到维度）")
     for rec in gres["records"]:
         d = rec.get("target_delta")
-        ds = ("ws1=%s ws2=%s" % (d.get("ws1"), d.get("ws2"))) if isinstance(d, dict) else str(d)
+        if isinstance(d, dict):
+            ds = "ws1=%s ws2=%s" % (_num(d.get("ws1")), _num(d.get("ws2")))
+        else:
+            ds = str(_num(d))
         L.append("- %s | %s -> %s | 目标 %s | Δ %s | conf=%s" % (
             rec.get("variant_id"), rec.get("original"), rec.get("replacement"),
             rec.get("target"), ds, rec.get("confidence")))
@@ -243,7 +246,9 @@ def build_goal_report(res, gres, summary):
         else:
             _delta_zero = d is not None and abs(float(d)) < 1e-9
         if _delta_zero:
-            if not side:
+            # 注意：side 的外层恒有 ws1/ws2 两个键，要看内层是否真有变化
+            _changed = any((side.get(ws) or {}) for ws in ("ws1", "ws2"))
+            if not _changed:
                 L.append("    - 说明: 该变体未改变任何面板数值，对该组 DPS 无影响")
             else:
                 L.append("    - 说明: 该变体只改变了面板数值，对该组 DPS 无影响")
