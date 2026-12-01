@@ -143,7 +143,8 @@ def solve(deltas, target_field=None, max_combos=5, pool_size=8):
         if target_field not in pd:
             continue
         cand.append({"id": d.get("id"), "target_delta": pd[target_field],
-                     "dps_delta": d.get("dps_delta"), "panel_delta": pd})
+                     "dps_delta": d.get("dps_delta"), "panel_delta": pd,
+                     "conflict_key": d.get("conflict_key"), "meta": d.get("meta")})
     positive = [c for c in cand if (c["target_delta"] or 0) > 0]
     positive.sort(key=lambda c: (-(c["target_delta"] or 0), -(c["dps_delta"] or 0)))
     # 剪枝：只用单件收益最高的前 pool_size 个进组合池（组合数 = C(n,2) 会爆炸）
