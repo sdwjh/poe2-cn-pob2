@@ -117,6 +117,17 @@ def build_report(res, cand, par, summary):
     return "\n".join(L)
 
 
+def _fmt_target(t):
+    """把内部 target 结构转成人类可读表述（不泄漏内部字典）。"""
+    if not isinstance(t, dict):
+        return str(t)
+    gid = t.get("socket_group_id")
+    ws = t.get("weapon_set")
+    if gid is not None:
+        return "组 %s · 武器组 %s" % (gid, ws)
+    return "、".join("%s=%s" % (k, v) for k, v in t.items())
+
+
 def _num(v, nd=2):
     """数值格式化：None -> "—"，否则按 nd 位小数（报告可读性，不改数值本身）。"""
     if v is None:
@@ -234,10 +245,11 @@ def build_goal_report(res, gres, summary):
             ds = str(_num(d))
         L.append("- %s | %s -> %s | 目标 %s | Δ %s | conf=%s" % (
             rec.get("variant_id"), rec.get("original"), rec.get("replacement"),
-            rec.get("target"), ds, rec.get("confidence")))
+            _fmt_target(rec.get("target")), ds, rec.get("confidence")))
         if rec.get("unresolved_reason"):
             L.append("    - 未决: %s" % rec["unresolved_reason"])
         side = rec.get("panel_side_effects") or {}
+        _base_panels = (res.get("panels") or {})
         # Δ=0 的解释（弱解释，只用已有字段，不猜原因）：面板无变化 = 对该组完全没有影响；
         # 面板有变化 = 只改了面板数值，对该组 DPS 无影响。
         if isinstance(d, dict):
@@ -256,11 +268,19 @@ def build_goal_report(res, gres, summary):
             sd = side.get(ws) or {}
             if sd:
                 parts = []
+                _base = _base_panels.get(ws) or {}
                 for k, val in sorted(sd.items()):
+                    _v = val.get("value") if isinstance(val, dict) else val
+                    _b = _base.get(k)
+                    _txt = "%s=%s" % (k, _v)
+                    if _b is not None and isinstance(_v, (int, float)):
+                        try:
+                            _txt += "（基准 %s -> %s）" % (_num(_b), _num(float(_b) + float(_v)))
+                        except (TypeError, ValueError):
+                            pass
                     if isinstance(val, dict) and val.get("known_deviation"):
-                        parts.append("%s=%s（%s）" % (k, val.get("value"), val.get("note")))
-                    else:
-                        parts.append("%s=%s" % (k, val))
+                        _txt += "（%s）" % val.get("note")
+                    parts.append(_txt)
                 L.append("    - %s 面板副作用: %s" % (ws, ", ".join(parts)))
         if rec.get("pob2_boundary_note"):
             L.append("    - PoB2 边界: %s" % rec["pob2_boundary_note"])
@@ -287,12 +307,27 @@ def build_goal_report(res, gres, summary):
     if not _rows.get("ok"):
         L.append("- 取不到各组 DPS（%s）" % (_rows.get("reason") or "未知原因"))
     else:
+        # role 与"机制未识别"名单都取结构层既有字段（角色判定由结构层给出，不在此推断）
+        _st = res.get("structure") or {}
+        _roles = {g.get("id"): g.get("role") for g in (_st.get("skill_groups") or [])}
+        _unrec = {e.get("group_id") for e in
+                  ((_st.get("pob2_computation_boundaries") or {}).get("entries") or [])
+                  if e.get("computed") is None}
+        _ROLE_CN = {"utility": "辅助/工具", "main_damage": "主输出", "secondary_damage": "次要伤害",
+                    "aura": "光环", "herald": "旗帜", "trigger": "触发", "movement": "位移"}
         for _r in _rows.get("rows") or []:
             _d = _r.get("dps")
-            _mark = "" if (_d or 0) > 0 else "   <- PoB2 未给出该组伤害（DPS=0）"
-            L.append("- 组 %s %s（武器组 %s）: DPS %s%s" % (
+            _role = _roles.get(_r.get("group"))
+            _role_txt = _ROLE_CN.get(_role, _role or "-")
+            if (_d or 0) > 0:
+                _mark = ""
+            elif _r.get("group") in _unrec:
+                _mark = "   <- PoB2 未识别该组机制，DPS=0（该组伤害不可算）"
+            else:
+                _mark = "   <- 辅助/工具类组，DPS=0 属正常"
+            L.append("- 组 %s %s（武器组 %s）role=%s: DPS %s%s" % (
                 _r.get("group"), _r.get("skill"), _r.get("weapon_set"),
-                _num(_d), _mark))
+                _role_txt, _num(_d), _mark))
         if _rows.get("count") and _rows["count"] <= 2:
             L.append("")
             L.append("> 只列出 %d 行 —— 全组扫描产物（all_skill_dps.json）不完整，"
