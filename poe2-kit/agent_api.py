@@ -535,7 +535,10 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
         return r
     import marginal_scan as ms  # 复用变体构造与执行，不另写一套扫描逻辑
     structure = ms.load_structure(structure_path)
-    variants = ms.build_variants(structure)
+    # char_data 传给变体构造：装备/珠宝变体按**当前角色**动态生成（不写死槽位/物品名）
+    _char_path = DATA / "char_data.json"
+    _char = json.loads(_char_path.read_text(encoding="utf-8")) if _char_path.is_file() else None
+    variants = ms.build_variants(structure, char=_char)
     if scan_dims:
         variants = [v for v in variants if v.get("dim") in scan_dims]
     base = _bridge()

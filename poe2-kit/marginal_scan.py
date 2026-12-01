@@ -73,13 +73,57 @@ JEWEL_VARIANTS = [
 ]
 
 
+def build_item_variants(char, equip_candidates=None, jewel_candidates=None, max_per_slot=3):
+    """按**当前角色**的装备与珠宝动态生成单件替换/移除变体（不写死槽位与物品名）。
+
+    以前的 EQUIP_VARIANTS/JEWEL_VARIANTS 把槽位与物品名写死在代码里（x=4/12/5、
+    old="Ritual Jewel"），只有某一个历史角色能对上；换角色就删错/换错，扫描结果
+    静默失真。现在按当前 char_data 的实际装备槽与珠宝槽生成 —— 任何角色都适用。
+
+    候选替换物来自扫描层候选池（scan/candidates.json：装备与珠宝的候选集）。
+    """
+    out = []
+    eq_cands = equip_candidates if equip_candidates is not None else list((CAND_EQ or {}).values())
+    jw_cands = jewel_candidates if jewel_candidates is not None else list((CAND_JW or {}).values())
+    have = {str(e.get("name") or "") for e in (char.get("equipment") or [])}
+    # 装备：每个在身的槽位，换成候选池里同槽位基底的候选
+    by_slot = {}
+    for c in eq_cands:
+        by_slot.setdefault((c.get("baseName") or "").strip(), []).append(c)
+    for e in (char.get("equipment") or []):
+        slot = e.get("inventoryId")
+        base = (e.get("baseType") or "").strip()
+        name = str(e.get("name") or "")
+        cands = [c for c in by_slot.get(base, []) if str(c.get("name") or "") != name]
+        for i, c in enumerate(cands[:max_per_slot]):
+            out.append(dict(id="eq_%s_%s_%d" % (slot, _slug(c.get("name")), i + 1),
+                            dim="装备单件替换", kind="equip", slot=slot,
+                            old=name, new=c.get("name"), role="equip"))
+    # 珠宝：按实际槽位移除；以及用候选池里的同类替换
+    jw_by_base = {}
+    for c in jw_cands:
+        jw_by_base.setdefault((c.get("baseName") or "").strip(), []).append(c)
+    for j in (char.get("jewels") or []):
+        x = j.get("x")
+        name = str(j.get("name") or "")
+        out.append(dict(id="jrm_x%s" % x, dim="珠宝单颗替换(移除)", kind="jewel_remove",
+                        x=x, old=name, role="jewel"))
+        base = (j.get("typeLine") or "").strip()
+        cands = [c for c in jw_by_base.get(base, []) if str(c.get("name") or "") != name]
+        for i, c in enumerate(cands[:max_per_slot]):
+            out.append(dict(id="jsw_x%s_%s_%d" % (x, _slug(c.get("name")), i + 1),
+                            dim="珠宝单颗替换", kind="jewel_swap", x=x,
+                            old=name, new=c.get("name"), role="jewel"))
+    return out
+
+
 def _slug(name):
     """变体 id 用的小写短标识（去标点，保证 id 唯一可读）。"""
     s = re.sub(r"[^a-z0-9]+", "_", (name or "").lower()).strip("_")
     return s or "x"
 
 
-def build_variants(structure, include_ablation=False):
+def build_variants(structure, include_ablation=False, char=None):
     """由 build_structure.json 推导扫描变体（不硬编码组号）。
 
     structure 来自 build_structure.py（只经桥接层取数），提供：
@@ -110,8 +154,13 @@ def build_variants(structure, include_ablation=False):
                 out.append(dict(id="ctrl_g%s_%s_%d" % (gid, _slug(sup), i + 1),
                                 dim="辅助宝石替换(对照)", kind="support", group=gid,
                                 old=sup, new=cand, role=g.get("role")))
-    out.extend(EQUIP_VARIANTS)
-    out.extend(JEWEL_VARIANTS)
+    # 装备/珠宝变体：按当前角色动态生成（不写死槽位/物品名）——
+    # char 缺失时退回静态表（旧角色），保证无 char_data 时仍能跑。
+    if char:
+        out.extend(build_item_variants(char))
+    else:
+        out.extend(EQUIP_VARIANTS)
+        out.extend(JEWEL_VARIANTS)
     # ③ 技能组消融（输出源定位）：逐个移除非主输出组，看主输出组 DPS 掉多少。
     #    组号来自结构层，不硬编码；主输出组不消融（它是基线本身）。
     if include_ablation:
@@ -169,9 +218,13 @@ def apply_variant(base, v, idx_map):
     elif v["kind"] == "equip":
         for it in c["equipment"]:
             if it.get("inventoryId") == v["slot"]:
-                title, base_ = v["new"].split(", ", 1)
-                cand = CAND_EQ[v["new"]]
-                it["name"] = title
+                parts = v["new"].split(", ", 1)
+                base_ = parts[1] if len(parts) > 1 else parts[0]
+                cand = CAND_EQ.get(v["new"])
+                if cand is None:
+                    raise RuntimeError("候选池里没有装备 %s" % v["new"])
+                # 名字保留完整 "Beacon of Azis, Solar Amulet"（PoB2 的 item title 形态）
+                it["name"] = v["new"]
                 it["typeLine"] = base_
                 it["baseType"] = base_
                 it["frameType"] = 3
@@ -194,18 +247,23 @@ def apply_variant(base, v, idx_map):
     elif v["kind"] == "jewel_swap":
         for j in c["jewels"]:
             if j.get("x") == v["x"]:
-                title, base_ = v["new"].split(", ", 1)
-                cand = CAND_JW[v["new"]]
-                radius = "Small"
-                for p in (j.get("properties") or []):
-                    if p.get("name") == "Radius":
-                        radius = p["values"][0][0]
+                cand = CAND_JW.get(v["new"])
+                if cand is None:
+                    raise RuntimeError("候选池里没有珠宝 %s" % v["new"])
+                # 名字保留完整 "Voices, Sapphire"（PoB2 的 item title 形态），基底单列
+                parts = v["new"].split(", ", 1)
+                title = v["new"]
+                base_ = parts[1] if len(parts) > 1 else parts[0]
+                radius = cand.get("jewelRadiusLabel") or "Small"
                 j["name"] = title
                 j["typeLine"] = base_
                 j["frameType"] = 3
                 j["properties"] = [{"name": "Radius", "values": [[radius]]}]
-                j["explicitMods"] = [{"description": l} for l in cand["explicitLines"]]
+                # 词缀也要换成候选池里那颗的（否则换上去的还是旧词缀 -> 数值不变）
+                j["explicitMods"] = [{"description": l} for l in (cand.get("explicitLines") or [])]
                 j["implicitMods"] = []
+                j["runeMods"] = []
+                j["socketedItems"] = []
                 j["requirements"] = []
                 break
         else:
