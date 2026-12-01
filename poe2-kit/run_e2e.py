@@ -309,6 +309,12 @@ def build_goal_report(res, gres, summary):
             t["socket_group_id"], t["active_skill"], t["bound_weapon_set"], gres["confidence"]))
         L.append("- 当前值: 组 %s DPS = %s（武器组 %s）" % (
             t["socket_group_id"], _num(gres.get("baseline")), t.get("current_dps_weapon_set")))
+        # 四元组（每次命中/暴击）：只在目标组就是结构层主输出组时给，
+        # 缺失就不显示 —— 不用 DPS 反推。
+        _quad = ((res.get("structure") or {}).get("main_damage_skill") or {}).get("dps_quadruple") or {}
+        _main_gid = ((res.get("structure") or {}).get("main_damage_skill") or {}).get("socket_group_id")
+        if _quad.get("avgHit") is not None and _quad.get("crit") is not None and _main_gid == t["socket_group_id"]:
+            L.append("- 每次命中 %s · 暴击 %s%%" % (_num(_quad.get("avgHit")), _num(_quad.get("crit"))))
         for c in caveats:
             L.append("- 口径提示: %s" % c)
     else:
