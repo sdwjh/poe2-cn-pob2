@@ -5,6 +5,11 @@ data/pob2_output.json
 data/all_skill_dps.json
 data/verify_all.json
 data/char_data_alignment.json
+# 同一批产物在 kit 内也有一份（poe2-kit/data/ 是产物落点，词典等源文件仍被跟踪）
+poe2-kit/data/pob2_output.json
+poe2-kit/data/all_skill_dps.json
+poe2-kit/data/verify_all.json
+poe2-kit/data/char_data_alignment.json
 build_structure.json
 records_full.jsonl
 pareto.json
