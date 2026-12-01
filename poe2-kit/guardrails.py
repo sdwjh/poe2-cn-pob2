@@ -117,9 +117,12 @@ def check(entries=None):
 def self_test():
     """自证：每条规则都必须仍会触发（否则护栏是空转）。
 
-    - 造一条 GGG 数据里不存在的英文措辞 -> R1 应拦下
+    - 造一条 GGG 数据里不存在的英文措辞 -> R1 应拦下（需要引擎数据）
     - 造一条含 PoE1 术语的英文目标 -> R2 应拦下
     - 造一条含 PoE1 术语的中文源 -> R2 应拦下
+
+    无引擎数据时（CI 环境）：R1 依赖 GGG 数据，无法在本地触发 -> 记为 skipped，
+    不判失败；R2 不依赖引擎，必须仍会触发。
     """
     import json
     cases = [
@@ -128,12 +131,19 @@ def self_test():
         ("R2", [(r"^耐力球加成$", "{N}% increased Mana")]),
     ]
     failed = []
+    skipped = []
     for rule_id, entries in cases:
         r = check(entries=entries)
-        if r["ok"] or not any(v["rule_id"].startswith(rule_id) for v in r["violations"]):
-            failed.append(rule_id)
-    return {"ok": not failed, "failed_rules": failed,
-            "note": "全部规则都应仍会触发（空转的护栏等于没有护栏）"}
+        triggered = any(v["rule_id"].startswith(rule_id) for v in r["violations"])
+        if triggered:
+            continue
+        if rule_id == "R1" and any(s.get("rule_id") == "R1_GGG_WORDING" for s in (r.get("skipped") or [])):
+            skipped.append(rule_id)
+            continue
+        failed.append(rule_id)
+    return {"ok": not failed, "failed_rules": failed, "skipped_rules": skipped,
+            "note": "全部可验证的规则都应仍会触发（空转的护栏等于没有护栏）；"
+                    "R1 需要 PoB2 引擎数据，无引擎时记为 skipped"}
 
 
 def main():
