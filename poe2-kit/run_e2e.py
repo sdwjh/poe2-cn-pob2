@@ -205,6 +205,8 @@ def _delta_direction_note(rec):
     规则（通用，不看角色名/BD 类型）：统计该记录 panel_side_effects 里所有**数值型**
     面板变化的符号（升的数量 vs 降的数量，ws1 与 ws2 各计一次）；
     Δ>0 而下降项占多数、或 Δ<0 而上升项占多数 => 方向相反。
+    注意：这是**符号多数决**，不是按影响大小加权（例如"护盾 -1088"与"魔力 +42"各算一票）；
+    若未来发现误判，需引入字段权重（哪些字段更重要），而不是改这里的计数口径。
     """
     d = rec.get("target_delta")
     if d is None:
@@ -378,15 +380,15 @@ def build_goal_report(res, gres, summary):
     _none = [r for r in gres["records"] if _delta_effect(r) == "none"]
     _unknown = [r for r in gres["records"] if _delta_effect(r) == "unknown"]
     _scanned = gres.get("scanned") or len(gres["records"])
-    L.append("## 定向扫描 Top %d / 共 %d 个候选（其中 %d 个对目标组有影响）" % (
-        len(_eff), _scanned, len(_eff)))
+    # 数字链闭合：总数 = 有影响 + Δ=0 无影响 + 未决 + 变化更小未列出
+    _rest = max(0, _scanned - len(_eff) - len(_none) - len(_unknown))
+    L.append("## 定向扫描 Top %d / 共 %d 个候选" % (len(_eff), _scanned))
     L.append("")
-    if _none:
-        L.append("> 另有 %d 个候选对目标组无影响（跨武器组 / 无机制影响），未逐条列出。" % len(_none))
+    L.append("> 共 %d 个候选：%d 个对目标组有影响，%d 个 Δ=0 无影响（跨武器组 / 无机制影响），"
+             "%d 个变化更小未列出（**最差情况未列出**，换错可能比这里显示的更差）。" % (
+                 _scanned, len(_eff), len(_none), _rest))
     if _unknown:
         L.append("> 另有 %d 个候选未决（变体产物缺失），未逐条列出。" % len(_unknown))
-    if _scanned > len(_eff) + len(_none) + len(_unknown):
-        L.append("> 其余候选变化更小（**最差情况未列出**，换错可能比这里显示的更差）。")
     L.append("")
     if not _eff:
         L.append("- 无对目标组有影响的变体（全部候选 Δ=0 或未决）")
