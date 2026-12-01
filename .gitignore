@@ -15,8 +15,10 @@ records_full.jsonl
 pareto.json
 
 # 转换器产物（跑一次转换就会生成，不进仓库）
+# ★ 含真实账号名/角色名（character.accountName 等）—— 隐私敏感，必须忽略
 data/char_data.json
 data/char_data2.json
+poe2-kit/data/char_data*.json
 bd_report.md
 
 # poe2-kit 下的扫描产物（变体目录）；candidates.json 是候选池源码，必须保留
@@ -26,6 +28,9 @@ poe2-kit/data/scan/*/
 # ---- 样本（只保留最小样本）----
 samples/*/
 !samples/minimal/
+
+# ---- PoB2 引擎（第三方，~417MB；本地建 junction 指到引擎目录）----
+poe2-engine/
 
 # ---- Python ----
 __pycache__/
