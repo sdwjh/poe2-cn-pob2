@@ -117,6 +117,77 @@ def build_report(res, cand, par, summary):
     return "\n".join(L)
 
 
+# 结构层 role 的中文标签（role 字段只在结构层，桥接层没有；见 commit 说明）
+_ROLE_CN = {"utility": "辅助/工具", "main_damage": "主输出", "secondary_damage": "次要伤害",
+            "aura": "光环", "herald": "旗帜", "trigger": "触发", "movement": "位移"}
+
+
+def _group_rows(res):
+    """按技能组聚合：组号 / 技能 / 绑定武器组 / 该组最高 DPS 行 / role / 可算性标记。
+
+    数据来源：
+      - 组号/技能/DPS/该行武器组：agent_api.get_skill_dps_rows()（桥接层只读）
+      - 绑定武器组与 role：结构层既有字段（run_e2e 已持有 res["structure"]，不另读文件）
+      - "机制未识别"名单：结构层 pob2_computation_boundaries 里 computed 为 null 的条目
+    可算性是派生标记，不直接搬 computed（computed 说的是"是否被计入主输出环境"，
+    且只覆盖辅助/服务组，不是"这个组的伤害算不算得出"）。
+    """
+    try:
+        rows = api.get_skill_dps_rows()
+    except Exception as e:
+        return None, str(e)
+    if not rows.get("ok"):
+        return None, (rows.get("reason") or "未知原因")
+    st = res.get("structure") or {}
+    groups = st.get("skill_groups") or []
+    binds = {g.get("id"): g.get("bound_weapon_set") for g in groups}
+    roles = {g.get("id"): g.get("role") for g in groups}
+    unrec = {e.get("group_id") for e in
+             ((st.get("pob2_computation_boundaries") or {}).get("entries") or [])
+             if e.get("computed") is None}
+    best = {}
+    for r in rows.get("rows") or []:
+        gid = r.get("group")
+        cur = best.get(gid)
+        if cur is None or (r.get("dps") or 0) > (cur.get("dps") or 0):
+            best[gid] = r
+    out = []
+    for gid, r in sorted(best.items(), key=lambda kv: (-(kv[1].get("dps") or 0), kv[0] or 0)):
+        dps = r.get("dps") or 0
+        if dps > 0:
+            mark = "可算"
+        elif gid in unrec:
+            mark = "机制未识别，该组伤害不可算"
+        else:
+            mark = "辅助/工具类，0 属正常"
+        role = roles.get(gid)
+        out.append({"group": gid, "skill": r.get("skill"), "bind": binds.get(gid),
+                    "dps": dps, "ws": r.get("weapon_set"),
+                    "role": _ROLE_CN.get(role, role or "-"), "mark": mark})
+    return out, None
+
+
+def _render_group_table(L, res, gres):
+    """渲染「技能 / 组 / 武器组 / 可算性」确认表（目标定位之后、扫描之前）。"""
+    L.append("## 技能 / 组 / 武器组 / 可算性（确认表）")
+    L.append("")
+    rows, err = _group_rows(res)
+    if rows is None:
+        L.append("- 取不到各组数据（%s）" % err)
+        L.append("")
+        return
+    target_gid = (gres.get("target") or {}).get("socket_group_id")
+    for r in rows:
+        arrow = "   <- 当前目标" if r["group"] == target_gid else ""
+        L.append("- 组 %s %s · 绑定 %s · DPS %s（武器组 %s）· role=%s · %s%s" % (
+            r["group"], r["skill"], r["bind"] or "-", _num(r["dps"]), r["ws"],
+            r["role"], r["mark"], arrow))
+    L.append("")
+    L.append("> 本表每组一行（取该组最高 DPS 行并注明属于哪套武器）；只列组 × 武器组，"
+             "不含辅助宝石替换维度。role 与可算性来自结构层判定。")
+    L.append("")
+
+
 def _fmt_target(t):
     """把内部 target 结构转成人类可读表述（不泄漏内部字典）。"""
     if not isinstance(t, dict):
@@ -196,6 +267,8 @@ def build_goal_report(res, gres, summary):
                     c.get("bound_weapon_set"), c.get("current_dps")))
         L.append("")
         L.append("- 未执行定向扫描（目标未定位，不猜）。")
+        L.append("")
+        _render_group_table(L, res, gres)
         return "\n".join(L)
     if gres.get("needs_clarification"):
         L.append("- 定位结果: 多候选（confidence=low），请用户选择，不自动选：")
@@ -208,6 +281,8 @@ def build_goal_report(res, gres, summary):
                 L.append("  - %s（%s，ws1=%s ws2=%s）" % (
                     c.get("stat_key"), c.get("panel_field"), c.get("ws1_value"), c.get("ws2_value")))
         L.append("- 澄清: %s" % gres.get("question"))
+        L.append("")
+        _render_group_table(L, res, gres)
         return "\n".join(L)
     t = gres["target"]
     caveats = _ws_caveat(res, gres)
@@ -227,6 +302,7 @@ def build_goal_report(res, gres, summary):
         for c in caveats:
             L.append("- 口径提示: %s" % c)
     L.append("")
+    _render_group_table(L, res, gres)
     _shown = len(gres["records"])
     _scanned = gres.get("scanned") or _shown
     L.append("## 定向扫描 Top %d / 共 %d 个候选（按目标变化排序，不以全局主输出排序）" % (_shown, _scanned))
@@ -297,41 +373,6 @@ def build_goal_report(res, gres, summary):
             L.append("- （本目标无跨武器组边界问题；数值只来自 PoB2，不猜）")
     for n in notes:
         L.append("- %s" % n)
-    L.append("")
-    L.append("## 当前角色各技能组 DPS（基线，用于对照上面每个变体的变化）")
-    L.append("")
-    try:
-        _rows = api.get_skill_dps_rows()
-    except Exception as e:
-        _rows = {"ok": False, "reason": str(e)}
-    if not _rows.get("ok"):
-        L.append("- 取不到各组 DPS（%s）" % (_rows.get("reason") or "未知原因"))
-    else:
-        # role 与"机制未识别"名单都取结构层既有字段（角色判定由结构层给出，不在此推断）
-        _st = res.get("structure") or {}
-        _roles = {g.get("id"): g.get("role") for g in (_st.get("skill_groups") or [])}
-        _unrec = {e.get("group_id") for e in
-                  ((_st.get("pob2_computation_boundaries") or {}).get("entries") or [])
-                  if e.get("computed") is None}
-        _ROLE_CN = {"utility": "辅助/工具", "main_damage": "主输出", "secondary_damage": "次要伤害",
-                    "aura": "光环", "herald": "旗帜", "trigger": "触发", "movement": "位移"}
-        for _r in _rows.get("rows") or []:
-            _d = _r.get("dps")
-            _role = _roles.get(_r.get("group"))
-            _role_txt = _ROLE_CN.get(_role, _role or "-")
-            if (_d or 0) > 0:
-                _mark = ""
-            elif _r.get("group") in _unrec:
-                _mark = "   <- PoB2 未识别该组机制，DPS=0（该组伤害不可算）"
-            else:
-                _mark = "   <- 辅助/工具类组，DPS=0 属正常"
-            L.append("- 组 %s %s（武器组 %s）role=%s: DPS %s%s" % (
-                _r.get("group"), _r.get("skill"), _r.get("weapon_set"),
-                _role_txt, _num(_d), _mark))
-        if _rows.get("count") and _rows["count"] <= 2:
-            L.append("")
-            L.append("> 只列出 %d 行 —— 全组扫描产物（all_skill_dps.json）不完整，"
-                     "先跑 scan_all_dps.py 再看这一节。" % _rows["count"])
     L.append("")
     L.append("## 附录：结构层自动判定（内部参考，不构成结论）")
     L.append("")
