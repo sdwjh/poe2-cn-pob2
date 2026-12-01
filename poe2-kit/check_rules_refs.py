@@ -14,7 +14,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-ENGINE = ROOT.parent / "poe2-engine" / "PoE2Game"
+import engine_path
+ENGINE = engine_path.find_engine()
 DOC = ROOT / "poe2-dev" / "POE2-RULES.md"
 REF_RE = re.compile(r"([A-Za-z]+\.lua):(\d+)")
 
@@ -23,7 +24,7 @@ def main():
     if not DOC.is_file():
         print("找不到规则文档: %s" % DOC)
         return 2
-    if not ENGINE.is_dir():
+    if ENGINE is None or not ENGINE.is_dir():
         # 没有 PoB2 引擎数据就**无法校验**行号 —— 这不是"引用失效"（CI 环境就是如此）。
         # 跳过并明确标注，不把"查不了"当成"坏了"。
         print("未找到 PoB2 引擎目录（%s），跳过行号校验" % ENGINE)

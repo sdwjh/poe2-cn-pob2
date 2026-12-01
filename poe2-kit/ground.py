@@ -17,7 +17,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
-ENGINE = HERE.parent.parent / "poe2-engine" / "PoE2Game"
+import engine_path
+ENGINE = engine_path.find_engine()
 GGG_FILES = ["ModCache.lua", "ModItem.lua", "ModRunes.lua", "ModScalability.lua",
              "ModItemExclusive.lua", "ModVeiled.lua", "ModCorrupted.lua"]
 PARSER_FILES = ["ModParser.lua"]
@@ -144,7 +145,7 @@ def _needles(text):
 
 def ground(query, limit=8):
     """查一条机制/词缀在 PoB2 里的建模情况。"""
-    if not ENGINE.is_dir():
+    if ENGINE is None or not ENGINE.is_dir():
         return {"query": query, "verdict": "skipped",
                 "reason": "未找到 PoB2 引擎目录（poe2-engine/PoE2Game），无法判定建模情况",
                 "english_candidates": [], "ggg": [], "parser": []}

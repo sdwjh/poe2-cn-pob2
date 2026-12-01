@@ -20,7 +20,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-ENGINE = ROOT.parent / "poe2-engine" / "PoE2Game"
+import engine_path
+ENGINE = engine_path.find_engine()
 
 
 def check_rules_refs():
@@ -29,7 +30,7 @@ def check_rules_refs():
     doc = ROOT / "poe2-dev" / "POE2-RULES.md"
     if not doc.is_file():
         return {"name": "规则文档行号", "ok": False, "detail": "缺少 poe2-dev/POE2-RULES.md"}
-    if not ENGINE.is_dir():
+    if ENGINE is None or not ENGINE.is_dir():
         return {"name": "规则文档行号", "ok": True, "skipped": True,
                 "detail": "无 PoB2 引擎目录，跳过（CI 环境）"}
     txt = doc.read_text(encoding="utf-8")
@@ -74,7 +75,7 @@ def check_lexicon():
     p = HERE / "verify_lexicon.py"
     if not p.is_file():
         return {"name": "词典完整性", "ok": False, "detail": "缺少 verify_lexicon.py"}
-    if not ENGINE.is_dir():
+    if ENGINE is None or not ENGINE.is_dir():
         return {"name": "词典完整性", "ok": True, "skipped": True,
                 "detail": "无 PoB2 引擎数据（GGG 清单在引擎里），跳过"}
     try:
@@ -122,7 +123,7 @@ def check_engine_files():
     """引擎数据文件是否还在（升级改名/移动的情况）。"""
     want = ["Data/Misc.lua", "Data/ModCache.lua", "Modules/CalcDefence.lua",
             "Modules/CalcSetup.lua", "Modules/Calcs.lua", "Modules/ModParser.lua"]
-    if not ENGINE.is_dir():
+    if ENGINE is None or not ENGINE.is_dir():
         return {"name": "引擎文件位置", "ok": True, "skipped": True, "detail": "无引擎目录，跳过"}
     missing = [w for w in want if not (ENGINE / w).is_file()]
     return {"name": "引擎文件位置", "ok": not missing,
