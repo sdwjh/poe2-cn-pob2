@@ -94,6 +94,29 @@ affectedWeaponSet/effectKind/affectedDeltaDps/attributionSource/confidence）。
 - 注意：`all_skill_dps.json` 由 `scan_all_dps.py` 写全组行；只跑 `run_build.py` 时它是**单行**
   （变体口径），此时 rows 很少 —— 报告里会据此提示“先跑 scan_all_dps.py”。
 
+## 4c. get_output_source_contributions(structure_path=None, reuse=False)
+
+**输出源贡献度（技能组消融法）**：逐个移除非主输出组，比较**主输出技能**的 DPS 变化 ——
+掉得多说明该组对输出有贡献（哪怕它自己 DPS=0），完全不掉说明它对 PoB2 的输出没有影响。
+
+返回 `{ok, main_output:{group,skill,weapon_set,dps}, items:[…], counts}`。
+
+- 对比按**技能名**而不是组号：消融后 PoB2 的组号会重排（移除一组 → 后面各组号前移）。
+- 每个变体都要跑 PoB2（run_build + scan_all_dps），比普通扫描慢。
+- 变体产物归属校验：复用旧产物前核对角色身份（变体目录名不含角色标识，换角色后旧产物仍在）。
+
+## 4d. solve_attribute(target_field, scan_dir=None, data_dir=None)
+
+**属性收益求解**：在候选变体里找"最能提高某属性"的单件与两件组合，并列出代价。
+
+返回 `{ok, target:{field,label}, single_best:[…], combos:[…], assumptions, note}`；`target_field` ∈
+spirit / mana / life / energyShield / evasion / armour。
+
+- 复用扫描层已算好的变体产物（不重跑 PoB2、不依赖目标词）。
+- 组合**只列候选、不估收益** —— 两个变体同时改 DPS 不可简单相加，估算就是编造。
+- 这是**属性收益**求解，不是「预算分配」求解（后者需要升华/精魂槽规则）。
+- 属性上限见 `poe2-dev/POE2-RULES.md`（本项目不写死上限常量，故不做超限判定）。
+
 ## 5. explain_deviation(key, **kwargs)
 
 三条已知偏差（life / fire_resist / dex）：返回

@@ -439,7 +439,7 @@ def _ws_caveat(res, gres):
     return out
 
 
-def build_goal_report(res, gres, summary):
+def build_goal_report(res, gres, summary, budget_result=None):
     """按用户目标计算模式：目标定位 -> 当前值 -> 定向扫描 Top N -> 面板副作用 -> PoB2 边界。
 
     结构层自动判定（main_damage_skill / weapon_set_role / archetype）降为附录，
@@ -598,6 +598,39 @@ def build_goal_report(res, gres, summary):
             L.append("- （本目标无跨武器组边界问题；数值只来自 PoB2，不猜）")
     for n in notes:
         L.append("- %s" % n)
+    if budget_result:
+        L.append("## 属性收益求解（哪个候选最能提高目标属性，代价是什么）")
+        L.append("")
+        if not budget_result.get("ok"):
+            L.append("- 未求解（%s）" % (budget_result.get("reason") or "未知原因"))
+        else:
+            _b = budget_result.get("target") or {}
+            L.append("- 目标属性: %s（%s）｜考察候选 %s 个" % (
+                _b.get("label"), _b.get("field"), budget_result.get("variants_considered")))
+            if budget_result.get("skipped_foreign_variants"):
+                L.append("- 已跳过 %d 个属于别的角色的变体产物（变体目录名不含角色标识）" %
+                         budget_result.get("skipped_foreign_variants"))
+            _sb = budget_result.get("single_best") or []
+            if _sb:
+                L.append("- 单件最优（按该属性增益排序）:")
+                for _s in _sb:
+                    _pd = _s.get("panel_delta") or {}
+                    _cost = ", ".join("%s%s" % (k, _num(v)) for k, v in sorted(_pd.items())
+                                     if k != _b.get("field"))
+                    L.append("  - %s · 该属性 %s%s · DPS Δ %s" % (
+                        _s.get("id"), _b.get("label"), _num(_s.get("target_delta")),
+                        ("，代价: " + _cost) if _cost else "", _num(_s.get("dps_delta"))))
+            else:
+                L.append("- 单件最优: 无候选能提高该属性（换这些装备不会带来该属性收益）")
+            _cb = budget_result.get("combos") or []
+            if _cb:
+                L.append("- 两件组合候选（只列组合，不估收益）:")
+                for _c in _cb:
+                    L.append("  - %s · 该属性合计 %s" % (
+                        " + ".join(_c.get("items") or []), _num(_c.get("target_delta"))))
+            for _a in (budget_result.get("assumptions") or []):
+                L.append("- 假设: %s" % _a)
+            L.append("")
     L.append("")
     L.append("## 附录：结构层自动判定（内部参考，不构成结论）")
     L.append("")
@@ -621,6 +654,8 @@ def main():
     ap.add_argument("--out", default=None, help="报告输出路径（默认 poe2/bd_report.md）")
     ap.add_argument("--goal", default=None, help="用户目标（目标驱动模式：定位 -> 定向扫描 -> 按目标排序）")
     ap.add_argument("--scan-reuse", action="store_true", help="目标模式下复用已有变体产物（不重跑管线）")
+    ap.add_argument("--target-field", default=None,
+                    help="目标属性（spirit/mana/life/energyShield/evasion/armour）：求最能提高该属性的候选组合")
     a = ap.parse_args()
 
     if a.data_dir:
@@ -657,7 +692,13 @@ def main():
     if a.goal:
         gres = api.scan_for_goal(a.goal, reuse=a.scan_reuse)
         gres["goal"] = a.goal
-        report = build_goal_report(res, gres, summary)
+        budget_result = None
+        if a.target_field:
+            try:
+                budget_result = api.solve_attribute(a.target_field)
+            except Exception as e:
+                budget_result = {"ok": False, "reason": str(e)[:160]}
+        report = build_goal_report(res, gres, summary, budget_result)
         out = Path(a.out) if a.out else (HERE / "bd_report.md")
         out.write_text(report, encoding="utf-8")
         print("bd_report.md（按用户目标计算）已写出: %s" % out)

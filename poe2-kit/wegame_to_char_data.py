@@ -140,6 +140,11 @@ def en_prop(name: str) -> str:
 
 # ★ 最后兜底：GGG 资产名桥（icon URL 末段 -> PoB2 英文名）
 #   语言无关，任意角色可用；词典未覆盖时启用。
+#   能力边界（实测）：icon 带变体后缀时命中率低 —— 例如 "BootsInt04" / "FlaskMana09"
+#   / "Focus08" 都不在 GGG 的基底名集合里（真实角色装备 14 件命中 3 件）。
+#   所以它是**兜底**（词典漏了还能捞回一部分），不是主力；
+#   主力仍是 stat_templates.json + mod_* 词典（覆盖率 100%）。
+#   命中不了的会进 UNRESOLVED —— strict 模式会如实失败，不猜。
 try:
     from asset_bridge import asset_from_icon, resolve as asset_resolve
     _AB_IDX = None
