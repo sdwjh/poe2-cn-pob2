@@ -31,6 +31,8 @@ def fmt_quad(q):
 
 def build_report(res, cand, par, summary):
     L = ["# BD 报告（端到端）", ""]
+    _render_intent(L, res, None)
+    _render_group_table(L, res, None)
     g = res["gates"]
     L.append("## 闸门状态")
     L.append("")
@@ -154,17 +156,54 @@ def _group_rows(res):
     out = []
     for gid, r in sorted(best.items(), key=lambda kv: (-(kv[1].get("dps") or 0), kv[0] or 0)):
         dps = r.get("dps") or 0
+        role = roles.get(gid)
+        # 可算性三档：按 role 分流，不再把 role=伤害类 的 0 值组说成"辅助/工具类"
         if dps > 0:
             mark = "可算"
+        elif role is None:
+            mark = "role 未知，DPS=0 原因未验证"
+        elif role in ("utility", "aura", "herald", "movement", "trigger"):
+            mark = "辅助/工具类，0 属正常"
         elif gid in unrec:
             mark = "机制未识别，该组伤害不可算"
         else:
-            mark = "辅助/工具类，0 属正常"
-        role = roles.get(gid)
+            mark = "该组 DPS=0，原因未验证"
         out.append({"group": gid, "skill": r.get("skill"), "bind": binds.get(gid),
                     "dps": dps, "ws": r.get("weapon_set"),
                     "role": _ROLE_CN.get(role, role or "-"), "mark": mark})
     return out, None
+
+
+def _render_intent(L, res, gres):
+    """意图确认节：这次按什么算、落在哪个组、哪些算不了。
+
+    有目标时给"目标解读"；无目标时给"可用目标清单"（技能名 + 面板关键词）。
+    不提问、不报错 —— 目标由调用方（Agent/玩家）决定后带 --goal 重跑。
+    """
+    L.append("## 意图确认")
+    L.append("")
+    st = res.get("structure") or {}
+    if gres and gres.get("ok") and gres.get("target"):
+        t = gres["target"]
+        if gres.get("kind") == "skill_dps":
+            L.append("- 目标解读: 「%s」-> 按组 %s（%s，绑定 %s）的 DPS 计算，当前 %s" % (
+                gres.get("goal"), t.get("socket_group_id"), t.get("active_skill"),
+                t.get("bound_weapon_set"), _num(gres.get("baseline"))))
+        else:
+            L.append("- 目标解读: 「%s」-> 按面板字段 %s 计算（当前 ws1=%s ws2=%s）" % (
+                gres.get("goal"), t.get("panel_field"),
+                _num((gres.get("baseline") or {}).get("ws1")), _num((gres.get("baseline") or {}).get("ws2"))))
+    else:
+        L.append("- 未给目标（--goal 缺省）：本次只列这个角色可算的目标，请据此选择后带 --goal 重跑。")
+        names = [g.get("active_skill") for g in (st.get("skill_groups") or []) if g.get("active_skill")]
+        L.append("- 可用技能目标（组号 -> 技能）: %s" % (
+            "; ".join("组%s %s" % (g.get("id"), g.get("active_skill")) for g in (st.get("skill_groups") or [])) or "无"))
+        L.append("- 可用面板目标（生存/属性类）: 更硬 / 抗性 / 魔力 / 精魂 / 生命 / 护甲 / 闪避 / 护盾")
+    _swg = st.get("skills_without_group") or {}
+    if _swg.get("count"):
+        L.append("- 以下技能 PoB2 未建组、伤害算不了: %s" % ", ".join(
+            (it.get("skill") or "?") for it in (_swg.get("items") or [])))
+    L.append("")
 
 
 def _render_group_table(L, res, gres):
@@ -176,7 +215,7 @@ def _render_group_table(L, res, gres):
         L.append("- 取不到各组数据（%s）" % err)
         L.append("")
         return
-    target_gid = (gres.get("target") or {}).get("socket_group_id")
+    target_gid = ((gres or {}).get("target") or {}).get("socket_group_id")
     for r in rows:
         arrow = "   <- 当前目标" if r["group"] == target_gid else ""
         L.append("- 组 %s %s · 绑定 %s · DPS %s（武器组 %s）· role=%s · %s%s" % (
@@ -334,6 +373,7 @@ def build_goal_report(res, gres, summary):
         L.append("")
         L.append("- 未执行定向扫描（目标未定位，不猜）。")
         L.append("")
+        _render_intent(L, res, gres)
         _render_group_table(L, res, gres)
         return "\n".join(L)
     if gres.get("needs_clarification"):
@@ -348,6 +388,7 @@ def build_goal_report(res, gres, summary):
                     c.get("stat_key"), c.get("panel_field"), c.get("ws1_value"), c.get("ws2_value")))
         L.append("- 澄清: %s" % gres.get("question"))
         L.append("")
+        _render_intent(L, res, gres)
         _render_group_table(L, res, gres)
         return "\n".join(L)
     t = gres["target"]
@@ -374,6 +415,7 @@ def build_goal_report(res, gres, summary):
         for c in caveats:
             L.append("- 口径提示: %s" % c)
     L.append("")
+    _render_intent(L, res, gres)
     _render_group_table(L, res, gres)
     # Top N 只列"对目标组有影响"的候选（Δ≠0）；Δ=0 的另计一句，避免它们挤占位置。
     _eff = [r for r in gres["records"] if _delta_effect(r) == "effect"]

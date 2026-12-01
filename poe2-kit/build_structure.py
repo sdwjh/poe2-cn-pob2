@@ -556,6 +556,43 @@ def build_support_to_main(group_out, weapon_set_role):
             "note": "只标记哪些辅助组在服务主输出；DPS 贡献量化归边际扫描（marginal_scan/pareto）"}
 
 
+def build_skills_without_group(bridge, char):
+    """国服数据里有、但 PoB2 未建为技能组的技能（结构化判定，不用技能名语言去猜）。
+
+    判据：PoB2 每个技能组有"组签名" = 主技能名 + 辅助宝石序列；
+    char_data 每个技能有同样结构。签名对不上（先精确匹配主技能+辅助序列，
+    再退一步只比主技能名）的技能，就是 PoB2 未成组的技能 —— 例如 companion/召唤物
+    在 PoE2 里不进 socket groups，其伤害也不进 build 主输出。
+    """
+    if not char:
+        return []
+    sg = bridge.get_skill_groups()
+    if not sg.get("ok"):
+        return []
+    mains = set()
+    sigs = set()
+    for g in (sg.get("socketGroups") or []):
+        gems = g.get("gems") or []
+        main = next((gm.get("name") for gm in gems if not gm.get("support")), None)
+        sups = tuple(gm.get("name") for gm in gems if gm.get("support"))
+        if main:
+            mains.add(main)
+            sigs.add((main, sups))
+    out = []
+    seen = {}
+    for sk in (char.get("skills") or []):
+        main = sk.get("typeLine")
+        if not main:
+            continue
+        sups = tuple(si.get("typeLine") for si in (sk.get("socketedItems") or []) if si.get("support"))
+        if (main, sups) in sigs or main in mains:
+            continue
+        seen.setdefault(main, []).append(list(sups))
+    for name, sups in seen.items():
+        out.append({"skill": name, "support_sets": sups})
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description="BD 结构提取层（只经桥接层读数据）")
     ap.add_argument("--data-dir", default=None, help="管线产物目录（默认 poe2/data）")
@@ -585,6 +622,11 @@ def main():
     p1 = b.get_panel_by_weapon_set(1)
     p2 = b.get_panel_by_weapon_set(2)
     devs = b.get_known_deviations()
+    # 转换层输入（char_data.json）：仅用于判定"PoB2 未成组的技能"（签名匹配），
+    # 不参与任何数值/角色判定。
+    _char_path = (data_dir / "char_data.json")
+    _char = json.loads(_char_path.read_text(encoding="utf-8")) if _char_path.is_file() else {}
+    skills_without_group = build_skills_without_group(b, _char)
     # 单武器组构筑：PoB2 可能只产出 ws1 面板。此时 ws2 面板不可用是正常情况，
     # 不应让整个结构提取失败（改记 unresolved）。
     has_ws2 = bool(p2.get("ok"))
@@ -960,6 +1002,12 @@ def main():
                          "get_equipped_items()", "get_panel_by_weapon_set(1|2)", "get_known_deviations()"],
         "main_damage_skill": main_skill,
         "skill_groups": group_out,
+        "skills_without_group": {
+            "count": len(skills_without_group),
+            "items": skills_without_group,
+            "note": ("国服数据里有、但 PoB2 未建为技能组的技能（companion/召唤物不进 socket groups，"
+                     "其伤害也不进 build 主输出 -> 无法计算）；判定用组签名匹配，不用技能名语言推断"),
+        },
         "weapon_set_usage": ws_usage,
         "weapon_set_role": weapon_set_role,
         "skill_group_bindings": skill_group_bindings,
