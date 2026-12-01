@@ -72,10 +72,26 @@ def _ggg_hits(needles, limit):
         if not p.is_file():
             continue
         for i, line in enumerate(p.read_text(encoding="utf-8", errors="replace").split("\n"), 1):
-            low = _norm(line)
-            if any(n and n in low for n in needles):
-                km = re.search(r'c\["([^"]+)"\]', line)
-                text = km.group(1) if km else line.strip()
+            # 先取出这一行的**词缀原文**（ModCache/ModItem 的 c["..."] 形态），
+            # 再在原文上判命中 —— 否则整行里的 c[" 与 =" 会干扰前缀判定。
+            # 两种形态：ModCache/ModItem 的 c["..."] 与 ModRunes 等的 "..."（列表元素）
+            km = re.search(r'c\["([^"]+)"\]', line)
+            if not km:
+                km = re.search(r'"([^"]{12,})"', line)
+            text = km.group(1) if km else line.strip()
+            low = _norm(text)
+            hit = None
+            for n in needles:
+                if not n or n not in low:
+                    continue
+                pos = low.find(n)
+                _pre = low[:pos]
+                # 前面只允许数值/百分号/空格（词缀形态："n% reduced attack speed"）；
+                # 前面有实词则不算命中（排除 "grants skill: the stars answer" 这类顺带提到的行）。
+                if not _pre or re.fullmatch(r"[n%\s\d.,()+\-]*", _pre, re.IGNORECASE):
+                    hit = n
+                    break
+            if hit:
                 hits.append({"file": f, "line": i, "text": text[:170]})
                 if len(hits) >= limit:
                     return hits
@@ -102,16 +118,26 @@ def _parser_scan():
 
 
 def _needles(text):
-    """检索用短语：整句去数字归一 + 核心词组。"""
+    """检索用短语：多种形态都试（数字/百分号/前后缀的差异都不该影响命中）。
+
+    形态：
+      整句归一（"5% reduced Attack Speed" -> "% reduced attack speed"）
+      去数字去百分号（"reduced attack speed"）
+      核心词组（"reduced attack speed" -> "attack speed"，用于查核心 stat 规则）
+    """
     t = re.sub(r"\{[^}]*\}", " ", text)
-    t = re.sub(r"%\s*N|\bN\b", " ", t)
-    whole = _norm(t)
+    low = t.lower()
     out = []
+    whole = _norm(t)
     if whole:
         out.append(whole)
-    core = re.sub(r"^(?:[\d.]+%\s*)?(reduced|increased)\s+", "", t.strip().lower())
+    no_num = re.sub(r"%?\s*n\b|\b\d+(?:\.\d+)?%?", " ", low)
+    no_num = re.sub(r"\s+", " ", no_num).strip()
+    if no_num and no_num not in out and len(no_num) >= 4:
+        out.append(no_num)
+    core = re.sub(r"^(?:[\d.]+%\s*)?(reduced|increased)\s+", "", low)
     core = re.sub(r"\s+", " ", core).strip()
-    if core and core != whole and len(core) > 3:
+    if core and core not in out and len(core) > 3:
         out.append(core)
     return [x for x in out if len(x) >= 4]
 
