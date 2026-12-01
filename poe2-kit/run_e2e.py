@@ -188,6 +188,52 @@ def _render_group_table(L, res, gres):
     L.append("")
 
 
+def _delta_effect(rec):
+    """该变体对目标组是否有影响：Δ≠0 算有影响；Δ 是 None（未决）也算未决。"""
+    d = rec.get("target_delta")
+    if d is None:
+        return "unknown"
+    if isinstance(d, dict):
+        vals = [v for v in d.values() if v is not None]
+        return "effect" if any(abs(float(v)) > 1e-9 for v in vals) else "none"
+    return "effect" if abs(float(d)) > 1e-9 else "none"
+
+
+def _delta_direction_note(rec):
+    """Δ 与面板变化方向是否相反。
+
+    规则（通用，不看角色名/BD 类型）：统计该记录 panel_side_effects 里所有**数值型**
+    面板变化的符号（升的数量 vs 降的数量，ws1 与 ws2 各计一次）；
+    Δ>0 而下降项占多数、或 Δ<0 而上升项占多数 => 方向相反。
+    """
+    d = rec.get("target_delta")
+    if d is None:
+        return None
+    if isinstance(d, dict):
+        vals = [v for v in d.values() if v is not None]
+        delta = max((abs(float(v)) for v in vals), default=0.0) * (1 if any(float(v) > 0 for v in vals) else -1)
+    else:
+        delta = float(d)
+    if abs(delta) < 1e-9:
+        return None
+    side = rec.get("panel_side_effects") or {}
+    ups = downs = 0
+    for ws in ("ws1", "ws2"):
+        for _k, val in (side.get(ws) or {}).items():
+            v = val.get("value") if isinstance(val, dict) else val
+            if not isinstance(v, (int, float)):
+                continue
+            if v > 1e-9:
+                ups += 1
+            elif v < -1e-9:
+                downs += 1
+    if not (ups or downs):
+        return None
+    if (delta > 0 and downs > ups) or (delta < 0 and ups > downs):
+        return "该 Δ 与上述面板变化方向相反；原因未验证，PoB2 不提供按机制拆 DPS。"
+    return None
+
+
 def _candidate_mods(name):
     """按替换物名取候选池里的全部词缀（复用 marginal_scan 已加载的候选池，不新增读取路径）。
 
@@ -327,17 +373,24 @@ def build_goal_report(res, gres, summary):
             L.append("- 口径提示: %s" % c)
     L.append("")
     _render_group_table(L, res, gres)
-    _shown = len(gres["records"])
-    _scanned = gres.get("scanned") or _shown
-    L.append("## 定向扫描 Top %d / 共 %d 个候选（按目标变化排序，不以全局主输出排序）" % (_shown, _scanned))
-    if _scanned > _shown:
-        L.append("")
-        L.append("> 只列出变化最大的 %d 个候选；未列出的候选变化更小（**最差情况未列出**，"
-                 "换错可能比这里显示的更差）。" % _shown)
+    # Top N 只列"对目标组有影响"的候选（Δ≠0）；Δ=0 的另计一句，避免它们挤占位置。
+    _eff = [r for r in gres["records"] if _delta_effect(r) == "effect"]
+    _none = [r for r in gres["records"] if _delta_effect(r) == "none"]
+    _unknown = [r for r in gres["records"] if _delta_effect(r) == "unknown"]
+    _scanned = gres.get("scanned") or len(gres["records"])
+    L.append("## 定向扫描 Top %d / 共 %d 个候选（其中 %d 个对目标组有影响）" % (
+        len(_eff), _scanned, len(_eff)))
     L.append("")
-    if not gres["records"]:
-        L.append("- 无变体（scan_dims 未匹配到维度）")
-    for rec in gres["records"]:
+    if _none:
+        L.append("> 另有 %d 个候选对目标组无影响（跨武器组 / 无机制影响），未逐条列出。" % len(_none))
+    if _unknown:
+        L.append("> 另有 %d 个候选未决（变体产物缺失），未逐条列出。" % len(_unknown))
+    if _scanned > len(_eff) + len(_none) + len(_unknown):
+        L.append("> 其余候选变化更小（**最差情况未列出**，换错可能比这里显示的更差）。")
+    L.append("")
+    if not _eff:
+        L.append("- 无对目标组有影响的变体（全部候选 Δ=0 或未决）")
+    for rec in _eff:
         d = rec.get("target_delta")
         if isinstance(d, dict):
             ds = "ws1=%s ws2=%s" % (_num(d.get("ws1")), _num(d.get("ws2")))
@@ -393,6 +446,9 @@ def build_goal_report(res, gres, summary):
                 L.append("    - 说明: 以上为替换物全部词缀；其中哪些贡献了 Δ，PoB2 不提供拆分。")
             L.append("    - 说明: Δ 与上述面板变化同时出现；PoB2 不提供按词缀拆 DPS，"
                      "此处为并列事实而非因果拆解。")
+            _dir_note = _delta_direction_note(rec)
+            if _dir_note:
+                L.append("    - 说明: %s" % _dir_note)
     L.append("")
     L.append("> 注：dex/life/fireResist 的差值含 PoB2 已知偏差，仅供参考，不代表真实变化。")
     L.append("")
