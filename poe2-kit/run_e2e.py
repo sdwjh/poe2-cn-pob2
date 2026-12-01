@@ -275,6 +275,13 @@ def _render_output_source_audit(L, res):
         for z in zero:
             L.append("  - 组%s %s · role=%s · %s" % (
                 z.get("group_id"), z.get("skill"), z.get("role") or "未知", z.get("message")))
+            _gr = z.get("grounding") or {}
+            if _gr:
+                L.append("      PoB2 建模情况: %s（%s）" % (_gr.get("verdict"), _gr.get("note") or ""))
+                for h in (_gr.get("ggg") or [])[:2]:
+                    L.append("        GGG 数据: %s:%s %s" % (h.get("file"), h.get("line"), str(h.get("text"))[:80]))
+                for h in (_gr.get("parser") or [])[:2]:
+                    L.append("        解析规则: %s:%s %s" % (h.get("file"), h.get("line"), str(h.get("text"))[:80]))
     else:
         L.append("- 算不了的组: 无")
     counts = audit.get("counts") or {}

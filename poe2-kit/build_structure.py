@@ -601,7 +601,34 @@ ZERO_OUTPUT_VERDICTS = {
 }
 
 
-def build_output_source_audit(group_out, boundary_entries):
+def _ground_group(gid, group_facts):
+    """对某个组做机制 grounding（查 PoB2 的 GGG 数据与 ModParser），给出出处。
+
+    组 -> 英文技能名走 bridge 的 groupFacts（PoB2 自己解析的主技能名，不是我们编的）。
+    查不到就返回 None（不猜、不下结论）。
+    """
+    try:
+        import ground
+    except Exception:
+        return None
+    name = None
+    for g in (group_facts or []):
+        if g.get("group") == gid:
+            name = ((g.get("activeSkill") or {}).get("name"))
+            break
+    if not name:
+        return None
+    try:
+        r = ground.ground(name)
+    except Exception:
+        return None
+    if r.get("verdict") == "skipped":
+        return None
+    return {"skill": name, "verdict": r.get("verdict"), "note": r.get("note"),
+            "ggg": (r.get("ggg") or [])[:2], "parser": (r.get("parser") or [])[:2]}
+
+
+def build_output_source_audit(group_out, boundary_entries, group_facts=None):
     """输出源体检（通用检查，不针对任何具体角色或 BD）。
 
     判定每个技能组是"可算的输出源"还是"算不了的组"：
@@ -635,6 +662,9 @@ def build_output_source_audit(group_out, boundary_entries):
             verdict = "unexplained_zero"
         item["verdict"] = verdict
         item["message"] = ZERO_OUTPUT_VERDICTS[verdict]
+        if verdict == "mechanism_unmodeled":
+            # 机制未识别 -> 查 PoB2 的 GGG 数据/ModParser，给出"到底缺在哪"的出处
+            item["grounding"] = _ground_group(gid, group_facts)
         zero.append(item)
     return {
         "computable_output_sources": computable,
@@ -1052,7 +1082,8 @@ def main():
     cross_weapon_set_links = build_cross_weapon_set_links(group_out)
     pob2_computation_boundaries = build_pob2_computation_boundaries(group_out, cross_weapon_set_links)
     # 输出源体检：group_out 与边界清单都就绪后再算（通用检查，不针对具体角色）
-    output_source_audit = build_output_source_audit(group_out, pob2_computation_boundaries.get("entries"))
+    output_source_audit = build_output_source_audit(group_out, pob2_computation_boundaries.get("entries"),
+                                                      group_facts=(groups.get("groups") or []))
     panel_comparability = build_panel_comparability(b, weapon_set_role)
 
     out = {
