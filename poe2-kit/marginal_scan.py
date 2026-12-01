@@ -209,6 +209,18 @@ def group_skill_index(base_bridge, char, group):
     raise RuntimeError("组 %s 签名在 char_data 中无匹配" % group)
 
 
+def apply_variants(base, variants, idx_map):
+    """把多个变体同时应用到一个角色上（组合验证用）。
+
+    依次 apply_variant：每个变体都在上一个的结果上叠加。
+    注意同槽位的多个变体没有意义（后者覆盖前者）——调用方应先排除。
+    """
+    c = base
+    for v in variants:
+        c = apply_variant(c, v, idx_map)
+    return c
+
+
 def apply_variant(base, v, idx_map):
     c = copy.deepcopy(base)
     if v["kind"] == "support":

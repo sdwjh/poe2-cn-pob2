@@ -145,6 +145,10 @@ python poe2-kit/run_e2e.py --data-dir <各角色产物目录> --goal "<对应目
 
 ## Step 7 CI 检查
 
+**做什么**：跑 `python poe2-kit/upgrade_check.py` —— 一条命令列出"升级后哪些结论需要复查"，
+并逐项检查当前状态（引擎文件位置 / 规则文档行号 / 护栏 / 词典完整性 / 未建模清单声明的版本号）。
+全过 exit 0，有项失败 exit 1（CI 可用）。
+
 **做什么**：确认 GitHub Actions 的 test workflow 仍绿（跑 test_light.py 40 项离线断言）。
 
 **命令**：
