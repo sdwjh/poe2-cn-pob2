@@ -242,6 +242,10 @@ def test_static():
     g = guardrails.check()
     check("L5.5 手写映射无 PoE1 术语/编造措辞", g.get("ok"),
           "; ".join(v.get("detail", "") for v in (g.get("violations") or []))[:200])
+    # L5.6 规则文档的行号引用仍有效（引擎升级后行号漂移要被发现）
+    import check_rules_refs
+    rr = check_rules_refs.main()
+    check("L5.6 规则文档行号引用有效", rr == 0, "失效引用请更新 poe2-dev/POE2-RULES.md")
 
 
 # ============================================================ L6 闸门拒绝路径
