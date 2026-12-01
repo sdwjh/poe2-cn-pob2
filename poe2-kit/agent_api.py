@@ -182,6 +182,94 @@ def get_skill_dps_rows(structure_path=None):
             "note": "按该组最高 DPS 行排序；DPS=0 的组也在列表里（表示 PoB2 未给出该组伤害）"}
 
 
+def get_output_source_contributions(structure_path=None, reuse=False):
+    """输出源贡献度（技能组消融法，通用，不针对具体角色或 BD）。
+
+    做法：逐个移除非主输出组（组号来自结构层），比较**固定主输出组**的 DPS 掉了多少
+    ——掉得多说明该组对输出有贡献（增益/绑定），完全不掉说明它对 PoB2 的输出无影响
+    （例如机制未被建模的组、跨武器组不计入的组）。
+    """
+    import marginal_scan as ms
+    sp = Path(structure_path) if structure_path else STRUCTURE
+    if not sp.is_file():
+        return {"ok": False, "reason": "结构层产物缺失: %s（先跑 build_structure.py）" % sp}
+    structure = json.loads(sp.read_text(encoding="utf-8"))
+    main = structure.get("main_damage_skill") or {}
+    main_id = main.get("socket_group_id")
+    main_ws = main.get("weapon_set")
+    base = _bridge()
+    bad = base.check_gates()
+    if not bad.get("ok"):
+        return bad
+    # 基线口径：按**主输出技能名**从全组扫描行里取 DPS。
+    #   关键：消融后 PoB2 的组号会重排（移除一组 -> 后面各组号前移），
+    #   所以对比必须按技能名（稳定），不能按组号。
+    rows = base.get_dps_rows()
+    if not rows.get("ok"):
+        return rows
+    main_skill = main.get("skill_name")
+    base_dps = None
+    for r in rows.get("rows") or []:
+        if r.get("skill") == main_skill and r.get("dps") is not None:
+            if base_dps is None or (r.get("dps") or 0) > base_dps:
+                base_dps = r.get("dps") or 0
+    if base_dps is None:
+        return {"ok": False, "reason": "未找到基线主输出技能 %s 的 DPS 行" % main_skill}
+    p1 = base.get_panel_by_weapon_set(1)
+    p2 = base.get_panel_by_weapon_set(2)
+    ws_groups = (p1.get("mainSocketGroup"), p2.get("mainSocketGroup"))
+    groups = {g.get("id"): g for g in (structure.get("skill_groups") or [])}
+    variants = [v for v in ms.build_variants(structure, include_ablation=True)
+                if v.get("kind") == "group_remove"]
+    char_path = DATA / "char_data.json"
+    if not char_path.is_file():
+        return {"ok": False, "reason": "char_data.json 缺失：%s" % char_path}
+    base_char = json.loads(char_path.read_text(encoding="utf-8"))
+    items = []
+    for v in variants:
+        gid = v.get("group")
+        g = groups.get(gid) or {}
+        rec = {"group_id": gid, "skill": g.get("active_skill"), "role": g.get("role"),
+               "variant_id": v["id"]}
+        try:
+            idx_map = {gid: ms.group_skill_index(base, base_char, gid)}
+            vdir = SCAN / v["id"]
+            if not (reuse and (vdir / "all_skill_dps.json").is_file()):
+                _run_variant_pipeline(ms, v, base_char, idx_map, ws_groups)
+            vr = _bridge(vdir).get_dps_rows()
+            after = None
+            for r in (vr.get("rows") or []):
+                if r.get("skill") == main_skill and r.get("dps") is not None:
+                    if after is None or (r.get("dps") or 0) > after:
+                        after = r.get("dps") or 0
+            if after is None:
+                rec.update({"status": "unresolved", "reason": "消融后未取到主输出技能 %s 的 DPS 行" % main_skill})
+            else:
+                rec.update({"status": "ok", "baseline_dps": base_dps, "after_dps": after,
+                            "delta_dps": round(after - base_dps, 2),
+                            "delta_pct": round((after - base_dps) / base_dps * 100, 2) if base_dps else None})
+        except Exception as e:
+            _msg = str(e)[:160]
+            if "签名在 char_data 中无匹配" in _msg:
+                _msg = ("该组技能在国服数据里是本地化名（PoB2 未建模/未对齐），无法做消融对比")
+            rec.update({"status": "unresolved", "reason": _msg})
+        items.append(rec)
+    ok = [i for i in items if i.get("status") == "ok"]
+    ok.sort(key=lambda x: (x.get("delta_dps") or 0))
+    return {"ok": True,
+            "main_output": {"group": main_id, "skill": main.get("skill_name"),
+                            "weapon_set": main_ws, "dps": base_dps},
+            "items": items,
+            "ranking": [{"group_id": i["group_id"], "skill": i["skill"], "role": i["role"],
+                         "delta_dps": i.get("delta_dps"), "delta_pct": i.get("delta_pct")}
+                        for i in ok],
+            "counts": {"total": len(items), "resolved": len(ok),
+                       "unresolved": len(items) - len(ok),
+                       "no_effect": sum(1 for i in ok if abs(i.get("delta_dps") or 0) < 1e-6)},
+            "note": ("消融法：逐组移除后比较固定主输出组的 DPS 变化。掉得多 = 该组对输出有贡献；"
+                     "完全不掉 = 该组对 PoB2 输出无影响（机制未建模 / 跨武器组不计入）。")}
+
+
 def get_pareto(scan_dir=None):
     """Pareto 前沿及每个组合的归因 contributions。缺产物 -> 标注未扫描。"""
     p = Path(scan_dir or SCAN) / "pareto.json"
