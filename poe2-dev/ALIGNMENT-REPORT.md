@@ -379,7 +379,7 @@ local bondedState = canUseBonded and "all"
 ```
 python poe2/verify_items.py       # 物品级 15/15（纯游戏原值对原值）
 python poe2/verify_panel.py       # 角色级逐项（基准 GetRoleKeyData）
-python poe2/verify_alignment.py   # 对齐三重条件（完备/唯一/双路互证）
+python poe2/verify_alignment.py   # 对齐三重条件（完备/唯一/双路互证）；该脚本已并入 verify_all.py（poe2-kit/verify_all.py）
 
 python poe2/wegame_to_char_data.py --samples samples/poe2-cn-wegame-char2 --out char_data2.json
 ```
