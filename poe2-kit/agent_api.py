@@ -322,6 +322,16 @@ def verify_combination(variant_ids, scan_dir=None, data_dir=None):
                                      scan_dir=scan_dir)
 
 
+def crosscheck_panel(data_dir=None, samples_dir=None):
+    """面板交叉验证：PoB2 算出的面板 vs 国服 API 的原始面板（单个角色的准度证据）。
+
+    前面的 G3 闸门验的是"转换后的词缀数值与国服原值一致"（中间量），
+    没有任何检查保证**最终面板**与国服一致 —— 本方法补上这一环。
+    """
+    import panel_crosscheck
+    return panel_crosscheck.run(data_dir=data_dir or DATA, samples_dir=samples_dir)
+
+
 def get_pareto(scan_dir=None):
     """Pareto 前沿及每个组合的归因 contributions。缺产物 -> 标注未扫描。"""
     p = Path(scan_dir or SCAN) / "pareto.json"

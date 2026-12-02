@@ -121,14 +121,17 @@ def main(argv):
     else:
         cdf = "char_data.json"
         sdir = None
+        data_dir = HERE / "data"
         i = 0
         while i < len(argv):
             if argv[i] == "--char" and i + 1 < len(argv):
                 cdf = argv[i + 1]; i += 2; continue
             if argv[i] == "--samples" and i + 1 < len(argv):
                 sdir = Path(argv[i + 1]); i += 2; continue
+            if argv[i] == "--data-dir" and i + 1 < len(argv):
+                data_dir = Path(argv[i + 1]); i += 2; continue
             i += 1
-        cd_path = HERE / "data" / cdf
+        cd_path = data_dir / cdf
         if not cd_path.is_file():
             print("找不到当前角色数据：%s（先跑转换器/管线）" % cd_path)
             return 1

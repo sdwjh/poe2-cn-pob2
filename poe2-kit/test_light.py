@@ -246,6 +246,13 @@ def test_static():
     import check_rules_refs
     rr = check_rules_refs.main()
     check("L5.6 规则文档行号引用有效", rr == 0, "失效引用请更新 poe2-dev/POE2-RULES.md")
+    # L5.7 % 格式化的占位符/参数个数一致（这类错误只在运行时炸，常在整轮计算之后才炸）
+    import check_format_args
+    fm = check_format_args.main()
+    check("L5.7 % 格式化占位符与参数个数一致", fm == 0, "见 check_format_args.py 输出")
+    # L5.8 检查器自证：必须仍能抓到问题（空转的检查等于没有检查）
+    fs = check_format_args.self_test()
+    check("L5.8 格式化检查器自证", fs.get("ok"), str(fs.get("found")))
 
 
 # ============================================================ L6 闸门拒绝路径
