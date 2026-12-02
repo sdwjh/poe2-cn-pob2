@@ -55,10 +55,20 @@ def parse(txt):
 
 
 def main():
+    # 支持 --data-dir <dir>：让四道闸门能验证**任意角色**的产物目录（不只当前角色）。
+    # 多角色场景（对比 / 批量分析）需要每个角色都有自己完整的闸门产物。
+    argv = sys.argv[1:]
+    data_dir = HERE / "data"
+    extra = []
+    if "--data-dir" in argv:
+        i = argv.index("--data-dir")
+        if i + 1 < len(argv):
+            data_dir = Path(argv[i + 1]).resolve()
+            extra = ["--data-dir", str(data_dir)]
     results = []
     allpass = True
     for gid, name, script, must in GATES:
-        r = subprocess.run([PY, str(HERE / script)], capture_output=True,
+        r = subprocess.run([PY, str(HERE / script)] + extra, capture_output=True,
                            text=True, encoding="utf-8", errors="replace", cwd=str(ROOT))
         p = parse(r.stdout or "")
         ok = (r.returncode == 0)
@@ -79,11 +89,12 @@ def main():
             print("      intentionally_excluded: %d 项（不计入失败，供核对）" % len(entry["intentionally_excluded"]))
         if "declared_not_modeled" in entry:
             print("      declared_not_modeled: %d 项（不计入失败，供核对）" % len(entry["declared_not_modeled"]))
-    summary = {"gates": results, "allPass": allpass}
-    (HERE / "data" / "verify_all.json").write_text(
+    summary = {"gates": results, "allPass": allpass, "data_dir": str(data_dir)}
+    data_dir.mkdir(parents=True, exist_ok=True)
+    (data_dir / "verify_all.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print("")
-    print("汇总 -> poe2/data/verify_all.json")
+    print("汇总 -> %s" % (data_dir / "verify_all.json"))
     return 0 if allpass else 1
 
 

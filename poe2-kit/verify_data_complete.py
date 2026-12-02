@@ -15,6 +15,17 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DATA = HERE / "data"
+def _parse_data_dir(default):
+    """支持 --data-dir <dir>：让闸门能验证**任意角色**的产物目录（不只当前角色）。
+
+    多角色场景（对比/批量分析）需要每个角色都有自己完整的闸门产物。
+    """
+    argv = sys.argv[1:]
+    if "--data-dir" in argv:
+        i = argv.index("--data-dir")
+        if i + 1 < len(argv):
+            return Path(argv[i + 1]).resolve()
+    return default
 GAME = ROOT / "poe2-engine" / "PoE2Game"
 sys.path.insert(0, str(HERE))
 from mod_translator import ModTranslator
@@ -71,6 +82,8 @@ def descs(item, key):
 
 
 def main():
+    global DATA
+    DATA = _parse_data_dir(DATA)
     # 样本目录：--samples/位置参数优先，否则按当前角色(data/char_data.json)自动匹配配套样本
     import sample_match
     sdir, err = sample_match.resolve_samples(DATA / "char_data.json", ROOT / "samples", sys.argv[1:])

@@ -16,6 +16,17 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
+def _parse_data_dir(default):
+    """支持 --data-dir <dir>：让闸门能验证**任意角色**的产物目录（不只当前角色）。
+
+    多角色场景（对比/批量分析）需要每个角色都有自己完整的闸门产物。
+    """
+    argv = sys.argv[1:]
+    if "--data-dir" in argv:
+        i = argv.index("--data-dir")
+        if i + 1 < len(argv):
+            return Path(argv[i + 1]).resolve()
+    return default
 import engine_path
 G = engine_path.find_engine()
 
@@ -80,6 +91,8 @@ def _akey(s):
     return re.sub(r"[^a-z0-9]", "", s.lower())
 
 def main():
+    global DATA
+    DATA = _parse_data_dir(DATA)
     if G is None:
         # 没有 PoB2 引擎数据 -> GGG 基准集不存在 -> 无法判定覆盖率。
         # 明确说明并返回非 0（"查不了"不等于"通过"），但不要抛异常糊掉原因。

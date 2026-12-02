@@ -44,6 +44,7 @@ from pob2_bridge import Bridge  # noqa: E402 桥接层（唯一 PoB2 结果读�
 
 def main(argv):
     cd_path = HERE / "data" / "char_data.json"
+    data_dir = HERE / "data"
     samples = None
     ws = 1
     i = 0
@@ -54,6 +55,8 @@ def main(argv):
             ws = int(argv[i + 1]); i += 2; continue
         if argv[i] == "--char" and i + 1 < len(argv):
             cd_path = Path(argv[i + 1]); i += 2; continue
+        if argv[i] == "--data-dir" and i + 1 < len(argv):
+            data_dir = Path(argv[i + 1]); i += 2; continue
         i += 1
     if not cd_path.is_file():
         print("找不到当前角色数据：%s（先跑转换器/管线）" % cd_path)
@@ -139,7 +142,7 @@ def main(argv):
     # ---- 可比性说明（通用规则，不含角色/装备/数量信息）----
     facts = None
     try:
-        facts = Bridge(HERE / "data").get_resource_conversion_facts()
+        facts = Bridge(data_dir).get_resource_conversion_facts()
     except Exception:
         facts = None
     if facts and facts.get("ok") and facts.get("conversions"):

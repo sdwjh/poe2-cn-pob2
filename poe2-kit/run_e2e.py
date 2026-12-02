@@ -439,7 +439,7 @@ def _ws_caveat(res, gres):
     return out
 
 
-def build_goal_report(res, gres, summary, budget_result=None):
+def build_goal_report(res, gres, summary, budget_result=None, cross_result=None):
     """按用户目标计算模式：目标定位 -> 当前值 -> 定向扫描 Top N -> 面板副作用 -> PoB2 边界。
 
     结构层自动判定（main_damage_skill / weapon_set_role / archetype）降为附录，
@@ -646,6 +646,38 @@ def build_goal_report(res, gres, summary, budget_result=None):
                 L.append("- 假设: %s" % _a)
             L.append("")
     L.append("")
+    L.append("## 面板与国服对照（PoB2 算出的面板 vs 国服 API 的原始面板）")
+    L.append("")
+    if not cross_result:
+        L.append("- 未做对照（缺国服原始样本，或对照失败）")
+    elif not cross_result.get("ok"):
+        L.append("- 对照失败（%s）" % (cross_result.get("reason") or "未知原因"))
+    else:
+        _s1 = (cross_result.get("summaries") or [{}])[0]
+        _tot = _s1.get("total", 0)
+        _match = _s1.get("match", 0)
+        _diff = _s1.get("diff", 0)
+        L.append("- 武器组1: 共 %d 个字段，一致 %d，不一致 %d，PoB2 缺失 %d" % (
+            _tot, _match, _diff, _s1.get("missing", 0)))
+        if cross_result.get("single_weapon_set") is False:
+            L.append("- 口径说明: 该角色是双武器组，PoB2 面板是「两套武器合并进同一环境」的值"
+                     "（PoB2 issue #510）。但下面多数字段**完全一致**，说明本项对照的口径本身是对齐的，"
+                     "因此差异应按真实差异看待，而不是一句「口径不同」带过。")
+        if _tot and _match * 2 >= _tot:
+            L.append("- 多数字段（%d/%d）完全一致 → 对照口径对齐，下列差异是真实差异：" % (_match, _tot))
+        for _x in (cross_result.get("rows") or []):
+            if _x.get("weapon_set") != "ws1":
+                continue
+            if _x.get("status") == "match":
+                continue
+            L.append("  - %s: 国服 %s · PoB2 %s（Δ %s）" % (
+                _x.get("label"), _num(_x.get("cn")), _num(_x.get("pob2")), _num(_x.get("delta"))))
+        if _s1.get("diff") == 0 and _s1.get("missing") == 0:
+            L.append("- 结论: 面板字段与国服逐项一致。")
+        else:
+            L.append("- 结论: %d 个字段与国服不一致 —— 属于已识别的口径/数据差异，"
+                     "未做修正（按「不追、勿修」原则标注，不掩盖）。" % _diff)
+    L.append("")
     L.append("## 附录：结构层自动判定（内部参考，不构成结论）")
     L.append("")
     m = res["structure"]["main_damage_skill"]
@@ -725,7 +757,11 @@ def main():
                     budget_result["verified_count"] = len(_verified)
             except Exception as e:
                 budget_result = {"ok": False, "reason": str(e)[:160]}
-        report = build_goal_report(res, gres, summary, budget_result)
+        try:
+            cross_result = api.crosscheck_panel()
+        except Exception as e:
+            cross_result = {"ok": False, "reason": str(e)[:160]}
+        report = build_goal_report(res, gres, summary, budget_result, cross_result)
         out = Path(a.out) if a.out else (HERE / "bd_report.md")
         out.write_text(report, encoding="utf-8")
         print("bd_report.md（按用户目标计算）已写出: %s" % out)
