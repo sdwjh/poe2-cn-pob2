@@ -439,7 +439,7 @@ def _ws_caveat(res, gres):
     return out
 
 
-def build_goal_report(res, gres, summary, budget_result=None, cross_result=None, quest_align=None, src_result=None):
+def build_goal_report(res, gres, summary, budget_result=None, cross_result=None, quest_align=None, src_result=None, rune_result=None):
     """按用户目标计算模式：目标定位 -> 当前值 -> 定向扫描 Top N -> 面板副作用 -> PoB2 边界。
 
     结构层自动判定（main_damage_skill / weapon_set_role / archetype）降为附录，
@@ -645,6 +645,36 @@ def build_goal_report(res, gres, summary, budget_result=None, cross_result=None,
             for _a in (budget_result.get("assumptions") or []):
                 L.append("- 假设: %s" % _a)
             L.append("")
+    if rune_result and rune_result.get("ok"):
+        L.append("## 符文 / 灵魂核心（做装）")
+        L.append("")
+        _rs = rune_result.get("results") or []
+        if rune_result.get("measured"):
+            _base = rune_result.get("base_dps")
+            L.append("- 基线: %s DPS %s ｜ 实测候选 %d 个（每个都真跑了一次 PoB2）" % (
+                rune_result.get("base_skill") or "?", _num(_base), len(_rs)))
+            _up = [x for x in _rs if (x.get("dps_delta") or 0) > 0]
+            if _up:
+                L.append("- 换上后 DPS 提升的:")
+                for _x in _up[:10]:
+                    _pd = _x.get("panel_delta") or {}
+                    L.append("  - %s 第%s格: %s → %s（ΔDPS %s%s）" % (
+                        _x.get("slot"), _x.get("index"), _x.get("old"), _x.get("new"),
+                        _num(_x.get("dps_delta")),
+                        ("；面板 " + ", ".join("%s%s" % (k, _num(v)) for k, v in sorted(_pd.items()))) if _pd else ""))
+            else:
+                L.append("- 没有候选能提升该角色的主输出 DPS（换装实测为 0 或负）")
+        else:
+            L.append("- 候选 %d 个（未实测）" % len(rune_result.get("variants") or []))
+        for _s in (rune_result.get("slots") or [])[:8]:
+            _cands = _s.get("candidates") or []
+            if not _cands:
+                continue
+            L.append("  - %s %s（槽位 %s，已插 %d，空 %d，候选 %d）: %s" % (
+                _s.get("slot"), _s.get("item"), _s.get("slot_type"),
+                len(_s.get("socketed") or []), _s.get("empty", 0), _s.get("candidate_total", 0),
+                " / ".join("%s%s" % (c.get("name"), "(限定)" if c.get("limited") else "") for c in _cands[:4])))
+        L.append("")
     if src_result and src_result.get("ok"):
         L.append("## 面板来源构成（PoB2 收到什么、各自来自哪）")
         L.append("")
@@ -821,7 +851,11 @@ def main():
             src_result = api.get_resource_sources()
         except Exception as e:
             src_result = {"ok": False, "reason": str(e)[:160]}
-        report = build_goal_report(res, gres, summary, budget_result, cross_result, quest_align, src_result)
+        try:
+            rune_result = api.rune_swaps(target="dps", top_n=2, max_slots=4)
+        except Exception as e:
+            rune_result = {"ok": False, "reason": str(e)[:160]}
+        report = build_goal_report(res, gres, summary, budget_result, cross_result, quest_align, src_result, rune_result)
         out = Path(a.out) if a.out else (HERE / "bd_report.md")
         out.write_text(report, encoding="utf-8")
         print("bd_report.md（按用户目标计算）已写出: %s" % out)

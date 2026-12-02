@@ -252,6 +252,30 @@ def apply_variant(base, v, idx_map):
                 break
         else:
             raise RuntimeError("未找到装备槽 %s" % v["slot"])
+    elif v["kind"] == "rune_swap":
+        # 换一颗符文/灵魂核心：替换 equipment[slot].socketedItems[index]
+        for it in c["equipment"]:
+            if it.get("inventoryId") == v["slot"]:
+                si = it.get("socketedItems") or []
+                idx = int(v["index"])
+                if idx >= len(si):
+                    raise RuntimeError("槽位 %s 没有第 %d 个插槽" % (v["slot"], idx))
+                old = si[idx] or {}
+                new_item = {
+                    "inventoryId": "", "frameType": 5,
+                    "name": v["new"], "typeLine": v["new"], "baseType": v["new"],
+                    "ilvl": 0, "id": "", "x": 0, "y": 0,
+                    "corrupted": False, "desecrated": False, "fractured": False,
+                    "properties": old.get("properties") or [],
+                    "explicitMods": [{"description": m} for m in (v.get("mods") or [])],
+                    "implicitMods": [], "runeMods": list(v.get("mods") or []),
+                    "socketedItems": [],
+                }
+                si[idx] = new_item
+                it["socketedItems"] = si
+                break
+        else:
+            raise RuntimeError("未找到装备槽 %s" % v["slot"])
     elif v["kind"] == "group_remove":
         # 整组移除：下标由调用方用组签名解析（group_skill_index）后放进 idx_map
         _i = idx_map.get(v["group"])

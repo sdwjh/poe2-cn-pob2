@@ -375,6 +375,74 @@ def get_resource_sources(data_dir=None):
     return {"ok": True, "fields": out, "count": r.get("count")}
 
 
+def rune_swaps(target="dps", top_n=3, max_slots=8, char_data_path=None, run=True):
+    """符文/灵魂核心的**实测**建议：把候选逐个换上真跑 PoB2，给出真实 DPS/面板变化。
+
+    信息层（有哪些可插、效果文本、限定标记）见 rune_advisor.analyze；
+    这里做的是"换上之后到底变好还是变差"的实测，不靠词缀打分下结论。
+    """
+    import rune_advisor
+    import marginal_scan as ms
+    v = rune_advisor.build_swap_variants(char_data_path, target=target,
+                                        top_n=top_n, max_slots=max_slots)
+    if not v.get("ok"):
+        return v
+    variants = v.get("variants") or []
+    if not run:
+        return {"ok": True, "variants": variants, "count": len(variants), "measured": False}
+    base = _bridge()
+    if not base.check_gates().get("ok"):
+        return {"ok": False, "reason": "闸门未通过（先跑 run_build.py）"}
+    brows = base.get_dps_rows().get("rows") or []
+    bmain = None
+    for r in brows:
+        if r.get("dps") is not None and (bmain is None or (r.get("dps") or 0) > (bmain.get("dps") or 0)):
+            bmain = r
+    bp = base.get_panel_by_weapon_set(1).get("panel") or {}
+    cp = Path(char_data_path) if char_data_path else (DATA / "char_data.json")
+    if not cp.is_file():
+        return {"ok": False, "reason": "找不到 char_data.json"}
+    base_char = json.loads(cp.read_text(encoding="utf-8"))
+    p1 = base.get_panel_by_weapon_set(1)
+    p2 = base.get_panel_by_weapon_set(2)
+    ws_groups = (p1.get("mainSocketGroup"), p2.get("mainSocketGroup"))
+    out = []
+    for var in variants:
+        rec = {"id": var["id"], "slot": var["slot"], "index": var["index"],
+               "old": var["old"], "new": var["new"], "mods": var.get("mods") or [],
+               "limited": var.get("limited")}
+        try:
+            vdir = _run_variant_pipeline(ms, var, base_char, {}, ws_groups)
+            vrows = _bridge(vdir).get_dps_rows().get("rows") or []
+            vmain = None
+            if bmain is not None:
+                for r in vrows:
+                    if r.get("group") == bmain.get("group") and r.get("weaponSet") == bmain.get("weaponSet"):
+                        vmain = r
+                        break
+            vp = _bridge(vdir).get_panel_by_weapon_set(1).get("panel") or {}
+            rec["dps_delta"] = (round(vmain["dps"] - bmain["dps"], 2)
+                                if (vmain is not None and bmain is not None) else None)
+            rec["panel_delta"] = {k: round(vp[k] - bp[k], 2)
+                                  for k in ("life", "mana", "spirit", "energyShield",
+                                            "evasion", "armour", "dex", "str", "int")
+                                  if isinstance(vp.get(k), (int, float)) and isinstance(bp.get(k), (int, float))
+                                  and abs(vp[k] - bp[k]) > 1e-9}
+            rec["status"] = "ok"
+        except Exception as e:
+            rec["status"] = "error"
+            rec["error"] = str(e)[:140]
+        out.append(rec)
+    out.sort(key=lambda x: (x.get("status") != "ok", -(x.get("dps_delta") or 0)))
+    _info = rune_advisor.analyze(char_data_path, target=target)
+    return {"ok": True, "measured": True, "results": out,
+            "slots": (_info.get("slots") or []) if _info.get("ok") else [],
+            "base_dps": bmain.get("dps") if bmain else None,
+            "base_skill": bmain.get("skill") if bmain else None,
+            "count": len(out),
+            "note": "实测：换上候选后真跑 PoB2 的 DPS/面板变化（不是词缀打分）"}
+
+
 def get_pareto(scan_dir=None):
     """Pareto 前沿及每个组合的归因 contributions。缺产物 -> 标注未扫描。"""
     p = Path(scan_dir or SCAN) / "pareto.json"
