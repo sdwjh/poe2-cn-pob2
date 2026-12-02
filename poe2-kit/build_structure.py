@@ -682,6 +682,31 @@ def build_output_source_audit(group_out, boundary_entries, group_facts=None):
     }
 
 
+def _current_deviations():
+    """当前角色的面板偏差（实测）：PoB2 面板 vs 国服 API 面板，逐字段。
+
+    不再使用硬编码的偏差表 —— 偏差必须按当前角色实测得出（换角色即失效）。
+    """
+    try:
+        import panel_crosscheck
+        r = panel_crosscheck.run(data_dir=DATA if "DATA" in dir() else None)
+    except Exception as e:
+        return {"ok": False, "deviations": [], "note": "偏差实测异常：%s" % str(e)[:100]}
+    out = {"ok": bool(r.get("ok")), "deviations": [], "note": r.get("note") or ""}
+    for x in (r.get("rows") or []):
+        if x.get("weapon_set") != "ws1" or x.get("status") == "match":
+            continue
+        out["deviations"].append({
+            "key": x.get("field"), "label": x.get("label"),
+            "cn": x.get("cn"), "pob2": x.get("pob2"), "delta": x.get("delta"),
+            "note": x.get("note") or "",
+            "deviation": "国服 %s · PoB2 %s（Δ %s）" % (x.get("cn"), x.get("pob2"), x.get("delta")),
+            "cause": x.get("note") or "（差异已定位到字段层，具体来源未定位）",
+            "owner": "PoB2 侧口径差异（按当前角色实测得出，非硬编码）",
+        })
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description="BD 结构提取层（只经桥接层读数据）")
     ap.add_argument("--data-dir", default=None, help="管线产物目录（默认 poe2/data）")
@@ -710,7 +735,7 @@ def main():
     jewel_text = b.get_jewels()
     p1 = b.get_panel_by_weapon_set(1)
     p2 = b.get_panel_by_weapon_set(2)
-    devs = b.get_known_deviations()
+    devs = _current_deviations()
     # 转换层输入（char_data.json）：仅用于判定"PoB2 未成组的技能"（签名匹配），
     # 不参与任何数值/角色判定。
     _char_path = (data_dir / "char_data.json")

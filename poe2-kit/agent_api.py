@@ -67,7 +67,7 @@ def analyze_character(char_data_path, out_dir=None, reuse=False):
         return {"ok": False, "refused": True, "reason": gates.get("reason"), "gates": gates}
     main_dps = br.get_main_dps()
     p1, p2 = br.get_panel_by_weapon_set(1), br.get_panel_by_weapon_set(2)
-    devs = br.get_known_deviations()
+    devs = _current_deviations()
     if not (main_dps.get("ok") and p1.get("ok") and p2.get("ok")):
         return {"ok": False, "refused": True,
                 "reason": [r.get("reason") for r in (main_dps, p1, p2) if not r.get("ok")]}
@@ -505,14 +505,16 @@ def explain_deviation(key, **kwargs):
     if kwargs:
         raise ValueError("explain_deviation 不接受修正参数（偏差归属 PoB2，不追、勿修）；"
                          "收到参数: %s" % sorted(kwargs))
-    d = Bridge(DATA).get_known_deviations()
+    d = _current_deviations()
     for item in d.get("deviations") or []:
         if item.get("key") == key:
             return {"ok": True, "key": key,
-                    "deviation": item.get("deviation"), "cause": item.get("cause"),
-                    "attribution": item.get("owner"),
+                    "deviation": "国服 %s · PoB2 %s（Δ %s）" % (
+                        item.get("cn"), item.get("pob2"), item.get("delta")),
+                    "cause": item.get("note") or "（差异已定位到字段层，具体来源未定位）",
+                    "attribution": "PoB2 侧口径差异（按当前角色实测得出，非硬编码）",
                     "conclusion": "归属 PoB2，不追、勿修（无修正入口）"}
-    return {"ok": False, "reason": "非已知偏差: %r（已知键: %s）" % (
+    return {"ok": False, "reason": "非已知偏差: %r（当前角色实测有偏差的字段: %s）" % (
         key, [x.get("key") for x in d.get("deviations") or []])}
 
 
@@ -551,7 +553,41 @@ _BRIDGE_CACHE = {}
 
 # 三条已知偏差字段（life / fireResist / dex）：差值含 PoB2 已知偏差，归属 PoB2，不追、勿修。
 # 键与 marginal_scan.DEVIATION_SIGNATURE 一致；这里只做"目标模式输出标注"，不改归因层语义。
-KNOWN_DEVIATION_FIELDS = ("life", "fireResist", "dex")
+# ★ 偏差必须**按当前角色实测**得出（PoB2 面板 vs 国服 API 面板，逐字段对比），
+#   不能把某个角色的结论写进代码 —— 换角色即失效。
+#   实测入口：poe2-kit/panel_crosscheck.py（该角色样本 + 当前产物）。
+_DEVIATION_CACHE = {}
+
+
+def _current_deviations():
+    """当前角色的面板偏差（实测）：{key, label, cn, pob2, delta} 列表。"""
+    if "v" in _DEVIATION_CACHE:
+        return _DEVIATION_CACHE["v"]
+    out = {"ok": False, "deviations": [], "note": ""}
+    try:
+        import panel_crosscheck
+        r = panel_crosscheck.run(data_dir=DATA)
+        if r.get("ok"):
+            out["ok"] = True
+            for x in (r.get("rows") or []):
+                if x.get("weapon_set") != "ws1" or x.get("status") == "match":
+                    continue
+                out["deviations"].append({
+                    "key": x.get("field"), "label": x.get("label"),
+                    "cn": x.get("cn"), "pob2": x.get("pob2"), "delta": x.get("delta"),
+                    "note": x.get("note") or ""})
+            out["note"] = "偏差由 PoB2 面板与国服 API 面板逐字段实测得出（按当前角色，非硬编码）"
+        else:
+            out["note"] = "偏差实测不可用（缺国服样本或闸门未通过）"
+    except Exception as e:
+        out["note"] = "偏差实测异常：%s" % str(e)[:120]
+    _DEVIATION_CACHE["v"] = out
+    return out
+
+
+def _current_deviation_fields():
+    """当前角色实测有偏差的字段集合。"""
+    return set(x.get("key") for x in (_current_deviations().get("deviations") or []))
 KNOWN_DEVIATION_NOTE = "含 PoB2 已知偏差（不追、勿修）"
 
 
@@ -571,7 +607,7 @@ def _annotate_known_deviation(side):
             continue
         nf = {}
         for k, val in fields.items():
-            if k in KNOWN_DEVIATION_FIELDS:
+            if k in _current_deviation_fields():
                 nf[k] = {"value": val, "known_deviation": True, "note": KNOWN_DEVIATION_NOTE}
                 if k not in dev_fields:
                     dev_fields.append(k)

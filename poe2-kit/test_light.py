@@ -207,7 +207,7 @@ def test_attribution_rules():
 def test_explain_deviation():
     print("--- L4 explain_deviation（静态偏差表，不依赖产物）---")
     import agent_api as api
-    for key, name in (("life", "生命"), ("fire_resist", "火抗"), ("dex", "敏捷")):
+    for key, name in (("life", "生命"), ("fireResist", "火抗"), ("dex", "敏捷")):
         r = api.explain_deviation(key)
         check("L4.1 %s 偏差有说明且归属 PoB2" % name,
               r.get("ok") and r.get("deviation") and r.get("attribution")
