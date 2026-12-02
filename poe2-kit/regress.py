@@ -128,9 +128,12 @@ def main():
         if i + 1 < len(sys.argv):
             samples = [Path(sys.argv[i + 1])]
     if not samples:
+        # ★ 只跑**一个**角色：偏差结论必须来自当前角色的实测，
+        #   拿多个角色的结论混在一起会分不清是谁的。
         sdir = REPO / "samples"
-        samples = [p for p in sorted(sdir.iterdir()) if p.is_dir() and p.name != "minimal"] \
-            if sdir.is_dir() else []
+        one = os.environ.get("REGRESS_SAMPLE") or "poe2-cn-wegame"
+        cand = sdir / one
+        samples = [cand] if cand.is_dir() else []
     if not samples:
         print("没有可跑的样本（samples/ 下没有角色目录）")
         return 2

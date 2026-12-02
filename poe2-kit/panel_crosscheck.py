@@ -67,6 +67,16 @@ def _num(v):
 
 
 
+# ★ 乘区链的适用范围（实测）：
+#   CalcDefence.lua:96 的公式
+#     output[res] = (base+extra) * (1+inc/100) * more + total
+#   只对**单一 base 汇总**的资源成立：Life / Mana / Spirit。
+#   Armour / Evasion / EnergyShield 走 resourceList 的【分槽 basePerSlot + globalBase】
+#   逻辑（CalcDefence.lua:1356-1363），不能用这个简化式 —— 实测算出的值与面板不符。
+#   所以这三项的"来源构成"仍可用（来自 mod 列表），但"乘区链"不可用。
+CHAIN_FORMULA_OK = ("Life", "Mana", "Spirit")
+CHAIN_FORMULA_BAD = ("Armour", "Evasion", "EnergyShield")
+
 # 已知上限（出处：poe2-dev/POE2-RULES.md §1.1，全抗上限 75%）
 FIELD_CAPS = {"fireResist": 75.0, "coldResist": 75.0, "lightningResist": 75.0, "chaosResist": 75.0}
 
