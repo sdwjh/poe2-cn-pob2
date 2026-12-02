@@ -332,6 +332,17 @@ def crosscheck_panel(data_dir=None, samples_dir=None):
     return panel_crosscheck.run(data_dir=data_dir or DATA, samples_dir=samples_dir)
 
 
+def quest_alignment(char_data_path=None):
+    """国服 quest 加成 vs PoB2 任务表的逐条对照（回答"我们喂准了吗"）。
+
+    PoB2 的 quest 奖励是**配置驱动**的：ImportTab.lua:829 ImportQuestRewardConfig
+    按 Data/QuestRewards.lua 的**逐任务**表匹配我们喂的条目，匹配不到就丢。
+    本方法把三件事分开说：喂对了（已生效）/ PoB2 侧没有这条（喂了也白喂）/ 我们少喂了。
+    """
+    import quest_alignment
+    return quest_alignment.run(char_data_path)
+
+
 def get_pareto(scan_dir=None):
     """Pareto 前沿及每个组合的归因 contributions。缺产物 -> 标注未扫描。"""
     p = Path(scan_dir or SCAN) / "pareto.json"

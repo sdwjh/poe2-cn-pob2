@@ -155,6 +155,23 @@ for _, k in ipairs({ "TotalDPS","TotalDot","WithDotDPS","AverageDamage","Average
 	if mo[k] ~= nil then ana[k] = mo[k] end
 end
 -- 输出全部数值型 output 键（供 Python 侧挑取构筑分析所需指标）
+-- ★ 诊断：PoB2 收到的资源类 mod 及其来源（source）—— 直接看 PoB2 吃了什么、来源是谁
+-- ★ 诊断（CN_VERBOSE=1 时输出）：PoB2 收到的资源类 mod 及其来源 —— 直接看 PoB2 吃了什么、来源是谁
+-- ★ 诊断（CN_VERBOSE=1 时输出）：PoB2 收到的资源类 mod 及其来源 —— 直接看 PoB2 吃了什么、来源是谁
+report.resourceMods = {}
+if os.getenv("CN_VERBOSE") then
+    local _db = env.modDB
+    if _db and _db.List then
+        for _, nm in ipairs({"Spirit", "Life", "Evasion", "Armour", "EnergyShield", "Dex", "Str", "Int"}) do
+            for _, m in ipairs(_db:List("BASE", nil, nm) or {}) do
+                report.resourceMods[#report.resourceMods+1] = { name = nm, type = m.type, value = m.value, source = m.source }
+            end
+            for _, m in ipairs(_db:List("INC", nil, nm) or {}) do
+                report.resourceMods[#report.resourceMods+1] = { name = nm, type = m.type, value = m.value, source = m.source }
+            end
+        end
+    end
+end
 report.outputAll = {}
 for k, v in pairs(po) do
 	if type(v) == "number" then report.outputAll[k] = v end

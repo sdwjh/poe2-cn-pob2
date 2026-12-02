@@ -4,8 +4,8 @@
 对照方法、已归因的偏差、以及**刻意不修**的偏差及理由。
 
 **核心前提**：国服面板 = 原版面板（同一套计算逻辑）。所以"国服面板值 - PoB2 面板值"
-的差，要么是 PoB2 没算某个来源，要么是 PoB2 多算了 —— **两种都是真实偏差**，
-不能用"口径不同"一句话带过。
+的差，要么是 **PoB2 没算某个来源**，要么是 **我们少喂了数据**。
+**PoB2 侧的数据缺口要如实标注；我们这边的缺口必须补。**
 
 ---
 
@@ -18,52 +18,57 @@
 
 ---
 
-## 2. quest_stats（国服任务/剧情加成）：为什么**不注入** PoB2
+## 2. quest 加成（任务/剧情奖励）：PoB2 原生机制，我们**不需要**注入
 
-国服 API 会返回一组任务/剧情加成（`GetTalentTree.talent_tree.quest_stats`），例如
-`+100 精魂`、`全局护甲、闪避与能量护盾提高 30%`。PoB2 **没有 Quest 这个 stat source**
-（`CalcSetup.lua:7` 的 `local calcs = require("Modules.CalcBase")` 是模块内 local，
-全引擎没有产生 "Quest" 来源的规则），所以这些加成此前完全没进 PoB2。
+### 2.1 机制（PoB2 侧）
 
-### 2.1 实测（旋龙角色）
+`Classes/ImportTab.lua:983`：
 
-逐条注入后测每条在 PoB2 侧的实际效果（用 `quest_debug_index` 开关逐条量化）：
+    self:ImportQuestRewardConfig(charPassiveData.quest_stats)
 
-| quest 加成 | PoB2 侧实际效果 |
-|---|---|
-| `+30 / +30 / +40 to Spirit` | spirit +30 / +30 / +40（完全生效） |
-| `+10% to Cold Resistance` | cold +10（完全生效） |
-| `+5% increased Maximum Mana` | mana +42（生效） |
-| `+10% to Fire Resistance` | **无变化**（PoB2 侧该抗性已饱和） |
-| `30% increased Global Armour, Evasion and Energy Shield` | ES +268、**evasion +721**、armour +270（**远不足 30%**） |
+即 **PoB2 自己会读 `char_data.passives.quest_stats`**，然后（`ImportTab.lua:829-920`）：
 
-### 2.2 结论：**两侧总额相同、构成不同** —— 注入会造成重复计算
+1. 把每条 stat 归一化成"数量无关的 key + 数值"（`statKey`，:833），累积成 `statTotals`；
+2. 遍历 PoB2 内置的 `Data/QuestRewards.lua`（**逐任务**表）；
+3. 某任务的奖励行所需总量都够 -> 标记该任务已完成（`configTab.input`）；
+4. 已完成任务的奖励经 `configTab:BuildModList()` 生效。
 
-拆开算就很清楚：
+**所以 quest 加成一直是生效的**（精魂 100 = King In The Mists + Ignagduk + Lythara 三个任务）。
 
-- 国服精魂 167 = 装备 `遗忘宝符` 的 +50 +17 = **67** + quest 的 **+100**
-- PoB2 精魂 167 = 装备 **67** + **天赋**给的 100（PoB2 侧另有等值来源）
+### 2.2 为什么曾经误判
 
-两边**总额都是 167**，但 100 的来源不同（国服来自 quest，PoB2 来自天赋）。
-把 quest 注入 PoB2 -> 精魂变成 267（重复计算）。
+我们一度以为"quest 没喂给 PoB2"，于是额外注入了一份 —— 实测精魂 167 -> 267（**重复计算**），
+才意识到 PoB2 原生已经处理了。**该注入已删除**（`pob2_adapter.lua` 里不再有这段代码）。
 
-这不是"国服没算 quest"，而是 **PoB2 已经通过别的来源拿到了等值**。
-同理：`+5% 魔力`、`+10/+5% 冷抗` 在 PoB2 侧也已体现。
+### 2.3 逐条对照工具（`poe2-kit/quest_alignment.py`）
 
-**所以：不注入 quest_stats。** 这不是"注入不准"，而是"注入会重复"。
+按 PoB2 的 `statKey` 口径把"我们喂的"与"PoB2 任务表"分开说清：
 
-### 2.3 "Global" 类加成的口径差异（PoB2 侧）
+| 分类 | 含义 | 本例 |
+|---|---|---|
+| `matched` | 喂了且 PoB2 有对应任务 -> **已生效** | 7 类（精魂/生命/魔力/火冷雷抗） |
+| `pob2_missing` | 我们喂了，但 **PoB2 任务表里没有这条** -> 喂了也不生效（PoB2 侧数据缺口） | 7 类（见 §2.4） |
+| `we_missing` | **PoB2 有对应任务，但我们没喂** -> 我们少喂了（可补） | 1 类：`+2 Weapon Set Passive Skill Points`（13 个任务） |
 
-- GGG 数据里有 `30% increased Global Armour, Evasion and Energy Shield`（ModCache:4398/2901）
-- PoB2 的 ModParser 有 `["global"] = { tag = { type = "Global" } }`（:1188）与
-  `["armour, evasion and energy shield"] = { "Armour", "Evasion", "EnergyShield" }`（:257），
-  但 **CalcDefence 的 `modsTotal = { "ArmourTotal" }`（:1357）没有任何规则产生 "ArmourTotal"**
-  -> PoB2 **没有实现 "Global" 的独立语义**，把它当普通 Armour/Evasion 处理。
-- 实测：带 "Global" 措辞的效果是去掉 Global 的 **2 倍**（evasion +1441 vs +720），
-  说明 PoB2 对 Global 有特殊处理，但仍只生效一部分。
+### 2.4 PoB2 任务表里没有、我们喂了也白喂的 7 类
 
-**归属**：PoB2 侧的机制缺口，**不追、勿修**（我们不臆造 PoB2 的 Global 语义）。
-用 `ground.py "<机制英文名>"` 可查该机制在 PoB2 的建模状态。
+- `30% increased Global Armour, Evasion and Energy Shield` <- **闪避差 3005 的根因**
+- `+5% to all Elemental Resistances`
+- `30% increased Life Recovery from Flasks`
+- `25% increased Stun Threshold`
+- `+1 Charm Slot`
+- `30% increased Charm Effect Duration`
+- `58 个毁面首领`（PoB2 有专门的 placeholder 处理，见 ImportTab.lua:842）
+
+**归属**：PoB2 侧 `Data/QuestRewards.lua`（0.5.5）没有这些任务 -> **PoB2 数据缺口**，
+不追、勿修。可用 `ground.py "<机制英文名>"` 查该机制在 PoB2 的建模状态。
+
+### 2.5 我们少喂的：`+2 Weapon Set Passive Skill Points`（13 个任务）
+
+PoB2 的任务表里有一整类"武器组天赋点"奖励（每个任务 +2，共 13 个任务），
+国服 `quest_stats` 里没有对应条目 -> 我们没喂。
+**是否影响数值**：PoB2 的天赋分配由我们给的节点 id 列表驱动（`hashes`），点数缺失
+只影响 PoB2 的"可用点数"校验，不改变已分配节点的计算结果 —— 但仍应补上（见下）。
 
 ---
 
@@ -74,10 +79,10 @@
 
 | 字段 | 国服 | PoB2 | 差 | 归因 |
 |---|---|---|---|---|
-| 火抗 | 69 | 80 | +11 | **口径差异**：PoB2 值 80 **超过抗性上限 75**（POE2-RULES.md §1.1），说明该字段是"上限前最大值"而非国服口径的"实际值" |
-| 闪避 | 13021 | 10016 | -3005 | **PoB2 侧 Global 类加成只部分生效**（见 §2.3）；quest 守恒核对指向这条（预期效果 3906，实际缺 3005） |
-| 敏捷 | 181 | 171 | -10 | 来源待查：属性天赋（`skill_overrides`）已验证 **14/14 全部按国服指定应用**（诊断确认 PoB2 认了 17 个给 Dex 的节点、合计 95），所以差值**不来自属性天赋分配** |
-| 生命 | 1726 | 1944 | +218 | **PoB2 多算**：quest 守恒核对显示差值既不等于 `+20 生命上限`（20）也不等于 `5% 生命上限`（86），故不是 quest 造成的，来源待查 |
+| 火抗 | 69 | 80 | +11 | **口径差异**：PoB2 值 80 **超过抗性上限 75**（POE2-RULES.md §1.1）-> 该字段是"上限前最大值"而非国服口径的"实际值" |
+| 闪避 | 13021 | 10016 | -3005 | **PoB2 侧数据缺口**：对应的任务奖励 `30% increased Global Armour, Evasion and Energy Shield` 不在 PoB2 的 `QuestRewards.lua` 里 -> 喂了也不生效（§2.4） |
+| 敏捷 | 181 | 171 | -10 | **待查**：属性天赋（`skill_overrides`）已验证 14/14 全部按国服指定应用（诊断确认 PoB2 认了 17 个给 Dex 的节点、合计 95），差值**不来自属性天赋分配** |
+| 生命 | 1726 | 1944 | +218 | **待查**：quest 守恒核对显示差值既不等于 `+20 生命上限`（20）也不等于 `5% 生命上限`（86），故不是 quest 造成的；PoB2 多算，来源待查 |
 
 **"待查"的含义**：还没定位到具体来源，**如实标注不掩盖**。定位到就补进本表。
 
@@ -90,10 +95,9 @@
 - 每个差异字段的 国服值 / PoB2 值 / 差值
 - **超上限归因**：PoB2 值超过该属性已知上限时，标为"上限前最大值"（口径差异，非算错）
 - **quest 守恒核对**：逐条判定 quest 加成在 PoB2 侧是
-  - `already_counted`（已体现，PoB2 侧另有等值来源）
-  - `missing_in_pob2`（确实缺这一条）
-  - `likely_partial`（只生效一部分，如 Global 类）
-  - `not_assessable`（该条的效果无法从面板字段判断）
+  `already_counted` / `missing_in_pob2` / `likely_partial` / `not_assessable`
+
+报告的「任务加成（quest）喂准情况」一节给出 §2.3 的三分类。
 
 ---
 
@@ -101,8 +105,9 @@
 
 ```bash
 cd poe2-kit
-python panel_crosscheck.py            # 或直接跑 run_e2e.py，报告里就有这一节
+python panel_crosscheck.py            # 面板逐字段对照 + quest 守恒
+python quest_alignment.py             # quest 喂准情况（matched / pob2_missing / we_missing）
 python run_e2e.py --data-dir data --goal "你的目标"
 ```
 
-工具本身只**指出**差异与归因，**不修正任何数值** —— 与"归属 PoB2，不追、勿修"一致。
+工具只**指出**差异与归因，**不修正任何数值**。
