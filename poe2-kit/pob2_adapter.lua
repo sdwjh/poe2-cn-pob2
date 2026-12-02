@@ -496,28 +496,6 @@ function adapter.patchSkillOverrideAttrs(build, data)
 	return n > 0
 end
 --- 一次性应用全部适配
---- A6b：计算口径设置，**必须在导入之后**调用（adapter.apply() 里设会被导入重置覆盖）。
----   现状：resistancePenalty 实际仍是 PoB2 默认的 Endgame(-60)（实测 FireResist BASE = -60），
----   说明旧补丁（apply 阶段 SetSel(1)）没生效 —— 这就是火抗面板差 11 的嫌疑来源。
-function adapter.patchConfigAfterImport(build, data)
-	local n = 0
-	local ct = build and build.configTab
-	if not ct then return 0 end
-	-- 元素抗性惩罚：按角色实际进度选档（国服面板可反推，见 poe2-dev 记录）
-	local pen = nil
-	if data and data.passives and data.passives.resistance_penalty_index then
-		pen = tonumber(data.passives.resistance_penalty_index)
-	end
-	if pen and ct.varControls and ct.varControls["resistancePenalty"] then
-		local ctrl = ct.varControls["resistancePenalty"]
-		if ctrl.SetSel then
-			ctrl:SetSel(pen)
-			n = n + 1
-		end
-	end
-	return n
-end
-
 function adapter.apply(build, data)
 	adapter.patchArmourData(build, data)
 	adapter.patchLegacies()

@@ -205,6 +205,79 @@ def UNRESOLVED_ADD(domain, cn_name):
     return None
 
 
+def prop_value_form(text: str) -> str:
+    """把国服属性**值**翻译成 PoB2 期望的形态（同一份数据，只换形态，不改数值）。
+
+    PoB2 的 Classes/ImportTab.lua:1224-1239 按**下标**读技能等级：
+        properties[i]   name == "Level"            -> 技能等级
+        properties[i+1] "N Level from Gem"       -> 宝石提供的等级
+        properties[i+2] "N Level from Corruption" -> 腐化提供的等级
+    国服把同样的信息拆成中文条目（「技能石等级 N」「由腐化 +N 等级」），
+    不翻译的话 PoB2 的 match 落空 -> 宝石等级/腐化等级丢失（技能等级算错）。
+    """
+    s = str(text or "")
+    m = re.match(r"^技能石等级\s+(-?\d+)$", s)
+    if m:
+        return "%s Level from Gem" % m.group(1)
+    # 「技能石等级（最大） N」是**上限**，不是当前等级 —— 不译成 Gem（否则会挤掉真正的
+    # from Gem 位）。它由 PoB2 自己的宝石表提供 maxLevel，不需要我们喂。
+    m = re.match(r"^由腐化\s+\+?(-?\d+)\s+等级$", s)
+    if m:
+        return "%s Level from Corruption" % m.group(1)
+    return s
+
+
+def _reorder_for_pob2(props):
+    """按 PoB2 的**下标**读法重排技能属性（同一份数据，只换排列）。
+
+    PoB2 的 Classes/ImportTab.lua:1224-1239 遍历属性时，遇到 name=="Level" 就去读
+    properties[_ + 1] 与 properties[_ + 2]（_ 是下标）：
+        [_ + 1] "N Level from Gem"        -> 宝石提供的等级
+        [_ + 2] "N Level from Corruption"  -> 腐化提供的等级
+    国服把这些信息拆散在多处（中间还夹着「技能石等级（最大）」「由辅助宝石增加 N 等级」），
+    顺序对不上 -> PoB2 的 match 落空 -> 宝石/腐化等级丢失。
+
+    重排为：Level, <from Gem>, <from Corruption>, 其余原样保留。
+    """
+    lv = None
+    gem = None
+    cor = None
+    rest = []
+    for pr in (props or []):
+        txt = ""
+        vals = pr.get("values") or []
+        if vals and isinstance(vals[0], list) and vals[0]:
+            txt = str(vals[0][0])
+        if pr.get("name") == "Level":
+            lv = pr
+        elif "Level from Gem" in txt:
+            gem = pr
+        elif "Level from Corruption" in txt:
+            cor = pr
+        else:
+            rest.append(pr)
+    out = []
+    if lv is not None:
+        out.append(lv)
+    if gem is not None:
+        out.append(gem)
+    if cor is not None:
+        out.append(cor)
+    out.extend(rest)
+    return out
+
+
+def _conv_prop_values(values):
+    """把属性值列表里的文本按 PoB2 形态翻译（保留数字与 flag）。"""
+    out = []
+    for v in (values or []):
+        if isinstance(v, list):
+            out.append([prop_value_form(x) if isinstance(x, str) else x for x in v])
+        else:
+            out.append(prop_value_form(v) if isinstance(v, str) else v)
+    return out
+
+
 def main() -> int:
     base_map = json.loads((DATA / "base_types_cn_en.json").read_text(encoding="utf-8"))
     # ★ 传奇珠宝：CN 显示名 -> PoB2 unique 名（GGG 资产名派生的英文显示名）。
@@ -364,7 +437,7 @@ def main() -> int:
             #   -> Item.lua:683 识别 "Sanctified" 行 -> 词缀强度按圣化档位缩放（0.78x~1.22x）。
             #   国服 API 是给这个布尔的（我们此前没传 -> 该装备的词缀强度算错）。
             "sanctified": bool(e.get("sanctified")),
-            "properties": [{"name": en_prop(p.get("name", "")), "values": p.get("values", []), "displayMode": p.get("displayMode", 0), "type": p.get("type", 0)} for p in (e.get("properties") or [])],
+            "properties": [{"name": en_prop(p.get("name", "")), "values": _conv_prop_values(p.get("values", [])), "displayMode": p.get("displayMode", 0), "type": p.get("type", 0)} for p in (e.get("properties") or [])],
         # ★ cnArmour：腾讯给的【最终】物品防御值（含词缀与品质加成）。
         #   PoB2 的 Item.lua:BuildModList 会重算 armourData，且 calcLocal 取不到
         #   flat 词缀（"+76 to Evasion"），导致算出的值偏小。
@@ -631,10 +704,10 @@ def main() -> int:
     skj = json.loads((SAMPLES / "GetSkills.json").read_text(encoding="utf-8"))["skills"]
     skills = []
     for s in skj:
-        props = [{"name": en_prop(p.get("name", "")), "values": p.get("values", [])} for p in (s.get("properties") or [])]
+        props = [{"name": en_prop(p.get("name", "")), "values": _conv_prop_values(p.get("values", []))} for p in (s.get("properties") or [])]
         entry = {"typeLine": en_entity(s.get("baseType") or ""), "support": False, "properties": props, "socketedItems": []}
         for si in (s.get("socketedItems") or []):
-            sp = [{"name": en_prop(p.get("name", "")), "values": p.get("values", [])} for p in (si.get("properties") or [])]
+            sp = [{"name": en_prop(p.get("name", "")), "values": _conv_prop_values(p.get("values", []))} for p in (si.get("properties") or [])]
             _sib = si.get("baseType") or ""
             # ★ 辅助宝石：英文名 + " Support"（PoB2 的 gemForBaseName 键格式）
             # ★ PoB2 的 ImportTab:1141 会自己加 " Support" 后缀：
