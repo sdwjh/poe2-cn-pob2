@@ -31,29 +31,6 @@ HERE = Path(__file__).resolve().parent
 DEFAULT_DATA = HERE / "data"
 
 # 三条已知偏差（归属 PoB2，已定位、不追、勿修 —— 见 DEX-FINDING.md / DEVIATIONS.md）
-KNOWN_DEVIATIONS = [
-    {
-        "key": "life",
-        "deviation": "生命 +218（PoB2 1944 vs 游戏 1726）",
-        "cause": "美德壁垒(Virtuous Barrier) Mote 数：PoB2 按技能宝石个数近似瞬时状态，CN API 不提供该值",
-        "owner": "PoB2 瞬时状态模型",
-        "action": "不追、勿修",
-    },
-    {
-        "key": "fire_resist",
-        "deviation": "火抗 +11（PoB2 80 vs 游戏 69）",
-        "cause": "火焰净化光环取值（PoB2 +47 / 游戏 +36）+ 抗性封顶口径差异",
-        "owner": "PoB2 内部算法（光环取值与封顶口径）",
-        "action": "不追、勿修",
-    },
-    {
-        "key": "dex",
-        "deviation": "敏捷 -10（PoB2 171 vs 游戏 181）",
-        "cause": "差 10 = 2 个「+5 Dex」普通节点；skill_overrides 的 14 个 override 节点两边完全一致(70 点)，普通节点由 TreeData 0_5 决定，skill_overrides 覆盖不了",
-        "owner": "PoB2 TreeData 0_5 与游戏树状态不一致",
-        "action": "不追、勿修（ModParser:6319 空实现 P12 也不要修）",
-    },
-]
 
 # 珠宝天赋树影响判定（按 GGG 原版措辞，数据驱动，不猜数值）
 TREE_IMPACT_PATTERNS = [
@@ -401,17 +378,14 @@ class Bridge:
                 "secondaryMapPresent": bool(facts.get("secondaryMapPresent")),
                 "note": "已分配升华节点（PoB2 spec.allocNodes 中 ascendancyName 非空）"}
 
-    def get_known_deviations(self):
-        return {"ok": True, "deviations": KNOWN_DEVIATIONS,
-                "note": "三条偏差均已定位到 PoB2 内部机制：不追、勿修；任何「让面板对上」的改动都会破坏已 100% 的数据层"}
 
-    # ---------- 汇总 ----------
     def get_resource_breakdown(self):
-        """资源面板的乘区链（PoB2 自己算的：base / increased / more / total）。
+        """资源面板的乘区链（base / inc / more / total）。
 
-        CalcDefence.lua:96 的公式：
-          output[res] = (base*(1-conv/100)+extra) * (1+inc/100) * more + total
-        这条链能直接看出面板值由哪几段构成 —— 面板与国服对不上时用它定位。
+        公式来自 CalcDefence.lua:96：
+          output[res] = (base + extra) * (1 + inc/100) * more + total
+        只对 Life / Mana / Spirit 成立；Armour / Evasion / EnergyShield 走
+        resourceList 的分槽 + globalBase 逻辑，不能用这个简化式。
         """
         bad = self._require_ready()
         if bad:

@@ -57,3 +57,4 @@ Thumbs.db
 # ---- 临时文件 ----
 *.log
 *.tmp
+poe2-kit/data/regress_report.md

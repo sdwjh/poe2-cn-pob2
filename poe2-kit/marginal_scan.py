@@ -180,7 +180,6 @@ def build_variants(structure, include_ablation=False, char=None):
 PANEL_KEYS = ["life", "mana", "spirit", "energyShield", "evasion", "armour", "ward",
               "str", "dex", "int", "fireResist", "coldResist", "lightningResist", "chaosResist"]
 # 三条已知偏差的 PoB2 侧特征值（偏差归属 PoB2，禁止修正；出现即标注，不判失败）
-DEVIATION_SIGNATURE = {"life": 1944, "fireResist": 80, "dex": 171}
 
 
 def load_candidates():
@@ -405,10 +404,6 @@ def attribute_records(structure, v, base_rows, var_rows, base_panels, var_panels
             "attributionSource": "get_dps_rows() 行比对 + 面板比对（均无变化）",
             "affectedDeltaDps": None})
     return attrs
-
-
-def deviation_flags(panel):
-    return [k for k, sig in DEVIATION_SIGNATURE.items() if panel.get(k) == sig]
 
 
 def survival_score(panel):
