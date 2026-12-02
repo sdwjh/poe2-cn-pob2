@@ -1,0 +1,3374 @@
+[
+ {
+  "cn": "恒远魔蛊",
+  "en": "Abiding Hex"
+ },
+ {
+  "cn": "迅猛绽放",
+  "en": "Accelerated Growth"
+ },
+ {
+  "cn": "迅猛绽放II",
+  "en": "Accelerated Growth II"
+ },
+ {
+  "cn": "尖刻",
+  "en": "Acrimony"
+ },
+ {
+  "cn": "胶粘榴弹 I",
+  "en": "Adhesive Grenades I"
+ },
+ {
+  "cn": "胶粘榴弹 II",
+  "en": "Adhesive Grenades II"
+ },
+ {
+  "cn": "胶粘榴弹 III",
+  "en": "Adhesive Grenades III"
+ },
+ {
+  "cn": "混合物",
+  "en": "Admixture"
+ },
+ {
+  "cn": "风暴行军",
+  "en": "Advancing Storm"
+ },
+ {
+  "cn": "余震 I",
+  "en": "Aftershock I"
+ },
+ {
+  "cn": "余震 II",
+  "en": "Aftershock II"
+ },
+ {
+  "cn": "余震 III",
+  "en": "Aftershock III"
+ },
+ {
+  "cn": "汉恩的城塞",
+  "en": "Ahn's Citadel"
+ },
+ {
+  "cn": "艾利丝钟琴",
+  "en": "Ailith's Chimes"
+ },
+ {
+  "cn": "相性 I",
+  "en": "Alignment I"
+ },
+ {
+  "cn": "相性 II",
+  "en": "Alignment II"
+ },
+ {
+  "cn": "相性 III",
+  "en": "Alignment III"
+ },
+ {
+  "cn": "阿曼娜姆的奉纳",
+  "en": "Amanamu's Tithe"
+ },
+ {
+  "cn": "仙馔",
+  "en": "Ambrosia"
+ },
+ {
+  "cn": "仙馔 II",
+  "en": "Ambrosia II"
+ },
+ {
+  "cn": "伏击",
+  "en": "Ambush"
+ },
+ {
+  "cn": "节省弹药 I",
+  "en": "Ammo Conservation I"
+ },
+ {
+  "cn": "节省弹药 II",
+  "en": "Ammo Conservation II"
+ },
+ {
+  "cn": "节省弹药 III",
+  "en": "Ammo Conservation III"
+ },
+ {
+  "cn": "先祖之助",
+  "en": "Ancestral Aid"
+ },
+ {
+  "cn": "先祖召唤 I",
+  "en": "Ancestral Call I"
+ },
+ {
+  "cn": "先祖召唤 II",
+  "en": "Ancestral Call II"
+ },
+ {
+  "cn": "先祖召唤 III",
+  "en": "Ancestral Call III"
+ },
+ {
+  "cn": "阿拉卡力的欲望",
+  "en": "Arakaali's Lust"
+ },
+ {
+  "cn": "仲裁官的点燃",
+  "en": "Arbiter's Ignition"
+ },
+ {
+  "cn": "仲裁官之握",
+  "en": "Arbiter's Reach"
+ },
+ {
+  "cn": "秘术增强",
+  "en": "Arcane Surge"
+ },
+ {
+  "cn": "阿尔琼的勋章",
+  "en": "Arjun's Medal"
+ },
+ {
+  "cn": "护甲破损 I",
+  "en": "Armour Break I"
+ },
+ {
+  "cn": "护甲破损 II",
+  "en": "Armour Break II"
+ },
+ {
+  "cn": "护甲破损 III",
+  "en": "Armour Break III"
+ },
+ {
+  "cn": "护甲破坏者 I",
+  "en": "Armour Demolisher I"
+ },
+ {
+  "cn": "护甲破坏者 II",
+  "en": "Armour Demolisher II"
+ },
+ {
+  "cn": "护甲爆破",
+  "en": "Armour Explosion"
+ },
+ {
+  "cn": "一臂之隔",
+  "en": "Arms Length"
+ },
+ {
+  "cn": "星界投射",
+  "en": "Astral Projection"
+ },
+ {
+  "cn": "阿图鲁伊的放血术",
+  "en": "Atalui's Bloodletting"
+ },
+ {
+  "cn": "阿兹里，红女王",
+  "en": "Atziri, the Red Queen"
+ },
+ {
+  "cn": "阿兹里的魅惑",
+  "en": "Atziri's Allure"
+ },
+ {
+  "cn": "阿兹里的呼唤",
+  "en": "Atziri's Call"
+ },
+ {
+  "cn": "阿兹里的圣礼",
+  "en": "Atziri's Communion"
+ },
+ {
+  "cn": "阿兹里的焦躁",
+  "en": "Atziri's Impatience"
+ },
+ {
+  "cn": "自动装填",
+  "en": "Auto Reload"
+ },
+ {
+  "cn": "艾芙琳，凋零玫瑰",
+  "en": "Avelyne, the Withered Rose"
+ },
+ {
+  "cn": "荆棘倒刺 I",
+  "en": "Barbs I"
+ },
+ {
+  "cn": "荆棘倒刺 II",
+  "en": "Barbs II"
+ },
+ {
+  "cn": "荆棘倒刺 III",
+  "en": "Barbs III"
+ },
+ {
+  "cn": "震撼战吼",
+  "en": "Battershout"
+ },
+ {
+  "cn": "斩首 I",
+  "en": "Behead I"
+ },
+ {
+  "cn": "斩首 II",
+  "en": "Behead II"
+ },
+ {
+  "cn": "巴蒂尔的复仇",
+  "en": "Bhatair's Vengeance"
+ },
+ {
+  "cn": "奉命 I",
+  "en": "Bidding I"
+ },
+ {
+  "cn": "奉命 II",
+  "en": "Bidding II"
+ },
+ {
+  "cn": "奉命 III",
+  "en": "Bidding III"
+ },
+ {
+  "cn": "刺骨寒意 I",
+  "en": "Biting Frost I"
+ },
+ {
+  "cn": "刺骨寒意 II",
+  "en": "Biting Frost II"
+ },
+ {
+  "cn": "炽烈绝杀",
+  "en": "Blazing Critical"
+ },
+ {
+  "cn": "流血 I",
+  "en": "Bleed I"
+ },
+ {
+  "cn": "流血 II",
+  "en": "Bleed II"
+ },
+ {
+  "cn": "流血 III",
+  "en": "Bleed III"
+ },
+ {
+  "cn": "流血 IV",
+  "en": "Bleed IV"
+ },
+ {
+  "cn": "致盲 I",
+  "en": "Blind I"
+ },
+ {
+  "cn": "致盲 II",
+  "en": "Blind II"
+ },
+ {
+  "cn": "盲点",
+  "en": "Blindside"
+ },
+ {
+  "cn": "血怒",
+  "en": "Bloodlust"
+ },
+ {
+  "cn": "钙质碎片",
+  "en": "Bone Shrapnel"
+ },
+ {
+  "cn": "无边能量 I",
+  "en": "Boundless Energy I"
+ },
+ {
+  "cn": "无边能量 II",
+  "en": "Boundless Energy II"
+ },
+ {
+  "cn": "丰饶 I",
+  "en": "Bounty I"
+ },
+ {
+  "cn": "丰饶 II",
+  "en": "Bounty II"
+ },
+ {
+  "cn": "遍地荆棘",
+  "en": "Brambleslam"
+ },
+ {
+  "cn": "分叉裂缝 I",
+  "en": "Branching Fissures I"
+ },
+ {
+  "cn": "分叉裂缝 II",
+  "en": "Branching Fissures II"
+ },
+ {
+  "cn": "裂隙领主的融合体",
+  "en": "Breachlord's Amalgam"
+ },
+ {
+  "cn": "裂隙领主的分歧",
+  "en": "Breachlord's Rift"
+ },
+ {
+  "cn": "崩解耐力",
+  "en": "Break Endurance"
+ },
+ {
+  "cn": "摧垮架势",
+  "en": "Break Posture"
+ },
+ {
+  "cn": "崩溃边缘 I",
+  "en": "Brink I"
+ },
+ {
+  "cn": "崩溃边缘 II",
+  "en": "Brink II"
+ },
+ {
+  "cn": "脆弱护甲",
+  "en": "Brittle Armour"
+ },
+ {
+  "cn": "野性残暴 I",
+  "en": "Brutality I"
+ },
+ {
+  "cn": "野性残暴 II",
+  "en": "Brutality II"
+ },
+ {
+  "cn": "野性残暴 III",
+  "en": "Brutality III"
+ },
+ {
+  "cn": "布鲁特斯之脑",
+  "en": "Brutus' Brain"
+ },
+ {
+  "cn": "迅猛增幅 I",
+  "en": "Burgeon I"
+ },
+ {
+  "cn": "迅猛增幅 II",
+  "en": "Burgeon II"
+ },
+ {
+  "cn": "燃烧铭文",
+  "en": "Burning Inscription"
+ },
+ {
+  "cn": "迸发之疫",
+  "en": "Bursting Plague"
+ },
+ {
+  "cn": "节律",
+  "en": "Cadence"
+ },
+ {
+  "cn": "铁蒺藜",
+  "en": "Caltrops"
+ },
+ {
+  "cn": "吞灵 I",
+  "en": "Cannibalism I"
+ },
+ {
+  "cn": "吞灵 II",
+  "en": "Cannibalism II"
+ },
+ {
+  "cn": "元素催化",
+  "en": "Catalysing Elements"
+ },
+ {
+  "cn": "泄除",
+  "en": "Catharsis"
+ },
+ {
+  "cn": "卡莎的光辉",
+  "en": "Catha's Brilliance"
+ },
+ {
+  "cn": "连锁 I",
+  "en": "Chain I"
+ },
+ {
+  "cn": "连锁 II",
+  "en": "Chain II"
+ },
+ {
+  "cn": "连锁 III",
+  "en": "Chain III"
+ },
+ {
+  "cn": "冻结几率",
+  "en": "Chance to Freeze"
+ },
+ {
+  "cn": "混沌协调",
+  "en": "Chaos Attunement"
+ },
+ {
+  "cn": "混沌专精",
+  "en": "Chaos Mastery"
+ },
+ {
+  "cn": "混沌冻结",
+  "en": "Chaotic Freeze"
+ },
+ {
+  "cn": "能量球激增 I",
+  "en": "Charge Profusion I"
+ },
+ {
+  "cn": "能量球激增 II",
+  "en": "Charge Profusion II"
+ },
+ {
+  "cn": "充能印记",
+  "en": "Charged Mark"
+ },
+ {
+  "cn": "充能射击 I",
+  "en": "Charged Shots I"
+ },
+ {
+  "cn": "充能射击 II",
+  "en": "Charged Shots II"
+ },
+ {
+  "cn": "咒符恩典",
+  "en": "Charm Bounty"
+ },
+ {
+  "cn": "西雷尔的教化",
+  "en": "Cirel's Cultivation"
+ },
+ {
+  "cn": "清晰 I",
+  "en": "Clarity I"
+ },
+ {
+  "cn": "清晰 II",
+  "en": "Clarity II"
+ },
+ {
+  "cn": "形势逆转",
+  "en": "Clash"
+ },
+ {
+  "cn": "近战 I",
+  "en": "Close Combat I"
+ },
+ {
+  "cn": "近战 II",
+  "en": "Close Combat II"
+ },
+ {
+  "cn": "冰霜协调",
+  "en": "Cold Attunement"
+ },
+ {
+  "cn": "冰霜曝露",
+  "en": "Cold Exposure"
+ },
+ {
+  "cn": "冰霜专精",
+  "en": "Cold Mastery"
+ },
+ {
+  "cn": "冰霜穿透",
+  "en": "Cold Penetration"
+ },
+ {
+  "cn": "连击终结 I",
+  "en": "Combo Finisher I"
+ },
+ {
+  "cn": "连击终结 II",
+  "en": "Combo Finisher II"
+ },
+ {
+  "cn": "调遣",
+  "en": "Commandment"
+ },
+ {
+  "cn": "以己度人",
+  "en": "Commiserate"
+ },
+ {
+  "cn": "持续时间压缩 I",
+  "en": "Compressed Duration I"
+ },
+ {
+  "cn": "持续时间压缩 II",
+  "en": "Compressed Duration II"
+ },
+ {
+  "cn": "范围集中",
+  "en": "Concentrated Area"
+ },
+ {
+  "cn": "调和术 I",
+  "en": "Concoct I"
+ },
+ {
+  "cn": "调和术 II",
+  "en": "Concoct II"
+ },
+ {
+  "cn": "震荡符文",
+  "en": "Concussive Runes"
+ },
+ {
+  "cn": "冲击法术",
+  "en": "Concussive Spells"
+ },
+ {
+  "cn": "审慎施法",
+  "en": "Considered Casting"
+ },
+ {
+  "cn": "精准破坏",
+  "en": "Controlled Destruction"
+ },
+ {
+  "cn": "受控危技",
+  "en": "Controlled Hazard"
+ },
+ {
+  "cn": "冷静头脑",
+  "en": "Cool Headed"
+ },
+ {
+  "cn": "冷却回复 I",
+  "en": "Cooldown Recovery I"
+ },
+ {
+  "cn": "冷却回复 II",
+  "en": "Cooldown Recovery II"
+ },
+ {
+  "cn": "灵柩留存",
+  "en": "Corpse Conservation"
+ },
+ {
+  "cn": "腐蚀",
+  "en": "Corrosion"
+ },
+ {
+  "cn": "腐化战吼 I",
+  "en": "Corrupting Cry I"
+ },
+ {
+  "cn": "腐化战吼 II",
+  "en": "Corrupting Cry II"
+ },
+ {
+  "cn": "奔雷疾走",
+  "en": "Coursing Current"
+ },
+ {
+  "cn": "霹雳屏障",
+  "en": "Crackling Barrier"
+ },
+ {
+  "cn": "陨坑",
+  "en": "Crater"
+ },
+ {
+  "cn": "癫狂召唤生物",
+  "en": "Crazed Minions"
+ },
+ {
+  "cn": "蔓延霜寒",
+  "en": "Creeping Chill"
+ },
+ {
+  "cn": "渐入佳境 I",
+  "en": "Crescendo I"
+ },
+ {
+  "cn": "渐入佳境 II",
+  "en": "Crescendo II"
+ },
+ {
+  "cn": "渐入佳境 III",
+  "en": "Crescendo III"
+ },
+ {
+  "cn": "水晶碎片",
+  "en": "Crystalline Shards"
+ },
+ {
+  "cn": "终结 I",
+  "en": "Culling Strike I"
+ },
+ {
+  "cn": "终结 II",
+  "en": "Culling Strike II"
+ },
+ {
+  "cn": "登峰造极 I",
+  "en": "Culmination I"
+ },
+ {
+  "cn": "登峰造极 II",
+  "en": "Culmination II"
+ },
+ {
+  "cn": "诅咒之地",
+  "en": "Cursed Ground"
+ },
+ {
+  "cn": "死亡之舞",
+  "en": "Danse Macabre"
+ },
+ {
+  "cn": "德瑞索的热情",
+  "en": "Daresso's Passion"
+ },
+ {
+  "cn": "不动如山",
+  "en": "Dauntless"
+ },
+ {
+  "cn": "恍惚",
+  "en": "Daze"
+ },
+ {
+  "cn": "恍神咆哮",
+  "en": "Dazing Cry"
+ },
+ {
+  "cn": "眩目",
+  "en": "Dazzle"
+ },
+ {
+  "cn": "致命之捷",
+  "en": "Deadly Herald"
+ },
+ {
+  "cn": "致命毒素 I",
+  "en": "Deadly Poison I"
+ },
+ {
+  "cn": "致命毒素 II",
+  "en": "Deadly Poison II"
+ },
+ {
+  "cn": "致命决心",
+  "en": "Deadly Resolve"
+ },
+ {
+  "cn": "终末行军",
+  "en": "Deathmarch"
+ },
+ {
+  "cn": "衰颓魔蛊",
+  "en": "Decaying Hex"
+ },
+ {
+  "cn": "凌迟 I",
+  "en": "Deep Cuts I"
+ },
+ {
+  "cn": "凌迟 II",
+  "en": "Deep Cuts II"
+ },
+ {
+  "cn": "深度冻结",
+  "en": "Deep Freeze"
+ },
+ {
+  "cn": "顽抗 I",
+  "en": "Defy I"
+ },
+ {
+  "cn": "顽抗 II",
+  "en": "Defy II"
+ },
+ {
+  "cn": "延迟满足",
+  "en": "Delayed Gratification"
+ },
+ {
+  "cn": "延迟激活",
+  "en": "Delayed Reaction"
+ },
+ {
+  "cn": "从容不迫",
+  "en": "Deliberation"
+ },
+ {
+  "cn": "错乱",
+  "en": "Derange"
+ },
+ {
+  "cn": "孤注一掷",
+  "en": "Desperation"
+ },
+ {
+  "cn": "摧残",
+  "en": "Devastate"
+ },
+ {
+  "cn": "达拉的渴望",
+  "en": "Dialla's Desire"
+ },
+ {
+  "cn": "蛮勇打击 I",
+  "en": "Direstrike I"
+ },
+ {
+  "cn": "蛮勇打击 II",
+  "en": "Direstrike II"
+ },
+ {
+  "cn": "德瑞的毁灭",
+  "en": "Doedre's Undoing"
+ },
+ {
+  "cn": "神主之握",
+  "en": "Dominus' Grasp"
+ },
+ {
+  "cn": "双管齐下 I",
+  "en": "Double Barrel I"
+ },
+ {
+  "cn": "双管齐下 II",
+  "en": "Double Barrel II"
+ },
+ {
+  "cn": "双管齐下 III",
+  "en": "Double Barrel III"
+ },
+ {
+  "cn": "异常状态吸收",
+  "en": "Drain Ailments"
+ },
+ {
+  "cn": "幻梦者的丧钟",
+  "en": "Dreamer's Knell"
+ },
+ {
+  "cn": "耐久度",
+  "en": "Durability"
+ },
+ {
+  "cn": "回荡战嚎",
+  "en": "Echoing Cry"
+ },
+ {
+  "cn": "效能 I",
+  "en": "Efficiency I"
+ },
+ {
+  "cn": "效能 II",
+  "en": "Efficiency II"
+ },
+ {
+  "cn": "伊恩哈尔的魔物仪式",
+  "en": "Einhar's Beastrite"
+ },
+ {
+  "cn": "触电",
+  "en": "Electrocute"
+ },
+ {
+  "cn": "电磁力场",
+  "en": "Electromagnetism"
+ },
+ {
+  "cn": "元素军械 I",
+  "en": "Elemental Armament I"
+ },
+ {
+  "cn": "元素军械 II",
+  "en": "Elemental Armament II"
+ },
+ {
+  "cn": "元素军械 III",
+  "en": "Elemental Armament III"
+ },
+ {
+  "cn": "元素大军",
+  "en": "Elemental Army"
+ },
+ {
+  "cn": "元素解放",
+  "en": "Elemental Discharge"
+ },
+ {
+  "cn": "元素集中",
+  "en": "Elemental Focus"
+ },
+ {
+  "cn": "苦寒之意",
+  "en": "Embitter"
+ },
+ {
+  "cn": "强化火花 I",
+  "en": "Empowered Sparks I"
+ },
+ {
+  "cn": "强化火花 II",
+  "en": "Empowered Sparks II"
+ },
+ {
+  "cn": "侵蚀地面",
+  "en": "Encroaching Ground"
+ },
+ {
+  "cn": "持续冲击 I",
+  "en": "Enduring Impact I"
+ },
+ {
+  "cn": "持续冲击 II",
+  "en": "Enduring Impact II"
+ },
+ {
+  "cn": "能量屏障",
+  "en": "Energy Barrier"
+ },
+ {
+  "cn": "能量电容",
+  "en": "Energy Capacitor"
+ },
+ {
+  "cn": "能量保存",
+  "en": "Energy Retention"
+ },
+ {
+  "cn": "衰退",
+  "en": "Enervation"
+ },
+ {
+  "cn": "燃怒战吼 I",
+  "en": "Enraged Warcry I"
+ },
+ {
+  "cn": "燃怒战吼 II",
+  "en": "Enraged Warcry II"
+ },
+ {
+  "cn": "伊奥尼尔的雷霆",
+  "en": "Eonyr's Thunder"
+ },
+ {
+  "cn": "毒性加剧",
+  "en": "Escalating Poison"
+ },
+ {
+  "cn": "艾许的骁勇",
+  "en": "Esh's Prowess"
+ },
+ {
+  "cn": "艾许的光辉",
+  "en": "Esh's Radiance"
+ },
+ {
+  "cn": "收割精华",
+  "en": "Essence Harvest"
+ },
+ {
+  "cn": "长明烈焰 I",
+  "en": "Eternal Flame I"
+ },
+ {
+  "cn": "长明烈焰 II",
+  "en": "Eternal Flame II"
+ },
+ {
+  "cn": "长明烈焰 III",
+  "en": "Eternal Flame III"
+ },
+ {
+  "cn": "永恒印记",
+  "en": "Eternal Mark"
+ },
+ {
+  "cn": "净除",
+  "en": "Excise"
+ },
+ {
+  "cn": "严厉申斥",
+  "en": "Excoriate"
+ },
+ {
+  "cn": "怨恨",
+  "en": "Execrate"
+ },
+ {
+  "cn": "处决 I",
+  "en": "Execute I"
+ },
+ {
+  "cn": "处决 II",
+  "en": "Execute II"
+ },
+ {
+  "cn": "处决 III",
+  "en": "Execute III"
+ },
+ {
+  "cn": "扩展",
+  "en": "Expand"
+ },
+ {
+  "cn": "开疆",
+  "en": "Expanse"
+ },
+ {
+  "cn": "开发要害",
+  "en": "Exploit Weakness"
+ },
+ {
+  "cn": "洞悉战嚎",
+  "en": "Exposing Cry"
+ },
+ {
+  "cn": "萃取",
+  "en": "Extraction"
+ },
+ {
+  "cn": "煽风点火",
+  "en": "Fan The Flames"
+ },
+ {
+  "cn": "煽风点火II",
+  "en": "Fan The Flames II"
+ },
+ {
+  "cn": "狂噬 I",
+  "en": "Feeding Frenzy I"
+ },
+ {
+  "cn": "狂噬 II",
+  "en": "Feeding Frenzy II"
+ },
+ {
+  "cn": "狂暴",
+  "en": "Ferocity"
+ },
+ {
+  "cn": "炽灭",
+  "en": "Fiery Death"
+ },
+ {
+  "cn": "火焰协调",
+  "en": "Fire Attunement"
+ },
+ {
+  "cn": "火焰曝露",
+  "en": "Fire Exposure"
+ },
+ {
+  "cn": "火焰专精",
+  "en": "Fire Mastery"
+ },
+ {
+  "cn": "火焰穿透 I",
+  "en": "Fire Penetration I"
+ },
+ {
+  "cn": "火焰穿透 II",
+  "en": "Fire Penetration II"
+ },
+ {
+  "cn": "第一滴血",
+  "en": "First Blood"
+ },
+ {
+  "cn": "卡古兰之拳",
+  "en": "Fist Of Kalguur"
+ },
+ {
+  "cn": "战争铁拳 I",
+  "en": "Fist of War I"
+ },
+ {
+  "cn": "战争铁拳 II",
+  "en": "Fist of War II"
+ },
+ {
+  "cn": "战争铁拳 III",
+  "en": "Fist of War III"
+ },
+ {
+  "cn": "烈焰之柱",
+  "en": "Flame Pillar"
+ },
+ {
+  "cn": "烈焰穿刺",
+  "en": "Flamepierce"
+ },
+ {
+  "cn": "波流",
+  "en": "Flow"
+ },
+ {
+  "cn": "运势",
+  "en": "Fluke"
+ },
+ {
+  "cn": "聚焦诅咒",
+  "en": "Focused Curse"
+ },
+ {
+  "cn": "血脉源泉",
+  "en": "Font of Blood"
+ },
+ {
+  "cn": "魔力源泉",
+  "en": "Font of Mana"
+ },
+ {
+  "cn": "怒火源泉",
+  "en": "Font of Rage"
+ },
+ {
+  "cn": "分叉",
+  "en": "Fork"
+ },
+ {
+  "cn": "坚城 I",
+  "en": "Fortress I"
+ },
+ {
+  "cn": "坚城 II",
+  "en": "Fortress II"
+ },
+ {
+  "cn": "冻结",
+  "en": "Freeze"
+ },
+ {
+  "cn": "冻结分叉",
+  "en": "Freezefork"
+ },
+ {
+  "cn": "狂怒反击",
+  "en": "Frenzied Riposte"
+ },
+ {
+  "cn": "新装箭匣 I",
+  "en": "Fresh Clip I"
+ },
+ {
+  "cn": "新装箭匣 II",
+  "en": "Fresh Clip II"
+ },
+ {
+  "cn": "封冻枢纽",
+  "en": "Frost Nexus"
+ },
+ {
+  "cn": "霜火",
+  "en": "Frostfire"
+ },
+ {
+  "cn": "冰冻怨恨",
+  "en": "Frozen Spite"
+ },
+ {
+  "cn": "冰封漩涡",
+  "en": "Frozen Vortex"
+ },
+ {
+  "cn": "投机射击",
+  "en": "Gambleshot"
+ },
+ {
+  "cn": "格鲁坎的决心",
+  "en": "Garukhan's Resolve"
+ },
+ {
+  "cn": "古灵使徒斗士",
+  "en": "Gemling Legionnaire"
+ },
+ {
+  "cn": "冰川",
+  "en": "Glacier"
+ },
+ {
+  "cn": "狼吞虎咽",
+  "en": "Gorge"
+ },
+ {
+  "cn": "神木 II",
+  "en": "Greatwood II"
+ },
+ {
+  "cn": "瓜铁雷兹的消融",
+  "en": "Guatelitzi's Ablation"
+ },
+ {
+  "cn": "赤炼水晶",
+  "en": "Haemocrystals"
+ },
+ {
+  "cn": "坚韧图腾 I",
+  "en": "Hardy Totems I"
+ },
+ {
+  "cn": "坚韧图腾 II",
+  "en": "Hardy Totems II"
+ },
+ {
+  "cn": "和谐残迹 I",
+  "en": "Harmonic Remnants I"
+ },
+ {
+  "cn": "和谐残迹 II",
+  "en": "Harmonic Remnants II"
+ },
+ {
+  "cn": "海幽夏的诛罚",
+  "en": "Hayoxi's Fulmination"
+ },
+ {
+  "cn": "治疗符文",
+  "en": "Healing Runes"
+ },
+ {
+  "cn": "沉重挥舞",
+  "en": "Heavy Swing"
+ },
+ {
+  "cn": "势大力沉",
+  "en": "Heft"
+ },
+ {
+  "cn": "精准增强 I",
+  "en": "Heightened Accuracy I"
+ },
+ {
+  "cn": "精准增强 II",
+  "en": "Heightened Accuracy II"
+ },
+ {
+  "cn": "强化能量球",
+  "en": "Heightened Charges"
+ },
+ {
+  "cn": "强效诅咒",
+  "en": "Heightened Curse"
+ },
+ {
+  "cn": "赫尔布林的隐瞒",
+  "en": "Helbrym's Hide"
+ },
+ {
+  "cn": "她的宣言",
+  "en": "Her Declaration"
+ },
+ {
+  "cn": "药草学 I",
+  "en": "Herbalism I"
+ },
+ {
+  "cn": "药草学 II",
+  "en": "Herbalism II"
+ },
+ {
+  "cn": "魔蛊绽放",
+  "en": "Hex Bloom"
+ },
+ {
+  "cn": "缓速",
+  "en": "Hinder"
+ },
+ {
+  "cn": "连打带跑",
+  "en": "Hit and Run"
+ },
+ {
+  "cn": "白霜",
+  "en": "Hoarfrost"
+ },
+ {
+  "cn": "跛行",
+  "en": "Hobble"
+ },
+ {
+  "cn": "神圣降临",
+  "en": "Holy Descent"
+ },
+ {
+  "cn": "时之沙漏",
+  "en": "Hourglass"
+ },
+ {
+  "cn": "魁梧仆从",
+  "en": "Hulking Minions"
+ },
+ {
+  "cn": "霜咬 I",
+  "en": "Ice Bite I"
+ },
+ {
+  "cn": "霜咬 II",
+  "en": "Ice Bite II"
+ },
+ {
+  "cn": "冰刺",
+  "en": "Icicle"
+ },
+ {
+  "cn": "点燃 I",
+  "en": "Ignite I"
+ },
+ {
+  "cn": "点燃 II",
+  "en": "Ignite II"
+ },
+ {
+  "cn": "点燃 III",
+  "en": "Ignite III"
+ },
+ {
+  "cn": "献祭",
+  "en": "Immolate"
+ },
+ {
+  "cn": "冲击震波",
+  "en": "Impact Shockwave"
+ },
+ {
+  "cn": "穿刺",
+  "en": "Impale"
+ },
+ {
+  "cn": "末日将至",
+  "en": "Impending Doom"
+ },
+ {
+  "cn": "创口",
+  "en": "Incision"
+ },
+ {
+  "cn": "命定绝杀 I",
+  "en": "Inexorable Critical I"
+ },
+ {
+  "cn": "命定绝杀 II",
+  "en": "Inexorable Critical II"
+ },
+ {
+  "cn": "炎军 I",
+  "en": "Infernal Legion I"
+ },
+ {
+  "cn": "炎军 II",
+  "en": "Infernal Legion II"
+ },
+ {
+  "cn": "炎军 III",
+  "en": "Infernal Legion III"
+ },
+ {
+  "cn": "灌注",
+  "en": "Infusion"
+ },
+ {
+  "cn": "抑制器",
+  "en": "Inhibitor"
+ },
+ {
+  "cn": "闪电支配",
+  "en": "Innervate"
+ },
+ {
+  "cn": "剧烈痛苦",
+  "en": "Intense Agony"
+ },
+ {
+  "cn": "祈求",
+  "en": "Invocation"
+ },
+ {
+  "cn": "曾为艾许之物",
+  "en": "It That Was Esh"
+ },
+ {
+  "cn": "曾为托沃之物",
+  "en": "It That Was Tul"
+ },
+ {
+  "cn": "伊克切尔的折磨",
+  "en": "Ixchel's Torment"
+ },
+ {
+  "cn": "崎岖之地 I",
+  "en": "Jagged Ground I"
+ },
+ {
+  "cn": "崎岖之地 II",
+  "en": "Jagged Ground II"
+ },
+ {
+  "cn": "卡莉莎的强音",
+  "en": "Kalisa's Crescendo"
+ },
+ {
+  "cn": "冈姆的疯狂",
+  "en": "Kaom's Madness"
+ },
+ {
+  "cn": "卡哈塔的复苏",
+  "en": "Khatal's Rejuvenation"
+ },
+ {
+  "cn": "击退",
+  "en": "Knockback"
+ },
+ {
+  "cn": "库勒马克的统治",
+  "en": "Kulemak's Dominion"
+ },
+ {
+  "cn": "古加尔的缰绳",
+  "en": "Kurgal's Leash"
+ },
+ {
+  "cn": "亡命之息",
+  "en": "Last Gasp"
+ },
+ {
+  "cn": "持续地面",
+  "en": "Lasting Ground"
+ },
+ {
+  "cn": "持久感电",
+  "en": "Lasting Shock"
+ },
+ {
+  "cn": "乘虚而入",
+  "en": "Leverage"
+ },
+ {
+  "cn": "生命丰沛",
+  "en": "Life Bounty"
+ },
+ {
+  "cn": "生命榨取",
+  "en": "Life Drain"
+ },
+ {
+  "cn": "生命偷取 I",
+  "en": "Life Leech I"
+ },
+ {
+  "cn": "生命偷取 II",
+  "en": "Life Leech II"
+ },
+ {
+  "cn": "生命偷取 III",
+  "en": "Life Leech III"
+ },
+ {
+  "cn": "赤炼",
+  "en": "Lifetap"
+ },
+ {
+  "cn": "闪电协调",
+  "en": "Lightning Attunement"
+ },
+ {
+  "cn": "闪电曝露",
+  "en": "Lightning Exposure"
+ },
+ {
+  "cn": "闪电专精",
+  "en": "Lightning Mastery"
+ },
+ {
+  "cn": "闪电穿透",
+  "en": "Lightning Penetration"
+ },
+ {
+  "cn": "活体闪电",
+  "en": "Living Lightning"
+ },
+ {
+  "cn": "活体闪电 II",
+  "en": "Living Lightning II"
+ },
+ {
+  "cn": "封锁",
+  "en": "Lockdown"
+ },
+ {
+  "cn": "加长引线 I",
+  "en": "Long Fuse I"
+ },
+ {
+  "cn": "加长引线 II",
+  "en": "Long Fuse II"
+ },
+ {
+  "cn": "远射 I",
+  "en": "Longshot I"
+ },
+ {
+  "cn": "远射 II",
+  "en": "Longshot II"
+ },
+ {
+  "cn": "忠诚",
+  "en": "Loyalty"
+ },
+ {
+  "cn": "莫丽根的洞察",
+  "en": "Morrigan's Insight"
+ },
+ {
+  "cn": "磁化残片",
+  "en": "Magnetic Remnants"
+ },
+ {
+  "cn": "范围扩大 I",
+  "en": "Magnified Area I"
+ },
+ {
+  "cn": "范围扩大 II",
+  "en": "Magnified Area II"
+ },
+ {
+  "cn": "瘫痪",
+  "en": "Maim"
+ },
+ {
+  "cn": "错乱病症",
+  "en": "Malady"
+ },
+ {
+  "cn": "魔力丰沛",
+  "en": "Mana Bounty"
+ },
+ {
+  "cn": "魔力耀斑",
+  "en": "Mana Flare"
+ },
+ {
+  "cn": "魔力偷取",
+  "en": "Mana Leech"
+ },
+ {
+  "cn": "马诺基，天命者",
+  "en": "Manoki, the Chosen"
+ },
+ {
+  "cn": "死亡印记",
+  "en": "Mark for Death"
+ },
+ {
+  "cn": "死亡印记 II",
+  "en": "Mark for Death II"
+ },
+ {
+  "cn": "虹吸印记",
+  "en": "Mark of Siphoning"
+ },
+ {
+  "cn": "虹吸印记II",
+  "en": "Mark of Siphoning II"
+ },
+ {
+  "cn": "玛兹特里，血肉塑造者",
+  "en": "Maztli, Flesh-Shaper"
+ },
+ {
+  "cn": "肉盾 I",
+  "en": "Meat Shield I"
+ },
+ {
+  "cn": "肉盾 II",
+  "en": "Meat Shield II"
+ },
+ {
+  "cn": "梅德维德，堕落先知",
+  "en": "Medved, the Fallen Seer"
+ },
+ {
+  "cn": "梅德维德的砍伐",
+  "en": "Medved's Felling"
+ },
+ {
+  "cn": "佣兵",
+  "en": "Mercenary"
+ },
+ {
+  "cn": "复仇之灵",
+  "en": "Minion Instability"
+ },
+ {
+  "cn": "召唤生物专精",
+  "en": "Minion Mastery"
+ },
+ {
+  "cn": "召唤契约 I",
+  "en": "Minion Pact I"
+ },
+ {
+  "cn": "召唤契约 II",
+  "en": "Minion Pact II"
+ },
+ {
+  "cn": "召唤生物溅射伤害 I",
+  "en": "Minion Splash I"
+ },
+ {
+  "cn": "召唤生物溅射伤害 II",
+  "en": "Minion Splash II"
+ },
+ {
+  "cn": "机动",
+  "en": "Mobility"
+ },
+ {
+  "cn": "动量",
+  "en": "Momentum"
+ },
+ {
+  "cn": "莫甘娜的暴风",
+  "en": "Morgana's Tempest"
+ },
+ {
+  "cn": "多重射击 I",
+  "en": "Multishot I"
+ },
+ {
+  "cn": "多重射击 II",
+  "en": "Multishot II"
+ },
+ {
+  "cn": "坚韧磨砺",
+  "en": "Murderous Intent"
+ },
+ {
+  "cn": "海纳百川",
+  "en": "Muster"
+ },
+ {
+  "cn": "灵秘 I",
+  "en": "Mysticism I"
+ },
+ {
+  "cn": "灵秘 II",
+  "en": "Mysticism II"
+ },
+ {
+  "cn": "天底",
+  "en": "Nadir"
+ },
+ {
+  "cn": "神经超载",
+  "en": "Neural Overload"
+ },
+ {
+  "cn": "敏捷装填",
+  "en": "Nimble Reload"
+ },
+ {
+  "cn": "新星投射物 I",
+  "en": "Nova Projectiles I"
+ },
+ {
+  "cn": "新星投射物 II",
+  "en": "Nova Projectiles II"
+ },
+ {
+  "cn": "奥辛之誓",
+  "en": "Oisín's Oath"
+ },
+ {
+  "cn": "欧罗什，堕落之源",
+  "en": "Olroth, Origin of the Fall"
+ },
+ {
+  "cn": "欧罗什的信念",
+  "en": "Olroth's Conviction"
+ },
+ {
+  "cn": "欧罗什的傲慢",
+  "en": "Olroth's Hubris"
+ },
+ {
+  "cn": "起手式",
+  "en": "Opening Move"
+ },
+ {
+  "cn": "智取",
+  "en": "Outmaneuver"
+ },
+ {
+  "cn": "冗余 I",
+  "en": "Overabundance I"
+ },
+ {
+  "cn": "冗余 II",
+  "en": "Overabundance II"
+ },
+ {
+  "cn": "冗余 III",
+  "en": "Overabundance III"
+ },
+ {
+  "cn": "过载",
+  "en": "Overcharge"
+ },
+ {
+  "cn": "竭力痛击",
+  "en": "Overextend"
+ },
+ {
+  "cn": "过度延伸",
+  "en": "Overreach"
+ },
+ {
+  "cn": "帕夸特的契约",
+  "en": "Paquate's Pact"
+ },
+ {
+  "cn": "子母弹",
+  "en": "Payload"
+ },
+ {
+  "cn": "完美耐力",
+  "en": "Perfected Endurance"
+ },
+ {
+  "cn": "完美",
+  "en": "Perfection"
+ },
+ {
+  "cn": "永续充能",
+  "en": "Perpetual Charge"
+ },
+ {
+  "cn": "持久地面 I",
+  "en": "Persistent Ground I"
+ },
+ {
+  "cn": "持久地面 II",
+  "en": "Persistent Ground II"
+ },
+ {
+  "cn": "持久地面 III",
+  "en": "Persistent Ground III"
+ },
+ {
+  "cn": "物理专精",
+  "en": "Physical Mastery"
+ },
+ {
+  "cn": "穿透 I",
+  "en": "Pierce I"
+ },
+ {
+  "cn": "穿透 II",
+  "en": "Pierce II"
+ },
+ {
+  "cn": "穿透 III",
+  "en": "Pierce III"
+ },
+ {
+  "cn": "定身 I",
+  "en": "Pin I"
+ },
+ {
+  "cn": "定身 II",
+  "en": "Pin II"
+ },
+ {
+  "cn": "定身 III",
+  "en": "Pin III"
+ },
+ {
+  "cn": "精准暴击",
+  "en": "Pinpoint Critical"
+ },
+ {
+  "cn": "中毒 I",
+  "en": "Poison I"
+ },
+ {
+  "cn": "中毒 II",
+  "en": "Poison II"
+ },
+ {
+  "cn": "中毒 III",
+  "en": "Poison III"
+ },
+ {
+  "cn": "毒孢迸溅",
+  "en": "Poison Spores"
+ },
+ {
+  "cn": "强力曝露",
+  "en": "Potent Exposure"
+ },
+ {
+  "cn": "潜能",
+  "en": "Potential"
+ },
+ {
+  "cn": "实用魔法I",
+  "en": "Practical Magic I"
+ },
+ {
+  "cn": "实用魔法II",
+  "en": "Practical Magic II"
+ },
+ {
+  "cn": "娴熟连击",
+  "en": "Practiced Combo"
+ },
+ {
+  "cn": "精准 I",
+  "en": "Precision I"
+ },
+ {
+  "cn": "精准 II",
+  "en": "Precision II"
+ },
+ {
+  "cn": "先见之明",
+  "en": "Premeditation"
+ },
+ {
+  "cn": "不敬 I",
+  "en": "Profanity I"
+ },
+ {
+  "cn": "不敬 II",
+  "en": "Profanity II"
+ },
+ {
+  "cn": "投射物加速 I",
+  "en": "Projectile Acceleration I"
+ },
+ {
+  "cn": "投射物加速 II",
+  "en": "Projectile Acceleration II"
+ },
+ {
+  "cn": "投射物加速 III",
+  "en": "Projectile Acceleration III"
+ },
+ {
+  "cn": "投射物减速 I",
+  "en": "Projectile Deceleration I"
+ },
+ {
+  "cn": "投射物减速 II",
+  "en": "Projectile Deceleration II"
+ },
+ {
+  "cn": "持续时间延长 I",
+  "en": "Prolonged Duration I"
+ },
+ {
+  "cn": "持续时间延长 II",
+  "en": "Prolonged Duration II"
+ },
+ {
+  "cn": "持续时间延长 III",
+  "en": "Prolonged Duration III"
+ },
+ {
+  "cn": "原型十七",
+  "en": "Prototype Seventeen"
+ },
+ {
+  "cn": "击穿",
+  "en": "Punch Through"
+ },
+ {
+  "cn": "迫近追逐 I",
+  "en": "Pursuit I"
+ },
+ {
+  "cn": "迫近追逐 II",
+  "en": "Pursuit II"
+ },
+ {
+  "cn": "迫近追逐 III",
+  "en": "Pursuit III"
+ },
+ {
+  "cn": "棘刺爆发",
+  "en": "Quill Burst"
+ },
+ {
+  "cn": "狂怒 I",
+  "en": "Rage I"
+ },
+ {
+  "cn": "狂怒 II",
+  "en": "Rage II"
+ },
+ {
+  "cn": "狂怒 III",
+  "en": "Rage III"
+ },
+ {
+  "cn": "怒火锤炼 I",
+  "en": "Rageforged I"
+ },
+ {
+  "cn": "怒火锤炼 II",
+  "en": "Rageforged II"
+ },
+ {
+  "cn": "愤怒战吼",
+  "en": "Raging Cry"
+ },
+ {
+  "cn": "拉其塔之流",
+  "en": "Rakiata's Flow"
+ },
+ {
+  "cn": "奋威",
+  "en": "Rally"
+ },
+ {
+  "cn": "快速攻击 I",
+  "en": "Rapid Attacks I"
+ },
+ {
+  "cn": "快速攻击 II",
+  "en": "Rapid Attacks II"
+ },
+ {
+  "cn": "快速攻击 III",
+  "en": "Rapid Attacks III"
+ },
+ {
+  "cn": "快速施法 I",
+  "en": "Rapid Casting I"
+ },
+ {
+  "cn": "快速施法 II",
+  "en": "Rapid Casting II"
+ },
+ {
+  "cn": "快速施法 III",
+  "en": "Rapid Casting III"
+ },
+ {
+  "cn": "拉莎的突袭",
+  "en": "Ratha's Assault"
+ },
+ {
+  "cn": "重新武装 I",
+  "en": "Rearm I"
+ },
+ {
+  "cn": "重新武装 II",
+  "en": "Rearm II"
+ },
+ {
+  "cn": "折射 I",
+  "en": "Refraction I"
+ },
+ {
+  "cn": "折射 II",
+  "en": "Refraction II"
+ },
+ {
+  "cn": "折射 III",
+  "en": "Refraction III"
+ },
+ {
+  "cn": "增强图腾 I",
+  "en": "Reinforced Totems I"
+ },
+ {
+  "cn": "增强图腾 II",
+  "en": "Reinforced Totems II"
+ },
+ {
+  "cn": "无尽怒火",
+  "en": "Relentless Rage"
+ },
+ {
+  "cn": "残片效能 I",
+  "en": "Remnant Potency I"
+ },
+ {
+  "cn": "残片效能 II",
+  "en": "Remnant Potency II"
+ },
+ {
+  "cn": "残片效能 III",
+  "en": "Remnant Potency III"
+ },
+ {
+  "cn": "撕裂巅峰",
+  "en": "Rending Apex"
+ },
+ {
+  "cn": "反击 I",
+  "en": "Retaliate I"
+ },
+ {
+  "cn": "反击 II",
+  "en": "Retaliate II"
+ },
+ {
+  "cn": "撤退 I",
+  "en": "Retreat I"
+ },
+ {
+  "cn": "撤退 II",
+  "en": "Retreat II"
+ },
+ {
+  "cn": "撤退 III",
+  "en": "Retreat III"
+ },
+ {
+  "cn": "回荡",
+  "en": "Reverberate"
+ },
+ {
+  "cn": "弹射 I",
+  "en": "Ricochet I"
+ },
+ {
+  "cn": "弹射 II",
+  "en": "Ricochet II"
+ },
+ {
+  "cn": "弹射 III",
+  "en": "Ricochet III"
+ },
+ {
+  "cn": "瑞佛的凶猛",
+  "en": "Rigwald's Ferocity"
+ },
+ {
+  "cn": "雾凇",
+  "en": "Rime"
+ },
+ {
+  "cn": "撕裂",
+  "en": "Rip"
+ },
+ {
+  "cn": "风暴骤起",
+  "en": "Rising Tempest"
+ },
+ {
+  "cn": "仪祭诅咒",
+  "en": "Ritualistic Curse"
+ },
+ {
+  "cn": "罗米拉的报复",
+  "en": "Romira's Requital"
+ },
+ {
+  "cn": "符文之刃",
+  "en": "Runeforged Blades"
+ },
+ {
+  "cn": "符文提取",
+  "en": "Runic Extraction"
+ },
+ {
+  "cn": "符文灌注",
+  "en": "Runic Infusion"
+ },
+ {
+  "cn": "残破",
+  "en": "Rupture"
+ },
+ {
+  "cn": "锈蚀尖刺",
+  "en": "Rusted Spikes"
+ },
+ {
+  "cn": "无情",
+  "en": "Ruthless"
+ },
+ {
+  "cn": "替罪羔羊 I",
+  "en": "Sacrificial Lamb I"
+ },
+ {
+  "cn": "替罪羔羊 II",
+  "en": "Sacrificial Lamb II"
+ },
+ {
+  "cn": "牺牲供奉",
+  "en": "Sacrificial Offering"
+ },
+ {
+  "cn": "齐射",
+  "en": "Salvo"
+ },
+ {
+  "cn": "涤罪之火",
+  "en": "Scouring Flame"
+ },
+ {
+  "cn": "焚躯烈焰 I",
+  "en": "Searing Flame I"
+ },
+ {
+  "cn": "焚躯烈焰 II",
+  "en": "Searing Flame II"
+ },
+ {
+  "cn": "助力之风 I",
+  "en": "Second Wind I"
+ },
+ {
+  "cn": "助力之风 II",
+  "en": "Second Wind II"
+ },
+ {
+  "cn": "助力之风 III",
+  "en": "Second Wind III"
+ },
+ {
+  "cn": "赤红鼓动",
+  "en": "See Red"
+ },
+ {
+  "cn": "无我残片",
+  "en": "Selfless Remnants"
+ },
+ {
+  "cn": "炽天使之心",
+  "en": "Seraph's Heart"
+ },
+ {
+  "cn": "感电",
+  "en": "Shock"
+ },
+ {
+  "cn": "感电传导",
+  "en": "Shock Conduction"
+ },
+ {
+  "cn": "感电传导 II",
+  "en": "Shock Conduction II"
+ },
+ {
+  "cn": "感电虹吸",
+  "en": "Shock Siphon"
+ },
+ {
+  "cn": "电震跃击",
+  "en": "Shocking Leap"
+ },
+ {
+  "cn": "短暂引信 I",
+  "en": "Short Fuse I"
+ },
+ {
+  "cn": "短暂引信 II",
+  "en": "Short Fuse II"
+ },
+ {
+  "cn": "西奥妮的怒火",
+  "en": "Sione's Temper"
+ },
+ {
+  "cn": "飞掠石 I",
+  "en": "Skittering Stone I"
+ },
+ {
+  "cn": "飞掠石 II",
+  "en": "Skittering Stone II"
+ },
+ {
+  "cn": "减速效能",
+  "en": "Slow Potency"
+ },
+ {
+  "cn": "魂魔榨取",
+  "en": "Soul Drain"
+ },
+ {
+  "cn": "破魂者",
+  "en": "Soulbreaker"
+ },
+ {
+  "cn": "角力",
+  "en": "Spar"
+ },
+ {
+  "cn": "灵体齐射",
+  "en": "Spectral Volley"
+ },
+ {
+  "cn": "多重范围施法",
+  "en": "Spell Cascade"
+ },
+ {
+  "cn": "施法回响",
+  "en": "Spell Echo"
+ },
+ {
+  "cn": "碎片图腾 I",
+  "en": "Splinter Totem I"
+ },
+ {
+  "cn": "碎片图腾 II",
+  "en": "Splinter Totem II"
+ },
+ {
+  "cn": "弥漫寒霜",
+  "en": "Spreading Frost"
+ },
+ {
+  "cn": "静电脉冲",
+  "en": "Static Shocks"
+ },
+ {
+  "cn": "坚定 I",
+  "en": "Steadfast I"
+ },
+ {
+  "cn": "坚定 II",
+  "en": "Steadfast II"
+ },
+ {
+  "cn": "坚忍 I",
+  "en": "Stoicism I"
+ },
+ {
+  "cn": "坚忍 II",
+  "en": "Stoicism II"
+ },
+ {
+  "cn": "震撼大地",
+  "en": "Stomping Ground"
+ },
+ {
+  "cn": "风暴连锁",
+  "en": "Stormchain"
+ },
+ {
+  "cn": "风暴之炎",
+  "en": "Stormfire"
+ },
+ {
+  "cn": "流线弹药",
+  "en": "Streamlined Rounds"
+ },
+ {
+  "cn": "强健心灵",
+  "en": "Strong Hearted"
+ },
+ {
+  "cn": "晕眩 I",
+  "en": "Stun I"
+ },
+ {
+  "cn": "晕眩 II",
+  "en": "Stun II"
+ },
+ {
+  "cn": "晕眩 III",
+  "en": "Stun III"
+ },
+ {
+  "cn": "斯泰恩，堕落奥杜尔骑士",
+  "en": "Styrn, Fallen Knight of Aldur"
+ },
+ {
+  "cn": "斯泰恩的凶残",
+  "en": "Styrn's Ferocity"
+ },
+ {
+  "cn": "斯泰恩的山岳",
+  "en": "Styrn's Mountain"
+ },
+ {
+  "cn": "特化暴击",
+  "en": "Supercritical"
+ },
+ {
+  "cn": "CN 简体中文",
+  "en": "US English"
+ },
+ {
+  "cn": "极速腐化 I",
+  "en": "Swift Affliction I"
+ },
+ {
+  "cn": "极速腐化 II",
+  "en": "Swift Affliction II"
+ },
+ {
+  "cn": "极速腐化 III",
+  "en": "Swift Affliction III"
+ },
+ {
+  "cn": "朔望",
+  "en": "Syzygy"
+ },
+ {
+  "cn": "塔卡提之怒",
+  "en": "Tacati's Ire"
+ },
+ {
+  "cn": "唐玛祖的香炉",
+  "en": "Tangmazu's Thurible"
+ },
+ {
+  "cn": "塔萨里奥的律动",
+  "en": "Tasalio's Rhythm"
+ },
+ {
+  "cn": "塔赫亚的照料",
+  "en": "Tawhoa's Tending"
+ },
+ {
+  "cn": "撕扯",
+  "en": "Tear"
+ },
+ {
+  "cn": "特克罗的复仇",
+  "en": "Tecrod's Revenge"
+ },
+ {
+  "cn": "破釜一击",
+  "en": "Tectonic Slams"
+ },
+ {
+  "cn": "畸变者",
+  "en": "The Aberration"
+ },
+ {
+  "cn": "灰烬仲裁官",
+  "en": "The Arbiter of Ash"
+ },
+ {
+  "cn": "神圣仲裁官",
+  "en": "The Arbiter of Divinity"
+ },
+ {
+  "cn": "伯达克",
+  "en": "The Bodach"
+ },
+ {
+  "cn": "黑鸦欺诈者",
+  "en": "The Raven Trickster"
+ },
+ {
+  "cn": "试炼使者",
+  "en": "The Trialmaster"
+ },
+ {
+  "cn": "荆棘皮肤 I",
+  "en": "Thornskin I"
+ },
+ {
+  "cn": "荆棘皮肤 II",
+  "en": "Thornskin II"
+ },
+ {
+  "cn": "杀戮快感",
+  "en": "Thrill of the Kill"
+ },
+ {
+  "cn": "杀戮快感II",
+  "en": "Thrill of the Kill II"
+ },
+ {
+  "cn": "冷酷",
+  "en": "Tireless"
+ },
+ {
+  "cn": "地震",
+  "en": "Tremors"
+ },
+ {
+  "cn": "欺诈者碎片",
+  "en": "Trickster's Shard"
+ },
+ {
+  "cn": "托沃的雪崩",
+  "en": "Tul's Avalanche"
+ },
+ {
+  "cn": "托沃的寂静",
+  "en": "Tul's Stillness"
+ },
+ {
+  "cn": "动乱",
+  "en": "Tumult"
+ },
+ {
+  "cn": "乌崔德，吞星者",
+  "en": "Uhtred, the Stardrinker"
+ },
+ {
+  "cn": "乌崔德的占卜",
+  "en": "Uhtred's Augury"
+ },
+ {
+  "cn": "乌崔德的星图",
+  "en": "Uhtred's Constellation"
+ },
+ {
+  "cn": "乌崔德的出走",
+  "en": "Uhtred's Exodus"
+ },
+ {
+  "cn": "乌崔德的预兆",
+  "en": "Uhtred's Omen"
+ },
+ {
+  "cn": "乌崔德仪式",
+  "en": "Uhtred's Rite"
+ },
+ {
+  "cn": "不倦防护",
+  "en": "Unabating"
+ },
+ {
+  "cn": "不屈之心",
+  "en": "Unbending"
+ },
+ {
+  "cn": "不屈不破",
+  "en": "Unbreakable"
+ },
+ {
+  "cn": "暗中破坏",
+  "en": "Undermine"
+ },
+ {
+  "cn": "精准之力",
+  "en": "Unerring Power"
+ },
+ {
+  "cn": "释出",
+  "en": "Unleash"
+ },
+ {
+  "cn": "失衡节奏",
+  "en": "Unsteady Tempo"
+ },
+ {
+  "cn": "不可触及",
+  "en": "Untouchable"
+ },
+ {
+  "cn": "不屈",
+  "en": "Unyielding"
+ },
+ {
+  "cn": "剧变 I",
+  "en": "Upheaval I"
+ },
+ {
+  "cn": "剧变 II",
+  "en": "Upheaval II"
+ },
+ {
+  "cn": "升流 I",
+  "en": "Upwelling I"
+ },
+ {
+  "cn": "升流 II",
+  "en": "Upwelling II"
+ },
+ {
+  "cn": "紧急图腾 I",
+  "en": "Urgent Totems I"
+ },
+ {
+  "cn": "紧急图腾 II",
+  "en": "Urgent Totems II"
+ },
+ {
+  "cn": "紧急图腾 III",
+  "en": "Urgent Totems III"
+ },
+ {
+  "cn": "厄罗克的熔炼术",
+  "en": "Uruk's Smelting"
+ },
+ {
+  "cn": "乌尔尼多的拥抱",
+  "en": "Uul-Netol's Embrace"
+ },
+ {
+  "cn": "先锋 I",
+  "en": "Vanguard I"
+ },
+ {
+  "cn": "先锋 II",
+  "en": "Vanguard II"
+ },
+ {
+  "cn": "瓦拉煞的祝福",
+  "en": "Varashta's Blessing"
+ },
+ {
+  "cn": "瓦洛克，灰烬领主",
+  "en": "Varloch, the Ashen Lord"
+ },
+ {
+  "cn": "雨淞",
+  "en": "Verglas"
+ },
+ {
+  "cn": "库勒马克之躯",
+  "en": "Vessel of Kulemak"
+ },
+ {
+  "cn": "薇伦塔之推进",
+  "en": "Vilenta's Propulsion"
+ },
+ {
+  "cn": "活力 I",
+  "en": "Vitality I"
+ },
+ {
+  "cn": "活力 II",
+  "en": "Vitality II"
+ },
+ {
+  "cn": "无常之力",
+  "en": "Volatile Power"
+ },
+ {
+  "cn": "无常",
+  "en": "Volatility"
+ },
+ {
+  "cn": "熔火喷发",
+  "en": "Volcanic Eruption"
+ },
+ {
+  "cn": "电伏积聚",
+  "en": "Volt"
+ },
+ {
+  "cn": "沃拉娜的围城",
+  "en": "Vorana's Siege"
+ },
+ {
+  "cn": "弗伦的余波",
+  "en": "Vruun's Aftermath"
+ },
+ {
+  "cn": "弗伦的必然",
+  "en": "Vruun's Inevitability"
+ },
+ {
+  "cn": "温热血脉",
+  "en": "Warm Blooded"
+ },
+ {
+  "cn": "野火",
+  "en": "Wildfire"
+ },
+ {
+  "cn": "狂野碎片 I",
+  "en": "Wildshards I"
+ },
+ {
+  "cn": "狂野碎片 II",
+  "en": "Wildshards II"
+ },
+ {
+  "cn": "劲风波",
+  "en": "Wind Wave"
+ },
+ {
+  "cn": "大好时机 I",
+  "en": "Window of Opportunity I"
+ },
+ {
+  "cn": "大好时机 II",
+  "en": "Window of Opportunity II"
+ },
+ {
+  "cn": "凋零之触",
+  "en": "Withering Touch"
+ },
+ {
+  "cn": "薛斯，万魔一体",
+  "en": "Xesht, We That Are One"
+ },
+ {
+  "cn": "夏巴夸亚的撕裂",
+  "en": "Xibaqua's Rending"
+ },
+ {
+  "cn": "索伏的葬火",
+  "en": "Xoph's Pyre"
+ },
+ {
+  "cn": "伊察拉，鲜血神谕者",
+  "en": "Ytzara, Blood Oracle"
+ },
+ {
+  "cn": "扎米尔，刀锋之主",
+  "en": "Zahmir, the Blade Sovereign"
+ },
+ {
+  "cn": "扎洛卡，时空之灵",
+  "en": "Zarokh, the Temporal"
+ },
+ {
+  "cn": "扎洛卡的克制",
+  "en": "Zarokh's Refrain"
+ },
+ {
+  "cn": "扎洛卡的反叛",
+  "en": "Zarokh's Revolt"
+ },
+ {
+  "cn": "天顶 I",
+  "en": "Zenith I"
+ },
+ {
+  "cn": "天顶 II",
+  "en": "Zenith II"
+ },
+ {
+  "cn": "泽佛伊的恶名",
+  "en": "Zerphi's Infamy"
+ },
+ {
+  "cn": "赞助",
+  "en": "Patreon"
+ },
+ {
+  "cn": "支援火力",
+  "en": "Supporting Fire"
+ },
+ {
+  "cn": "阿兹里神庙",
+  "en": "Atziri's Temple"
+ },
+ {
+  "cn": "电光之拥",
+  "en": "Conductive Embrace"
+ },
+ {
+  "cn": "相连的辅助宝石",
+  "en": "Connected Support Gems"
+ },
+ {
+  "cn": "结晶抗性",
+  "en": "Crystalline Resistance"
+ },
+ {
+  "cn": "水晶免疫",
+  "en": "Crystallised Immunities"
+ },
+ {
+  "cn": "默认攻击伤害",
+  "en": "Default Attack Damage"
+ },
+ {
+  "cn": "宝石爱好者",
+  "en": "Gem Enthusiast"
+ },
+ {
+  "cn": "集成效能",
+  "en": "Integrated Efficiency"
+ },
+ {
+  "cn": "血脉辅助",
+  "en": "Lineage Supports"
+ },
+ {
+  "cn": "非凡宝石",
+  "en": "Meta Gems"
+ },
+ {
+  "cn": "辅助宝石类别",
+  "en": "Support Gem Categories"
+ },
+ {
+  "cn": "辅助宝石",
+  "en": "Support Gems"
+ },
+ {
+  "cn": "奇术灌输",
+  "en": "Thaumaturgical Infusion"
+ },
+ {
+  "cn": "无扰冰霜",
+  "en": "Unbothering Cold"
+ },
+ {
+  "cn": "超自然坚韧",
+  "en": "Unnatural Resilience"
+ },
+ {
+  "cn": "命中",
+  "en": "Accurate"
+ },
+ {
+  "cn": "激活",
+  "en": "Activated"
+ },
+ {
+  "cn": "余震",
+  "en": "Aftershocks"
+ },
+ {
+  "cn": "恶性",
+  "en": "Aggravate"
+ },
+ {
+  "cn": "异常状态",
+  "en": "Ailments"
+ },
+ {
+  "cn": "友军",
+  "en": "Allies"
+ },
+ {
+  "cn": "先祖加持",
+  "en": "Ancestral Boost"
+ },
+ {
+  "cn": "效果区域",
+  "en": "AoE"
+ },
+ {
+  "cn": "护甲",
+  "en": "Armour"
+ },
+ {
+  "cn": "护甲完全破损",
+  "en": "Fully Armour Broken"
+ },
+ {
+  "cn": "升华职业",
+  "en": "Ascendancy Classes"
+ },
+ {
+  "cn": "攻击",
+  "en": "Attack"
+ },
+ {
+  "cn": "属性",
+  "en": "Attribute"
+ },
+ {
+  "cn": "光环",
+  "en": "Auras"
+ },
+ {
+  "cn": "旗帜",
+  "en": "Banner"
+ },
+ {
+  "cn": "分叉暴击率",
+  "en": "Bifurcate Critical Hit Chance"
+ },
+ {
+  "cn": "流血",
+  "en": "Bleeding"
+ },
+ {
+  "cn": "被致盲",
+  "en": "Blinded"
+ },
+ {
+  "cn": "格挡",
+  "en": "Block"
+ },
+ {
+  "cn": "弓类",
+  "en": "Bow"
+ },
+ {
+  "cn": "增益",
+  "en": "Buff"
+ },
+ {
+  "cn": "回响",
+  "en": "Echo"
+ },
+ {
+  "cn": "连锁",
+  "en": "Chaining"
+ },
+ {
+  "cn": "吟唱",
+  "en": "Channelling"
+ },
+ {
+  "cn": "混沌",
+  "en": "Chaos"
+ },
+ {
+  "cn": "耐力球",
+  "en": "Endurance Charge"
+ },
+ {
+  "cn": "咒符",
+  "en": "Charm"
+ },
+ {
+  "cn": "冰缓",
+  "en": "Chilled"
+ },
+ {
+  "cn": "冰缓地面",
+  "en": "Chilled Ground"
+ },
+ {
+  "cn": "冰霜",
+  "en": "Cold"
+ },
+ {
+  "cn": "连击",
+  "en": "Combo"
+ },
+ {
+  "cn": "伙伴",
+  "en": "Companions"
+ },
+ {
+  "cn": "恐惧",
+  "en": "Fear"
+ },
+ {
+  "cn": "孤独",
+  "en": "Isolation"
+ },
+ {
+  "cn": "痛苦",
+  "en": "Suffering"
+ },
+ {
+  "cn": "条件",
+  "en": "Conditional"
+ },
+ {
+  "cn": "连接",
+  "en": "Connected"
+ },
+ {
+  "cn": "奉献地面",
+  "en": "Consecrated Ground"
+ },
+ {
+  "cn": "冷却回复速度",
+  "en": "Cooldown Recovery Speed"
+ },
+ {
+  "cn": "灵柩",
+  "en": "Corpses"
+ },
+ {
+  "cn": "腐化之血",
+  "en": "Corrupted Blood"
+ },
+ {
+  "cn": "工艺",
+  "en": "Crafting"
+ },
+ {
+  "cn": "暴击伤害加成",
+  "en": "Critical Damage Bonus"
+ },
+ {
+  "cn": "暴击",
+  "en": "Critical Hit"
+ },
+ {
+  "cn": "弹药",
+  "en": "Ammunition"
+ },
+ {
+  "cn": "战弩",
+  "en": "Crossbow"
+ },
+ {
+  "cn": "碾压",
+  "en": "Crush"
+ },
+ {
+  "cn": "粉碎打击",
+  "en": "Crushing Blows"
+ },
+ {
+  "cn": "终结",
+  "en": "Culls"
+ },
+ {
+  "cn": "诅咒",
+  "en": "Curse"
+ },
+ {
+  "cn": "作用于",
+  "en": "Contribute"
+ },
+ {
+  "cn": "获得",
+  "en": "Gain"
+ },
+ {
+  "cn": "类型伤害",
+  "en": "Damage Types"
+ },
+ {
+  "cn": "减益状态",
+  "en": "Debuff"
+ },
+ {
+  "cn": "普通攻击",
+  "en": "Default Attack"
+ },
+ {
+  "cn": "偏转值",
+  "en": "Deflection Rating"
+ },
+ {
+  "cn": "渎灵词缀",
+  "en": "Desecrated Modifiers"
+ },
+ {
+  "cn": "引爆时间",
+  "en": "Detonation Time"
+ },
+ {
+  "cn": "贪婪",
+  "en": "Greed"
+ },
+ {
+  "cn": "内疚",
+  "en": "Guilt"
+ },
+ {
+  "cn": "浸湿",
+  "en": "Drenched"
+ },
+ {
+  "cn": "持续时间",
+  "en": "Duration"
+ },
+ {
+  "cn": "活靶子",
+  "en": "Easy Target"
+ },
+ {
+  "cn": "消耗",
+  "en": "Consume"
+ },
+ {
+  "cn": "效能",
+  "en": "Efficiency"
+ },
+ {
+  "cn": "元素异常状态",
+  "en": "Elemental Ailment"
+ },
+ {
+  "cn": "异常状态阈值",
+  "en": "Ailment Threshold"
+ },
+ {
+  "cn": "元素执政官",
+  "en": "Elemental Archon"
+ },
+ {
+  "cn": "元素击中伤害",
+  "en": "Elemental Hit Damage"
+ },
+ {
+  "cn": "元素地面效果",
+  "en": "Elemental Ground Surfaces"
+ },
+ {
+  "cn": "强化",
+  "en": "Empowered"
+ },
+ {
+  "cn": "能量",
+  "en": "Energy"
+ },
+ {
+  "cn": "能量护盾",
+  "en": "Energy Shield"
+ },
+ {
+  "cn": "闪避",
+  "en": "Evasion"
+ },
+ {
+  "cn": "曝露",
+  "en": "Exposure"
+ },
+ {
+  "cn": "绝杀打击",
+  "en": "Final Strike"
+ },
+ {
+  "cn": "火焰",
+  "en": "Fire"
+ },
+ {
+  "cn": "药剂",
+  "en": "Flask"
+ },
+ {
+  "cn": "宝石",
+  "en": "Gem"
+ },
+ {
+  "cn": "庞然大物",
+  "en": "Gigantic"
+ },
+ {
+  "cn": "荣耀",
+  "en": "Glory"
+ },
+ {
+  "cn": "榴弹",
+  "en": "Grenade"
+ },
+ {
+  "cn": "防卫",
+  "en": "Guard"
+ },
+ {
+  "cn": "危害",
+  "en": "Hazard"
+ },
+ {
+  "cn": "重度晕眩",
+  "en": "Heavily Stun"
+ },
+ {
+  "cn": "赫尔布林的沉着",
+  "en": "Helbrym's Composure"
+ },
+ {
+  "cn": "捷",
+  "en": "Herald"
+ },
+ {
+  "cn": "击中",
+  "en": "Hits"
+ },
+ {
+  "cn": "冰晶",
+  "en": "Ice Crystals"
+ },
+ {
+  "cn": "冰霜碎片",
+  "en": "Ice Fragments"
+ },
+ {
+  "cn": "点燃",
+  "en": "Ignited"
+ },
+ {
+  "cn": "不可移动",
+  "en": "Immobilised"
+ },
+ {
+  "cn": "智慧",
+  "en": "Intelligence"
+ },
+ {
+  "cn": "威吓",
+  "en": "Intimidate"
+ },
+ {
+  "cn": "祈唤",
+  "en": "Invoking"
+ },
+ {
+  "cn": "孤立",
+  "en": "Isolated"
+ },
+ {
+  "cn": "物品",
+  "en": "Item"
+ },
+ {
+  "cn": "崎岖之地",
+  "en": "Jagged Ground"
+ },
+ {
+  "cn": "最后一击",
+  "en": "Killing Blows"
+ },
+ {
+  "cn": "偷取生命",
+  "en": "Leech Life"
+ },
+ {
+  "cn": "闪电",
+  "en": "Lightning"
+ },
+ {
+  "cn": "照亮范围",
+  "en": "Light Radius"
+ },
+ {
+  "cn": "上限",
+  "en": "Limit"
+ },
+ {
+  "cn": "血统",
+  "en": "Lineage Supports"
+ },
+ {
+  "cn": "绝望",
+  "en": "Despair"
+ },
+ {
+  "cn": "液化情感",
+  "en": "Liquid Emotions"
+ },
+ {
+  "cn": "偏执",
+  "en": "Paranoia"
+ },
+ {
+  "cn": "低血",
+  "en": "Low Life"
+ },
+ {
+  "cn": "特别幸运",
+  "en": "Lucky"
+ },
+ {
+  "cn": "印记",
+  "en": "Mark"
+ },
+ {
+  "cn": "武器",
+  "en": "Weapon"
+ },
+ {
+  "cn": "元素抗性上限",
+  "en": "Maximum Elemental Resistances"
+ },
+ {
+  "cn": "近战",
+  "en": "Melee"
+ },
+ {
+  "cn": "非凡",
+  "en": "Meta"
+ },
+ {
+  "cn": "命令",
+  "en": "Command"
+ },
+ {
+  "cn": "召唤生物",
+  "en": "Minion"
+ },
+ {
+  "cn": "词缀",
+  "en": "Modifiers"
+ },
+ {
+  "cn": "威力值",
+  "en": "Power"
+ },
+ {
+  "cn": "噬魂者",
+  "en": "Soul Eater"
+ },
+ {
+  "cn": "新星",
+  "en": "Nova"
+ },
+ {
+  "cn": "奉献",
+  "en": "Offering"
+ },
+ {
+  "cn": "仅取最小值或最大值",
+  "en": "only roll the minimum or maximum value"
+ },
+ {
+  "cn": "满溢圣杯",
+  "en": "Overflowing Chalice"
+ },
+ {
+  "cn": "宁心",
+  "en": "Pacified"
+ },
+ {
+  "cn": "被招架",
+  "en": "Parried"
+ },
+ {
+  "cn": "清算",
+  "en": "Payoff"
+ },
+ {
+  "cn": "完美时机",
+  "en": "Perfectly Timing"
+ },
+ {
+  "cn": "永久性",
+  "en": "Persistent"
+ },
+ {
+  "cn": "物理",
+  "en": "Physical"
+ },
+ {
+  "cn": "穿透",
+  "en": "Pierce"
+ },
+ {
+  "cn": "定身",
+  "en": "Pin"
+ },
+ {
+  "cn": "植物技能与蔓生",
+  "en": "Plant"
+ },
+ {
+  "cn": "晕眩阈值",
+  "en": "Stun Threshold"
+ },
+ {
+  "cn": "中毒",
+  "en": "Poison"
+ },
+ {
+  "cn": "在场",
+  "en": "Presence"
+ },
+ {
+  "cn": "可被触电",
+  "en": "Primed for Electrocution"
+ },
+ {
+  "cn": "投射物",
+  "en": "Projectile"
+ },
+ {
+  "cn": "品质",
+  "en": "Quality"
+ },
+ {
+  "cn": "使命",
+  "en": "Quest"
+ },
+ {
+  "cn": "怒火",
+  "en": "Rage"
+ },
+ {
+  "cn": "偷取怒火",
+  "en": "Leech Rage"
+ },
+ {
+  "cn": "稀有",
+  "en": "Rare"
+ },
+ {
+  "cn": "近期",
+  "en": "Recently"
+ },
+ {
+  "cn": "吸纳",
+  "en": "Recouped"
+ },
+ {
+  "cn": "残片",
+  "en": "Remnant"
+ },
+ {
+  "cn": "可重复",
+  "en": "Repeatable"
+ },
+ {
+  "cn": "保留",
+  "en": "Reservation"
+ },
+ {
+  "cn": "元素抗性",
+  "en": "Elemental Resistances"
+ },
+ {
+  "cn": "用荆棘进行反击",
+  "en": "Retaliated with Thorns"
+ },
+ {
+  "cn": "可复活的",
+  "en": "Reviving"
+ },
+ {
+  "cn": "符文结界",
+  "en": "Runic Ward"
+ },
+ {
+  "cn": "牺牲",
+  "en": "Sacrifice"
+ },
+ {
+  "cn": "封印",
+  "en": "Sealing"
+ },
+ {
+  "cn": "变形",
+  "en": "Shapeshift"
+ },
+ {
+  "cn": "击碎",
+  "en": "Shattering"
+ },
+ {
+  "cn": "盾牌",
+  "en": "Shield"
+ },
+ {
+  "cn": "感电地面",
+  "en": "Shocked Ground"
+ },
+ {
+  "cn": "技能宝石",
+  "en": "Skill Gems"
+ },
+ {
+  "cn": "技能速度",
+  "en": "Skill Speed"
+ },
+ {
+  "cn": "猛击",
+  "en": "Slam"
+ },
+ {
+  "cn": "减速",
+  "en": "Slows"
+ },
+ {
+  "cn": "形单影只 恢弘面罩",
+  "en": "Solus Ipse Grand Visage"
+ },
+ {
+  "cn": "战矛",
+  "en": "Spear"
+ },
+ {
+  "cn": "法术",
+  "en": "Spell"
+ },
+ {
+  "cn": "精魂",
+  "en": "Spirit"
+ },
+ {
+  "cn": "精神宝石",
+  "en": "Spirit Gems"
+ },
+ {
+  "cn": "近战伤害扩散",
+  "en": "Melee Splash"
+ },
+ {
+  "cn": "传播",
+  "en": "Spreads"
+ },
+ {
+  "cn": "层数",
+  "en": "Staged"
+ },
+ {
+  "cn": "风暴",
+  "en": "Storm"
+ },
+ {
+  "cn": "打击",
+  "en": "Strike"
+ },
+ {
+  "cn": "晕眩",
+  "en": "Stun"
+ },
+ {
+  "cn": "类别",
+  "en": "Category"
+ },
+ {
+  "cn": "被包围",
+  "en": "Surrounded"
+ },
+ {
+  "cn": "持续性技能",
+  "en": "Sustained"
+ },
+ {
+  "cn": "荆棘",
+  "en": "Thorns"
+ },
+ {
+  "cn": "图腾",
+  "en": "Totem"
+ },
+ {
+  "cn": "陷阱",
+  "en": "Traps"
+ },
+ {
+  "cn": "旅行",
+  "en": "Travel"
+ },
+ {
+  "cn": "触发",
+  "en": "Trigger"
+ },
+ {
+  "cn": "不洁之力",
+  "en": "Unholy Might"
+ },
+ {
+  "cn": "维金灌注",
+  "en": "Verisium Infusion"
+ },
+ {
+  "cn": "战吼",
+  "en": "Warcry"
+ },
+ {
+  "cn": "引路石",
+  "en": "Waystones"
+ },
+ {
+  "cn": "武器组",
+  "en": "Weapon Set"
+ },
+ {
+  "cn": "风系",
+  "en": "Wind"
+ },
+ {
+  "cn": "死亡凋零",
+  "en": "Wither"
+ }
+]
