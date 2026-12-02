@@ -699,7 +699,10 @@ def resolve_goal(goal_text, structure_path=None):
     # DPS/输出类通用目标 -> 定位到**主输出技能**（结构层已算出谁最高）。
     # 放在词典匹配之后："提升电球伤害" 要优先按技能名（电球）定位，而不是落到"伤害"。
     # 这不是猜：用户说"提升伤害"时，答案唯一（主输出技能）。
-    if any(w in low for w in ("伤害", "输出", "dps", "秒伤", "总伤害", "damage", "输出能力")):
+    # ★ 但必须要求"目标里没有点名任何技能"：若点了构筑里没有的技能名（如"提升
+    #   不存在的技能X的伤害"），原有语义是**澄清**（不猜），不能被这里抢走。
+    _named_skill = any((cn and len(cn) >= 2 and cn in text) for cn in cn2en) or                     any(_en_word_hit(en, low) for en in en2cn)
+    if (not _named_skill) and any(w in low for w in ("伤害", "输出", "dps", "秒伤", "总伤害", "damage", "输出能力")):
         _main = st.get("main_damage_skill") or {}
         _gid = _main.get("socket_group_id")
         # skill_groups 的组号键是 "id"（main_damage_skill 那边叫 "socket_group_id"）
