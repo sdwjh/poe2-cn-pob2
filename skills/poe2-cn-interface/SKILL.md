@@ -174,6 +174,28 @@ enemyMultiplierPvpDamage multiplierPvpTvalueOverride
   例：生命偏差若用「面板反推 Mote 数」来修，那个数是**当时**的战斗瞬时状态 ——
   换个时间/换场战斗就变了，属于**推算**，按边界只能标注不能注入。
 
+
+### 光环类偏差的定位路径（实测用过，可复用）
+
+光环给的抗性/伤害是**独立来源**（source 形如 `Skill:<技能id>`），
+所以偏差定位可以只盯这一个来源，不必逐项拆全表：
+
+1. **看 mods 里的 source**：PoB2 产物里 `resourceMods` 带 `source` 字段，
+   `Skill:PurityOfFirePlayer` 就是「火焰净化光环」给的。
+2. **受控实验：逐级扫描**（改喂进去的技能等级，看该来源的值怎么变）
+   —— 实测得到线性关系 `光环值 = 30 + 有效等级`，
+   与 PoB2 技能表 `Data/Skills/<file>.lua` 的 `statSets[1].levels[L] = 22+(L-1)` 不一致，
+   差值固定 => PoB2 认定的**有效等级**比我们喂的高（等级加成来源在 PoB2 内部算）。
+3. **穷举排除我们喂错**（每一项都做一次「去掉后重算」）：
+   装备词缀 / 装备基底隐含（`Data/Bases/*.lua` 的 implicit）/ 天赋节点 / 升华节点 /
+   辅助宝石 / 获得技能（grantedSkills）/ 珠宝 —— 全去掉后该来源的值不变
+   => 加成**不来自我们喂的数据** => 归类为 PoB2 侧问题（只标注，不补偿）。
+4. **交叉验证同类项**：冰抗/电抗与国服完全一致，而三者的任务加成完全一样
+   => 差异只在「只有火才有」的来源上。
+
+★ 诊断脚本：`poe2-kit/diag_aura.lua`（逐组计算 + 读 modDB 的光环 mod + 扫技能等级类 mod），
+  用法：`python poe2-kit/run_lua.py <engine> poe2-kit/diag_aura.lua <char_data.json> 1 <pob2_adapter.lua>`
+
 ## 版本更新怎么做
 
 PoB2 换版本 = `Data/` 变了。新增数据的流程：

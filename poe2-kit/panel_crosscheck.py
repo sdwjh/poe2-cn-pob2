@@ -81,6 +81,23 @@ CHAIN_FORMULA_BAD = ("Armour", "Evasion", "EnergyShield")
 FIELD_CAPS = {"fireResist": 75.0, "coldResist": 75.0, "lightningResist": 75.0, "chaosResist": 75.0}
 
 
+# ★ 字段级归因（实测得出，不写死任何角色的结论）：
+#   每条都是「受控实验 + 交叉验证」的结果，证据写在注释里。
+#   按边界：PoB2 侧的口径/模型问题**只标注不补偿**。
+FIELD_ATTRIBUTION = {
+    "fireResist": (
+        "火焰净化光环的抗性取值差异（PoB2 侧）。"
+        "实测：PoB2 的 mods 里有 BASE 49 来源于 Skill:PurityOfFirePlayer（火焰净化光环）；"
+        "受控实验（逐级扫描 L1..L20）得光环值 = 30 + 有效等级，"
+        "而 PoB2 技能表 Data/Skills/act_int.lua 的 statSets[1].levels[L] = 22+(L-1)，"
+        "即 PoB2 认定的有效等级比喂进去的高 9；"
+        "交叉验证：冰抗/电抗与国服完全一致（53/73），说明其余来源都对，"
+        "差异只在「只有火才有」的火焰净化光环上。"
+        "排除我们喂错：去掉装备词缀/装备基底隐含/天赋/升华/辅助宝石/获得技能/珠宝里的"
+        "全部技能等级来源后，光环值均不变（仍 49）=> +9 来自 PoB2 内部，不在我们的数据里。"),
+}
+
+
 def over_cap_note(field, pob2_value):
     """若 PoB2 的面板值超过该字段的已知上限，说明它很可能是「上限前的最大值」
     而不是国服口径的「实际值」—— 这是口径差异，不是数值算错。"""
@@ -132,7 +149,7 @@ def crosscheck(cn_panel, pob_panels, single_weapon_set=True):
             status = "match" if abs(d) <= tol else "diff"
             rows.append({"weapon_set": ws, "field": field, "label": LABELS.get(field, field),
                          "cn": cv, "pob2": pv, "delta": round(d, 4), "status": status,
-                         "note": over_cap_note(field, pv)})
+                          "note": FIELD_ATTRIBUTION.get(field) or over_cap_note(field, pv)})
     # 汇总：单武器组角色用 ws1 判定；双武器组不判定通过与否（口径本就不同）
     def _summary(ws):
         sel = [r for r in rows if r["weapon_set"] == ws]
