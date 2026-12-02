@@ -60,7 +60,10 @@ def run_one(sample_dir, with_report=True):
     #   转换产物/闸门/PoB2 产物/结构层/报告全在这个目录里 ——
     #   换角色时读不到上一个角色的任何东西（不是"先删后写"，是压根不在一个目录）。
     wdir = HERE / "data" / "roles" / sample.name
-    if wdir.exists():
+    # 复用开关：REGRESS_REUSE=1 时**保留**该角色的已有产物（含扫描变体），
+    #   避免每次回归都重跑一小时的全量扫描。默认仍然从零开始（防残留污染）。
+    _reuse_dir = os.environ.get("REGRESS_REUSE") == "1" and wdir.exists()
+    if wdir.exists() and not _reuse_dir:
         shutil.rmtree(wdir)
     wdir.mkdir(parents=True, exist_ok=True)
     # 词典/候选池是共享源码资产 -> 复制过去（闸门与扫描需要）
@@ -121,9 +124,13 @@ def run_one(sample_dir, with_report=True):
 
     # 5) 报告
     if with_report:
-        r = _run([PY, HERE / "run_e2e.py", "--data-dir", str(wdir),
-                  "--goal", "提升伤害",
-                  "--out", str(wdir / "regress_report.md")], timeout=1800)
+        _e2e = [PY, HERE / "run_e2e.py", "--data-dir", str(wdir),
+                 "--goal", "提升伤害",
+                 "--out", str(wdir / "regress_report.md")]
+        # 复用模式下加 --scan-reuse：用已有扫描变体产物，不重跑全量扫描
+        if _reuse_dir:
+            _e2e.append("--scan-reuse")
+        r = _run(_e2e, timeout=3600)
         check("报告生成", r.returncode == 0, (r.stdout or r.stderr)[-160:])
         rp = wdir / "regress_report.md"
         if rp.is_file():
