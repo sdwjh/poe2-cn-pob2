@@ -28,6 +28,23 @@
 | `patchUniqueDB` | 未接线 | 从未被调用（唯一装备的固有词缀走转换层的 `_unique_enrich`） |
 | `patchMissingModRules` | 未接线 | 从未被调用 |
 
+## 与上游 pob4agents（poe2 轨道）的对照结论
+
+上游 `poe2/pob2_adapter.lua` 是本仓库适配层的来源。两边的补丁状态对照：
+
+| 补丁 | 上游 | 本仓库 | 结论 |
+|---|---|---|---|
+| `patchResistancePenalty`（A6） | 启用（但注释自述「当前未生效：SetSel 时机不对」） | 停用 | **一致** —— 实测逐档扫描：面板火抗恒为 80，惩罚档位对火/雷/冷抗面板值无影响；且 PoB2 导入时重置 configTab |
+| `patchResToEvasion`（A7） | 暂时关闭 | 停用 | **一致** —— 上游注释自述「只在 char1 上偶然吻合，char2 明显过头」 |
+| `patchMoteCountAllGems`（A8） | 未接线 | 未接线 | **一致** —— 实测启用后生命 1946 -> 3063，方向相反 |
+| `patchMissingModRules`（A11） | 停用（注释：会给装备加 Condition:OnShockedGround，被当成角色在感电地面上 -> 冰抗/电抗暴跌） | 停用 | **一致** —— 且本仓库的做法更好：转换层输出 GGG 原版英文（数据 100% 对齐），PoB2 侧解析不出即忽略，不会误加条件 |
+| `patchUniqueDB`（A10） | 启用（读 `data/unique_inject.json`，16 条） | 未接线 | **已多余** —— 实测这 16 条**全部已在**新版 PoB2 的 `Data/Uniques/jewel.lua` 里（上游注释是针对旧版 PoB2「只有 9 条」写的） |
+| `patchVirtuousMoteCount`（A12） | 未接线（`data/virtuous_motes.json` 是**空文件**） | 未接线 | **一致** —— 上游也没真正生效 |
+
+★ 上游 `poe2/DEVIATIONS.md` 里那三条偏差推导是**角色特定**的（同一个角色的结论），
+  所以本仓库不保留该文档；但它记录了**推导方法**（见 `skills/poe2-cn-interface/SKILL.md` 的
+  「偏差定位方法」一节），方法可复用。
+
 ## 怎么加新补丁（必须走完这张表）
 
 1. 先在 **PoB2 源码**里找到缺陷位置（行号），确认是 PoB2 错了而不是我们少喂了数据

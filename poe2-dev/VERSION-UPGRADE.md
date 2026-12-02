@@ -30,6 +30,24 @@ python poe2-kit/pipeline_formal.py <新 share_code>
 
 ---
 
+## Step 1.5 词典层：重建（可重跑，不手工维护）
+
+```bash
+python poe2-kit/build_lexicon.py        # 重建 data/lexicon.json
+```
+
+★ 词典**不是手工维护的**，是**从 GGG 侧数据重建**的：
+  - 源文件：`data/{base_cn_en_full,unique_cn_en,unique_bulk,rune_cn_en,rune_bulk,
+    support_gem_bulk,skill_bulk,jewel_legendary_cn_en}.json`（+ `stat_templates.json`）
+  - 每个英文名必须在 **PoB2 原版库**（`Data/{Bases,ModRunes,Gems,Uniques}`）里存在才进词典
+    —— 这是「不能猜」的可执行形式
+  - 词缀走 **GGG stat id 锚定**（`stat_templates.json`，7600 条），不做文本翻译
+
+★ 版本更新后**先重建词典**，再跑转换 —— 新增的装备/技能/词缀会自动进来，
+  不用逐条手工补。重建后对比条目数应与上一版一致（不一致说明源文件变了，要看 diff）。
+
+---
+
 ## Step 2 测试层：跑全量，红项按层归类
 
 **做什么**：跑全量断言，把红项按层归类，判断是「数据变了」还是「代码坏了」。

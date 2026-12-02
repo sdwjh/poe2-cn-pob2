@@ -1,0 +1,302 @@
+[
+ {
+  "cn": "德鲁伊",
+  "en": "Druid",
+  "slug": "Druid"
+ },
+ {
+  "cn": "女猎手",
+  "en": "Huntress",
+  "slug": "Huntress"
+ },
+ {
+  "cn": "CN 简体中文",
+  "en": "US English",
+  "slug": "Idol"
+ },
+ {
+  "cn": "萨满",
+  "en": "Shaman",
+  "slug": "Shaman"
+ },
+ {
+  "cn": "灵魂行者",
+  "en": "Spirit Walker",
+  "slug": "Spirit_Walker"
+ },
+ {
+  "cn": "赞助",
+  "en": "Patreon",
+  "slug": "patreon"
+ },
+ {
+  "cn": "架盾",
+  "en": "Raise Shield",
+  "slug": "Raise_Shield"
+ },
+ {
+  "cn": "炼金师的恩典",
+  "en": "Alchemist's Boon",
+  "slug": "Alchemists_Boon"
+ },
+ {
+  "cn": "大法师",
+  "en": "Archmage",
+  "slug": "Archmage"
+ },
+ {
+  "cn": "极地装甲",
+  "en": "Arctic Armour",
+  "slug": "Arctic_Armour"
+ },
+ {
+  "cn": "持久鏖战",
+  "en": "Attrition",
+  "slug": "Attrition"
+ },
+ {
+  "cn": "树肤术",
+  "en": "Barkskin",
+  "slug": "Barkskin"
+ },
+ {
+  "cn": "屏障咒言",
+  "en": "Barrier Invocation",
+  "slug": "Barrier_Invocation"
+ },
+ {
+  "cn": "盛怒",
+  "en": "Berserk",
+  "slug": "Berserk"
+ },
+ {
+  "cn": "闪现",
+  "en": "Blink",
+  "slug": "Blink"
+ },
+ {
+  "cn": "荆刺之缚",
+  "en": "Briarpatch",
+  "slug": "Briarpatch"
+ },
+ {
+  "cn": "暴击时施放",
+  "en": "Cast on Critical",
+  "slug": "Cast_on_Critical"
+ },
+ {
+  "cn": "躲闪时施放",
+  "en": "Cast on Dodge",
+  "slug": "Cast_on_Dodge"
+ },
+ {
+  "cn": "元素异常状态时施放",
+  "en": "Cast on Elemental Ailment",
+  "slug": "Cast_on_Elemental_Ailment"
+ },
+ {
+  "cn": "召唤生物死亡时施放",
+  "en": "Cast on Minion Death",
+  "slug": "Cast_on_Minion_Death"
+ },
+ {
+  "cn": "能量球调节",
+  "en": "Charge Regulation",
+  "slug": "Charge_Regulation"
+ },
+ {
+  "cn": "盘绕魔弹",
+  "en": "Coiling Bolts",
+  "slug": "Coiling_Bolts"
+ },
+ {
+  "cn": "战斗狂怒",
+  "en": "Combat Frenzy",
+  "slug": "Combat_Frenzy"
+ },
+ {
+  "cn": "康复",
+  "en": "Convalescence",
+  "slug": "Convalescence"
+ },
+ {
+  "cn": "抗争战旗",
+  "en": "Defiance Banner",
+  "slug": "Defiance_Banner"
+ },
+ {
+  "cn": "恐怖战旗",
+  "en": "Dread Banner",
+  "slug": "Dread_Banner"
+ },
+ {
+  "cn": "元素汇流",
+  "en": "Elemental Conflux",
+  "slug": "Elemental_Conflux"
+ },
+ {
+  "cn": "元素祈求",
+  "en": "Elemental Invocation",
+  "slug": "Elemental_Invocation"
+ },
+ {
+  "cn": "永恒狂怒",
+  "en": "Eternal Rage",
+  "slug": "Eternal_Rage"
+ },
+ {
+  "cn": "野性召唤",
+  "en": "Feral Invocation",
+  "slug": "Feral_Invocation"
+ },
+ {
+  "cn": "幽灵舞步",
+  "en": "Ghost Dance",
+  "slug": "Ghost_Dance"
+ },
+ {
+  "cn": "灰烬之捷",
+  "en": "Herald of Ash",
+  "slug": "Herald_of_Ash"
+ },
+ {
+  "cn": "赤血之捷",
+  "en": "Herald of Blood",
+  "slug": "Herald_of_Blood"
+ },
+ {
+  "cn": "寒冰之捷",
+  "en": "Herald of Ice",
+  "slug": "Herald_of_Ice"
+ },
+ {
+  "cn": "荒芜之捷",
+  "en": "Herald of Plague",
+  "slug": "Herald_of_Plague"
+ },
+ {
+  "cn": "闪电之捷",
+  "en": "Herald of Thunder",
+  "slug": "Herald_of_Thunder"
+ },
+ {
+  "cn": "钢铁看守",
+  "en": "Iron Ward",
+  "slug": "Iron_Ward"
+ },
+ {
+  "cn": "徘徊幻影",
+  "en": "Lingering Illusion",
+  "slug": "Lingering_Illusion"
+ },
+ {
+  "cn": "岩浆屏障",
+  "en": "Magma Barrier",
+  "slug": "Magma_Barrier"
+ },
+ {
+  "cn": "魔力残片",
+  "en": "Mana Remnants",
+  "slug": "Mana_Remnants"
+ },
+ {
+  "cn": "幻影射手",
+  "en": "Mirage Archer",
+  "slug": "Mirage_Archer"
+ },
+ {
+  "cn": "压迫气场",
+  "en": "Overwhelming Presence",
+  "slug": "Overwhelming_Presence"
+ },
+ {
+  "cn": "瘟疫使者",
+  "en": "Plague Bearer",
+  "slug": "Plague_Bearer"
+ },
+ {
+  "cn": "愤怒狂灵",
+  "en": "Raging Spirits",
+  "slug": "Raging_Spirits"
+ },
+ {
+  "cn": "饕餮虫群",
+  "en": "Ravenous Swarm",
+  "slug": "Ravenous_Swarm"
+ },
+ {
+  "cn": "收割祈求",
+  "en": "Reaper's Invocation",
+  "slug": "Reapers_Invocation"
+ },
+ {
+  "cn": "恐喙鸟坐骑",
+  "en": "Rhoa Mount",
+  "slug": "Rhoa_Mount"
+ },
+ {
+  "cn": "替代牺牲",
+  "en": "Sacrifice",
+  "slug": "Sacrifice"
+ },
+ {
+  "cn": "凶蛮怒火",
+  "en": "Savage Fury",
+  "slug": "Savage_Fury"
+ },
+ {
+  "cn": "装甲回收",
+  "en": "Scavenged Plating",
+  "slug": "Scavenged_Plating"
+ },
+ {
+  "cn": "碎片回收",
+  "en": "Shard Scavenger",
+  "slug": "Shard_Scavenger"
+ },
+ {
+  "cn": "汲取元素",
+  "en": "Siphon Elements",
+  "slug": "Siphon_Elements"
+ },
+ {
+  "cn": "鸦群密谋",
+  "en": "Spiraling Conspiracy",
+  "slug": "Spiraling_Conspiracy"
+ },
+ {
+  "cn": "紧急时刻",
+  "en": "Time of Need",
+  "slug": "Time_of_Need"
+ },
+ {
+  "cn": "铁蒺藜之路",
+  "en": "Trail of Caltrops",
+  "slug": "Trail_of_Caltrops"
+ },
+ {
+  "cn": "三位一体",
+  "en": "Trinity",
+  "slug": "Trinity"
+ },
+ {
+  "cn": "战旗",
+  "en": "War Banner",
+  "slug": "War_Banner"
+ },
+ {
+  "cn": "风舞者",
+  "en": "Wind Dancer",
+  "slug": "Wind_Dancer"
+ },
+ {
+  "cn": "凋零姿态",
+  "en": "Withering Presence",
+  "slug": "Withering_Presence"
+ },
+ {
+  "cn": "狼群",
+  "en": "Wolf Pack",
+  "slug": "Wolf_Pack"
+ }
+]
