@@ -98,6 +98,8 @@ SKILL.md 是给 Agent 的「何时用、怎么用」说明书；详细 I/O 契�
 2. 从 `main` 切 **feature branch**（`git checkout -b feature/xxx`）
 3. **跑测试**：
    - `cd poe2-kit && python test_light.py`（离线子集，CI 同款，秒级）
+   - `cd poe2-kit && python regress.py`（**跨角色端到端回归**：对 samples/ 下每个角色跑
+     转换 → 四道闸门 → build → 结构层 → 报告，逐项校验；需要 PoB2 引擎与本地样本）
    - `cd poe2-kit && python run_all_tests.py`（全量，需先备齐 PoB2 与产物）
    两项都确认全过
 4. **提交 PR**，描述里写清楚三件事：

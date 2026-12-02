@@ -206,7 +206,7 @@ skills/poe2-cn/    Agent Skill 文件（挂载到 Claude Code / DSH 等客户端
 **有**：代码（`poe2-kit/` / `poe2-dev/`）、词典与对照表（`poe2-kit/data/`）、
 独立查询工具（`ground.py` 机制建模状态 / `guardrails.py` 术语与措辞护栏 /
 `check_rules_refs.py` 规则文档行号校验 / `solver.py` 属性收益求解 / `asset_bridge.py` 资产名兜底 /
-`upgrade_check.py` 版本升级复查清单）、
+`upgrade_check.py` 版本升级复查清单 / `regress.py` 跨角色端到端回归）、
 `samples/minimal/char_data.json`（1 个最小样本）—— **样本已脱敏，不含 openid / role_id / share_code / 账号标识；字段结构保留供测试引用**。
   脱敏的是身份字段（`character.name` -> `Sample Character`，`character.accountName` -> `sample-account`）；
   游戏数据本身（技能组、装备、珠宝、天赋）保持原样 —— 那是工具的测试输入。
