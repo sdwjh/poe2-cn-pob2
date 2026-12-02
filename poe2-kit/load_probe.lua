@@ -181,6 +181,49 @@ do
         end
     end
 end
+-- ★ 资源面板的乘区链：自己按 CalcDefence.lua:96 的公式算（不依赖 PoB2 是否开启 breakdown）
+--   output[res] = (base + extra) * (1 + inc/100) * more + total
+--   有了它，面板与国服对不上时能定位到**哪一层**不同，而不只是知道"差了多少"。
+report.resourceChains = {}
+-- ★ 资源 mod 的完整明细（type / tag / source），用于定位某个属性多算了多少
+report.resourceIncDetail = {}
+do
+    local _db = env.modDB
+    if _db and _db.mods then
+        local function _num(v, dflt)
+            if type(v) == "number" then return v end
+            if type(v) == "string" then return tonumber(v) or dflt end
+            return dflt
+        end
+        for _, _nm in ipairs({"Life", "Mana", "Spirit", "Evasion", "Armour", "EnergyShield"}) do
+            local _base = _num(_db:Sum("BASE", nil, _nm), 0)
+            local _extra = _num(_db:Sum("BASE", nil, "Extra" .. _nm), 0)
+            local _total = _num(_db:Sum("BASE", nil, _nm .. "Total"), 0)
+            local _inc = _num(_db:Sum("INC", nil, _nm), 0)
+            local _more = _num(_db:More(nil, _nm), 1)
+            local _calc = (_base + _extra) * (1 + _inc / 100) * _more + _total
+            if _calc < 1 then _calc = 1 end
+            report.resourceChains[_nm] = {
+                base = _base, extra = _extra, total = _total, inc = _inc, more = _more,
+                result = math.floor(_calc + 0.5),
+            }
+            local _lst = _db.mods[_nm] or {}
+            local _out = {}
+            for _i = 1, #_lst do
+                local _m = _lst[_i]
+                if _m and _m.type ~= "LIST" then
+                    _out[#_out+1] = {
+                        type = _m.type, value = _m.value, source = _m.source,
+                        tagType = (_m.tag and _m.tag.type) or "",
+                        tagStat = (_m.tag and _m.tag.stat) or "",
+                        tagVar = (_m.tag and _m.tag.var) or "",
+                    }
+                end
+            end
+            report.resourceIncDetail[_nm] = _out
+        end
+    end
+end
 report.outputAll = {}
 for k, v in pairs(po) do
 	if type(v) == "number" then report.outputAll[k] = v end

@@ -406,6 +406,32 @@ class Bridge:
                 "note": "三条偏差均已定位到 PoB2 内部机制：不追、勿修；任何「让面板对上」的改动都会破坏已 100% 的数据层"}
 
     # ---------- 汇总 ----------
+    def get_resource_breakdown(self):
+        """资源面板的乘区链（PoB2 自己算的：base / increased / more / total）。
+
+        CalcDefence.lua:96 的公式：
+          output[res] = (base*(1-conv/100)+extra) * (1+inc/100) * more + total
+        这条链能直接看出面板值由哪几段构成 —— 面板与国服对不上时用它定位。
+        """
+        bad = self._require_ready()
+        if bad:
+            return bad
+        out = self._load(self._PIPELINE_OUT)
+        if not out:
+            return {"ok": False, "reason": "产物缺失：请先跑 run_build.py"}
+        chains = out.get("resourceChains") or {}
+        if chains:
+            return {"ok": True, "chains": chains,
+                    "note": "按 CalcDefence.lua:96 的公式算出的乘区链：(base+extra)*(1+inc/100)*more+total"}
+        bd = out.get("breakdown") or {}
+        fields = {}
+        for k in ("Life", "Mana", "Spirit", "Evasion", "Armour", "EnergyShield"):
+            v = bd.get(k)
+            if isinstance(v, list):
+                fields[k] = [str(x) for x in v]
+        return {"ok": True, "fields": fields,
+                "note": "PoB2 自己算的乘区链（CalcDefence.lua:96）"}
+
     def get_resource_mods(self):
         """面板字段的来源构成（PoB2 收到了哪些 mod、各自来自哪）。
 
