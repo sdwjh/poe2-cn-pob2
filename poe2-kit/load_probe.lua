@@ -103,9 +103,7 @@ if MAIN_GROUP then build.mainSocketGroup = MAIN_GROUP end
 
 -- 3) 天赋强制分配（适配层 A3）
 local nAlloc = adapter.allocTree(build, data)
--- ★ 计算口径（config）：必须在【导入之后】设置 —— 导入会重置 configTab，
 --   在 adapter.apply() 里设的值会被覆盖（实测 resistancePenalty 仍是默认 -60）。
-if adapter.patchConfigAfterImport then adapter.patchConfigAfterImport(build, data) end
 -- ★ 必须在 allocTree 之后：属性天赋（skill_overrides）要改 node.sd 并重建 modList，
 --   而 modList 是节点分配后才由 ProcessStats 建的。
 --   A/B 实测：对本角色数值无影响（PoB2 自己挑的属性恰好与国服一致），但对其他角色是必要保障。
