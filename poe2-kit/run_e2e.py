@@ -439,6 +439,149 @@ def _ws_caveat(res, gres):
     return out
 
 
+def _render_common_sections(L, res, budget_result=None, cross_result=None, quest_align=None, src_result=None, rune_result=None, chain_result=None, explain_result=None):
+    """渲染与「目标是否定位成功」无关的通用节（未定位/需澄清时也该给出）。
+
+    包含: 面板乘区链 / 面板来源构成 / 任务加成喂准情况 / 面板与国服对照。
+    """
+    if rune_result and rune_result.get("ok"):
+        L.append("## 符文 / 灵魂核心（做装）")
+        L.append("")
+        _rs = rune_result.get("results") or []
+        if rune_result.get("measured"):
+            _base = rune_result.get("base_dps")
+            L.append("- 基线: %s DPS %s ｜ 实测候选 %d 个（每个都真跑了一次 PoB2）" % (
+                rune_result.get("base_skill") or "?", _num(_base), len(_rs)))
+            _up = [x for x in _rs if (x.get("dps_delta") or 0) > 0]
+            if _up:
+                L.append("- 换上后 DPS 提升的:")
+                for _x in _up[:10]:
+                    _pd = _x.get("panel_delta") or {}
+                    L.append("  - %s 第%s格: %s → %s（ΔDPS %s%s）" % (
+                        _x.get("slot"), _x.get("index"), _x.get("old"), _x.get("new"),
+                        _num(_x.get("dps_delta")),
+                        ("；面板 " + ", ".join("%s%s" % (k, _num(v)) for k, v in sorted(_pd.items()))) if _pd else ""))
+            else:
+                L.append("- 没有候选能提升该角色的主输出 DPS（换装实测为 0 或负）")
+        else:
+            L.append("- 候选 %d 个（未实测）" % len(rune_result.get("variants") or []))
+        for _s in (rune_result.get("slots") or [])[:8]:
+            _cands = _s.get("candidates") or []
+            if not _cands:
+                continue
+            L.append("  - %s %s（槽位 %s，已插 %d，空 %d，候选 %d）: %s" % (
+                _s.get("slot"), _s.get("item"), _s.get("slot_type"),
+                len(_s.get("socketed") or []), _s.get("empty", 0), _s.get("candidate_total", 0),
+                " / ".join("%s%s" % (c.get("name"), "(限定)" if c.get("limited") else "") for c in _cands[:4])))
+        L.append("")
+    if chain_result and chain_result.get("ok"):
+        L.append("## 面板乘区链（差异出在哪一层）")
+        L.append("")
+        L.append("- 公式: (base + extra) × (1 + inc/100) × more + total   （CalcDefence.lua:96）")
+        L.append("- 用法: 与国服面板不一致时，看是哪一层不同（base 基础 / inc 增减 / more 乘区 / total 总和）")
+        _chains = chain_result.get("chains") or {}
+        _dets = chain_result.get("details") or {}
+        for _fn in ("life", "mana", "spirit", "evasion", "armour", "energyShield"):
+            _c = _chains.get(_fn.capitalize()) or _chains.get(_fn)
+            if not _c:
+                continue
+            _det = _dets.get(_fn) or []
+            _by = {}
+            for _m in _det:
+                _k = _m.get("kind") or "其它"
+                _by.setdefault(_k, []).append(_m)
+            L.append("- %s: base %s · inc %s%% · more %s · total %s ⇒ %s（来源: %s）" % (
+                _fn, _num(_c.get("base")), _num(_c.get("inc")), _num(_c.get("more")),
+                _num(_c.get("total")), _num(_c.get("result")),
+                ", ".join("%s×%d" % (k, len(v)) for k, v in sorted(_by.items()))))
+        L.append("")
+    if src_result and src_result.get("ok"):
+        L.append("## 面板来源构成（PoB2 收到什么、各自来自哪）")
+        L.append("")
+        _fields = src_result.get("fields") or {}
+        for _fn in ("life", "spirit", "mana", "evasion", "armour", "energyShield", "dex", "str", "int"):
+            _mods = _fields.get(_fn) or []
+            if not _mods:
+                continue
+            _by = {}
+            for _m in _mods:
+                _k = _m.get("kind") or "其它"
+                _by.setdefault(_k, []).append(_m)
+            L.append("- %s: %s" % (_fn, " + ".join(
+                "%s×%d" % (k, len(v)) for k, v in sorted(_by.items()))))
+        L.append("")
+    if quest_align:
+        L.append("## 任务加成（quest）喂准情况")
+        L.append("")
+        if not quest_align.get("ok"):
+            L.append("- 未对照（%s）" % (quest_align.get("reason") or "未知原因"))
+        else:
+            _qa = quest_align.get("counts") or {}
+            L.append("- 已匹配并生效 %d 类；PoB2 任务表里没有 %d 类（喂了也不生效）；我们少喂 %d 类" % (
+                _qa.get("matched", 0), _qa.get("pob2_missing", 0), _qa.get("we_missing", 0)))
+            if quest_align.get("we_missing"):
+                for _w in quest_align["we_missing"][:4]:
+                    L.append("  - ★ 我们少喂: %s（PoB2 任务: %s）" % (
+                        _w.get("pob2_stat"), ", ".join((_w.get("pob2_quests") or [])[:4])))
+            if quest_align.get("pob2_missing"):
+                for _w in quest_align["pob2_missing"][:6]:
+                    L.append("  - PoB2 任务表无此条（喂了也不生效）: %s" % _w.get("key"))
+        L.append("")
+    L.append("")
+    L.append("## 面板与国服对照（PoB2 算出的面板 vs 国服 API 的原始面板）")
+    L.append("")
+    if not cross_result:
+        L.append("- 未做对照（缺国服原始样本，或对照失败）")
+    elif not cross_result.get("ok"):
+        L.append("- 对照失败（%s）" % (cross_result.get("reason") or "未知原因"))
+    else:
+        _s1 = (cross_result.get("summaries") or [{}])[0]
+        _tot = _s1.get("total", 0)
+        _match = _s1.get("match", 0)
+        _diff = _s1.get("diff", 0)
+        L.append("- 武器组1: 共 %d 个字段，一致 %d，不一致 %d，PoB2 缺失 %d" % (
+            _tot, _match, _diff, _s1.get("missing", 0)))
+        if cross_result.get("single_weapon_set") is False:
+            L.append("- 口径说明: 该角色是双武器组，PoB2 面板是「两套武器合并进同一环境」的值"
+                     "（PoB2 issue #510）。但下面多数字段**完全一致**，说明本项对照的口径本身是对齐的，"
+                     "因此差异应按真实差异看待，而不是一句「口径不同」带过。")
+        if _tot and _match * 2 >= _tot:
+            L.append("- 多数字段（%d/%d）完全一致 → 对照口径对齐，下列差异是真实差异：" % (_match, _tot))
+        for _x in (cross_result.get("rows") or []):
+            if _x.get("weapon_set") != "ws1":
+                continue
+            if _x.get("status") == "match":
+                continue
+            L.append("  - %s: 国服 %s · PoB2 %s（Δ %s）" % (
+                _x.get("label"), _num(_x.get("cn")), _num(_x.get("pob2")), _num(_x.get("delta"))))
+            if _x.get("note"):
+                L.append("      归因: %s" % _x.get("note"))
+        _qc = cross_result.get("quest_conservation") or []
+        _miss = [q for q in _qc if q.get("verdict") == "missing_in_pob2"]
+        _cnt = [q for q in _qc if q.get("verdict") == "already_counted"]
+        _par = [q for q in _qc if q.get("verdict") == "likely_partial"]
+        if _qc:
+            L.append("- 任务加成（quest_stats）守恒核对: 已体现 %d 条，疑似未计入 %d 条，疑似部分生效 %d 条，其余 %d 条无法从面板判定" % (
+                len(_cnt), len(_miss), len(_par), len(_qc) - len(_cnt) - len(_miss) - len(_par)))
+            for _q in _miss[:6]:
+                L.append("  - 疑似未计入: %s（该属性 国服 %s · PoB2 %s，差 %s，预期效果 %s）" % (
+                    _q.get("line"), _num(_q.get("cn")), _num(_q.get("pob2")),
+                    _num(_q.get("gap")), _num(_q.get("effect"))))
+            for _q in _par[:6]:
+                L.append("  - 疑似部分生效: %s（该属性 国服 %s · PoB2 %s，差 %s，该加成预期效果 %s）" % (
+                    _q.get("line"), _num(_q.get("cn")), _num(_q.get("pob2")),
+                    _num(_q.get("gap")), _num(_q.get("effect"))))
+            if _cnt:
+                L.append("  - 已体现（PoB2 侧另有等值来源，如天赋）: %s" % ", ".join(
+                    (q.get("line") or "") for q in _cnt[:6]))
+        if _s1.get("diff") == 0 and _s1.get("missing") == 0:
+            L.append("- 结论: 面板字段与国服逐项一致。")
+        else:
+            L.append("- 结论: %d 个字段与国服不一致 —— 属于已识别的口径/数据差异，"
+                     "未做修正（按「不追、勿修」原则标注，不掩盖）。" % _diff)
+    L.append("")
+
+
 def build_goal_report(res, gres, summary, budget_result=None, cross_result=None, quest_align=None, src_result=None, rune_result=None, chain_result=None, explain_result=None):
     """按用户目标计算模式：目标定位 -> 当前值 -> 定向扫描 Top N -> 面板副作用 -> PoB2 边界。
 

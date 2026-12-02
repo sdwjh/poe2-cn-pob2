@@ -459,7 +459,17 @@ def main() -> int:
         st["items"] += 1
         return out
 
-    eqs = json.loads((SAMPLES / "GetEquipments.json").read_text(encoding="utf-8"))["equipments"]
+    # 样本可能是**抓取失败**的响应（腾讯 API 报错）：{"result": {"error_code": ..., "error_message": ...},
+    # "equipments": {}}。这时要给出可读原因，而不是 TypeError: 'NoneType' object is not iterable。
+    _eq_raw = json.loads((SAMPLES / "GetEquipments.json").read_text(encoding="utf-8"))
+    eqs = _eq_raw.get("equipments")
+    if not isinstance(eqs, list):
+        _err = (_eq_raw.get("result") or {}).get("error_message") or "equipments 不是数组"
+        _code = (_eq_raw.get("result") or {}).get("error_code")
+        raise SystemExit(
+            "样本 GetEquipments.json 无可用装备列表（很可能是抓取失败：%s / code=%s）。"
+            "请用有效的 share_code 重新抓取后再转换（pipeline_formal.py <share_code>）。"
+            % (_err, _code))
     equipment = [conv_item(e) for e in eqs]
 
     jewels = []
