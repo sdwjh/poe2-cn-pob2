@@ -672,6 +672,26 @@ def build_goal_report(res, gres, summary, budget_result=None, cross_result=None)
                 continue
             L.append("  - %s: 国服 %s · PoB2 %s（Δ %s）" % (
                 _x.get("label"), _num(_x.get("cn")), _num(_x.get("pob2")), _num(_x.get("delta"))))
+            if _x.get("note"):
+                L.append("      归因: %s" % _x.get("note"))
+        _qc = cross_result.get("quest_conservation") or []
+        _miss = [q for q in _qc if q.get("verdict") == "missing_in_pob2"]
+        _cnt = [q for q in _qc if q.get("verdict") == "already_counted"]
+        _par = [q for q in _qc if q.get("verdict") == "likely_partial"]
+        if _qc:
+            L.append("- 任务加成（quest_stats）守恒核对: 已体现 %d 条，疑似未计入 %d 条，疑似部分生效 %d 条，其余 %d 条无法从面板判定" % (
+                len(_cnt), len(_miss), len(_par), len(_qc) - len(_cnt) - len(_miss) - len(_par)))
+            for _q in _miss[:6]:
+                L.append("  - 疑似未计入: %s（该属性 国服 %s · PoB2 %s，差 %s，预期效果 %s）" % (
+                    _q.get("line"), _num(_q.get("cn")), _num(_q.get("pob2")),
+                    _num(_q.get("gap")), _num(_q.get("effect"))))
+            for _q in _par[:6]:
+                L.append("  - 疑似部分生效: %s（该属性 国服 %s · PoB2 %s，差 %s，该加成预期效果 %s）" % (
+                    _q.get("line"), _num(_q.get("cn")), _num(_q.get("pob2")),
+                    _num(_q.get("gap")), _num(_q.get("effect"))))
+            if _cnt:
+                L.append("  - 已体现（PoB2 侧另有等值来源，如天赋）: %s" % ", ".join(
+                    (q.get("line") or "") for q in _cnt[:6]))
         if _s1.get("diff") == 0 and _s1.get("missing") == 0:
             L.append("- 结论: 面板字段与国服逐项一致。")
         else:
