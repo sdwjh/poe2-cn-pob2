@@ -696,6 +696,20 @@ def resolve_goal(goal_text, structure_path=None):
                 "unresolved_reason": "同一技能名匹配到 %d 个技能组（不猜）" % len(cands),
                 "matched_via": "active_skill" if main_hits else "supports"}
     # ③ 面板属性关键词
+    # DPS/输出类通用目标 -> 定位到**主输出技能**（结构层已算出谁最高）。
+    # 放在词典匹配之后："提升电球伤害" 要优先按技能名（电球）定位，而不是落到"伤害"。
+    # 这不是猜：用户说"提升伤害"时，答案唯一（主输出技能）。
+    if any(w in low for w in ("伤害", "输出", "dps", "秒伤", "总伤害", "damage", "输出能力")):
+        _main = st.get("main_damage_skill") or {}
+        _gid = _main.get("socket_group_id")
+        # skill_groups 的组号键是 "id"（main_damage_skill 那边叫 "socket_group_id"）
+        _g = next((x for x in groups if x.get("id") == _gid), None) if _gid is not None else None
+        if _g:
+            _cand = _group_candidate(_g)
+            return {"ok": True, "kind": "skill_dps", "target": _cand, "candidates": [_cand],
+                    "confidence": "high", "needs_clarification": False, "question": None,
+                    "unresolved_reason": None,
+                    "matched_via": "main_damage_skill（通用 DPS/伤害目标 -> 主输出技能）"}
     stats = []
     for kws, ss in PANEL_KEYWORDS:
         if any(k in text for k in kws):
