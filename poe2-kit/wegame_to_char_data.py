@@ -360,6 +360,10 @@ def main() -> int:
             "corrupted": bool(e.get("corrupted")),
             "desecrated": bool(e.get("desecrated")),
             "fractured": bool(e.get("fractured")),
+            # ★ sanctified（圣化）：PoB2 ImportTab:1465 "item.sanctified = itemData.sanctified"
+            #   -> Item.lua:683 识别 "Sanctified" 行 -> 词缀强度按圣化档位缩放（0.78x~1.22x）。
+            #   国服 API 是给这个布尔的（我们此前没传 -> 该装备的词缀强度算错）。
+            "sanctified": bool(e.get("sanctified")),
             "properties": [{"name": en_prop(p.get("name", "")), "values": p.get("values", []), "displayMode": p.get("displayMode", 0), "type": p.get("type", 0)} for p in (e.get("properties") or [])],
         # ★ cnArmour：腾讯给的【最终】物品防御值（含词缀与品质加成）。
         #   PoB2 的 Item.lua:BuildModList 会重算 armourData，且 calcLocal 取不到
@@ -399,18 +403,28 @@ def main() -> int:
             if en:
                 for _part in str(en).split(" ||| "):
                     out["implicitMods"].append({"description": _part})
-        # ★ enchantMods（附魔）与 utilityMods 也要喂给 PoB2：
-        #   国服的项链/头盔各带 1 条附魔，药剂带 utilityMods（功能说明）。
-        #   PoB2 的 ImportItem 只读 explicitMods / implicitMods（ImportTab:1527-1540），
-        #   所以附魔必须并入 explicitMods 才会生效。
-        for _k in ("enchantMods", "utilityMods"):
-            for _m in (e.get(_k) or []):
-                _d = _m.get("description") if isinstance(_m, dict) else _m
-                if not isinstance(_d, str): continue
-                _en2 = mt.translate(_d)
-                if _en2:
-                    for _p2 in str(_en2).split(" ||| "):
-                        out["explicitMods"].append({"description": _p2})
+        # ★ enchantMods（谵妄涂油）：PoB2 **有独立字段** ImportTab:1511
+        #   "if itemData.enchantMods then ... item.enchantModLines"，
+        #   而 Item.lua:292 会把 enchantModLines 合并进总 mod 列表。
+        #   此前我们把它并入 explicitMods（注释误以为 PoB2 不读 enchantMods）——
+        #   那样丢掉的是 enchant=true 标记（词缀等级/强度的缩放走不同路径）。
+        #   现在按 PoB2 的形态独立传。
+        for _m in (e.get("enchantMods") or []):
+            _d = _m.get("description") if isinstance(_m, dict) else _m
+            if not isinstance(_d, str): continue
+            _en2 = mt.translate(_d)
+            if _en2:
+                for _p2 in str(_en2).split(" ||| "):
+                    out.setdefault("enchantMods", []).append(_p2)
+        # ★ utilityMods（功能说明，如"物品稀有度提高 15%"）：PoB2 没有对应字段，
+        #   仍并入 explicitMods 让它生效。
+        for _m in (e.get("utilityMods") or []):
+            _d = _m.get("description") if isinstance(_m, dict) else _m
+            if not isinstance(_d, str): continue
+            _en2 = mt.translate(_d)
+            if _en2:
+                for _p2 in str(_en2).split(" ||| "):
+                    out["explicitMods"].append({"description": _p2})
         # ★ 偶像(Idol)的 bonded 效果在游戏里【无条件生效】——只要偶像插在装备上，
         #   且装备带 "Idols socketed in this item gain the benefits of their Bonded
         #   modifiers"（Fox Idol 的主效果）。
