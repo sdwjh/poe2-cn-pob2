@@ -343,6 +343,38 @@ def quest_alignment(char_data_path=None):
     return quest_alignment.run(char_data_path)
 
 
+def get_resource_sources(data_dir=None):
+    """面板字段的来源构成（PoB2 收到了哪些 mod、各自来自哪）。
+
+    用途：面板与国服对不上时，直接看「这个值由什么构成」-> 定位是我们少喂了
+    （装备/天赋/任务/技能哪一项没喂）还是 PoB2 多算了。
+    """
+    b = _bridge(data_dir)
+    r = b.get_resource_mods()
+    if not r.get("ok"):
+        return r
+    out = {}
+    # PoB2 的 mod 名与面板字段名大小写不同（Dex vs dex），做一次映射
+    name_map = {"Life": "life", "Mana": "mana", "Spirit": "spirit",
+                "Evasion": "evasion", "Armour": "armour", "EnergyShield": "energyShield",
+                "Dex": "dex", "Str": "str", "Int": "int",
+                "FireResist": "fireResist", "ColdResist": "coldResist",
+                "LightningResist": "lightningResist", "ChaosResist": "chaosResist"}
+    for name, mods in (r.get("by_name") or {}).items():
+        field = name_map.get(name, name)
+        items = []
+        for m in mods:
+            src = str(m.get("source") or "")
+            kind = ("装备" if src.startswith("Item") else
+                    "天赋" if src.startswith("Tree") else
+                    "任务" if src.startswith("Quest") else
+                    "技能" if src.startswith("Skill") else
+                    ("基础" if src == "Base" else "其它"))
+            items.append({"type": m.get("type"), "value": m.get("value"), "source": src, "kind": kind})
+        out[field] = items
+    return {"ok": True, "fields": out, "count": r.get("count")}
+
+
 def get_pareto(scan_dir=None):
     """Pareto 前沿及每个组合的归因 contributions。缺产物 -> 标注未扫描。"""
     p = Path(scan_dir or SCAN) / "pareto.json"
