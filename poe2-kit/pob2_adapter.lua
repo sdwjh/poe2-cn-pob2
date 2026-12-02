@@ -121,7 +121,7 @@ function adapter.allocTree(build, data)
 		if node then spec.tree:ProcessStats(node) end
 	end
 
-	-- A8b 未启用：见 apply() 里 patchQuestStats 的说明（quest 加成激活状态无法判定，注入=猜测）
+	adapter.attachQuestStats(spec, hashes)
 
 	return n
 end
@@ -192,7 +192,12 @@ function adapter.patchQuestStats(build, data)
 	if not modLib or not modLib.parseMod then return false end
 	if #stats == 0 then return false end
 	local applied, failed = {}, {}
-	for _, line in ipairs(stats) do
+	-- ★ 调试开关：只注入第 N 条（1-based）。用于**逐条量化**每条 quest 加成在 PoB2 侧
+	--   的实际效果（哪些生效、生效多少），而不是一次性全注入后猜。
+	--   由 char_data.passives.quest_debug_index 指定（缺省 = 全部注入）。
+	local only = data and data.passives and data.passives.quest_debug_index
+	for idx, line in ipairs(stats) do
+		if only and idx ~= tonumber(only) then goto continue end
 		local mods, extra = modLib.parseMod(line)
 		if mods and not extra and #mods > 0 then
 			for _, m in ipairs(mods) do
@@ -202,6 +207,7 @@ function adapter.patchQuestStats(build, data)
 		else
 			failed[#failed+1] = line
 		end
+		::continue::
 	end
 	if #applied == 0 then
 		build.__cnQuestStats = { applied = 0, failed = failed }
@@ -486,6 +492,46 @@ function adapter.patchSkillOverrideAttrs(build, data)
 	--   ★ 这里把 spec.nodes[id] 的 sd 换成对应 option 的 sd（= option.stats），
 	--   并清掉 modList 让 ProcessStats 重建。
 	local n = 0
+	-- 诊断：打印属性 override 节点的真实状态（isAttribute / options / sd）
+	if os and os.getenv and os.getenv("CN_DIAG_ATTR") then
+		for id, v in pairs(nodes) do
+			local nid = tonumber(id)
+			local node = nid and spec.nodes and spec.nodes[nid]
+			if not node then
+				print("[DIAG] node " .. tostring(id) .. " 不在 PoB2 树里")
+			else
+				local optInfo = {}
+				if node.options then
+					for k, o in pairs(node.options) do
+						local sd = (o.sd or o.stats) and #(o.sd or o.stats) or -1
+						optInfo[#optInfo+1] = tostring(k) .. "=" .. tostring(o.name or o.dn) .. "(sd:" .. tostring(sd) .. ")"
+					end
+				end
+				print("[DIAG] node " .. tostring(id) .. " want=" .. tostring(v.name) ..
+					" isAttr=" .. tostring(node.isAttribute) .. " type=" .. tostring(node.type) ..
+					" sd#=" .. tostring(node.sd and #node.sd or -1) ..
+					" opts=" .. table.concat(optInfo, ","))
+			end
+		end
+	end
+	-- 诊断：PoB2 实际认了哪些属性节点（allocNodes 里 sd/modList 含 Dexterity 等）
+	if os and os.getenv and os.getenv("CN_DIAG_ATTR") then
+		for id, node in pairs(spec.allocNodes or {}) do
+			local sdTxt = ""
+			for _, s in ipairs(node.sd or {}) do sdTxt = sdTxt .. tostring(s) .. " | " end
+			local attrVal = ""
+			if node.modList then
+				for _, m in ipairs(node.modList) do
+					if m.name == "Str" or m.name == "Dex" or m.name == "Int" then
+						attrVal = attrVal .. m.name .. "=" .. tostring(m.value) .. " "
+					end
+				end
+			end
+			if attrVal ~= "" then
+				print("[DIAGATTR] " .. tostring(id) .. " sd=" .. sdTxt .. " mods=" .. attrVal)
+			end
+		end
+	end
 	for id, v in pairs(nodes) do
 		local idx = nil
 		if (v.grantedStrength or 0) > 0 then idx = 1
@@ -525,7 +571,12 @@ function adapter.apply(build, data)
 	--   而"全局护甲/闪避/护盾 +30%"在 PoB2 里口径不同（注入后闪避只涨 721，预期 3005）。
 	--   即注入并不系统性更准，属于猜测 -> 按「不猜」原则不启用。
 	--   保留实现备查（要启用需先能判定 quest 加成的激活状态）。
-	-- adapter.patchQuestStats(build, data)
+	-- ★ A8 未启用（实测后关掉，理由见下）
+	--   国服 API 返回的 quest_stats（任务/剧情加成）里，哪些「已激活」、哪些只是角色拥有但未生效，
+	--   从数据里无法判定 —— 但**数值守恒核对**（panel_crosscheck.quest_conservation）可以判定：
+	--   实测该角色的 +5% 魔力、+30/+30/+40 精魂 等在 PoB2 侧**已体现**（PoB2 侧另有等值来源，如天赋），
+	--   所以注入 quest 会造成重复计算；且「全局护甲/闪避/护盾」在 PoB2 里口径不同（部分生效）。
+	--   结论：不注入。保留实现备查（quest_debug_index 可指定只注入第 N 条，用于逐条量化）。
 	-- ★ A11 已停用：它给装备加 "Condition:OnShockedGround" FLAG，
 	--   会被 PoB2 当成"角色在感电地面上"的全局标记 => 冰抗/电抗暴跌（回归）。
 	--   该规则只影响【风系技能】的地面判定，对本 BD（旋龙/战矛）无数值影响。

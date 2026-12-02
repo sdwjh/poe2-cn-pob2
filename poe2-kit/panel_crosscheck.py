@@ -16,6 +16,7 @@
   - 护盾/精魂等受"预留"影响的字段，PoB2 与国服的计算口径也可能不同。
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -56,6 +57,7 @@ TOL = {
 
 def _num(v):
     if isinstance(v, (int, float)):
+
         return float(v)
     try:
         return float(str(v).strip())
@@ -63,6 +65,21 @@ def _num(v):
         return None
 
 
+
+
+# 已知上限（出处：poe2-dev/POE2-RULES.md §1.1，全抗上限 75%）
+FIELD_CAPS = {"fireResist": 75.0, "coldResist": 75.0, "lightningResist": 75.0, "chaosResist": 75.0}
+
+
+def over_cap_note(field, pob2_value):
+    """若 PoB2 的面板值超过该字段的已知上限，说明它很可能是「上限前的最大值」
+    而不是国服口径的「实际值」—— 这是口径差异，不是数值算错。"""
+    cap = FIELD_CAPS.get(field)
+    if cap is not None and isinstance(pob2_value, (int, float)) and pob2_value > cap:
+        return ("PoB2 值 %s 超过该属性上限 %s —— 该字段很可能是「上限前最大值」"
+                "而非国服口径的「实际值」，属口径差异（出处 POE2-RULES.md §1.1）"
+                % (pob2_value, cap))
+    return None
 def load_cn_panel(samples_dir):
     """读国服原始面板（GetPanelAttr.json）。"""
     p = Path(samples_dir) / "GetPanelAttr.json"
@@ -104,7 +121,8 @@ def crosscheck(cn_panel, pob_panels, single_weapon_set=True):
             tol = TOL.get(field, 0.0) * max(1.0, abs(cv))
             status = "match" if abs(d) <= tol else "diff"
             rows.append({"weapon_set": ws, "field": field, "label": LABELS.get(field, field),
-                         "cn": cv, "pob2": pv, "delta": round(d, 4), "status": status})
+                         "cn": cv, "pob2": pv, "delta": round(d, 4), "status": status,
+                         "note": over_cap_note(field, pv)})
     # 汇总：单武器组角色用 ws1 判定；双武器组不判定通过与否（口径本就不同）
     def _summary(ws):
         sel = [r for r in rows if r["weapon_set"] == ws]
@@ -122,6 +140,84 @@ def crosscheck(cn_panel, pob_panels, single_weapon_set=True):
             "note": ("单武器组：逐字段与国服面板核对" if single_weapon_set else
                      "双武器组：PoB2 面板是合并口径（issue #510），与国服当前生效的一套本就不该相等 —— "
                      "此处只记录事实，不判通过与否")}
+
+
+# ---------------------------------------------------------------- quest 守恒分析
+# 国服面板 = 原版面板（同一套算法），所以「国服面板值 - PoB2 面板值」的差，
+# 要么是 PoB2 没算某个来源，要么是 PoB2 多算了 —— 两种都要能自动指出。
+#
+# quest_stats（国服任务/剧情加成）就是一组"来源清单"。这里用**数值守恒**判定每条
+# 加成在 PoB2 侧是否已经体现：
+#   "+N to X"      -> 若 PoB2 的 X 比国服少 N，则该条未被计入
+#   "N% increased X" -> 若 PoB2 的 X 比国服少 X*N%，则该条未被计入
+# 判定基于**差值与预期效果的接近程度**，不猜、不改数值 —— 只标"疑似未计入"。
+
+
+QUEST_FLAT = [
+    # (正则, 字段, 是否百分比)
+    (r"^\+(\d+) to (maximum Life|life)$", "life", False),
+    (r"^\+(\d+) to (Spirit|maximum Spirit)$", "spirit", False),
+    (r"^\+(\d+) to (maximum Mana|mana)$", "mana", False),
+    (r"^(\d+)% increased (maximum Life|life)$", "life", True),
+    (r"^(\d+)% increased (maximum Mana|mana)$", "mana", True),
+    (r"^(\d+)% increased (EnergyShield|energy shield)$", "energyShield", True),
+    (r"^(\d+)% increased (Evasion|evasion rating)$", "evasion", True),
+    (r"^(\d+)% increased (Armour|armour)$", "armour", True),
+    (r"^(\d+)% increased Global (Armour|armour)$", "armour", True),
+    (r"^(\d+)% increased Global (Evasion|evasion rating)$", "evasion", True),
+    (r"^(\d+)% increased Global (EnergyShield|energy shield)$", "energyShield", True),
+    (r"^(\d+)% increased (Global )?Armour, Evasion and Energy Shield$", "evasion", True),
+    (r"^\+(\d+)% to (all Elemental Resistances|all elemental resistances)$", "fireResist", True),
+    (r"^\+(\d+)% to (Fire Resistance|fire resistance)$", "fireResist", True),
+    (r"^\+(\d+)% to (Cold Resistance|cold resistance)$", "coldResist", True),
+    (r"^\+(\d+)% to (Lightning Resistance|lightning resistance)$", "lightningResist", True),
+]
+
+
+def quest_conservation(quest_lines, cn_panel, pob_panel):
+    """用数值守恒判断每条 quest 加成在 PoB2 侧是否已体现。
+
+    返回 [{line, field, effect, cn, pob2, gap, verdict}]
+    verdict:
+      already_counted  —— 差值与该加成的效果吻合（PoB2 侧另有等值来源，如天赋）
+      missing_in_pob2   —— 差值正好等于该加成的效果（PoB2 侧确实缺这一条）
+      likely_partial    —— 同号且量级相近，疑似只生效了一部分（如 PoB2 对 Global 类加成的处理）
+      not_assessable    —— 该条的效果无法从面板字段判断（如药剂回复、咒符槽位，或该字段被上限截断）
+    """
+    out = []
+    for line in quest_lines or []:
+        s = str(line).strip()
+        hit = None
+        for pat, field, is_pct in QUEST_FLAT:
+            m = re.match(pat, s, re.I)
+            if m:
+                hit = (int(m.group(1)), field, is_pct)
+                break
+        if not hit:
+            out.append({"line": s, "verdict": "not_assessable"})
+            continue
+        val, field, is_pct = hit
+        cn = cn_panel.get(field)
+        pob = pob_panel.get(field)
+        if not isinstance(cn, (int, float)) or not isinstance(pob, (int, float)):
+            out.append({"line": s, "field": field, "verdict": "not_assessable"})
+            continue
+        gap = pob - cn
+        effect = val * (cn / 100.0) if is_pct else val
+        # 判定：差值与该加成的效果接近（相对误差 2%）-> 认为这条未被计入
+        if abs(effect) > 1e-9 and abs(gap + effect) <= max(1.0, abs(effect) * 0.02):
+            verdict = "missing_in_pob2"
+        elif abs(gap) <= max(1.0, abs(effect) * 0.02):
+            verdict = "already_counted"
+        elif gap < 0 and -effect <= gap <= 0:
+            # 缺口为负（PoB2 偏少）且没缺满该加成的效果 -> 疑似**部分**未计入
+            # （例如 PoB2 对 Global 类加成的处理只生效一部分）。
+            verdict = "likely_partial"
+        else:
+            verdict = "not_assessable"
+        out.append({"line": s, "field": field, "effect": round(effect, 2),
+                    "cn": cn, "pob2": pob, "gap": round(gap, 2), "verdict": verdict})
+    return out
 
 
 def run(data_dir=None, samples_dir=None):
@@ -159,10 +255,20 @@ def run(data_dir=None, samples_dir=None):
     except Exception:
         pass
     res = crosscheck(cn, panels, single_weapon_set=single)
+    # quest 守恒分析：用国服面板与 PoB2 面板的差，反推每条任务加成在 PoB2 侧是否已体现
+    try:
+        cd = json.loads((data / "char_data.json").read_text(encoding="utf-8"))
+        qlines = ((cd.get("passives") or {}).get("quest_stats")) or []
+        res["quest_conservation"] = quest_conservation(qlines, cn, panels.get("ws1") or {})
+    except Exception:
+        res["quest_conservation"] = []
     res["ok"] = True
     res["samples_dir"] = str(samples_dir)
     return res
 
 
 if __name__ == "__main__":
-    print(__doc__)
+    import json as _json
+    _r = run()
+    print(_json.dumps(_r, ensure_ascii=False, indent=1))
+    raise SystemExit(0 if _r.get("ok") else 1)
