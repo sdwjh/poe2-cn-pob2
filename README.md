@@ -190,6 +190,18 @@ python run_e2e.py --share <share_code>
 
 ---
 
+## Skills（Agent 用）
+
+| Skill | 干什么 | 什么时候用 |
+|---|---|---|
+| [`skills/poe2-cn`](skills/poe2-cn/SKILL.md) | 主流程：国服角色 → PoB2 计算 → 按用户目标给提升方向 | 用户问"我的角色怎么变强" |
+| [`skills/poe2-cn-convert`](skills/poe2-cn-convert/SKILL.md) | **原数据转换**：国服原始 JSON → GGG ID / PoB2 期望形态 | 加词典条目、补字段映射、排查"没翻译" |
+| [`skills/poe2-cn-interface`](skills/poe2-cn-interface/SKILL.md) | **PoB2 接口**：PoB2 要什么字段、期望什么形态、怎么匹配 | 查 PoB2 读取规则、排查"PoB2 读不到" |
+
+**两条铁律**（详见 `poe2-dev/HARD-CONSTRAINTS.md`）：
+1. 同一版本 = 同一份数据（不存在"国服实际有什么数据"）
+2. 只提供数据，不做推算（算不准就复查接口与原数据，不加补偿）
+
 ## 目录结构
 
 ```text

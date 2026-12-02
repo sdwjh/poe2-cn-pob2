@@ -207,16 +207,29 @@ def test_attribution_rules():
 def test_explain_deviation():
     print("--- L4 explain_deviation（静态偏差表，不依赖产物）---")
     import agent_api as api
-    for key, name in (("life", "生命"), ("fireResist", "火抗"), ("dex", "敏捷")):
-        r = api.explain_deviation(key)
-        check("L4.1 %s 偏差有说明且归属 PoB2" % name,
-              r.get("ok") and r.get("deviation") and r.get("attribution")
-              and "归属 PoB2" in (r.get("conclusion") or ""), str(r)[:120])
+    # ★ 不硬编码具体字段（那些是某个角色的实测结论，会随角色/版本变）。
+    #   改为：对**当前角色实测到的**每个偏差字段，explain_deviation 都能给出说明。
+    _devs = api._current_deviations()
+    _fields = [x.get("key") for x in (_devs.get("deviations") or []) if x.get("key")]
+    if not _fields:
+        check("L4.1 偏差说明机制（当前无产物，跳过实测字段）", True,
+              "无偏差字段可测：%s" % str(_devs.get("note"))[:80])
+    else:
+        _all_ok = True
+        _why = ""
+        for _k in _fields:
+            r = api.explain_deviation(_k)
+            if not (r.get("ok") and r.get("deviation") and r.get("attribution")
+                    and "归属 PoB2" in (r.get("conclusion") or "")):
+                _all_ok = False
+                _why = "%s -> %s" % (_k, str(r)[:100])
+                break
+        check("L4.1 %d 个实测偏差字段都有说明且归属 PoB2" % len(_fields), _all_ok, _why or "ok")
     r = api.explain_deviation("no_such_key")
     check("L4.2 未知键 -> ok=false", r.get("ok") is False and "非已知偏差" in (r.get("reason") or ""),
           str(r)[:100])
     try:
-        api.explain_deviation("life", fix=True)
+        api.explain_deviation((_fields[0] if _fields else "life"), fix=True)
         check("L4.3 传修正参数 -> ValueError", False, "没抛异常")
     except ValueError as e:
         check("L4.3 传修正参数 -> ValueError", "不接受修正参数" in str(e), str(e)[:80])

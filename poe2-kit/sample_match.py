@@ -85,6 +85,10 @@ def resolve_samples(cd_path, samples_root=None, argv=()):
         a = argv[i]
         if a == "--samples" and i + 1 < len(argv):
             sdir = Path(argv[i + 1]); i += 2; continue
+        # ★ --data-dir / --char 是"产物目录"参数，不是样本目录 —— 必须跳过它们及其值，
+        #   否则会把 data/roles/<角色> 当样本目录去 samples/ 下找（找不到 -> 闸门误红）。
+        if a in ("--data-dir", "--char", "--out"):
+            i += 2; continue
         if not a.startswith("-") and sdir is None:
             sdir = Path(a); i += 1; continue
         i += 1

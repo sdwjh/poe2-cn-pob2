@@ -14,10 +14,24 @@
 """
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+
+# ★ 角色隔离：--data-dir 必须在 import agent_api **之前**生效 ——
+#   agent_api 等模块在 import 时就按 POE2_DATA_DIR 决定产物目录。
+#   （否则整条链会读默认的 here/data，也就是**别的角色**的产物 -> 数据污染。）
+_argv = sys.argv[1:]
+for _i, _a in enumerate(_argv):
+    if _a == "--data-dir" and _i + 1 < len(_argv):
+        os.environ["POE2_DATA_DIR"] = _argv[_i + 1]
+        break
+    if _a.startswith("--data-dir="):
+        os.environ["POE2_DATA_DIR"] = _a.split("=", 1)[1]
+        break
+
 sys.path.insert(0, str(HERE))
 import agent_api as api  # noqa: E402
 

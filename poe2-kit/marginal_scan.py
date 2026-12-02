@@ -13,13 +13,17 @@
 """
 import argparse, copy, json, re, subprocess, sys, time
 from pathlib import Path
+import os
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from pob2_bridge import Bridge  # noqa: E402  桥接层（唯一 PoB2 结果读取通道）
 
 PY = sys.executable
-DATA = HERE / "data"
+# ★ 产物目录：默认 here/data；可用环境变量 POE2_DATA_DIR 指向**别的角色目录**。
+#   角色隔离（每个角色一个产物目录）靠它生效 —— 整条链的模块都得认同一个目录，
+#   否则某个模块读了别的角色的产物，就是**数据污染**（症状常常是"缺小节"而不是报错）。
+DATA = Path(os.environ.get("POE2_DATA_DIR") or (HERE / "data")).resolve()
 SCAN = DATA / "scan"
 STRUCTURE_FILE = HERE / "build_structure.json"
 
@@ -434,7 +438,15 @@ def main():
     ap.add_argument("--structure", default=None, help="build_structure.json 路径")
     ap.add_argument("--reuse", action="store_true",
                     help="变体目录已有产物时跳过管线（测试用）")
+    ap.add_argument("--data-dir", default=None,
+                    help="产物目录（角色隔离用）：闸门/基线/候选池都从这里读")
     a = ap.parse_args()
+    # ★ 角色隔离：产物目录必须跟着 --data-dir 走，否则会读到**别的角色**的
+    #   闸门报告/基线产物（数据污染，且症状是"缺小节"而不是报错，极难查）。
+    global DATA, SCAN
+    if a.data_dir:
+        DATA = Path(a.data_dir).resolve()
+        SCAN = DATA / "scan"
 
     # 结构层：主输出组 / 扫描目标组全部来自 build_structure.json（不硬编码组号）
     try:

@@ -19,6 +19,7 @@
     python poe2-kit/regress.py --json           # 机器可读输出
 """
 import json
+import shutil
 import os
 import subprocess
 import sys
@@ -55,7 +56,26 @@ def run_one(sample_dir, with_report=True):
             res["errors"].append("%s: %s" % (name, str(detail)[:160]))
 
     # 1) 转换
-    out_json = HERE / "data" / "char_data_regress.json"
+    # ★ 结构性隔离：每个角色用**自己的产物目录**（data/roles/<角色名>/），
+    #   转换产物/闸门/PoB2 产物/结构层/报告全在这个目录里 ——
+    #   换角色时读不到上一个角色的任何东西（不是"先删后写"，是压根不在一个目录）。
+    wdir = HERE / "data" / "roles" / sample.name
+    if wdir.exists():
+        shutil.rmtree(wdir)
+    wdir.mkdir(parents=True, exist_ok=True)
+    # 词典/候选池是共享源码资产 -> 复制过去（闸门与扫描需要）
+    # 词典/候选池等**共享源码资产** -> 整个复制过去（闸门、扫描、做装都要用）。
+    # ★ 必须**全量**复制：漏一个就会让某个小节静默消失（报告里表现为"缺小节"，
+    #   而不是报错 —— 这种失败最难查）。
+    for _src in sorted((HERE / "data").glob("*.json")):
+        shutil.copy2(_src, wdir / _src.name)
+    _sc = HERE / "data" / "scan" / "candidates.json"
+    if _sc.is_file():
+        (wdir / "scan").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(_sc, wdir / "scan" / "candidates.json")
+    out_json = wdir / "char_data.json"
+    if out_json.exists():
+        out_json.unlink()
     if out_json.exists():
         out_json.unlink()
     r = _run([PY, HERE / "wegame_to_char_data.py", "--samples", sample, "--out", str(out_json)])
@@ -78,18 +98,18 @@ def run_one(sample_dir, with_report=True):
           "未翻译 0 种" if _n_un else "转换输出里没有「未翻译 0 种」：" + txt.strip().splitlines()[-1][:120])
 
     # 2) 闸门（strict）
-    r = _run([PY, HERE / "verify_all.py"])
+    r = _run([PY, HERE / "verify_all.py", "--data-dir", str(wdir)])
     check("四道闸门全绿", r.returncode == 0, "exit=%s %s" % (r.returncode, (r.stdout or "")[-120:]))
 
     # 3) build
-    r = _run([PY, HERE / "run_build.py", "--char", out_json, "--out", HERE / "data"])
+    r = _run([PY, HERE / "run_build.py", "--char", out_json, "--out", str(wdir)])
     check("build", r.returncode == 0, (r.stdout or r.stderr)[-160:])
 
     # 4) 结构层
-    r = _run([PY, HERE / "build_structure.py", "--data-dir", HERE / "data",
-              "--out", HERE / "build_structure.json"])
+    r = _run([PY, HERE / "build_structure.py", "--data-dir", str(wdir),
+              "--out", str(wdir / "build_structure.json")])
     check("结构层", r.returncode == 0, (r.stdout or r.stderr)[-160:])
-    st = HERE / "build_structure.json"
+    st = wdir / "build_structure.json"
     if st.is_file():
         s = json.loads(st.read_text(encoding="utf-8"))
         _md = s.get("main_damage_skill") or {}
@@ -101,11 +121,11 @@ def run_one(sample_dir, with_report=True):
 
     # 5) 报告
     if with_report:
-        r = _run([PY, HERE / "run_e2e.py", "--data-dir", HERE / "data",
-                  "--goal", "提升伤害", "--scan-reuse",
-                  "--out", HERE / "data" / "regress_report.md"], timeout=1800)
+        r = _run([PY, HERE / "run_e2e.py", "--data-dir", str(wdir),
+                  "--goal", "提升伤害",
+                  "--out", str(wdir / "regress_report.md")], timeout=1800)
         check("报告生成", r.returncode == 0, (r.stdout or r.stderr)[-160:])
-        rp = HERE / "data" / "regress_report.md"
+        rp = wdir / "regress_report.md"
         if rp.is_file():
             txt = rp.read_text(encoding="utf-8")
             miss = [s2 for s2 in REQUIRED_SECTIONS if s2 not in txt]
@@ -137,6 +157,13 @@ def main():
     if not samples:
         print("没有可跑的样本（samples/ 下没有角色目录）")
         return 2
+    # ★ 角色数据隔离：先清掉上一个角色的产物，避免数据污染
+    try:
+        import clean_workspace
+        _c = clean_workspace.clean(apply=True)
+        print("  [隔离] %s" % _c.get("note"), flush=True)
+    except Exception as e:
+        print("  [隔离] 清理失败: %s" % str(e)[:100])
     results = []
     for s in samples:
         print("=== %s ===" % s.name, flush=True)

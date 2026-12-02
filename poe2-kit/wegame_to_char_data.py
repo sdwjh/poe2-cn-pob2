@@ -9,6 +9,7 @@ from __future__ import annotations
 import difflib
 import json
 import re
+import os
 import sys
 from pathlib import Path
 
@@ -16,7 +17,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mod_translator import ModTranslator
 
 HERE = Path(__file__).resolve().parent
-DATA = HERE / "data"
+# ★ 产物目录：默认 here/data；可用环境变量 POE2_DATA_DIR 指向**别的角色目录**。
+#   角色隔离（每个角色一个产物目录）靠它生效 —— 整条链的模块都得认同一个目录，
+#   否则某个模块读了别的角色的产物，就是**数据污染**（症状常常是"缺小节"而不是报错）。
+DATA = Path(os.environ.get("POE2_DATA_DIR") or (HERE / "data")).resolve()
 SAMPLES = HERE.parent / "samples" / "poe2-cn-wegame"
 OUT_NAME = "char_data.json"
 
@@ -225,6 +229,51 @@ def prop_value_form(text: str) -> str:
     if m:
         return "%s Level from Corruption" % m.group(1)
     return s
+
+
+def conv_granted_skills(gs_list, translate_skill):
+    """把国服的 grantedSkills 转成 PoB2 期望的形态。
+
+    PoB2 侧（Classes/ImportTab.lua:1552-1562）：
+        local grantedSkills = string.format("%s: %s", grantedSkillInfo.name, level)
+        local modList = modLib.parseMod(grantedSkills)
+    配合 ModParser:3599-3600 的规则：
+        ["grants skill: %D+"]              -> grantedExtraSkill(skill, 1)
+        ["grants skill: level (%d+) (.+)"]  -> grantedExtraSkill(skill, num)
+    即最终文本要是 "grants skill: level 25 Spear Throw" ->
+        name = "grants skill"，level 部分 = "level 25 Spear Throw"。
+
+    国服给的是 {"name": "获得技能", "values": [["战矛飞掷", 25]]}：
+    "获得技能" -> "grants skill"；技能名走词典转英文；等级用国服给的第二个值。
+    """
+    out = []
+    for gs in (gs_list or []):
+        name = str(gs.get("name") or "")
+        vals = gs.get("values") or []
+        if not vals or not isinstance(vals[0], list) or len(vals[0]) < 2:
+            continue
+        raw0 = str(vals[0][0])
+        # 国服有两种写法（同一字段的两种形态）：
+        #   "战矛飞掷" + 25          -> 技能名 + 等级（等级在第二个值）
+        #   "等级 19 火焰净化" + 25  -> 技能名里带等级（第二个值另有含义）
+        m = re.match(r"^等级\s+(\d+)\s+(.+)$", raw0)
+        if m:
+            level = int(m.group(1))
+            cn_skill = m.group(2)
+        else:
+            cn_skill = raw0
+            try:
+                level = int(vals[0][1])
+            except (TypeError, ValueError):
+                level = None
+        en_skill = translate_skill(cn_skill) or cn_skill
+        # PoB2 取 values[1][1] 拼成 "<name>: <values[1][1]>"，所以第二个值要给
+        # 它最终要匹配的文本：
+        #   带等级 -> "level N <英文技能名>" 命中 ["grants skill: level (%d+) (.+)"]
+        #   不带等级 -> "<英文技能名>"        命中 ["grants skill: %D+"]
+        second = ("level %d %s" % (level, en_skill)) if level is not None else en_skill
+        out.append({"name": "grants skill", "values": [[en_skill, second]]})
+    return out
 
 
 def _reorder_for_pob2(props):
@@ -437,6 +486,10 @@ def main() -> int:
             #   -> Item.lua:683 识别 "Sanctified" 行 -> 词缀强度按圣化档位缩放（0.78x~1.22x）。
             #   国服 API 是给这个布尔的（我们此前没传 -> 该装备的词缀强度算错）。
             "sanctified": bool(e.get("sanctified")),
+            # ★ grantedSkills（获得技能）：PoB2 侧 ImportTab:1552-1562 + ModParser:3599-3600
+            #   需要形态 {"name":"grants skill","values":[["level 25 Spear Throw", 25]]}；
+            #   国服给的是 {"name":"获得技能","values":[["战矛飞掷",25]]} -> 这里换形态。
+            "grantedSkills": conv_granted_skills(e.get("grantedSkills"), lambda cn: RESOLVE("gem_skill", cn, None) or en_entity(cn)),
             "properties": [{"name": en_prop(p.get("name", "")), "values": _conv_prop_values(p.get("values", [])), "displayMode": p.get("displayMode", 0), "type": p.get("type", 0)} for p in (e.get("properties") or [])],
         # ★ cnArmour：腾讯给的【最终】物品防御值（含词缀与品质加成）。
         #   PoB2 的 Item.lua:BuildModList 会重算 armourData，且 calcLocal 取不到
