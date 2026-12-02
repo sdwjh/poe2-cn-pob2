@@ -316,6 +316,25 @@ def _reorder_for_pob2(props):
     return out
 
 
+# CN markers (no numeric effect), not mods.
+#   SocketBound = the socket is bound (GGG has no matching stat).
+CN_MARKERS = {"[SocketBound|插槽绑定]"}
+
+def _jw_mods_en(jw, mt, st):
+    """珠宝词缀：翻译成英文；翻译不了就跳过并记未翻译（绝不把中文喂给 PoB2）。"""
+    out = []
+    for _m in (jw.get("mod_descriptions") or []):
+        _d = _m.get("values", [""])[0] if isinstance(_m.get("values"), list) else _m.get("description", "")
+        if not isinstance(_d, str):
+            continue
+        _en = mt.translate(_d)
+        if not _en or re.search(r"[\u4e00-\u9fff]", _en):
+            st["untr"].append("jewel:" + _d[:40])
+            continue
+        out.append({"description": _en})
+    return out
+
+
 def _conv_prop_values(values):
     """把属性值列表里的文本按 PoB2 形态翻译（保留数字与 flag）。"""
     out = []
@@ -529,6 +548,8 @@ def main() -> int:
             if en:
                 for _part in str(en).split(" ||| "):
                     out["implicitMods"].append({"description": _part})
+            else:
+                st["untr"].append("imod:" + str(m.get("description", ""))[:40])
         # ★ enchantMods（谵妄涂油）：PoB2 **有独立字段** ImportTab:1511
         #   "if itemData.enchantMods then ... item.enchantModLines"，
         #   而 Item.lua:292 会把 enchantModLines 合并进总 mod 列表。
@@ -581,7 +602,14 @@ def main() -> int:
                 _socketed_en.append(RUNE_MAP[_sb])
         SKIP_RUNE_MODS = bool(_socketed_en)
         for r in (e.get("runeMods") or []):
+            # CN marker (no numeric effect), not a mod: e.g. "[SocketBound|插槽绑定]"
+            #   means the socket is bound. GGG has no "Socket Bound" stat
+            #   (0 hits in stat_descriptions.lua / ModCache.lua) -> skip it.
+            if str(r) in CN_MARKERS:
+                continue
             en = mt.translate(r) if isinstance(r, str) else None
+            if not en and isinstance(r, str):
+                st["untr"].append("runemod:" + r[:40])
             if en:
                 for _part in str(en).split(" ||| "):
                     if _has_idol and _part.startswith("Bonded: "):
@@ -647,7 +675,10 @@ def main() -> int:
             #   （fromNothingKeystone 珠宝，如 socket13 的 元素之相 半径珠宝）。
             #   国服样本不含半径字段；引擎自身数据(Rares.lua/Generated.lua)全部用 Small。
             "properties": [{"name": "Radius", "values": [["Small"]]}], "requirements": [],
-            "explicitMods": [{"description": (mt.translate(str(m.get("values", [""])[0] if isinstance(m.get("values"), list) else m.get("description", ""))) or en_entity(m.get("description", "")))} for m in (jw.get("mod_descriptions") or [])],
+            # ★ 翻译失败**不塞中文**（PoB2 零中文支持）：记入未翻译并跳过。
+            #   注：PoB2 真正读的珠宝数据是 char_data.jewels（那边是英文的）；
+            #   passives.jewel_data 只有 subgraph 会被 PoB2 读，所以这里漏译不会影响数值。
+            "explicitMods": _jw_mods_en(jw, mt, st),
             "implicitMods": [], "socketedItems": [], "runeMods": [],
         })
 
@@ -735,6 +766,7 @@ def main() -> int:
     #   注意：天赋**分配**由 hashes 决定（我们喂的是节点 id 列表），这些点只影响
     #   PoB2 的可用点数校验，不改变已分配节点的计算结果 —— 补上是为了口径完整。
     WEAPON_SET_POINTS_TASKS = 13
+    _re_cjk = re.compile(r"[\u4e00-\u9fff]")
     quest_stats = []
     for _q in (tt.get("quest_stats") or []):
         _qs = str(_q)
@@ -745,14 +777,58 @@ def main() -> int:
         _en = quest_map.get(_qs)
         if not _en:
             _en = mt.translate(_qs)
-        quest_stats.append(_en if _en else _qs)
+        # ★ 未翻译的 quest 条目**不能原样输出**（PoB2 零中文支持，读到中文等于没喂，
+        #   而且会掩盖"这条没翻译"的事实）。这里跳过并计入未翻译清单，由闸门报出来。
+        if not _en or _re_cjk.search(str(_en)):
+            st["untr"].append("quest:" + _qs)
+            continue
+        quest_stats.append(_en)
     # 补武器组天赋点（PoB2 任务表需要；国服不提供）
     for _i in range(WEAPON_SET_POINTS_TASKS):
         quest_stats.append("+2 Weapon Set Passive Skill Points")
+    # jewel_data: PoB2 only reads value.subgraph (ImportTab:930 -> PassiveSpec:2134-2145);
+    #   the real jewel mods come from char_data.jewels (that one is English).
+    #   We still translate slot_name / jewel.name / jewel.display_name (clean output + no leaks),
+    #   and keep subgraph and the rest as-is (PoB2 wants its raw node data there).
+    _jl_en = []
+    for _j in jl:
+        _j2 = dict(_j)
+        _jw2 = dict(_j2.get("jewel") or {})
+        _dn = _jw2.get("display_name") or ""
+        _nm = _jw2.get("name") or ""
+        if _dn:
+            _jw2["display_name"] = (RESOLVE("jewel_unique", _dn, JEWEL_UNIQUE_CN_EN.get(_dn))
+                                     or JEWEL_UNIQUE_CN_EN.get(_dn) or _dn)
+        if _nm:
+            _jw2["name"] = RESOLVE("base", _nm, JEWEL_BASE_CN2.get(_nm), en_entity(_nm)) or _nm
+        _j2["jewel"] = _jw2
+        _sn = str(_j2.get("socket_name") or "")
+        _m2 = re.search(r"(\d+)$", _sn)
+        if _m2:
+            _j2["socket_name"] = "Jewel Socket %s" % _m2.group(1)
+        _jl_en.append(_j2)
+    # jewel_data 的词缀用 char_data.jewels 里**已翻译好的**同一批覆盖
+    # （两份是同一份数据的两种形态：socket 4/5/12/15/16/17/20 <-> x 同值，词缀条数一致）。
+    # 这样不用再翻译一遍，也不会把中文喂进产物。
+    _jew_by_x = {}
+    for _jj in jewels:
+        _jew_by_x[str(_jj.get("x"))] = _jj
+    for _j3 in _jl_en:
+        _m3 = re.search(r"(\d+)$", str(_j3.get("socket_id") or ""))
+        if not _m3:
+            continue
+        _src = _jew_by_x.get(_m3.group(1))
+        if not _src:
+            continue
+        _en_mods = [str(_m.get("description")) for _m in (_src.get("explicitMods") or [])]
+        if _en_mods:
+            _jw3 = dict(_j3.get("jewel") or {})
+            _jw3["mod_descriptions"] = [[_e, 0] for _e in _en_mods]
+            _j3["jewel"] = _jw3
     passives = {"hashes": tt.get("hashes", []),
                 "hashes_ex": tt.get("hashes_ex", []),
                 "specialisations": tt.get("specialisations") or {}, "alternate_ascendancy": 0, "mastery_effects": {},
-                "skill_overrides": skill_overrides, "jewel_data": jl, "quest_stats": quest_stats}
+                "skill_overrides": skill_overrides, "jewel_data": _jl_en, "quest_stats": quest_stats}
 
     skj = json.loads((SAMPLES / "GetSkills.json").read_text(encoding="utf-8"))["skills"]
     skills = []

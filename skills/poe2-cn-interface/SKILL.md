@@ -95,11 +95,21 @@ item.runeModLines   <- itemData.runeMods
 item.sanctified = itemData.sanctified
 ```
 
-### 5. 任务加成：**任务驱动**（ImportTab:983 + Data/QuestRewards.lua）
-PoB2 按 `QuestRewards.lua` 的**逐任务**表匹配后经 configTab 生效。
-=> **任务表里没有的加成，喂多少遍都不生效**（这是 PoB2 侧的数据缺口，不是我们少喂）。
-=> quest_stats 的作用是"让 PoB2 知道这个任务已完成"，不是"直接加数值"。
-
+### 5. 任务加成：**任务驱动 + 消耗式匹配**（ImportTab:829-917 + Data/QuestRewards.lua）
+完整机制（实测源码）：
+1. 每条 quest stat 先过 statKey（ImportTab:833）：
+   escapeGGGString -> lower() -> 数字换成 #
+   **escapeGGGString 对 [Key|中文] 保留中文部分**（Common.lua:1082），
+   所以国服那条 58 个[BrokenFace|毁面首领] 的键是 # 个毁面首领，
+   而 PoB2 要的是 # broken boss faces（ImportTab:842 的特判）-> 匹配不上。
+   => **quest_stats 必须是纯英文、且用 GGG 的 stat 名**（58 Broken Boss Faces）。
+2. 相同键的条目**累加**成总数（statTotals）。
+3. 遍历 Data/QuestRewards.lua（215 条）：对每个任务，检查它的 stat 行是否被
+   totals 覆盖；匹配上就**消耗**掉额度（matchQuest 里做减法，ImportTab:888-889）。
+   => **同一 stat 有多个任务时，先遍历到的先拿额度**，后面的可能因额度不够而匹配不上。
+4. 匹配上的任务写进 configTab.input[quest..Description..Area..Info]，再 BuildModList。
+=> quest_stats 的作用是让 PoB2 知道这个角色完成了哪些任务，不是直接加数值。
+=> **任务表里有这条 ≠ 我们的 quest_stats 能匹配上**（措辞/额度/顺序都可能对不上）。
 ### 6. 抗性惩罚：只改**上限**（CalcSetup:972-974）
 ```lua
 modDB:NewMod("FireResist", "BASE", env.configInput.resistancePenalty or -60, "Base")

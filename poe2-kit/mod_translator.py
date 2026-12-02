@@ -39,7 +39,12 @@ FALLBACKS = [
     (r"^回复量降低 (\d+)%$", "{N}% reduced Amount Recovered"),
     (r"^效果期间获得\[Onslaught\|猛攻\]状态$", "Grants Onslaught during effect"),
     # ★ GGG 原版措辞；PoB2 的 ModParser 缺这条规则，由适配层 A11 补上
-    (r"^可被\[ElementalGround\|元素地面效果\]加持的\[Wind\|风系技能\]视作\n?被\[(.+?)\]加持$",
+    #   ★ 捕获 GGG 的**标签 ID 词干**（"ShockedGround|感电地面" -> "Shocked"），
+    #     英文名由模板补回 " Ground" —— 之前直接捕获整段 "ShockedGround|感电地面"
+    #     塞进英文模板 -> 中文泄漏进输出（PoB2 零中文支持 -> 整条词缀失效）。
+    #     英文名已对着 GGG 自己的数据核对：Data/StatDescriptions/stat_descriptions.lua
+    #     里 "Shocked Ground"(22 处) / "Chelled Ground"(24) / "Burning Ground"(18)。
+    (r"^可被\[ElementalGround\|元素地面效果\]加持的\[Wind\|风系技能\]视作\n?被\[([A-Za-z]+?)Ground(?:\|[^\]]*)?\]加持$",
      "Wind Skills which can be boosted by Elemental Ground Surfaces count as being boosted by {N} Ground"),
     # ★ GGG 原版措辞，但 GGG 的 CN stat 清单（Data/TradeSiteStats.lua）未收录，
     #   装备上确实存在 —— 补充映射（来源为 PoB2 侧 GGG 数据行号）。
@@ -289,6 +294,12 @@ class ModTranslator:
                 out = self._translate_raw(_g)
         if not out:
             return out
+        # ★ 安全网：译文里还有中文 = 没翻译成功（词典缺变体/模板未覆盖）。
+        #   返回 None 让调用方记为"未翻译"（闸门会报出来），
+        #   **绝不能**把带中文的半成品当英文喂给 PoB2（PoB2 零中文支持 -> 整条词缀失效，
+        #   而且失败是静默的：数值看起来正常，只是少了一条效果）。
+        if out and re.search(r"[\u4e00-\u9fff]", out):
+            return None
         out = re.sub(r"\btotal\s+to\b", "to", out)
         if _bonded and out and not out.startswith("Bonded:"):
             out = "Bonded: " + out
