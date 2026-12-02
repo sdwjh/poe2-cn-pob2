@@ -121,7 +121,10 @@ function adapter.allocTree(build, data)
 		if node then spec.tree:ProcessStats(node) end
 	end
 
-	adapter.attachQuestStats(spec, hashes)
+	-- ★ quest 加成**不需要**在这里注入：PoB2 原生就会读 char_data.passives.quest_stats
+	--   （Classes/ImportTab.lua:983 ImportPassiveTreeAndJewels -> ImportQuestRewardConfig(quest_stats)），
+	--   按 Data/QuestRewards.lua 的**逐任务**表匹配后经 configTab 生效。
+	--   我们额外注入会造成重复计算（实测精魂 167 -> 267）。
 
 	return n
 end
@@ -179,70 +182,6 @@ function adapter.patchResistancePenalty(build)
 	return false
 end
 
---- A8：国服「任务属性加成」（quest_stats）注入。
----   国服 GetPanelAttr 的面板包含任务/剧情给的永久加成（如 "+20 生命上限"、
----   "全局护甲、闪避与能量护盾提高 30%"），而 PoB2 没有 Quest 这个 stat source
----   —— 这些加成此前完全没进 PoB2，面板因此偏低（实测：闪避少 30%，10016 vs 13021）。
----   注入点：包装 calcs.buildModListForNodeList（该函数在 CalcSetup:1141 只用于查 flag、
----   在 CalcSetup:1789 才 AddList 进 actor 的 modDB，所以 mod 只会生效一次）。
----   解析不了的条目**不猜**，记录下来交给上层报告说明。
-function adapter.patchQuestStats(build, data)
-	local modLib = rawget(_G, "modLib")
-	local stats = (data and data.passives and data.passives.quest_stats) or {}
-	if not modLib or not modLib.parseMod then return false end
-	if #stats == 0 then return false end
-	local applied, failed = {}, {}
-	-- ★ 调试开关：只注入第 N 条（1-based）。用于**逐条量化**每条 quest 加成在 PoB2 侧
-	--   的实际效果（哪些生效、生效多少），而不是一次性全注入后猜。
-	--   由 char_data.passives.quest_debug_index 指定（缺省 = 全部注入）。
-	local only = data and data.passives and data.passives.quest_debug_index
-	for idx, line in ipairs(stats) do
-		if only and idx ~= tonumber(only) then goto continue end
-		local mods, extra = modLib.parseMod(line)
-		if mods and not extra and #mods > 0 then
-			for _, m in ipairs(mods) do
-				if modLib.setSource then m = modLib.setSource(m, "Quest") end
-				applied[#applied+1] = m
-			end
-		else
-			failed[#failed+1] = line
-		end
-		::continue::
-	end
-	if #applied == 0 then
-		build.__cnQuestStats = { applied = 0, failed = failed }
-		return false
-	end
-	-- ★ 注入方式：calcs 是 CalcSetup.lua:7 的模块内 local（不是全局），拿不到它的
-	--   buildModListForNodeList；PoB2 的 require 返回的是加载标志而非模块表。
-	--   改用**天赋节点的 modList**：节点 mod 一定会被汇总进 actor 的 modDB
-	--   （CalcSetup:1789 env.modDB:AddList(buildModListForNodeList(...))）。
-	--   由 allocTree 在分配完天赋后挂上去（只挂一个节点，避免 N 倍重复）。
-	adapter.__questMods = applied
-	adapter.__questStatsFailed = failed
-	build.__cnQuestStats = { applied = #applied, failed = failed }
-	return true
-end
-
-
---- A8b：把 quest 加成挂到某个已分配的天赋节点上（只挂一个，且避开 Keystone ——
----   CalcSetup:1789 调用 buildModListForNodeList 时没传 includeKeystoneMods，
----   Keystone 节点的 modList 不会被加入）。
-function adapter.attachQuestStats(spec, hashes)
-	local mods = adapter.__questMods
-	if not mods or #mods == 0 or not spec then return 0 end
-	for _, id in ipairs(hashes or {}) do
-		local node = spec.nodes and spec.nodes[id]
-		if node and node.modList and node.type ~= "Keystone" then
-			for _, m in ipairs(mods) do
-				node.modList:AddMod(m)
-			end
-			adapter.__questAttachedTo = id
-			return #mods
-		end
-	end
-	return 0
-end
 
 --- A7：PoE2 的「抗性转闪避」机制。
 ---     CalcDefence:1165-1192 在开启
@@ -561,28 +500,6 @@ function adapter.apply(build, data)
 	adapter.patchArmourData(build, data)
 	adapter.patchLegacies()
 	adapter.patchEvasionAndES()
-	adapter.patchResistancePenalty(build)
-	-- ★ A10: 注入 PoB2 缺失的传奇珠宝 unique 条目
-	adapter.patchUniqueDB(build)
-	-- ★ A8 未启用（2026-12 实测后关掉）：国服 API 返回的 quest_stats（任务/剧情加成）
-	--   里哪些"已激活"、哪些只是角色拥有但未生效，从数据里**无法判定**：
-	--   注入后精魂 167->267（+100）、生命 1726->2048、护甲 +270 —— 但国服面板本身
-	--   已经含了其中一部分（国服精魂 167 与 PoB2 未注入时相同），注入等于重复计算；
-	--   而"全局护甲/闪避/护盾 +30%"在 PoB2 里口径不同（注入后闪避只涨 721，预期 3005）。
-	--   即注入并不系统性更准，属于猜测 -> 按「不猜」原则不启用。
-	--   保留实现备查（要启用需先能判定 quest 加成的激活状态）。
-	-- ★ A8 未启用（实测后关掉，理由见下）
-	--   国服 API 返回的 quest_stats（任务/剧情加成）里，哪些「已激活」、哪些只是角色拥有但未生效，
-	--   从数据里无法判定 —— 但**数值守恒核对**（panel_crosscheck.quest_conservation）可以判定：
-	--   实测该角色的 +5% 魔力、+30/+30/+40 精魂 等在 PoB2 侧**已体现**（PoB2 侧另有等值来源，如天赋），
-	--   所以注入 quest 会造成重复计算；且「全局护甲/闪避/护盾」在 PoB2 里口径不同（部分生效）。
-	--   结论：不注入。保留实现备查（quest_debug_index 可指定只注入第 N 条，用于逐条量化）。
-	-- ★ A11 已停用：它给装备加 "Condition:OnShockedGround" FLAG，
-	--   会被 PoB2 当成"角色在感电地面上"的全局标记 => 冰抗/电抗暴跌（回归）。
-	--   该规则只影响【风系技能】的地面判定，对本 BD（旋龙/战矛）无数值影响。
-	--   转换层仍输出 GGG 原版文本（数据 100% 对齐），PoB2 侧解析不出即忽略。
-	-- adapter.patchMissingModRules()
-	-- ★ A9: 修正 PoB2 自身数据的 melee skill gem id 前缀（单数 Gem/ -> 复数 Gems/）
 	adapter.patchMeleeSkillGemIds(build)
 	-- ★ 暂时关闭：实测只在 char1 上偶然吻合（比值 0.992），char2 明显过头（0.765），
 	--   说明机制判断尚不完整，先不启用猜测性注入。

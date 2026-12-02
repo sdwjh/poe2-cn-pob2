@@ -439,7 +439,7 @@ def _ws_caveat(res, gres):
     return out
 
 
-def build_goal_report(res, gres, summary, budget_result=None, cross_result=None):
+def build_goal_report(res, gres, summary, budget_result=None, cross_result=None, quest_align=None):
     """按用户目标计算模式：目标定位 -> 当前值 -> 定向扫描 Top N -> 面板副作用 -> PoB2 边界。
 
     结构层自动判定（main_damage_skill / weapon_set_role / archetype）降为附录，
@@ -645,6 +645,23 @@ def build_goal_report(res, gres, summary, budget_result=None, cross_result=None)
             for _a in (budget_result.get("assumptions") or []):
                 L.append("- 假设: %s" % _a)
             L.append("")
+    if quest_align:
+        L.append("## 任务加成（quest）喂准情况")
+        L.append("")
+        if not quest_align.get("ok"):
+            L.append("- 未对照（%s）" % (quest_align.get("reason") or "未知原因"))
+        else:
+            _qa = quest_align.get("counts") or {}
+            L.append("- 已匹配并生效 %d 类；PoB2 任务表里没有 %d 类（喂了也不生效）；我们少喂 %d 类" % (
+                _qa.get("matched", 0), _qa.get("pob2_missing", 0), _qa.get("we_missing", 0)))
+            if quest_align.get("we_missing"):
+                for _w in quest_align["we_missing"][:4]:
+                    L.append("  - ★ 我们少喂: %s（PoB2 任务: %s）" % (
+                        _w.get("pob2_stat"), ", ".join((_w.get("pob2_quests") or [])[:4])))
+            if quest_align.get("pob2_missing"):
+                for _w in quest_align["pob2_missing"][:6]:
+                    L.append("  - PoB2 任务表无此条（喂了也不生效）: %s" % _w.get("key"))
+        L.append("")
     L.append("")
     L.append("## 面板与国服对照（PoB2 算出的面板 vs 国服 API 的原始面板）")
     L.append("")
@@ -781,7 +798,11 @@ def main():
             cross_result = api.crosscheck_panel()
         except Exception as e:
             cross_result = {"ok": False, "reason": str(e)[:160]}
-        report = build_goal_report(res, gres, summary, budget_result, cross_result)
+        try:
+            quest_align = api.quest_alignment()
+        except Exception as e:
+            quest_align = {"ok": False, "reason": str(e)[:160]}
+        report = build_goal_report(res, gres, summary, budget_result, cross_result, quest_align)
         out = Path(a.out) if a.out else (HERE / "bd_report.md")
         out.write_text(report, encoding="utf-8")
         print("bd_report.md（按用户目标计算）已写出: %s" % out)
