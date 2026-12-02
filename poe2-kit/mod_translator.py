@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+import os
 import sys
 from pathlib import Path
 
@@ -71,7 +72,10 @@ UNSUPPORTED = [
 
 
 HERE = Path(__file__).resolve().parent
-DATA = HERE / "data"
+# ★ 产物目录：默认 here/data；可用环境变量 POE2_DATA_DIR 指向**别的角色目录**。
+#   角色隔离（每个角色一个产物目录）靠它生效 —— 整条链的模块都得认同一个目录，
+#   否则某个模块读了别的角色的产物，就是**数据污染**（症状常常是"缺小节"而不是报错）。
+DATA = Path(os.environ.get("POE2_DATA_DIR") or (HERE / "data")).resolve()
 
 NUM = re.compile(r"-?\d+(?:\.\d+)?")
 KW = re.compile(r"\[([^\]|]*)\|([^\]]*)\]")

@@ -58,3 +58,4 @@ Thumbs.db
 *.log
 *.tmp
 poe2-kit/data/regress_report.md
+poe2-kit/data/roles/

@@ -32,9 +32,11 @@ from mod_translator import ModTranslator
 from pob2_not_modeled import load_declarations, declared_entry
 
 CJK = re.compile(r"[\u4e00-\u9fff]")
-SKILL_GEMS = {"战矛飞掷", "火焰净化", "战矛突刺", "回旋挥斩", "旋龙", "风舞者", "弹幕",
-              "三位一体", "美德壁垒", "元素汇流", "反制", "幽灵舞步", "元素异常状态时施放",
-              "寒冰之捷", "闪电之捷", "能量球调节", "风暴漩涡", "闪电战矛", "旋风投枪"}
+# ★ 插槽里若是**技能宝石**，按 gemTabs/gemSkill/gemSockets 判定（通用规则）——
+#   不再硬编码某个角色的技能名清单（那会让换角色时判定失效）。
+def is_skill_gem(csi):
+    return (str(csi.get("frameTypeId") or "") == "Gem"
+            or "gemSockets" in csi or "gemTabs" in csi or "gemSkill" in csi)
 
 
 def jload(p, d=None):
@@ -109,7 +111,7 @@ def main():
     badlist = []
     for e in cn_eq.get("equipments", []):
         cn = e.get("baseType") or ""
-        if cn in SKILL_GEMS:
+        if is_skill_gem(e):
             continue
         c = conv_eq.get(e.get("inventoryId")) or {}
         tl = c.get("typeLine") or ""
@@ -195,15 +197,22 @@ def main():
     _gs_en = set(_gs_cn.values())
     for e in cn_eq.get("equipments", []):
         c = conv_eq.get(e.get("inventoryId")) or {}
-        for csi in (e.get("socketedItems") or []):
+        for csi_index, csi in enumerate(e.get("socketedItems") or []):
             cn = csi.get("baseType") or ""
-            if cn in SKILL_GEMS:
+            if is_skill_gem(csi):
                 continue
-            en = rmap.get(cn, cn)
-            got = None
-            for si in (c.get("socketedItems") or []):
-                if (si.get("baseType") or "") == en or (si.get("typeLine") or "") == en:
-                    got = si
+            # ★ 通用做法：转换层保序 -> char_data 的 socketedItems[j] 对应原始 socketedItems[j]；
+            #   直接验转换出的英文名是否在 ModRunes（不要求词典穷举每个插槽物的中文名 ——
+            #   插槽物是随机的，词典穷举不了；转换层走的是 GGG 资产名等通用路径）。
+            _csis = c.get("socketedItems") or []
+            _j = csi_index
+            got = _csis[_j] if _j < len(_csis) else None
+            if got is None:
+                en_guess = rmap.get(cn, cn)
+                for si in _csis:
+                    if (si.get("baseType") or "") == en_guess or (si.get("typeLine") or "") == en_guess:
+                        got = si
+                        break
             name = (got or {}).get("baseType") or (got or {}).get("typeLine") or ""
             if name and name in runes:
                 okt += 1
@@ -254,9 +263,18 @@ def main():
     # E 技能
     oks = bads = 0
     fails_list = []
-    for s in cn_sk.get("skills", []):
+    for _i, s in enumerate(cn_sk.get("skills", [])):
         cn = s.get("baseType") or ""
-        c = next((x for x in cd.get("skills", []) if x.get("typeLine") == cn or (x.get("typeLine") or "") and x.get("typeLine") not in SKILL_GEMS), None)
+        # ★ 通用做法：转换层保序 -> char_data.skills[i] 对应原始 skills[i]；
+        #   同时用词典的 gem_skill 域做中文->英文映射交叉验证（不硬编码任何角色）。
+        _cds = cd.get("skills", [])
+        c = _cds[_i] if _i < len(_cds) else None
+        if c is None:
+            c = next((x for x in _cds if x.get("typeLine") == cn), None)
+        if c is None:
+            _en_guess = _gs_cn.get(cn)
+            if _en_guess:
+                c = next((x for x in _cds if x.get("typeLine") == _en_guess), None)
         if not c:
             bads += 1; fails_list.append("%s: 未转换" % cn); continue
         if c.get("typeLine") in gems:

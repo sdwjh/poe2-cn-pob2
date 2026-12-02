@@ -53,9 +53,10 @@ def main_group_of(cd_path):
     return 1
 
 
-def run_case(tag, cdf, gi, sdir):
+def run_case(tag, cdf, gi, sdir, data_dir=None):
     """跑一个角色的物品级比对，返回 (一致数, 总数)。"""
-    cd_path = HERE / "data" / cdf
+    # ★ data_dir 必须贯穿进来：--data-dir 指定的产物目录（角色隔离用）
+    cd_path = (Path(data_dir) if data_dir else (HERE / "data")) / cdf
     if not cd_path.is_file():
         print("%s 跳过：缺少 %s" % (tag, cdf))
         return 0, 0
@@ -114,7 +115,7 @@ def main(argv):
             if not sdir.is_dir():
                 print("%s 跳过：缺少样本目录 %s" % (tag, sd))
                 continue
-            cases.append((tag, cdf, gi, sdir))
+            cases.append((tag, cdf, gi, sdir, None))
         if not cases:
             print("没有可跑的历史基线样本（samples/poe2-cn-wegame*），先准备样本。")
             return 1
@@ -145,10 +146,10 @@ def main(argv):
             if not (sdir / "GetEquipments.json").is_file():
                 print("样本目录不可用（缺 GetEquipments.json）：%s" % sdir)
                 return 1
-        cases = [("当前角色", cdf, main_group_of(cd_path), sdir)]
+        cases = [("当前角色", cdf, main_group_of(cd_path), sdir, data_dir)]
     ok = tot = 0
-    for tag, cdf, gi, sdir in cases:
-        a, b = run_case(tag, cdf, gi, sdir)
+    for tag, cdf, gi, sdir, _dd in cases:
+        a, b = run_case(tag, cdf, gi, sdir, _dd)
         ok += a; tot += b
     print("=" * 70)
     print("★★ 物品级一致 %d / %d" % (ok, tot))
