@@ -103,6 +103,10 @@ if MAIN_GROUP then build.mainSocketGroup = MAIN_GROUP end
 
 -- 3) 天赋强制分配（适配层 A3）
 local nAlloc = adapter.allocTree(build, data)
+-- ★ A8（Mote 计数）**不启用**：实测它会让生命从 1944 变 3063（国服 1726），
+--   即方向相反（游戏里只算部分宝石，它把全部都算了），且它自身是“猜机制”。
+--   详见 poe2-dev/ADAPTER-STATE.md。
+if os.getenv("CN_VERBOSE") then print("[MOTE] A8 应用=" .. tostring(nMote)) end
 --   在 adapter.apply() 里设的值会被覆盖（实测 resistancePenalty 仍是默认 -60）。
 -- ★ 必须在 allocTree 之后：属性天赋（skill_overrides）要改 node.sd 并重建 modList，
 --   而 modList 是节点分配后才由 ProcessStats 建的。

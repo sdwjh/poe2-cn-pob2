@@ -8,11 +8,11 @@
     -> 遍历 PoB2 内置的 Data/QuestRewards.lua（**逐任务**表）
     -> 某任务的奖励行所需总量都够 -> 标记该任务已完成（configTab.input）
     -> 已完成任务的奖励通过 configTab 生效
-所以：**PoB2 任务表里没有的任务，我们喂了也白喂**（匹配不到 -> 奖励丢失）。
+所以：**按 PoB2 的匹配规则匹配不上的任务，我们喂了也白喂**（奖励丢失）。
 
 这个对照表把三件事分开说清：
   matched        —— 喂了且 PoB2 有对应任务 -> 已生效
-  pob2_missing  —— 我们喂了，但 PoB2 任务表里没有这条 -> **PoB2 侧数据缺口**，无法表达
+  pob2_missing  —— 我们喂了，但按 PoB2 的匹配规则**匹配不上** -> 奖励丢失
   we_missing    —— PoB2 有对应任务，但我们没喂（或喂的数量不够）-> **我们少喂了**，可补
 
 归一化口径与 PoB2 一致（ImportTab.lua:833 statKey）：
@@ -90,7 +90,7 @@ def align(our_lines):
             "matched": matched, "pob2_missing": pob2_missing, "we_missing": we_missing,
             "counts": {"matched": len(matched), "pob2_missing": len(pob2_missing),
                        "we_missing": len(we_missing)},
-            "note": ("pob2_missing = PoB2 任务表里没有这条 -> 喂了也不生效（PoB2 侧数据缺口）；"
+            "note": ("pob2_missing = 按 PoB2 的匹配规则没匹配上 -> 喂了也不生效。"
                      "we_missing = PoB2 有但我们没喂 -> 我们少喂了（可补）")}
 
 

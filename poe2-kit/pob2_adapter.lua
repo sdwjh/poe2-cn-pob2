@@ -228,7 +228,10 @@ end
 ---     这里在 calcs.initEnv 之后，用"全部技能宝石"重算（PoB2 原规则：
 ---     单属性需求宝石记 2 颗，多属性需求宝石每属性记 1 颗）。
 function adapter.patchMoteCountAllGems(build)
-	local ok, calcs = pcall(require, "Modules/CalcBase")
+	-- ★ require 键必须是 PoB2 自己的点号形式（"Modules.CalcBase"）：
+	--   斜杠形式会加载出**另一个模块实例**，patch 不生效，而且会打乱导入顺序
+	--   （实测：斜杠版会让 ImportTab:1540 报 gmatch nil、整个导入失败）。
+	local ok, calcs = pcall(require, "Modules.CalcBase")
 	if not ok or not calcs or not calcs.initEnv then return false end
 	if calcs.__cnMoteAll then return true end
 	local orig = calcs.initEnv

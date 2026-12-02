@@ -17,6 +17,10 @@ GATES = [
     ("G2", "数据完整", "verify_data_complete.py", True),
     ("G3", "数值一致", "verify_mod_values.py", True),
     ("G4", "物品原值", "verify_items.py", True),
+    # G5：输出无中文（PoB2 的计算引擎零中文支持）：
+    #   ModParser.lua 里 0 个汉字、0 条 CJK 规则；唯一含中文的数据文件
+    #   Data/TradeSiteStats_CN.lua 只用于交易站展示，不进计算。
+    ("G5", "输出无中文", "check_no_cjk.py", True),
 ]
 
 
