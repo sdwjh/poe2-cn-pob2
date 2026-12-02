@@ -578,6 +578,13 @@ def main() -> int:
         "+15% to Cold Resistance": ["+10% to Cold Resistance", "+5% to Cold Resistance"],
         "+15% to Lightning Resistance": ["+10% to Lightning Resistance", "+5% to Lightning Resistance"],
     }
+    # ★ PoB2 的任务表里有一整类「武器组天赋点」奖励（+2 Weapon Set Passive Skill Points，
+    #   13 个任务共 +26 点），国服 quest_stats 不提供这一项 -> 我们少喂。
+    #   补上：PoB2 的 ImportQuestRewardConfig 按「总量够不够」匹配任务，给多少点由
+    #   PoB2 的任务表决定，我们只需提供足够的总量（+2 x 13）。
+    #   注意：天赋**分配**由 hashes 决定（我们喂的是节点 id 列表），这些点只影响
+    #   PoB2 的可用点数校验，不改变已分配节点的计算结果 —— 补上是为了口径完整。
+    WEAPON_SET_POINTS_TASKS = 13
     quest_stats = []
     for _q in (tt.get("quest_stats") or []):
         _qs = str(_q)
@@ -589,6 +596,9 @@ def main() -> int:
         if not _en:
             _en = mt.translate(_qs)
         quest_stats.append(_en if _en else _qs)
+    # 补武器组天赋点（PoB2 任务表需要；国服不提供）
+    for _i in range(WEAPON_SET_POINTS_TASKS):
+        quest_stats.append("+2 Weapon Set Passive Skill Points")
     passives = {"hashes": tt.get("hashes", []),
                 "hashes_ex": tt.get("hashes_ex", []),
                 "specialisations": tt.get("specialisations") or {}, "alternate_ascendancy": 0, "mastery_effects": {},

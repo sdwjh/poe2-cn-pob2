@@ -439,7 +439,7 @@ def _ws_caveat(res, gres):
     return out
 
 
-def build_goal_report(res, gres, summary, budget_result=None, cross_result=None, quest_align=None):
+def build_goal_report(res, gres, summary, budget_result=None, cross_result=None, quest_align=None, src_result=None):
     """按用户目标计算模式：目标定位 -> 当前值 -> 定向扫描 Top N -> 面板副作用 -> PoB2 边界。
 
     结构层自动判定（main_damage_skill / weapon_set_role / archetype）降为附录，
@@ -645,6 +645,21 @@ def build_goal_report(res, gres, summary, budget_result=None, cross_result=None,
             for _a in (budget_result.get("assumptions") or []):
                 L.append("- 假设: %s" % _a)
             L.append("")
+    if src_result and src_result.get("ok"):
+        L.append("## 面板来源构成（PoB2 收到什么、各自来自哪）")
+        L.append("")
+        _fields = src_result.get("fields") or {}
+        for _fn in ("life", "spirit", "mana", "evasion", "armour", "energyShield", "dex", "str", "int"):
+            _mods = _fields.get(_fn) or []
+            if not _mods:
+                continue
+            _by = {}
+            for _m in _mods:
+                _k = _m.get("kind") or "其它"
+                _by.setdefault(_k, []).append(_m)
+            L.append("- %s: %s" % (_fn, " + ".join(
+                "%s×%d" % (k, len(v)) for k, v in sorted(_by.items()))))
+        L.append("")
     if quest_align:
         L.append("## 任务加成（quest）喂准情况")
         L.append("")
@@ -802,7 +817,11 @@ def main():
             quest_align = api.quest_alignment()
         except Exception as e:
             quest_align = {"ok": False, "reason": str(e)[:160]}
-        report = build_goal_report(res, gres, summary, budget_result, cross_result, quest_align)
+        try:
+            src_result = api.get_resource_sources()
+        except Exception as e:
+            src_result = {"ok": False, "reason": str(e)[:160]}
+        report = build_goal_report(res, gres, summary, budget_result, cross_result, quest_align, src_result)
         out = Path(a.out) if a.out else (HERE / "bd_report.md")
         out.write_text(report, encoding="utf-8")
         print("bd_report.md（按用户目标计算）已写出: %s" % out)

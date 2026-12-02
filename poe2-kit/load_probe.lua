@@ -158,16 +158,25 @@ end
 -- ★ 诊断：PoB2 收到的资源类 mod 及其来源（source）—— 直接看 PoB2 吃了什么、来源是谁
 -- ★ 诊断（CN_VERBOSE=1 时输出）：PoB2 收到的资源类 mod 及其来源 —— 直接看 PoB2 吃了什么、来源是谁
 -- ★ 诊断（CN_VERBOSE=1 时输出）：PoB2 收到的资源类 mod 及其来源 —— 直接看 PoB2 吃了什么、来源是谁
+-- ★ 诊断（CN_VERBOSE=1 时输出）：PoB2 收到的资源类 mod 及其来源 —— 直接看 PoB2 吃了什么、来源是谁
+-- ★ 面板字段的**来源构成**：PoB2 收到了哪些 mod、各自来自哪（装备/天赋/任务/技能）。
+--   用途：面板与国服对不上时，能直接看出「少喂了什么」或「PoB2 多算了什么」。
 report.resourceMods = {}
-if os.getenv("CN_VERBOSE") then
+do
     local _db = env.modDB
-    if _db and _db.List then
-        for _, nm in ipairs({"Spirit", "Life", "Evasion", "Armour", "EnergyShield", "Dex", "Str", "Int"}) do
-            for _, m in ipairs(_db:List("BASE", nil, nm) or {}) do
-                report.resourceMods[#report.resourceMods+1] = { name = nm, type = m.type, value = m.value, source = m.source }
-            end
-            for _, m in ipairs(_db:List("INC", nil, nm) or {}) do
-                report.resourceMods[#report.resourceMods+1] = { name = nm, type = m.type, value = m.value, source = m.source }
+    if _db and _db.mods then
+        local _want = {Spirit=true, Life=true, Mana=true, Evasion=true, Armour=true,
+                       EnergyShield=true, Dex=true, Str=true, Int=true,
+                       FireResist=true, ColdResist=true, LightningResist=true, ChaosResist=true}
+        for _nm, _ml in pairs(_db.mods) do
+            if _want[_nm] and type(_ml) == "table" then
+                for _i = 1, #_ml do
+                    local _m = _ml[_i]
+                    if _m and _m.type ~= "LIST" then
+                        report.resourceMods[#report.resourceMods+1] = {
+                            name = _nm, type = _m.type, value = _m.value, source = _m.source }
+                    end
+                end
             end
         end
     end
