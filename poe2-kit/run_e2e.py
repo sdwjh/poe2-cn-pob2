@@ -439,7 +439,7 @@ def _ws_caveat(res, gres):
     return out
 
 
-def build_goal_report(res, gres, summary, budget_result=None, cross_result=None, quest_align=None, src_result=None, rune_result=None):
+def build_goal_report(res, gres, summary, budget_result=None, cross_result=None, quest_align=None, src_result=None, rune_result=None, chain_result=None):
     """按用户目标计算模式：目标定位 -> 当前值 -> 定向扫描 Top N -> 面板副作用 -> PoB2 边界。
 
     结构层自动判定（main_damage_skill / weapon_set_role / archetype）降为附录，
@@ -675,6 +675,27 @@ def build_goal_report(res, gres, summary, budget_result=None, cross_result=None,
                 len(_s.get("socketed") or []), _s.get("empty", 0), _s.get("candidate_total", 0),
                 " / ".join("%s%s" % (c.get("name"), "(限定)" if c.get("limited") else "") for c in _cands[:4])))
         L.append("")
+    if chain_result and chain_result.get("ok"):
+        L.append("## 面板乘区链（差异出在哪一层）")
+        L.append("")
+        L.append("- 公式: (base + extra) × (1 + inc/100) × more + total   （CalcDefence.lua:96）")
+        L.append("- 用法: 与国服面板不一致时，看是哪一层不同（base 基础 / inc 增减 / more 乘区 / total 总和）")
+        _chains = chain_result.get("chains") or {}
+        _dets = chain_result.get("details") or {}
+        for _fn in ("life", "mana", "spirit", "evasion", "armour", "energyShield"):
+            _c = _chains.get(_fn.capitalize()) or _chains.get(_fn)
+            if not _c:
+                continue
+            _det = _dets.get(_fn) or []
+            _by = {}
+            for _m in _det:
+                _k = _m.get("kind") or "其它"
+                _by.setdefault(_k, []).append(_m)
+            L.append("- %s: base %s · inc %s%% · more %s · total %s ⇒ %s（来源: %s）" % (
+                _fn, _num(_c.get("base")), _num(_c.get("inc")), _num(_c.get("more")),
+                _num(_c.get("total")), _num(_c.get("result")),
+                ", ".join("%s×%d" % (k, len(v)) for k, v in sorted(_by.items()))))
+        L.append("")
     if src_result and src_result.get("ok"):
         L.append("## 面板来源构成（PoB2 收到什么、各自来自哪）")
         L.append("")
@@ -852,10 +873,14 @@ def main():
         except Exception as e:
             src_result = {"ok": False, "reason": str(e)[:160]}
         try:
-            rune_result = api.rune_swaps(target="dps", top_n=2, max_slots=4)
+            rune_result = api.rune_swaps(target="dps", top_n=2, max_slots=4, reuse=a.scan_reuse)
         except Exception as e:
             rune_result = {"ok": False, "reason": str(e)[:160]}
-        report = build_goal_report(res, gres, summary, budget_result, cross_result, quest_align, src_result, rune_result)
+        try:
+            chain_result = api.get_resource_chains()
+        except Exception as e:
+            chain_result = {"ok": False, "reason": str(e)[:160]}
+        report = build_goal_report(res, gres, summary, budget_result, cross_result, quest_align, src_result, rune_result, chain_result)
         out = Path(a.out) if a.out else (HERE / "bd_report.md")
         out.write_text(report, encoding="utf-8")
         print("bd_report.md（按用户目标计算）已写出: %s" % out)

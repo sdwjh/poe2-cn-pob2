@@ -375,11 +375,12 @@ def get_resource_sources(data_dir=None):
     return {"ok": True, "fields": out, "count": r.get("count")}
 
 
-def rune_swaps(target="dps", top_n=3, max_slots=8, char_data_path=None, run=True):
+def rune_swaps(target="dps", top_n=3, max_slots=8, char_data_path=None, run=True, reuse=False):
     """符文/灵魂核心的**实测**建议：把候选逐个换上真跑 PoB2，给出真实 DPS/面板变化。
 
     信息层（有哪些可插、效果文本、限定标记）见 rune_advisor.analyze；
     这里做的是"换上之后到底变好还是变差"的实测，不靠词缀打分下结论。
+    reuse=True 时复用已有变体产物（不重跑 PoB2）—— 日常出报告用这个。
     """
     import rune_advisor
     import marginal_scan as ms
@@ -412,7 +413,11 @@ def rune_swaps(target="dps", top_n=3, max_slots=8, char_data_path=None, run=True
                "old": var["old"], "new": var["new"], "mods": var.get("mods") or [],
                "limited": var.get("limited")}
         try:
-            vdir = _run_variant_pipeline(ms, var, base_char, {}, ws_groups)
+            vdir = SCAN / var["id"]
+            if reuse and (vdir / _DPS_ROWS).is_file() and (vdir / _PIPELINE_OUT).is_file():
+                pass                      # 复用已有变体产物（不重跑 PoB2）
+            else:
+                vdir = _run_variant_pipeline(ms, var, base_char, {}, ws_groups)
             vrows = _bridge(vdir).get_dps_rows().get("rows") or []
             vmain = None
             if bmain is not None:
@@ -441,6 +446,37 @@ def rune_swaps(target="dps", top_n=3, max_slots=8, char_data_path=None, run=True
             "base_skill": bmain.get("skill") if bmain else None,
             "count": len(out),
             "note": "实测：换上候选后真跑 PoB2 的 DPS/面板变化（不是词缀打分）"}
+
+
+def get_resource_chains(data_dir=None):
+    """资源面板的乘区链（base / inc / more / total）+ 我们喂的 mod 明细。
+
+    公式来自 CalcDefence.lua:96：
+      output[res] = (base + extra) * (1 + inc/100) * more + total
+    有了这条链，面板与国服对不上时能直接定位到**哪一层**不同
+    （base 基础值 / inc 增减 / more 乘区 / total 总和），而不是只知道"差了多少"。
+    """
+    b = _bridge(data_dir)
+    r = b.get_resource_breakdown()
+    if not r.get("ok"):
+        return r
+    out = {"ok": True, "chains": r.get("chains") or {}, "details": {}}
+    mr = b.get_resource_mods()
+    if mr.get("ok"):
+        name_map = {"Life": "life", "Mana": "mana", "Spirit": "spirit",
+                    "Evasion": "evasion", "Armour": "armour", "EnergyShield": "energyShield"}
+        for name, mods in (mr.get("by_name") or {}).items():
+            field = name_map.get(name, name)
+            out["details"][field] = [
+                {"type": m.get("type"), "value": m.get("value"),
+                 "source": str(m.get("source") or "")[:60],
+                 "kind": ("装备" if str(m.get("source") or "").startswith("Item") else
+                          "天赋" if str(m.get("source") or "").startswith("Tree") else
+                          "任务" if str(m.get("source") or "").startswith("Quest") else
+                          "技能" if str(m.get("source") or "").startswith("Skill") else
+                          ("基础" if str(m.get("source") or "") == "Base" else "其它"))}
+                for m in mods]
+    return out
 
 
 def get_pareto(scan_dir=None):
