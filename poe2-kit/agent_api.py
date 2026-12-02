@@ -479,6 +479,16 @@ def get_resource_chains(data_dir=None):
     return out
 
 
+def explain_build(data_dir=None, structure_path=None):
+    """准确解释：这个角色的 DPS 靠什么堆起来。
+
+    乘区链（PoB2 自己算的 base/increased/more）+ 驱动来源（属性驱动增伤）
+    + 输出源贡献（消融法实测）+ 技能 DPS 排序。
+    """
+    import explain
+    return explain.explain(data_dir=data_dir, structure_path=structure_path)
+
+
 def get_pareto(scan_dir=None):
     """Pareto 前沿及每个组合的归因 contributions。缺产物 -> 标注未扫描。"""
     p = Path(scan_dir or SCAN) / "pareto.json"

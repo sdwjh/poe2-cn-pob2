@@ -439,13 +439,39 @@ def _ws_caveat(res, gres):
     return out
 
 
-def build_goal_report(res, gres, summary, budget_result=None, cross_result=None, quest_align=None, src_result=None, rune_result=None, chain_result=None):
+def build_goal_report(res, gres, summary, budget_result=None, cross_result=None, quest_align=None, src_result=None, rune_result=None, chain_result=None, explain_result=None):
     """按用户目标计算模式：目标定位 -> 当前值 -> 定向扫描 Top N -> 面板副作用 -> PoB2 边界。
 
     结构层自动判定（main_damage_skill / weapon_set_role / archetype）降为附录，
     标注"内部参考，不构成结论"——用户是 BD 权威，工具不猜结构。
     """
-    L = ["# BD 报告（按用户目标计算）", "", "## 目标定位", ""]
+    L = []
+    if explain_result and explain_result.get("ok"):
+        _ex = explain_result
+        _ts = _ex.get("top_skill") or {}
+        L.append("## 这个角色的 DPS 靠什么（准确解释）")
+        L.append("")
+        if _ts:
+            L.append("- DPS 最高的技能: %s（组%s · 武器组%s）DPS %s" % (
+                _ts.get("skill"), _ts.get("group"), _ts.get("weapon_set"), _num(_ts.get("dps"))))
+        _ch = _ex.get("chains") or {}
+        for _ck in ("TotalDPS", "Speed", "CritChance"):
+            _cv = _ch.get(_ck) or []
+            if _cv:
+                L.append("- %s（PoB2 mainOutput 口径）: %s" % (_ck, "  →  ".join(_cv)))
+        if _ex.get("scaling"):
+            L.append("- 增伤驱动: %s" % ", ".join(_ex.get("scaling") or []))
+        _co = _ex.get("contributions") or {}
+        if _co.get("ok"):
+            _items = [i for i in (_co.get("items") or []) if (i.get("delta_dps") or 0) != 0]
+            _items.sort(key=lambda i: (i.get("delta_dps") or 0))
+            if _items:
+                L.append("- 各技能组对主输出的贡献（消融实测，负值=移除后掉多少）:")
+                for _it in _items[:8]:
+                    L.append("  - %s: ΔDPS %s" % (_it.get("skill"), _num(_it.get("delta_dps"))))
+        L.append("")
+
+    L += ["# BD 报告（按用户目标计算）", "", "## 目标定位", ""]
     L.append("- 用户目标: %s" % gres.get("goal"))
     if not gres.get("ok"):
         L.append("- 定位结果: 未定位（%s）" % (gres.get("unresolved_reason") or gres.get("reason")))
@@ -880,7 +906,11 @@ def main():
             chain_result = api.get_resource_chains()
         except Exception as e:
             chain_result = {"ok": False, "reason": str(e)[:160]}
-        report = build_goal_report(res, gres, summary, budget_result, cross_result, quest_align, src_result, rune_result, chain_result)
+        try:
+            explain_result = api.explain_build()
+        except Exception as e:
+            explain_result = {"ok": False, "reason": str(e)[:160]}
+        report = build_goal_report(res, gres, summary, budget_result, cross_result, quest_align, src_result, rune_result, chain_result, explain_result)
         out = Path(a.out) if a.out else (HERE / "bd_report.md")
         out.write_text(report, encoding="utf-8")
         print("bd_report.md（按用户目标计算）已写出: %s" % out)
