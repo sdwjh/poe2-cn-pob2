@@ -23,6 +23,11 @@ GATES = [
     ("G5", "输出无中文", "check_no_cjk.py", True),
     # G6: 标识符落位（装备基底/技能宝石/辅助宝石/天赋节点/插槽物必须落在 PoB2 对应表里）
     ("G6", "标识符落位", "check_id_space.py", True),
+    # G7: PoB 原生 build（.build XML）完整性 —— 以【产物】验收转换层。
+    #   国际服角色在 poe.ninja 上就是这种文件；我们用 headless PoB2 导出同一形态，
+    #   于是它是最贴近「PoB 原生」的验收物（面板数值会混入 PoB2 自身的模型问题，
+    #   追那些是偏离核心）。
+    ("G7", "PoB原生build", "check_build_xml.py", True),
 ]
 
 

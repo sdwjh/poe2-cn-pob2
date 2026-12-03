@@ -180,12 +180,38 @@ def _base_of(lines):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--xml", required=True)
+    ap.add_argument("--xml", default=None,
+                    help="build XML 路径；缺省从 --data-dir 里找 <角色名>.build")
     ap.add_argument("--samples", default=None)
     ap.add_argument("--char-data", default=None)
+    ap.add_argument("--data-dir", default=None, help="产物目录（含 char_data.json 与 .build）")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
-    r = check(a.xml, a.samples, a.char_data)
+    _xml = a.xml
+    if not _xml and a.data_dir:
+        _d = Path(a.data_dir)
+        _cands = sorted(_d.glob("*.build"))
+        if _cands:
+            _xml = str(_cands[0])
+    if not _xml:
+        print("没找到 build XML（用 --xml 指定，或 --data-dir 指向含 .build 的目录）")
+        return 1
+    _samples = a.samples
+    if not _samples and a.data_dir:
+        _sd = Path(a.data_dir).parent.parent.parent / "samples"
+        if _sd.is_dir():
+            for _c in sorted(_sd.glob("*")):
+                if not (_c / "GetRoleInfo.json").is_file():
+                    continue
+                try:
+                    _ri = json.loads((_c / "GetRoleInfo.json").read_text(encoding="utf-8"))
+                except Exception:
+                    continue
+                _nm = ((_ri.get("role") or {}).get("name"))
+                if _nm and _nm in Path(_xml).name:
+                    _samples = str(_c)
+                    break
+    r = check(_xml, _samples, a.char_data)
     if a.json:
         print(json.dumps(r, ensure_ascii=False, indent=1))
         return 0 if (r.get("ok") and not r.get("problems")) else 1

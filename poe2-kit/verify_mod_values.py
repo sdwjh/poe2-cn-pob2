@@ -11,6 +11,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DATA = HERE / "data"
+# ★ 共享词典目录（恒为 kit/data）：stat_templates / lexicon / support_gem 对照表等
+#   是**源码资产**，不属于某个角色的产物目录 -> 与 --data-dir 分开。
+DICT = HERE / "data"
 def _parse_data_dir(default):
     """支持 --data-dir <dir>：让闸门能验证**任意角色**的产物目录（不只当前角色）。
 

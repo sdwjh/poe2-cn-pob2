@@ -945,7 +945,12 @@ def main() -> int:
         "equipment": equipment, "jewels": jewels, "passives": passives, "skills": skills,
         "mainSkills": main_skills,
     }
-    out = DATA / OUT_NAME
+    # ★ --out 允许是完整路径（相对路径按**当前工作目录**解析，不是按 DATA）——
+    #   否则 "data/roles/<角色>/char_data.json" 会被拼成 data/data/roles/... 。
+    _outp = Path(OUT_NAME)
+    if not _outp.is_absolute():
+        _outp = (Path.cwd() / _outp)
+    out = _outp
     out.write_text(json.dumps(chardata, ensure_ascii=False, indent=1), encoding="utf-8")
 
     # ★ 对齐验收报告：转换层必须 100% 对齐到 GGG 原版 ID/名称，
@@ -973,13 +978,16 @@ def main() -> int:
         "baseAlignedRate": round(100.0 * st["base_ok"] / max(1, st["base_total"]), 1),
         "modAlignedRate": round(100.0 * st.get("mods_ok", 0) / max(1, st.get("mods_total", 1)), 1),
     }
-    (DATA / (OUT_NAME.replace(".json", "") + "_alignment.json")).write_text(
+    # ★ 对齐报告跟着【输出文件】走（与 char_data 同目录）——
+    #   否则角色的 alignment 落在默认 data/，而桥接层在该角色的产物目录里找它 -> 误判"转换器未跑"。
+    _align_path = out.parent / (out.stem + "_alignment.json")
+    _align_path.write_text(
         json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print("  对齐报告: base %d/%d (%.1f%%)，未对齐 %d 项 -> %s" % (
         st["base_ok"], st["base_total"],
         100.0 * st["base_ok"] / max(1, st["base_total"]),
         len(uniq_untranslated),
-        DATA / (OUT_NAME.replace(".json", "") + "_alignment.json")))
+        _align_path))
     print(f"输出 {out} ({out.stat().st_size/1024:.0f} KB)")
     # ★ 严格模式闸门：任何 CN 名没在词典里查到，都不允许带病进入 PoB2 计算
     if UNRESOLVED:

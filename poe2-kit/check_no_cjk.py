@@ -25,6 +25,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("POE2_DATA_DIR") or (HERE / "data")).resolve()
+# ★ 共享词典目录（恒为 kit/data）：stat_templates / lexicon / support_gem 对照表等
+#   是**源码资产**，不属于某个角色的产物目录 -> 与 --data-dir 分开。
+DICT = HERE / "data"
 CJK = re.compile(r"[\u4e00-\u9fff]")
 
 # PoB2 会**按文本匹配**的路径前缀（=> 这些路径里的中文 = PoB2 读不到）
