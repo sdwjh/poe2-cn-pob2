@@ -192,4 +192,16 @@ if env.modDB and env.modDB.mods then
         end
     end
 end
+-- 4) PoB2 实际分配的节点类型统计（看有没有 Mastery 需要 mastery_effects 才能分配）
+if build.spec and build.spec.allocNodes then
+    local ty = {}
+    local mast = {}
+    for id, node in pairs(build.spec.allocNodes) do
+        local t = tostring(node.type or "Normal")
+        ty[t] = (ty[t] or 0) + 1
+        if t == "Mastery" then mast[#mast+1] = tostring(id) .. ":" .. tostring(node.dn or "?") end
+    end
+    out.allocTypes = ty
+    out.masteryNodes = mast
+end
 io.stdout:write(json.encode(out), "\n") io.stdout:flush()
