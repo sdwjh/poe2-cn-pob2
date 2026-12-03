@@ -100,13 +100,19 @@ def run_one(sample_dir, with_report=True):
     check("转换未翻译 0 种", _n_un,
           "未翻译 0 种" if _n_un else "转换输出里没有「未翻译 0 种」：" + txt.strip().splitlines()[-1][:120])
 
-    # 2) 闸门（strict）
-    r = _run([PY, HERE / "verify_all.py", "--data-dir", str(wdir)])
-    check("四道闸门全绿", r.returncode == 0, "exit=%s %s" % (r.returncode, (r.stdout or "")[-120:]))
-
-    # 3) build
-    r = _run([PY, HERE / "run_build.py", "--char", out_json, "--out", str(wdir)])
+    # 2) build（★ 同时导出 PoB 原生 build .build —— G7 闸门要检查它，
+    #    所以 build 必须在闸门之前）
+    r = _run([PY, HERE / "run_build.py", "--char", out_json, "--out", str(wdir),
+              "--export-build"])
     check("build", r.returncode == 0, (r.stdout or r.stderr)[-160:])
+    _builds = list(wdir.glob("*.build"))
+    check("导出PoB原生build", bool(_builds),
+          ("%s（%d 字节）" % (_builds[0].name, _builds[0].stat().st_size)) if _builds else "没有 .build")
+
+    # 3) 闸门（strict）
+    r = _run([PY, HERE / "verify_all.py", "--data-dir", str(wdir)])
+    check("全部闸门全绿", r.returncode == 0, "exit=%s %s" % (r.returncode, (r.stdout or "")[-120:]))
+
 
     # 4) 结构层
     r = _run([PY, HERE / "build_structure.py", "--data-dir", str(wdir),

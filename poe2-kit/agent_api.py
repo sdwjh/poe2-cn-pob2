@@ -51,20 +51,37 @@ def analyze_character(char_data_path, out_dir=None, reuse=False):
         char = Path(char_data_path).resolve()  # 转绝对路径：Lua 层按自身 cwd 解析相对路径
         if not char.is_file():
             return {"ok": False, "refused": True, "reason": "char_data 不存在: %s" % char}
-        for cmd in ([PY, str(HERE / "run_build.py"), "--char", str(char), "--out", str(out)],
+        # ★ 闸门要在**有 char_data 的目录**里跑（G3 词缀基准 / G2 样本匹配都要它）。
+        #   所以先把 char_data 复制进 out（out 同时会拿到 .build 产物 -> G7 可用）。
+        try:
+            import shutil as _sh
+            _sh.copy2(char, out / "char_data.json")
+        except Exception:
+            pass
+        for cmd in ([PY, str(HERE / "run_build.py"), "--char", str(char), "--out", str(out),
+                     "--export-build"],
                     [PY, str(HERE / "scan_all_dps.py"), str(char), "--out", str(out)]):
             rr = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
             if rr.returncode != 0:
                 return {"ok": False, "refused": True,
                         "reason": "管线步骤失败(exit=%s): %s" % (rr.returncode, (rr.stdout or "")[-200:])}
         # 闸门步骤：verify_all.py 产出 data/verify_all.json（G1~G4 数据完整性闸门，与角色无关）
-        rr = subprocess.run([PY, str(HERE / "verify_all.py"), "--json"],
+        rr = subprocess.run([PY, str(HERE / "verify_all.py"), "--json", "--data-dir", str(out)],
                             capture_output=True, text=True, encoding="utf-8", errors="replace")
         if rr.returncode != 0:
             return {"ok": False, "refused": True, "strict": True,
                     "reason": "verify_all.py 失败(exit=%s): %s" % (rr.returncode, (rr.stdout or "")[-200:])}
-        (out / "verify_all.json").write_bytes((DATA / "verify_all.json").read_bytes())
-        (out / "char_data_alignment.json").write_bytes((DATA / "char_data_alignment.json").read_bytes())
+        # 闸门已在 out 目录产出 verify_all.json（--data-dir 指向 out）
+        # 对齐报告：跟着 char_data 走（转换器写在输出文件同目录）；
+        # 找不到再退回共享 data/（旧流程的产物）。
+        _align = None
+        for _cand in (char.parent / (char.stem + "_alignment.json"),
+                      HERE / "data" / "char_data_alignment.json"):
+            if _cand.is_file():
+                _align = _cand
+                break
+        if _align is not None:
+            (out / "char_data_alignment.json").write_bytes(_align.read_bytes())
     br = Bridge(out)
     gates = br.check_gates()
     if not gates.get("ok"):

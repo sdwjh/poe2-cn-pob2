@@ -15,6 +15,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DATA = HERE / "data"
+# ★ 共享词典目录（恒为 kit/data）：stat_templates / lexicon / support_gem 对照表等
+#   是**源码资产**，不属于某个角色的产物目录 -> 与 --data-dir 分开。
+DICT = HERE / "data"
 def _parse_data_dir(default):
     """支持 --data-dir <dir>：让闸门能验证**任意角色**的产物目录（不只当前角色）。
 
@@ -192,7 +195,7 @@ def main():
         for _x in (jload(DATA / _f, []) or []):
             if _x.get("cn") and _x.get("en"):
                 rmap[_x["cn"]] = _x["en"]
-    _gs = ((jload(DATA / "lexicon.json", {}) or {}).get("domains") or {}).get("gem_skill") or {}
+    _gs = ((jload(DICT / "lexicon.json", {}) or {}).get("domains") or {}).get("gem_skill") or {}
     _gs_cn = _gs.get("cn") or {}
     _gs_en = set(_gs_cn.values())
     for e in cn_eq.get("equipments", []):
@@ -289,7 +292,7 @@ def main():
     # E2 辅助宝石
     sup_tot = sup_ok = 0
     sup_bad = []
-    supmap = jload(DATA / "support_gem_cn_en.json", {}) or {}
+    supmap = jload(DICT / "support_gem_cn_en.json", {}) or {}
     ACTIVE = {"冰墙", "电球", "冰川", "霜墙"}
     for s in cn_sk.get("skills", []):
         for si in (s.get("socketedItems") or []):
