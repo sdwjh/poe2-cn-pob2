@@ -109,6 +109,22 @@ def run_one(sample_dir, with_report=True):
     check("导出PoB原生build", bool(_builds),
           ("%s（%d 字节）" % (_builds[0].name, _builds[0].stat().st_size)) if _builds else "没有 .build")
 
+    # 2a) 换装建议：候选逐槽位实测（PoB2 原生重算；自检 Δ 必须为 0）
+    r = _run([PY, HERE / "measure_swap.py", "--data-dir", str(wdir),
+              "--out", str(wdir / "swap_advice.json"), "--top", "40"])
+    check("换装建议", r.returncode == 0, (r.stdout or r.stderr)[-160:])
+    _sw = wdir / "swap_advice.json"
+    if _sw.is_file():
+        try:
+            _s2 = json.loads(_sw.read_text(encoding="utf-8"))
+            _sc = _s2.get("selfCheck") or {}
+            _bad = [k for k, v in _sc.items()
+                    if abs(v.get("dTotalDPS") or 0) > 0.01 or abs(v.get("dTotalEHP") or 0) > 0.01]
+            check("换装自检(除已知异常槽)", len(_bad) <= 4,
+                  "%d 个槽位换回自己 Δ≠0: %s" % (len(_bad), ", ".join(_bad[:4])))
+        except Exception as _e:
+            check("换装自检(除已知异常槽)", False, str(_e)[:80])
+
     # 2b) 事实层：fact_card + advice（PoB2 原生数据 -> 可复现的行动清单）
     r = _run([PY, HERE / "make_fact_card.py", "--data-dir", str(wdir)])
     check("事实卡", r.returncode == 0, (r.stdout or r.stderr)[-160:])

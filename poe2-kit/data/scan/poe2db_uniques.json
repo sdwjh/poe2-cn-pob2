@@ -1,0 +1,2157 @@
+[
+ {
+  "slug": "The_Wicked_Quill",
+  "cn": "邪恶之翎",
+  "cn_base": "凋零法杖"
+ },
+ {
+  "slug": "Lifesprig",
+  "cn": "生机之记",
+  "cn_base": "调谐法杖"
+ },
+ {
+  "slug": "Sanguine_Diviner",
+  "cn": "赤红占卜师",
+  "cn_base": "钙石法杖"
+ },
+ {
+  "slug": "Adonias_Ego",
+  "cn": "阿多尼娅的自我",
+  "cn_base": "虹吸法杖"
+ },
+ {
+  "slug": "Enezuns_Charge",
+  "cn": "恩纳尊的职责",
+  "cn_base": "易变法杖"
+ },
+ {
+  "slug": "Cursecarver",
+  "cn": "刻咒",
+  "cn_base": "刻薄法杖"
+ },
+ {
+  "slug": "Liminal_Coil",
+  "cn": "阈限螺旋",
+  "cn_base": "扭曲法杖"
+ },
+ {
+  "slug": "Runeseekers_Call",
+  "cn": "符文猎手的呼唤",
+  "cn_base": "符文之叉"
+ },
+ {
+  "slug": "Brynhands_Mark",
+  "cn": "布琳翰德印记",
+  "cn_base": "木棒"
+ },
+ {
+  "slug": "Frostbreath",
+  "cn": "霜息",
+  "cn_base": "细柄钉锤"
+ },
+ {
+  "slug": "Trenchtimbre",
+  "cn": "战壕砥柱",
+  "cn_base": "钝钉木棒"
+ },
+ {
+  "slug": "Sculpted_Suffering",
+  "cn": "雕琢的苦难",
+  "cn_base": "战镐"
+ },
+ {
+  "slug": "Brutus_Lead_Sprinkler",
+  "cn": "布鲁特斯的刑具",
+  "cn_base": "流星锤"
+ },
+ {
+  "slug": "Serles_Grit",
+  "cn": "瑟尔的坚毅",
+  "cn_base": "卡古兰锻造锤"
+ },
+ {
+  "slug": "Seeing_Stars",
+  "cn": "迷星之锤",
+  "cn_base": "行军之锤"
+ },
+ {
+  "slug": "Nebuloch",
+  "cn": "尼布洛克",
+  "cn_base": "秽咒之锤"
+ },
+ {
+  "slug": "Olrovasara",
+  "cn": "欧罗瓦萨拉",
+  "cn_base": "劫难战棒"
+ },
+ {
+  "slug": "Sadists_Mercy",
+  "cn": "施虐者的慈悲",
+  "cn_base": "钉头锤"
+ },
+ {
+  "slug": "Widowhail",
+  "cn": "遗孀之雹",
+  "cn_base": "粗制弓"
+ },
+ {
+  "slug": "Quill_Rain",
+  "cn": "骤雨之弦",
+  "cn_base": "短弓"
+ },
+ {
+  "slug": "Ironbound",
+  "cn": "铁箍战弓",
+  "cn_base": "监守弓"
+ },
+ {
+  "slug": "Splinterheart",
+  "cn": "裂心之弦",
+  "cn_base": "反曲弓"
+ },
+ {
+  "slug": "Doomfletch",
+  "cn": "灭世",
+  "cn_base": "复合弓"
+ },
+ {
+  "slug": "Deaths_Harp",
+  "cn": "冥使之琴",
+  "cn_base": "双弦弓"
+ },
+ {
+  "slug": "Slivertongue",
+  "cn": "白银之舌",
+  "cn_base": "狂热弓"
+ },
+ {
+  "slug": "Fairgraves_Curse",
+  "cn": "费尔的诅咒",
+  "cn_base": "轰击弓"
+ },
+ {
+  "slug": "Lioneyes_Glare",
+  "cn": "狮眼的战弓",
+  "cn_base": "重装强弓"
+ },
+ {
+  "slug": "Periphery",
+  "cn": "边缘",
+  "cn_base": "心木短弓"
+ },
+ {
+  "slug": "Voltaxic_Rift",
+  "cn": "魔暴之痕",
+  "cn_base": "狂热之弓"
+ },
+ {
+  "slug": "Dusk_Vigil",
+  "cn": "暮色守望",
+  "cn_base": "枯灰长杖"
+ },
+ {
+  "slug": "Taryns_Shiver",
+  "cn": "塔林的颤栗之语",
+  "cn_base": "冰寒长杖"
+ },
+ {
+  "slug": "Earthbound",
+  "cn": "地缚杖",
+  "cn_base": "雷霆长杖"
+ },
+ {
+  "slug": "The_Searing_Touch",
+  "cn": "炽炎之使",
+  "cn_base": "耐火长杖"
+ },
+ {
+  "slug": "Sire_of_Shards",
+  "cn": "破碎传承者",
+  "cn_base": "鸣谐长杖"
+ },
+ {
+  "slug": "The_Burden_of_Shadows",
+  "cn": "暗影的重负",
+  "cn_base": "鸣谐长杖"
+ },
+ {
+  "slug": "The_Unborn_Lich",
+  "cn": "未生巫妖",
+  "cn_base": "饕餮法杖"
+ },
+ {
+  "slug": "The_Ravens_Flock",
+  "cn": "渡鸦之群",
+  "cn_base": "栖鸟长杖"
+ },
+ {
+  "slug": "Atziris_Rule",
+  "cn": "阿兹里的统治",
+  "cn_base": "反射长杖"
+ },
+ {
+  "slug": "The_Whispering_Ice",
+  "cn": "冰点低语",
+  "cn_base": "永霜法杖"
+ },
+ {
+  "slug": "Hoghunt",
+  "cn": "猎猪大棒",
+  "cn_base": "伐采巨棍"
+ },
+ {
+  "slug": "Hrimnors_Hymn",
+  "cn": "雷姆诺的夺命凶器",
+  "cn_base": "橡木大锤"
+ },
+ {
+  "slug": "Trephina",
+  "cn": "穿洞奇械",
+  "cn_base": "锻炉巨锤"
+ },
+ {
+  "slug": "Brain_Rattler",
+  "cn": "脑乱者",
+  "cn_base": "镶钉巨棍"
+ },
+ {
+  "slug": "The_Empty_Roar",
+  "cn": "空荡怒吼",
+  "cn_base": "教徒大锤"
+ },
+ {
+  "slug": "Shyaba",
+  "cn": "席亚巴",
+  "cn_base": "神殿巨锤"
+ },
+ {
+  "slug": "Chober_Chaber",
+  "cn": "忠诚之锤",
+  "cn_base": "灌铅大锤"
+ },
+ {
+  "slug": "Quecholli",
+  "cn": "重击之锤",
+  "cn_base": "摧枯巨锤"
+ },
+ {
+  "slug": "Tidebreaker",
+  "cn": "局势逆转者",
+  "cn_base": "钉头巨锤"
+ },
+ {
+  "slug": "Marohi_Erqi",
+  "cn": "尔奇的巨灵之锤",
+  "cn_base": "图腾巨棍"
+ },
+ {
+  "slug": "The_Hammer_of_Faith",
+  "cn": "信仰之锤",
+  "cn_base": "伟岸巨锤"
+ },
+ {
+  "slug": "Twisted_Empyrean",
+  "cn": "扭曲天穹",
+  "cn_base": "畸变巨锤"
+ },
+ {
+  "slug": "The_Dark_Defiler",
+  "cn": "黑暗渎神",
+  "cn_base": "罪孽权杖"
+ },
+ {
+  "slug": "Sylvans_Effigy",
+  "cn": "森林灵像",
+  "cn_base": "克己权杖"
+ },
+ {
+  "slug": "Font_of_Power",
+  "cn": "力量的源泉",
+  "cn_base": "预兆权杖"
+ },
+ {
+  "slug": "Sacred_Flame",
+  "cn": "神圣之火",
+  "cn_base": "圣地权杖"
+ },
+ {
+  "slug": "Guiding_Palm_of_the_Heart",
+  "cn": "心脏之指引之掌",
+  "cn_base": "圣地权杖"
+ },
+ {
+  "slug": "Guiding_Palm_of_the_Eye",
+  "cn": "眼目之指引之掌",
+  "cn_base": "圣地权杖"
+ },
+ {
+  "slug": "Guiding_Palm_of_the_Mind",
+  "cn": "意念之指引之掌",
+  "cn_base": "圣地权杖"
+ },
+ {
+  "slug": "Palm_of_the_Dreamer",
+  "cn": "幻梦者之掌",
+  "cn_base": "圣地权杖"
+ },
+ {
+  "slug": "The_Blood_Thorn",
+  "cn": "血棘",
+  "cn_base": "裹布节杖"
+ },
+ {
+  "slug": "Pillar_of_the_Caged_God",
+  "cn": "囚神杵",
+  "cn_base": "长柄节杖"
+ },
+ {
+  "slug": "The_Sentry",
+  "cn": "哨望",
+  "cn_base": "哥特节杖"
+ },
+ {
+  "slug": "Matsya",
+  "cn": "摩蹉",
+  "cn_base": "月牙节杖"
+ },
+ {
+  "slug": "Nazirs_Judgement",
+  "cn": "纳吉尔的审判",
+  "cn_base": "钢缘节杖"
+ },
+ {
+  "slug": "Collapsing_Horizon",
+  "cn": "崩塌视界",
+  "cn_base": "腾龙节杖"
+ },
+ {
+  "slug": "Duality",
+  "cn": "二元一体",
+  "cn_base": "守护节杖"
+ },
+ {
+  "slug": "Splinter_of_Lorrata",
+  "cn": "罗瑞塔的破片",
+  "cn_base": "硬木长矛"
+ },
+ {
+  "slug": "Tyrannys_Grip",
+  "cn": "暴政之握",
+  "cn_base": "铁头长矛"
+ },
+ {
+  "slug": "Chainsting",
+  "cn": "缚链之针",
+  "cn_base": "狩猎长矛"
+ },
+ {
+  "slug": "Skysliver",
+  "cn": "苍穹裂片",
+  "cn_base": "飞翼长矛"
+ },
+ {
+  "slug": "Daevatas_Wind",
+  "cn": "戴瓦塔的幻风",
+  "cn_base": "历战长矛"
+ },
+ {
+  "slug": "Tangletongue",
+  "cn": "纠缠之舌",
+  "cn_base": "分叉长矛"
+ },
+ {
+  "slug": "Saithas_Spear",
+  "cn": "赛萨之矛",
+  "cn_base": "倒刺长矛"
+ },
+ {
+  "slug": "Spire_of_Ire",
+  "cn": "怨怒塔矛",
+  "cn_base": "螺旋长矛"
+ },
+ {
+  "slug": "Atziris_Contempt",
+  "cn": "阿兹里的蔑视",
+  "cn_base": "叉尖战矛"
+ },
+ {
+  "slug": "The_Ordained",
+  "cn": "天选之人",
+  "cn_base": "宏伟战矛"
+ },
+ {
+  "slug": "Mist_Whisper",
+  "cn": "迷雾低语者",
+  "cn_base": "拼凑战弩"
+ },
+ {
+  "slug": "Rampart_Raptor",
+  "cn": "要塞的猛禽",
+  "cn_base": "紧弦战弩"
+ },
+ {
+  "slug": "Double_Vision",
+  "cn": "双生视界",
+  "cn_base": "双联战弩"
+ },
+ {
+  "slug": "Redemption",
+  "cn": "救赎",
+  "cn_base": "特拉珊火炮"
+ },
+ {
+  "slug": "The_Last_Lament",
+  "cn": "末后哀歌",
+  "cn_base": "苍凉战弩"
+ },
+ {
+  "slug": "Amor_Mandragora",
+  "cn": "爱神曼陀罗",
+  "cn_base": "易形魔符"
+ },
+ {
+  "slug": "Spiteful_Floret",
+  "cn": "怨毒之花",
+  "cn_base": "荨麻魔符"
+ },
+ {
+  "slug": "Hyssegs_Claw",
+  "cn": "西赛格之爪",
+  "cn_base": "血亲魔符"
+ },
+ {
+  "slug": "The_Flesh_Poppet",
+  "cn": "血肉傀儡",
+  "cn_base": "凶恶魔符"
+ },
+ {
+  "slug": "Surge_of_the_Tide",
+  "cn": "奔涌潮汐",
+  "cn_base": "蹒跚魔符"
+ },
+ {
+  "slug": "Fury_of_the_King",
+  "cn": "君王之怒",
+  "cn_base": "灰烬树皮魔符"
+ },
+ {
+  "slug": "Northpaw",
+  "cn": "北境凶爪",
+  "cn_base": "绒皮护腕"
+ },
+ {
+  "slug": "Painters_Servant",
+  "cn": "画师之侍",
+  "cn_base": "破碎手套"
+ },
+ {
+  "slug": "Facebreaker",
+  "cn": "毁面者",
+  "cn_base": "敦实护手"
+ },
+ {
+  "slug": "Plaguefinger",
+  "cn": "毒疫之指",
+  "cn_base": "薄纱裹手"
+ },
+ {
+  "slug": "Gravebind",
+  "cn": "坟场之链",
+  "cn_base": "绳索袖带"
+ },
+ {
+  "slug": "Jarngreipr",
+  "cn": "金石手甲",
+  "cn_base": "环锁手甲"
+ },
+ {
+  "slug": "Treefingers",
+  "cn": "树之指",
+  "cn_base": "铆接护手"
+ },
+ {
+  "slug": "Grip_of_Winter",
+  "cn": "凛冬之握",
+  "cn_base": "牢固护腕"
+ },
+ {
+  "slug": "Candlemaker",
+  "cn": "塑烛者",
+  "cn_base": "肃穆手套"
+ },
+ {
+  "slug": "Lochtonial_Caress",
+  "cn": "意识之缘",
+  "cn_base": "淬炼护手"
+ },
+ {
+  "slug": "Killjoy",
+  "cn": "败兴灾星",
+  "cn_base": "亚麻裹手"
+ },
+ {
+  "slug": "Aurseize",
+  "cn": "富贵之运",
+  "cn_base": "垫层护手"
+ },
+ {
+  "slug": "Shackles_of_the_Wretched",
+  "cn": "悲运之缚",
+  "cn_base": "风霜袖带"
+ },
+ {
+  "slug": "Doedres_Tenure",
+  "cn": "德瑞的精神手套",
+  "cn_base": "缝合手套"
+ },
+ {
+  "slug": "Kitokos_Current",
+  "cn": "奇托克的洪流",
+  "cn_base": "宝石手套"
+ },
+ {
+  "slug": "Dreadfist",
+  "cn": "恐惧之拳",
+  "cn_base": "增固护手"
+ },
+ {
+  "slug": "Idle_Hands",
+  "cn": "光阴虚度",
+  "cn_base": "截片护腕"
+ },
+ {
+  "slug": "Atziris_Acuity",
+  "cn": "阿兹里的捷思",
+  "cn_base": "铸锻护手"
+ },
+ {
+  "slug": "Snakebite",
+  "cn": "蝮吻",
+  "cn_base": "精纺护腕"
+ },
+ {
+  "slug": "Demon_Stitcher",
+  "cn": "恶魔缝补者",
+  "cn_base": "精致手套"
+ },
+ {
+  "slug": "Hateforge",
+  "cn": "仇恨熔炉",
+  "cn_base": "铸锻护手"
+ },
+ {
+  "slug": "Hand_of_Wisdom_and_Action",
+  "cn": "智行之手",
+  "cn_base": "螺旋裹手"
+ },
+ {
+  "slug": "Maligaros_Virtuosity",
+  "cn": "马雷格罗的玫红手套",
+  "cn_base": "精工护腕"
+ },
+ {
+  "slug": "Nightscale",
+  "cn": "夜鳞",
+  "cn_base": "海灵鳞缀手套"
+ },
+ {
+  "slug": "Valakos_Vice",
+  "cn": "瓦拉库的离奇",
+  "cn_base": "铁板护手"
+ },
+ {
+  "slug": "The_Prisoners_Manacles",
+  "cn": "囚徒的镣铐",
+  "cn_base": "卡古兰袖带"
+ },
+ {
+  "slug": "Aerisvanes_Wings",
+  "cn": "艾瑞斯维恩之翼",
+  "cn_base": "冷芒手甲"
+ },
+ {
+  "slug": "Essentia_Sanguis",
+  "cn": "精华收割器",
+  "cn_base": "鬼祟裹手"
+ },
+ {
+  "slug": "Leopolds_Applause",
+  "cn": "利奥波德的赞许",
+  "cn_base": "刺绣手套"
+ },
+ {
+  "slug": "Empires_Grasp",
+  "cn": "帝国之掌",
+  "cn_base": "泰坦护手"
+ },
+ {
+  "slug": "Sine_Aequo",
+  "cn": "公理不存",
+  "cn_base": "恢弘袖口"
+ },
+ {
+  "slug": "Death_Articulated",
+  "cn": "死神铰链",
+  "cn_base": "华贵护手"
+ },
+ {
+  "slug": "Thunderfist",
+  "cn": "雷拳",
+  "cn_base": "万用裹手"
+ },
+ {
+  "slug": "Horrors_Flight",
+  "cn": "恐惧之翼",
+  "cn_base": "雕饰护腕"
+ },
+ {
+  "slug": "The_Masters_Reach",
+  "cn": "主宰之握",
+  "cn_base": "锁魂束带"
+ },
+ {
+  "slug": "Legionstride",
+  "cn": "军团的进击",
+  "cn_base": "粗制胫甲"
+ },
+ {
+  "slug": "Luminous_Pace",
+  "cn": "流光步履",
+  "cn_base": "稻草鞋履"
+ },
+ {
+  "slug": "Wanderlust",
+  "cn": "苦行之履",
+  "cn_base": "裹布鞋履"
+ },
+ {
+  "slug": "Corpsewade",
+  "cn": "涉灵",
+  "cn_base": "铁锻胫甲"
+ },
+ {
+  "slug": "Briarpatch",
+  "cn": "荆皮护靴",
+  "cn_base": "花边靴"
+ },
+ {
+  "slug": "Bones_of_Ullr",
+  "cn": "灵骸之履",
+  "cn_base": "硬框鞋履"
+ },
+ {
+  "slug": "Gamblesprint",
+  "cn": "博运步伐",
+  "cn_base": "浮雕靴"
+ },
+ {
+  "slug": "Ghostmarch",
+  "cn": "鬼行",
+  "cn_base": "线缝便鞋"
+ },
+ {
+  "slug": "The_Infinite_Pursuit",
+  "cn": "无尽之距",
+  "cn_base": "青铜胫甲"
+ },
+ {
+  "slug": "Darkray_Vectors",
+  "cn": "暗雷",
+  "cn_base": "加固战靴"
+ },
+ {
+  "slug": "Wake_of_Destruction",
+  "cn": "覆灭之兆",
+  "cn_base": "牢靠绑腿"
+ },
+ {
+  "slug": "Wondertrap",
+  "cn": "回光之迹",
+  "cn_base": "丝绸便鞋"
+ },
+ {
+  "slug": "Trampletoe",
+  "cn": "踏趾靴",
+  "cn_base": "镶边胫甲"
+ },
+ {
+  "slug": "Powertread",
+  "cn": "神力靴",
+  "cn_base": "狩猎便鞋"
+ },
+ {
+  "slug": "Windscream",
+  "cn": "恶风足迹",
+  "cn_base": "羽饰鞋履"
+ },
+ {
+  "slug": "Birth_of_Fury",
+  "cn": "怒火降生",
+  "cn_base": "坚石胫甲"
+ },
+ {
+  "slug": "Oberns_Bastion",
+  "cn": "欧本的壁垒",
+  "cn_base": "层钢战靴"
+ },
+ {
+  "slug": "Bushwhack",
+  "cn": "踏林长靴",
+  "cn_base": "蜥鳞靴"
+ },
+ {
+  "slug": "Shankgonne",
+  "cn": "藏锋",
+  "cn_base": "掩护战靴"
+ },
+ {
+  "slug": "Ab_Aeterno",
+  "cn": "无始之时",
+  "cn_base": "恢弘腿甲"
+ },
+ {
+  "slug": "Atziris_Step",
+  "cn": "阿兹里的金履",
+  "cn_base": "束带长靴"
+ },
+ {
+  "slug": "Decree_of_Flight",
+  "cn": "飞行法令",
+  "cn_base": "远古护腿"
+ },
+ {
+  "slug": "Bristleboar",
+  "cn": "棘体猪肤",
+  "cn_base": "皮革背心"
+ },
+ {
+  "slug": "Ghostwrithe",
+  "cn": "代笔人",
+  "cn_base": "破烂长袍"
+ },
+ {
+  "slug": "Tabula_Rasa",
+  "cn": "无尽之衣",
+  "cn_base": "华服装束"
+ },
+ {
+  "slug": "Enfolding_Dawn",
+  "cn": "遍洒晨辉",
+  "cn_base": "朝圣者长衣"
+ },
+ {
+  "slug": "Bramblejack",
+  "cn": "刺棘宝甲",
+  "cn_base": "锈蚀胸甲"
+ },
+ {
+  "slug": "Coat_of_Red",
+  "cn": "赤红外套",
+  "cn_base": "环锁甲"
+ },
+ {
+  "slug": "Skin_of_the_Loyal",
+  "cn": "忠诚之肤",
+  "cn_base": "华服装束"
+ },
+ {
+  "slug": "Foxshade",
+  "cn": "狐毛铠",
+  "cn_base": "菱纹背心"
+ },
+ {
+  "slug": "Blackbraid",
+  "cn": "黑髻",
+  "cn_base": "覆皮之铠"
+ },
+ {
+  "slug": "Bitterbloom",
+  "cn": "苦涩之花",
+  "cn_base": "羽饰长袍"
+ },
+ {
+  "slug": "The_Black_Doubt",
+  "cn": "疑心暗惑",
+  "cn_base": "魔蛊长袍"
+ },
+ {
+  "slug": "Gloomform",
+  "cn": "幽邃之躯",
+  "cn_base": "防水外衣"
+ },
+ {
+  "slug": "The_Barrow_Dweller",
+  "cn": "荒坟寄主",
+  "cn_base": "盗贼护甲"
+ },
+ {
+  "slug": "Ashrend",
+  "cn": "拂烬",
+  "cn_base": "寻路者外套"
+ },
+ {
+  "slug": "Icetomb",
+  "cn": "冰息",
+  "cn_base": "锁子长衣"
+ },
+ {
+  "slug": "Sands_of_Silk",
+  "cn": "流丝之沙",
+  "cn_base": "蔽影背心"
+ },
+ {
+  "slug": "Necromantle",
+  "cn": "通灵披风",
+  "cn_base": "坠饰之衣"
+ },
+ {
+  "slug": "Irongrasp",
+  "cn": "铁腕",
+  "cn_base": "漂泊者护甲"
+ },
+ {
+  "slug": "Sierran_Inheritance",
+  "cn": "山岭的传承",
+  "cn_base": "遁世束衣"
+ },
+ {
+  "slug": "Titanrot_Cataphract",
+  "cn": "巨人灾星甲胄",
+  "cn_base": "马拉克斯胸甲"
+ },
+ {
+  "slug": "Cloak_of_Flame",
+  "cn": "烈炎之袍",
+  "cn_base": "丝质之袍"
+ },
+ {
+  "slug": "Briskwrap",
+  "cn": "荒途",
+  "cn_base": "恐喙鸟皮外套"
+ },
+ {
+  "slug": "Temporalis",
+  "cn": "时空之肌",
+  "cn_base": "丝质之袍"
+ },
+ {
+  "slug": "Dustbloom",
+  "cn": "尘绽",
+  "cn_base": "嵌饰背心"
+ },
+ {
+  "slug": "Pariahs_Embrace",
+  "cn": "贱民之拥",
+  "cn_base": "披风锁甲"
+ },
+ {
+  "slug": "Wandering_Reliquary",
+  "cn": "流浪圣柜",
+  "cn_base": "冷钢之铠"
+ },
+ {
+  "slug": "The_Dancing_Mirage",
+  "cn": "跃舞蜃影",
+  "cn_base": "远行者外衣"
+ },
+ {
+  "slug": "Prayers_for_Rain",
+  "cn": "祈雨祷告",
+  "cn_base": "克斯之衣"
+ },
+ {
+  "slug": "Reverie",
+  "cn": "幻梦曲",
+  "cn_base": "萨满斗篷"
+ },
+ {
+  "slug": "The_Rat_Cage",
+  "cn": "疫鼠囚笼",
+  "cn_base": "斥候背心"
+ },
+ {
+  "slug": "Redflare_Conduit",
+  "cn": "赫耀导体",
+  "cn_base": "隐士束衣"
+ },
+ {
+  "slug": "Tetzlapokals_Desire",
+  "cn": "特兹拉波卡尔的欲望",
+  "cn_base": "奉愿之衣"
+ },
+ {
+  "slug": "Kingsguard",
+  "cn": "皇家卫甲",
+  "cn_base": "连身铠甲"
+ },
+ {
+  "slug": "Belly_of_the_Beast",
+  "cn": "兽腹",
+  "cn_base": "探索者护甲"
+ },
+ {
+  "slug": "Pragmatism",
+  "cn": "独断专行",
+  "cn_base": "探索者护甲"
+ },
+ {
+  "slug": "Quatls_Molt",
+  "cn": "羽蛇之带",
+  "cn_base": "蛇鳞外套"
+ },
+ {
+  "slug": "Soul_Mantle",
+  "cn": "祖灵之约",
+  "cn_base": "献祭斗篷"
+ },
+ {
+  "slug": "Greeds_Embrace",
+  "cn": "贪婪之拥",
+  "cn_base": "瓦尔胸甲"
+ },
+ {
+  "slug": "Doryanis_Prototype",
+  "cn": "多里亚尼的试作甲",
+  "cn_base": "嵌鳞锁甲"
+ },
+ {
+  "slug": "Zerphis_Serape",
+  "cn": "泽佛伊的毛披肩",
+  "cn_base": "猎头者外衣"
+ },
+ {
+  "slug": "The_Covenant",
+  "cn": "血誓",
+  "cn_base": "祭坛长袍"
+ },
+ {
+  "slug": "Loreweave",
+  "cn": "满溢之甲",
+  "cn_base": "华饰环甲"
+ },
+ {
+  "slug": "Widows_Reign",
+  "cn": "寡妇的统治",
+  "cn_base": "骑士护甲"
+ },
+ {
+  "slug": "The_Mutable_Star",
+  "cn": "易变星辰",
+  "cn_base": "圣徒长衣"
+ },
+ {
+  "slug": "Perfidy",
+  "cn": "背信弃义",
+  "cn_base": "骑士护甲"
+ },
+ {
+  "slug": "Gloamgown",
+  "cn": "薄暮罩袍",
+  "cn_base": "元素使长袍"
+ },
+ {
+  "slug": "The_Sunken_Vessel",
+  "cn": "沉没之舟",
+  "cn_base": "骑士护甲"
+ },
+ {
+  "slug": "Lightning_Coil",
+  "cn": "雷语",
+  "cn_base": "先祖锁甲"
+ },
+ {
+  "slug": "Queen_of_the_Forest",
+  "cn": "森林之后",
+  "cn_base": "走私者外套"
+ },
+ {
+  "slug": "Waveshaper",
+  "cn": "塑成惊涛",
+  "cn_base": "潮贤斗篷"
+ },
+ {
+  "slug": "Couture_of_Crimson",
+  "cn": "赤红礼装",
+  "cn_base": "鎏金长衣"
+ },
+ {
+  "slug": "Yriels_Fostering",
+  "cn": "伊瑞的精通",
+  "cn_base": "疾行者背心"
+ },
+ {
+  "slug": "The_Brass_Dome",
+  "cn": "巨铜之顶",
+  "cn_base": "冠军胸甲"
+ },
+ {
+  "slug": "Vis_Mortis",
+  "cn": "兀鸣",
+  "cn_base": "嵌板之衣"
+ },
+ {
+  "slug": "Volls_Protector",
+  "cn": "福尔的战铠",
+  "cn_base": "嵌板长衣"
+ },
+ {
+  "slug": "The_Coming_Calamity",
+  "cn": "灵魂甲胄",
+  "cn_base": "英武护甲"
+ },
+ {
+  "slug": "Morior_Invictus",
+  "cn": "无生之辱",
+  "cn_base": "恢弘盛装"
+ },
+ {
+  "slug": "Cloak_of_Defiance",
+  "cn": "卫道之袍",
+  "cn_base": "劫难之衣"
+ },
+ {
+  "slug": "Geofris_Sanctuary",
+  "cn": "吉尔菲的圣殿",
+  "cn_base": "崇礼长衣"
+ },
+ {
+  "slug": "Atziris_Splendour",
+  "cn": "阿兹里的威权",
+  "cn_base": "献祭盛装"
+ },
+ {
+  "slug": "The_Unleashed",
+  "cn": "破禁者",
+  "cn_base": "崇礼长衣"
+ },
+ {
+  "slug": "The_Auspex",
+  "cn": "占星师",
+  "cn_base": "浮华背心"
+ },
+ {
+  "slug": "Kaoms_Heart",
+  "cn": "冈姆的壮志",
+  "cn_base": "霸王战铠"
+ },
+ {
+  "slug": "Silks_of_Veneration",
+  "cn": "敬奉之绸",
+  "cn_base": "启迪长袍"
+ },
+ {
+  "slug": "Sacrosanctum",
+  "cn": "奉圣庇护所",
+  "cn_base": "灵鸦斗篷"
+ },
+ {
+  "slug": "Decree_of_Loyalty",
+  "cn": "忠诚法令",
+  "cn_base": "远古链甲"
+ },
+ {
+  "slug": "Forgotten_Warden",
+  "cn": "遗忘守卫",
+  "cn_base": "原始印记"
+ },
+ {
+  "slug": "Hyrris_Ire",
+  "cn": "西里的战衣",
+  "cn_base": "铠装背心"
+ },
+ {
+  "slug": "Cospris_Will",
+  "cn": "卡斯普里意志",
+  "cn_base": "刺客束衣"
+ },
+ {
+  "slug": "Innsmouth",
+  "cn": "印斯茅斯",
+  "cn_base": "破旧兜帽"
+ },
+ {
+  "slug": "Crown_of_Thorns",
+  "cn": "刺棘之冠",
+  "cn_base": "细枝头冠"
+ },
+ {
+  "slug": "Wings_of_Caelyn",
+  "cn": "凯琳飞翼",
+  "cn_base": "锈蚀巨盔"
+ },
+ {
+  "slug": "Horns_of_Bynden",
+  "cn": "柏安登的犄角",
+  "cn_base": "锈蚀巨盔"
+ },
+ {
+  "slug": "Greymake",
+  "cn": "苍髯皓首",
+  "cn_base": "宽沿之盔"
+ },
+ {
+  "slug": "Crown_of_the_Victor",
+  "cn": "胜者桂冠",
+  "cn_base": "铁锻王冠"
+ },
+ {
+  "slug": "The_Hollow_Mask",
+  "cn": "空洞面罩",
+  "cn_base": "凿制之面"
+ },
+ {
+  "slug": "Goldrim",
+  "cn": "金缕帽",
+  "cn_base": "毛毡帽"
+ },
+ {
+  "slug": "Bronzebeard",
+  "cn": "青铜须髯",
+  "cn_base": "犄角王冠"
+ },
+ {
+  "slug": "The_Devouring_Diadem",
+  "cn": "吞噬者王冠",
+  "cn_base": "柳枝冠冕"
+ },
+ {
+  "slug": "Mask_of_the_Sanguimancer",
+  "cn": "血咒师面罩",
+  "cn_base": "覆颜面具"
+ },
+ {
+  "slug": "Erians_Cobble",
+  "cn": "阿里安的拼凑",
+  "cn_base": "守护之盔"
+ },
+ {
+  "slug": "Ezomyte_Peak",
+  "cn": "艾兹麦的荣光",
+  "cn_base": "兵卒巨盔"
+ },
+ {
+  "slug": "Black_Sun_Crest",
+  "cn": "黑阳之冠",
+  "cn_base": "裹布巨盔"
+ },
+ {
+  "slug": "Leer_Cast",
+  "cn": "共鸣之面",
+  "cn_base": "兜帽之面"
+ },
+ {
+  "slug": "Visage_of_Ayah",
+  "cn": "阿雅的面目",
+  "cn_base": "珠饰头冠"
+ },
+ {
+  "slug": "Crown_of_the_Pale_King",
+  "cn": "殒皇之冠",
+  "cn_base": "密教头冠"
+ },
+ {
+  "slug": "Ironride",
+  "cn": "铁驭",
+  "cn_base": "护面之盔"
+ },
+ {
+  "slug": "The_Smiling_Knight",
+  "cn": "笑面骑士",
+  "cn_base": "掩面之盔"
+ },
+ {
+  "slug": "Sandstorm_Visage",
+  "cn": "禁域面容",
+  "cn_base": "锁链冠冕"
+ },
+ {
+  "slug": "Thrillsteel",
+  "cn": "惊险刺激",
+  "cn_base": "螺旋巨盔"
+ },
+ {
+  "slug": "Veil_of_the_Night",
+  "cn": "夜幕",
+  "cn_base": "英烈之冠"
+ },
+ {
+  "slug": "Atsaks_Sight",
+  "cn": "阿萨克的凝视",
+  "cn_base": "蒙纱之面"
+ },
+ {
+  "slug": "Deidbell",
+  "cn": "丧钟",
+  "cn_base": "精锐巨盔"
+ },
+ {
+  "slug": "Elevore",
+  "cn": "艾尔弗雷",
+  "cn_base": "猎者兜帽"
+ },
+ {
+  "slug": "The_Vertex",
+  "cn": "谜容",
+  "cn_base": "部族之面"
+ },
+ {
+  "slug": "Mask_of_the_Stitched_Demon",
+  "cn": "缝合恶魔面罩",
+  "cn_base": "羽饰冠冕"
+ },
+ {
+  "slug": "The_Vile_Knight",
+  "cn": "厄难骑士",
+  "cn_base": "卫护之盔"
+ },
+ {
+  "slug": "Cornathaum",
+  "cn": "锋锥之帽",
+  "cn_base": "沉重王冠"
+ },
+ {
+  "slug": "Glimpse_of_Chaos",
+  "cn": "混沌一瞥",
+  "cn_base": "部族之面"
+ },
+ {
+  "slug": "Corona_of_the_Red_Sun",
+  "cn": "赤红艳阳之冠",
+  "cn_base": "战士巨盔"
+ },
+ {
+  "slug": "Constricting_Command",
+  "cn": "收缩指令",
+  "cn_base": "毒蝰帽"
+ },
+ {
+  "slug": "Atziris_Disdain",
+  "cn": "阿兹里的蔑视",
+  "cn_base": "烁金头冠"
+ },
+ {
+  "slug": "Assailum",
+  "cn": "千里狙敌",
+  "cn_base": "封闭之盔"
+ },
+ {
+  "slug": "Keeper_of_the_Arc",
+  "cn": "弧光守护者",
+  "cn_base": "灵骨王冠"
+ },
+ {
+  "slug": "The_Three_Dragons",
+  "cn": "三龙战纪",
+  "cn_base": "坚固之面"
+ },
+ {
+  "slug": "Crown_of_Eyes",
+  "cn": "邪眼之冠",
+  "cn_base": "朱砂头冠"
+ },
+ {
+  "slug": "The_Black_Insignia",
+  "cn": "黑盗勋章",
+  "cn_base": "海贼帽"
+ },
+ {
+  "slug": "Starkonjas_Head",
+  "cn": "斯塔空加之首",
+  "cn_base": "皮缚兜帽"
+ },
+ {
+  "slug": "Scolds_Bridle",
+  "cn": "禁语",
+  "cn_base": "翠玉冠冕"
+ },
+ {
+  "slug": "Blood_Price",
+  "cn": "血债",
+  "cn_base": "刚烈巨盔"
+ },
+ {
+  "slug": "Heatshiver",
+  "cn": "寒焰",
+  "cn_base": "丝绒帽"
+ },
+ {
+  "slug": "The_Bringer_of_Rain",
+  "cn": "祭礼之雨",
+  "cn_base": "华饰之盔"
+ },
+ {
+  "slug": "Myris_Uxor",
+  "cn": "迈里斯之妇",
+  "cn_base": "匿踪兜帽"
+ },
+ {
+  "slug": "Mind_of_the_Council",
+  "cn": "智者之秘",
+  "cn_base": "死神之面"
+ },
+ {
+  "slug": "Solus_Ipse",
+  "cn": "形单影只",
+  "cn_base": "恢弘面罩"
+ },
+ {
+  "slug": "Indigon",
+  "cn": "靛蓝之冠",
+  "cn_base": "术士冠冕"
+ },
+ {
+  "slug": "Decree_of_Acuity",
+  "cn": "敏锐法令",
+  "cn_base": "远古面甲"
+ },
+ {
+  "slug": "Vestige_of_Darkness",
+  "cn": "黑暗残迹",
+  "cn_base": "阴暗王冠"
+ },
+ {
+  "slug": "Blood_of_the_Warrior",
+  "cn": "战士之血",
+  "cn_base": "恢弘生命药剂"
+ },
+ {
+  "slug": "Olroths_Resolve",
+  "cn": "欧罗什的决心",
+  "cn_base": "终极生命药剂"
+ },
+ {
+  "slug": "Opportunity",
+  "cn": "机遇",
+  "cn_base": "终极生命药剂"
+ },
+ {
+  "slug": "Laviangas_Spirits",
+  "cn": "拉维安加之灵",
+  "cn_base": "恢弘魔力药剂"
+ },
+ {
+  "slug": "Uhtreds_Chalice",
+  "cn": "乌崔德圣杯",
+  "cn_base": "非凡魔力药剂"
+ },
+ {
+  "slug": "Melting_Maelstrom",
+  "cn": "消融漩涡",
+  "cn_base": "终极魔力药剂"
+ },
+ {
+  "slug": "Igniferis",
+  "cn": "燃印",
+  "cn_base": "赤红项链"
+ },
+ {
+  "slug": "Idol_of_Uldurn",
+  "cn": "乌尔顿的雕像",
+  "cn_base": "赤红项链"
+ },
+ {
+  "slug": "Ungils_Harmony",
+  "cn": "恩吉尔的和谐",
+  "cn_base": "碧蓝项链"
+ },
+ {
+  "slug": "Ligurium_Talisman",
+  "cn": "猞利子护符",
+  "cn_base": "海玉项链"
+ },
+ {
+  "slug": "Revered_Resin",
+  "cn": "神圣树脂",
+  "cn_base": "琥珀项链"
+ },
+ {
+  "slug": "Carnage_Heart",
+  "cn": "屠戮之心",
+  "cn_base": "琥珀项链"
+ },
+ {
+  "slug": "Surefooted_Sigil",
+  "cn": "稳步法印",
+  "cn_base": "翠玉项链"
+ },
+ {
+  "slug": "Choir_of_the_Storm",
+  "cn": "暴风之语",
+  "cn_base": "翠玉项链"
+ },
+ {
+  "slug": "The_Pandemonius",
+  "cn": "群魔殿",
+  "cn_base": "海玉项链"
+ },
+ {
+  "slug": "Defiance_of_Destiny",
+  "cn": "命运之抗争",
+  "cn_base": "翠玉项链"
+ },
+ {
+  "slug": "Stone_of_Lazhwar",
+  "cn": "拉兹瓦的灵石",
+  "cn_base": "海玉项链"
+ },
+ {
+  "slug": "Rondel_of_Fragility",
+  "cn": "脆弱的诗文",
+  "cn_base": "月影项链"
+ },
+ {
+  "slug": "The_Anvil",
+  "cn": "信念之砧",
+  "cn_base": "血岩项链"
+ },
+ {
+  "slug": "Yoke_of_Suffering",
+  "cn": "苦难羁绊",
+  "cn_base": "血岩项链"
+ },
+ {
+  "slug": "Astramentis",
+  "cn": "均衡之符",
+  "cn_base": "星辉项链"
+ },
+ {
+  "slug": "Fixation_of_Yix",
+  "cn": "伊克斯的专注",
+  "cn_base": "星辉项链"
+ },
+ {
+  "slug": "Strugglescream",
+  "cn": "困苦尖啸",
+  "cn_base": "星辉项链"
+ },
+ {
+  "slug": "Hinekoras_Sight",
+  "cn": "辛格拉的凝视",
+  "cn_base": "星辉项链"
+ },
+ {
+  "slug": "Beacon_of_Azis",
+  "cn": "阿吉斯的道标",
+  "cn_base": "日曜项链"
+ },
+ {
+  "slug": "Fireflower",
+  "cn": "烈火繁花",
+  "cn_base": "日曜项链"
+ },
+ {
+  "slug": "Immaculate_Adherence",
+  "cn": "完美信条",
+  "cn_base": "日曜项链"
+ },
+ {
+  "slug": "Eye_of_Chayula",
+  "cn": "寻宝者的心眼",
+  "cn_base": "帝金项链"
+ },
+ {
+  "slug": "Serpents_Egg",
+  "cn": "毒蛇之卵",
+  "cn_base": "帝金项链"
+ },
+ {
+  "slug": "Eventide_Petals",
+  "cn": "黄昏花瓣",
+  "cn_base": "真相之链"
+ },
+ {
+  "slug": "Doedres_Damning",
+  "cn": "德瑞的魔具",
+  "cn_base": "青金戒指"
+ },
+ {
+  "slug": "Blackheart",
+  "cn": "幽暗之语",
+  "cn_base": "锻铁戒指"
+ },
+ {
+  "slug": "Icefang_Orbit",
+  "cn": "冰牙指环",
+  "cn_base": "锻铁戒指"
+ },
+ {
+  "slug": "Prized_Pain",
+  "cn": "珍藏的痛苦",
+  "cn_base": "锻铁戒指"
+ },
+ {
+  "slug": "Glowswarm",
+  "cn": "微光虫",
+  "cn_base": "青金戒指"
+ },
+ {
+  "slug": "Seed_of_Cataclysm",
+  "cn": "灾变的种子",
+  "cn_base": "青金戒指"
+ },
+ {
+  "slug": "Venopuncture",
+  "cn": "静脉穿刺",
+  "cn_base": "锻铁戒指"
+ },
+ {
+  "slug": "Kalandras_Touch",
+  "cn": "卡兰德之触",
+  "cn_base": "戒指"
+ },
+ {
+  "slug": "Safrins_Resolve",
+  "cn": "萨芙琳的决心",
+  "cn_base": "戒指"
+ },
+ {
+  "slug": "Eshteras_Path",
+  "cn": "埃斯特拉的道路",
+  "cn_base": "戒指"
+ },
+ {
+  "slug": "Zaidas_Longevity",
+  "cn": "寨达的长寿",
+  "cn_base": "戒指"
+ },
+ {
+  "slug": "Cracklecreep",
+  "cn": "爆裂蔓延",
+  "cn_base": "红玉戒指"
+ },
+ {
+  "slug": "Blistering_Bond",
+  "cn": "沸腾桎梏",
+  "cn_base": "红玉戒指"
+ },
+ {
+  "slug": "Polcirkeln",
+  "cn": "极圈",
+  "cn_base": "蓝玉戒指"
+ },
+ {
+  "slug": "Dream_Fragments",
+  "cn": "梦语之痕",
+  "cn_base": "蓝玉戒指"
+ },
+ {
+  "slug": "Whisper_of_the_Brotherhood",
+  "cn": "兄弟会的耳语",
+  "cn_base": "蓝玉戒指"
+ },
+ {
+  "slug": "The_Burrower",
+  "cn": "挖掘者",
+  "cn_base": "黄玉戒指"
+ },
+ {
+  "slug": "Call_of_the_Brotherhood",
+  "cn": "意志呼唤",
+  "cn_base": "黄玉戒指"
+ },
+ {
+  "slug": "Levinstone",
+  "cn": "电光之石",
+  "cn_base": "黄玉戒指"
+ },
+ {
+  "slug": "Mings_Heart",
+  "cn": "明恩的慧心",
+  "cn_base": "紫晶戒指"
+ },
+ {
+  "slug": "Original_Sin",
+  "cn": "原初之罪",
+  "cn_base": "紫晶戒指"
+ },
+ {
+  "slug": "Blackflame",
+  "cn": "黑焰",
+  "cn_base": "紫晶戒指"
+ },
+ {
+  "slug": "Veilpiercer",
+  "cn": "破幕者",
+  "cn_base": "紫晶戒指"
+ },
+ {
+  "slug": "Vigilant_View",
+  "cn": "警戒凝视",
+  "cn_base": "翡翠戒指"
+ },
+ {
+  "slug": "Death_Rush",
+  "cn": "亡者呼唤",
+  "cn_base": "翡翠戒指"
+ },
+ {
+  "slug": "Thiefs_Torment",
+  "cn": "窃罪",
+  "cn_base": "翡翠戒指"
+ },
+ {
+  "slug": "Evergrasping_Ring",
+  "cn": "永恒紧缩之戒",
+  "cn_base": "珠玉戒指"
+ },
+ {
+  "slug": "Snakepit",
+  "cn": "蛇穴",
+  "cn_base": "珠玉戒指"
+ },
+ {
+  "slug": "Heartbound_Loop",
+  "cn": "结魂之环",
+  "cn_base": "珠玉戒指"
+ },
+ {
+  "slug": "Gifts_from_Above",
+  "cn": "神赐",
+  "cn_base": "三相戒指"
+ },
+ {
+  "slug": "Bereks_Grip",
+  "cn": "贝雷克的冰与雷之曲",
+  "cn_base": "双玉戒指"
+ },
+ {
+  "slug": "Bereks_Pass",
+  "cn": "贝雷克的冰与火之歌",
+  "cn_base": "双玉戒指"
+ },
+ {
+  "slug": "Bereks_Respite",
+  "cn": "贝雷克的火与雷之乐",
+  "cn_base": "双玉戒指"
+ },
+ {
+  "slug": "The_Taming",
+  "cn": "元素之章",
+  "cn_base": "三相戒指"
+ },
+ {
+  "slug": "Perandus_Seal",
+  "cn": "普兰德斯的印章",
+  "cn_base": "金光戒指"
+ },
+ {
+  "slug": "Andvarius",
+  "cn": "贪欲之记",
+  "cn_base": "金光戒指"
+ },
+ {
+  "slug": "Ventors_Gamble",
+  "cn": "赌神芬多",
+  "cn_base": "金光戒指"
+ },
+ {
+  "slug": "Grip_of_Kulemak",
+  "cn": "库勒马克之握",
+  "cn_base": "深渊印戒"
+ },
+ {
+  "slug": "Bursting_Decay",
+  "cn": "腐朽迸发",
+  "cn_base": "潜能之戒"
+ },
+ {
+  "slug": "Asphyxias_Wrath",
+  "cn": "冰灵之吼",
+  "cn_base": "宽矢箭袋"
+ },
+ {
+  "slug": "Blackgleam",
+  "cn": "黑炎之芒",
+  "cn_base": "火灵箭袋"
+ },
+ {
+  "slug": "The_Lethal_Draw",
+  "cn": "攫命",
+  "cn_base": "圣骨箭袋"
+ },
+ {
+  "slug": "Rearguard",
+  "cn": "寒锋之卫",
+  "cn_base": "钝矢箭袋"
+ },
+ {
+  "slug": "Murkshaft",
+  "cn": "沉郁之棍",
+  "cn_base": "淬毒箭袋"
+ },
+ {
+  "slug": "Cadiros_Gambit",
+  "cn": "卡迪罗的赌局",
+  "cn_base": "精工箭袋"
+ },
+ {
+  "slug": "Drillneck",
+  "cn": "穿心",
+  "cn_base": "穿射箭袋"
+ },
+ {
+  "slug": "Beyond_Reach",
+  "cn": "望而不及",
+  "cn_base": "贯心箭袋"
+ },
+ {
+  "slug": "Meginords_Girdle",
+  "cn": "梅吉诺德的力量泉源",
+  "cn_base": "生皮腰带"
+ },
+ {
+  "slug": "Midnight_Braid",
+  "cn": "午夜穗带",
+  "cn_base": "生皮腰带"
+ },
+ {
+  "slug": "Umbilicus_Immortalis",
+  "cn": "不朽系命",
+  "cn_base": "亚麻腰带"
+ },
+ {
+  "slug": "Birthright_Buckle",
+  "cn": "天赋扣带",
+  "cn_base": "宽大腰带"
+ },
+ {
+  "slug": "Byrnabas",
+  "cn": "伯纳巴斯",
+  "cn_base": "宽大腰带"
+ },
+ {
+  "slug": "The_Gnashing_Sash",
+  "cn": "狂獠饰带",
+  "cn_base": "宽大腰带"
+ },
+ {
+  "slug": "Soul_Tether",
+  "cn": "灵魂羁绊",
+  "cn_base": "加长腰带"
+ },
+ {
+  "slug": "Goregirdle",
+  "cn": "残血束腰",
+  "cn_base": "嵌板腰带"
+ },
+ {
+  "slug": "Ryslathas_Coil",
+  "cn": "瑞斯拉萨的线圈",
+  "cn_base": "华丽腰带"
+ },
+ {
+  "slug": "Cowards_Legacy",
+  "cn": "懦夫之遗",
+  "cn_base": "环锁腰带"
+ },
+ {
+  "slug": "Bijouborne",
+  "cn": "珠宝承载者",
+  "cn_base": "双重腰带"
+ },
+ {
+  "slug": "Waistgate",
+  "cn": "腰际之门",
+  "cn_base": "重革腰带"
+ },
+ {
+  "slug": "Headhunter",
+  "cn": "猎首",
+  "cn_base": "重革腰带"
+ },
+ {
+  "slug": "Zerphis_Genesis",
+  "cn": "泽佛伊的本源",
+  "cn_base": "重革腰带"
+ },
+ {
+  "slug": "Cat_O_Nine_Tails",
+  "cn": "九尾灵猫",
+  "cn_base": "万用腰带"
+ },
+ {
+  "slug": "Ingenuity",
+  "cn": "奇思妙想",
+  "cn_base": "万用腰带"
+ },
+ {
+  "slug": "Mageblood",
+  "cn": "法师之血",
+  "cn_base": "万用腰带"
+ },
+ {
+  "slug": "Shavronnes_Satchel",
+  "cn": "薛朗的背包",
+  "cn_base": "精致腰带"
+ },
+ {
+  "slug": "Darkness_Enthroned",
+  "cn": "夜临",
+  "cn_base": "精致腰带"
+ },
+ {
+  "slug": "Dionadair",
+  "cn": "御身守卫",
+  "cn_base": "朽木塔盾"
+ },
+ {
+  "slug": "Arvils_Wheel",
+  "cn": "阿维尔之轮",
+  "cn_base": "硬木圆盾"
+ },
+ {
+  "slug": "Alkem_Eira",
+  "cn": "神谕",
+  "cn_base": "饰印纹章盾"
+ },
+ {
+  "slug": "Wulfsbane",
+  "cn": "伍夫之难",
+  "cn_base": "彩绘塔盾"
+ },
+ {
+  "slug": "Oaksworn",
+  "cn": "橡木盟誓",
+  "cn_base": "魔印纹章盾"
+ },
+ {
+  "slug": "Doomgate",
+  "cn": "毁灭雄关",
+  "cn_base": "加固塔盾"
+ },
+ {
+  "slug": "Window_to_Paradise",
+  "cn": "乐土之窗",
+  "cn_base": "障壁塔盾"
+ },
+ {
+  "slug": "Saffells_Frame",
+  "cn": "萨费尔的智慧",
+  "cn_base": "圣徽纹章盾"
+ },
+ {
+  "slug": "Feathered_Fortress",
+  "cn": "乱羽金城",
+  "cn_base": "新月圆盾"
+ },
+ {
+  "slug": "Lycosidae",
+  "cn": "狼蛛",
+  "cn_base": "壁垒塔盾"
+ },
+ {
+  "slug": "Crest_of_Ardura",
+  "cn": "阿杜拉荣徽",
+  "cn_base": "铃鸣纹章盾"
+ },
+ {
+  "slug": "Mahuxotls_Machination",
+  "cn": "马赫索托之诈",
+  "cn_base": "噩兆纹章盾"
+ },
+ {
+  "slug": "Rise_of_the_Phoenix",
+  "cn": "烈炎之翼",
+  "cn_base": "噩兆纹章盾"
+ },
+ {
+  "slug": "Svalinn",
+  "cn": "斯瓦林",
+  "cn_base": "熔铸塔盾"
+ },
+ {
+  "slug": "Eyes_of_the_Runefather",
+  "cn": "符父之眼",
+  "cn_base": "庄严护卫"
+ },
+ {
+  "slug": "Chernobogs_Pillar",
+  "cn": "五芒屏障",
+  "cn_base": "黑钢塔盾"
+ },
+ {
+  "slug": "Prism_Guardian",
+  "cn": "元素的庇护",
+  "cn_base": "精巧纹章盾"
+ },
+ {
+  "slug": "Nightfall",
+  "cn": "夜临",
+  "cn_base": "冰川要塞"
+ },
+ {
+  "slug": "The_Surrender",
+  "cn": "降伏",
+  "cn_base": "瓦尔塔盾"
+ },
+ {
+  "slug": "Ngamahus_Chosen",
+  "cn": "努葛玛呼的亲选",
+  "cn_base": "红玉咒符"
+ },
+ {
+  "slug": "Breath_of_the_Mountains",
+  "cn": "群山之息",
+  "cn_base": "蓝玉咒符"
+ },
+ {
+  "slug": "Valakos_Roar",
+  "cn": "瓦拉克怒吼",
+  "cn_base": "黄玉咒符"
+ },
+ {
+  "slug": "For_Utopia",
+  "cn": "为了乌托邦",
+  "cn_base": "磐石咒符"
+ },
+ {
+  "slug": "The_Fall_of_the_Axe",
+  "cn": "落刃时刻",
+  "cn_base": "真银咒符"
+ },
+ {
+  "slug": "Nascent_Hope",
+  "cn": "新生希望",
+  "cn_base": "融冰咒符"
+ },
+ {
+  "slug": "Sanguis_Heroum",
+  "cn": "英雄血液",
+  "cn_base": "止血咒符"
+ },
+ {
+  "slug": "Arakaalis_Gift",
+  "cn": "阿拉卡力的礼物",
+  "cn_base": "抗毒咒符"
+ },
+ {
+  "slug": "Beiras_Anguish",
+  "cn": "贝拉的苦楚",
+  "cn_base": "浸润咒符"
+ },
+ {
+  "slug": "The_Black_Cat",
+  "cn": "黑猫",
+  "cn_base": "根基咒符"
+ },
+ {
+  "slug": "Forsaken_Bangle",
+  "cn": "遗弃手镯",
+  "cn_base": "紫晶咒符"
+ },
+ {
+  "slug": "Rite_of_Passage",
+  "cn": "仪式通道",
+  "cn_base": "黄金咒符"
+ },
+ {
+  "slug": "Grand_Spectrum",
+  "cn": "聚光之石",
+  "cn_base": "红玉"
+ },
+ {
+  "slug": "Heroic_Tragedy",
+  "cn": "英雄的悲歌",
+  "cn_base": "永恒珠宝"
+ },
+ {
+  "slug": "From_Nothing",
+  "cn": "无根之源",
+  "cn_base": "宝钻"
+ },
+ {
+  "slug": "Controlled_Metamorphosis",
+  "cn": "可控变形",
+  "cn_base": "宝钻"
+ },
+ {
+  "slug": "Prism_of_Belief",
+  "cn": "信念的棱镜",
+  "cn_base": "宝钻"
+ },
+ {
+  "slug": "The_Adorned",
+  "cn": "浮华",
+  "cn_base": "宝钻"
+ },
+ {
+  "slug": "Against_the_Darkness",
+  "cn": "抗衡黑暗",
+  "cn_base": "失落的宝钻"
+ },
+ {
+  "slug": "Undying_Hate",
+  "cn": "不朽之恨",
+  "cn_base": "永恒珠宝"
+ },
+ {
+  "slug": "Heart_of_the_Well",
+  "cn": "泉井之心",
+  "cn_base": "宝钻"
+ },
+ {
+  "slug": "Flesh_Crucible",
+  "cn": "血肉玄炉",
+  "cn_base": "宝钻"
+ },
+ {
+  "slug": "Voices",
+  "cn": "天神之音",
+  "cn_base": "蓝玉"
+ },
+ {
+  "slug": "Split_Personality",
+  "cn": "人格分裂",
+  "cn_base": "红玉"
+ },
+ {
+  "slug": "Deathrattle",
+  "cn": "逝亡呢喃",
+  "cn_base": "枝条法器"
+ },
+ {
+  "slug": "Threaded_Light",
+  "cn": "明光丝缕",
+  "cn_base": "织造法器"
+ },
+ {
+  "slug": "Effigy_of_Cruelty",
+  "cn": "残酷雕塑",
+  "cn_base": "鹿角法器"
+ },
+ {
+  "slug": "Carrion_Call",
+  "cn": "不洁召唤",
+  "cn_base": "铭刻法器"
+ },
+ {
+  "slug": "Serpents_Lesson",
+  "cn": "毒蛇的训诫",
+  "cn_base": "音调法器"
+ },
+ {
+  "slug": "The_Eternal_Spark",
+  "cn": "永恒火花",
+  "cn_base": "水晶法器"
+ },
+ {
+  "slug": "Apeps_Supremacy",
+  "cn": "艾普的霸权",
+  "cn_base": "巫毒法器"
+ },
+ {
+  "slug": "Rathpith_Globe",
+  "cn": "献祭之心",
+  "cn_base": "圣洁法器"
+ },
+ {
+  "slug": "The_Peacemakers_Draught",
+  "cn": "求和者的饮剂",
+  "cn_base": "土罐遗物"
+ },
+ {
+  "slug": "The_Burden_of_Leadership",
+  "cn": "领袖的重负",
+  "cn_base": "挂毯遗物"
+ },
+ {
+  "slug": "The_Changing_Seasons",
+  "cn": "季节变迁",
+  "cn_base": "封印遗物"
+ },
+ {
+  "slug": "The_Last_Flame",
+  "cn": "终末之火",
+  "cn_base": "熏香遗物"
+ },
+ {
+  "slug": "The_Desperate_Alliance",
+  "cn": "绝境同盟",
+  "cn_base": "花瓶遗物"
+ },
+ {
+  "slug": "Dunkelhalt",
+  "cn": "黑暗止步",
+  "cn_base": "皮制轻盾"
+ },
+ {
+  "slug": "Nocturne",
+  "cn": "夜曲",
+  "cn_base": "木制轻盾"
+ },
+ {
+  "slug": "Rondel_de_Ezo",
+  "cn": "艾佐的诗篇",
+  "cn_base": "嵌板轻盾"
+ },
+ {
+  "slug": "Bloodbarrier",
+  "cn": "血垒障壁",
+  "cn_base": "锻铁轻盾"
+ },
+ {
+  "slug": "Kaltenhalt",
+  "cn": "冰霜之镜",
+  "cn_base": "凸脊轻盾"
+ },
+ {
+  "slug": "Silverthorne",
+  "cn": "银芒荆棘",
+  "cn_base": "尖刺轻盾"
+ },
+ {
+  "slug": "Calgyras_Arc",
+  "cn": "凯尔格拉的弧光",
+  "cn_base": "华丽轻盾"
+ },
+ {
+  "slug": "Sunsplinter",
+  "cn": "烈阳残片",
+  "cn_base": "阵列轻盾"
+ },
+ {
+  "slug": "The_Grand_Project",
+  "cn": "宏伟计划",
+  "cn_base": "能量辐照石板"
+ },
+ {
+  "slug": "Season_of_the_Hunt",
+  "cn": "狩猎时节",
+  "cn_base": "霸主石板"
+ },
+ {
+  "slug": "Cruel_Hegemony",
+  "cn": "残酷霸权",
+  "cn_base": "霸主石板"
+ },
+ {
+  "slug": "Freedom_of_Faith",
+  "cn": "信念的自由",
+  "cn_base": "驱灵仪式石板"
+ },
+ {
+  "slug": "Wraeclast_Besieged",
+  "cn": "围困瓦尔克拉斯",
+  "cn_base": "裂隙石板"
+ },
+ {
+  "slug": "Clear_Skies",
+  "cn": "万里晴空",
+  "cn_base": "惊悸迷雾石板"
+ },
+ {
+  "slug": "Visions_of_Paradise",
+  "cn": "乐园幻象",
+  "cn_base": "能量辐照石板"
+ },
+ {
+  "slug": "Unforeseen_Consequences",
+  "cn": "无常因果",
+  "cn_base": "深渊石板"
+ },
+ {
+  "slug": "Mastered_Domain",
+  "cn": "疆域主宰",
+  "cn_base": "能量辐照石板"
+ }
+]
