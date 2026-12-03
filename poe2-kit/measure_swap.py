@@ -67,6 +67,18 @@ def jewel_slots(data_dir):
     return out
 
 
+def all_slot_names(data_dir):
+    """所有可测槽位（普通 + 护符 + 药剂 + 珠宝）。"""
+    out = []
+    for _t, _names in SLOT_BY_TYPE.items():
+        for _n in _names:
+            if _n not in out:
+                out.append(_n)
+    for _n in jewel_slots(data_dir):
+        if _n not in out:
+            out.append(_n)
+    return out
+
 def load_candidates():
     """候选池（unique）。"""
     p = SCAN / "candidates_unique.json"
@@ -113,7 +125,7 @@ def filter_candidates(cands, stat=None, affix=None, base=None, slot_type=None):
 def run_lua(data_dir, cands, slots):
     plan_path = Path(os.environ.get("TEMP", ".")) / ("swap_plan_%d.json" % os.getpid())
     plan = {"cands": [{"id": c.get("cn") or c.get("en"), "cn": c.get("cn"), "en": c.get("en"),
-                       "raw": c.get("raw"), "rarity": "UNIQUE"} for c in cands],
+                       "base": c.get("base"), "raw": c.get("raw"), "rarity": "UNIQUE"} for c in cands],
             "slots": slots}
     plan_path.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
     cd = Path(data_dir) / "char_data.json"
