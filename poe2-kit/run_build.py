@@ -12,7 +12,7 @@
   python run_build.py --char X.json --out DIR  # 变体模式: 读变体 char_data，输出到 DIR
                                           # （DIR 同时写单行 all_skill_dps.json，供桥接层 get_main_dps 读取变体口径）
 """
-import argparse, json, subprocess, sys
+import argparse, json, os, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -20,13 +20,16 @@ ROOT = HERE.parent
 PY = sys.executable
 
 
-def run_probe(main_group, cd, ws=None):
+def run_probe(main_group, cd, ws=None, export_dir=None):
     args = [PY, str(HERE / "run_lua.py"),
             str(ROOT / "poe2-engine" / "PoE2Game"),
             str(HERE / "load_probe.lua"), str(cd), str(main_group),
             str(HERE / "pob2_adapter.lua")]
     if ws:
         args.append(str(ws))
+    # ★ 导出 PoB 原生 build（与国际服 / poe.ninja 同形态）
+    if export_dir:
+        os.environ["CN_EXPORT_BUILD"] = str(export_dir)
     r = subprocess.run(args, capture_output=True, text=True,
                        encoding="utf-8", errors="replace")
     lines = [l for l in r.stdout.splitlines() if l.strip().startswith("{")]
@@ -41,6 +44,8 @@ def run_probe(main_group, cd, ws=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--char", default=None, help="变体 char_data.json 路径")
+    ap.add_argument("--export-build", action="store_true",
+                    help="同时导出 PoB 原生 build XML（.build，与国际服同形态）")
     ap.add_argument("--out", default=None, help="输出目录（变体模式）")
     ap.add_argument("--ws1-group", type=int, default=1,
                     help="武器组1 面板的主技能组（默认 1；扫描时由 build_structure.json 传入）")
@@ -54,10 +59,11 @@ def main():
         return 1
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    j = run_probe(a.ws1_group, cd)
+    _exp = str(out_dir) if a.export_build else None
+    j = run_probe(a.ws1_group, cd, export_dir=_exp)
     if j is None:
         return 1
-    j2 = run_probe(a.ws2_group, cd, ws=2)
+    j2 = run_probe(a.ws2_group, cd, ws=2, export_dir=_exp)
     if j2 is None:
         return 1
     if j.get("weaponSet") != 1:
@@ -99,3 +105,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+import os

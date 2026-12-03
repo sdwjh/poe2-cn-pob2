@@ -527,5 +527,57 @@ for id, node in pairs(build.spec.allocNodes or {}) do
 end
 if build.spec.tree and build.spec.tree.secondaryAscendNameMap then report.ascendancyFacts.secondaryMapPresent = true end
 
+-- ★ 导出 **PoB 原生 build XML**（PathOfBuilding2 形态）：
+--   Modules/Build.lua:2746 buildMode:SaveDB -> {elem="PathOfBuilding2"} + Build 段 + 各 Tab 段
+--   （Tree / Items / Skills / Config / Calcs / Import）-> common.xml.ComposeXML -> xmlText
+--   这就是国际服角色在 poe.ninja 上那种 .build 文件（PoB/PoB2 一等公民格式）。
+-- ★ 导出 PoB 原生 build：CN_EXPORT_XML = 完整文件路径；CN_EXPORT_BUILD = 输出目录（文件名用角色名）
+local _xmlOut = os.getenv("CN_EXPORT_XML")
+if (not _xmlOut) and os.getenv("CN_EXPORT_BUILD") then
+    local _dir = os.getenv("CN_EXPORT_BUILD")
+    -- 文件名用【角色名】（char_data.character.name），与 PoB 的命名习惯一致；
+    -- 退化时用职业名。角色名可能是中文 -> 保留（PoB 支持 UTF-8 文件名）。
+    local _nm = nil
+    if data and data.character and data.character.name then _nm = tostring(data.character.name) end
+    if (not _nm) or _nm == "" then _nm = (build and build.spec and build.spec.curClassName) or "build" end
+    _xmlOut = _dir .. "/" .. _nm .. ".build"
+end
+if _xmlOut and build and build.SaveDB then
+    local _ok, _txt = pcall(function() return build:SaveDB(_xmlOut) end)
+    if _ok and _txt then
+        local _f = io.open(_xmlOut, "wb")
+        if _f then _f:write(_txt); _f:close() end
+    else
+        print("[XML] 导出失败: " .. tostring(_txt))
+    end
+end
+-- ★ 闭环验证：把导出的 PoB 原生 XML **重新导入** PoB2，对比数值。
+--   证明「国服角色 -> PoB 原生 build」这条链是通的（与国际服同一种文件）。
+local _xmlIn = os.getenv("CN_IMPORT_XML")
+if _xmlIn and build and build.LoadDB then
+    local _f = io.open(_xmlIn, "rb")
+    if _f then
+        local _txt = _f:read("*a"); _f:close()
+        local _ok = pcall(function() build:LoadDB(_txt, _xmlIn) end)
+        if _ok then
+            build.buildFlag = true
+            runCallback("OnFrame")
+            build.calcsTab:BuildOutput()
+            local _e = build.calcsTab.mainEnv
+            local _o = _e and _e.player and _e.player.output or {}
+            local _mo = build.calcsTab.mainOutput or {}
+            report.importedXml = {
+                ok = true,
+                life = _mo.Life, energyShield = _mo.EnergyShield, evasion = _mo.Evasion,
+                armour = _mo.Armour, mana = _mo.Mana, spirit = _mo.Spirit,
+                str = _o.Str, dex = _o.Dex, int = _o.Int,
+                fireResist = _o.FireResist, coldResist = _o.ColdResist,
+                lightningResist = _o.LightningResist, chaosResist = _o.ChaosResist,
+                totalDPS = _mo.TotalDPS }
+        else
+            report.importedXml = { ok = false, error = "LoadDB 抛异常" }
+        end
+    end
+end
 _RAW_STDOUT:write(json.encode(report), "\n")
 _RAW_STDOUT:flush()
