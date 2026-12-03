@@ -15,6 +15,7 @@
 import argparse
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -41,6 +42,117 @@ DATA, SCAN = api.DATA, api.SCAN
 def fmt_quad(q):
     return "组 %s / 武器组 %s / 每次命中 %s / 暴击 %s%% / DPS %s" % (
         q.get("group"), q.get("weaponSet"), q.get("avgHit"), q.get("crit"), q.get("dps"))
+
+
+def _load_json(d, name):
+    """读产物目录下的 JSON（缺失返回 None）。"""
+    p = Path(d) / name
+    if not p.is_file():
+        return None
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def _render_facts_and_swap(L, res):
+    """机制标注 / 提升方向（梯度表） / 换装建议。
+
+    全部来自 PoB2 原生实测；缺产物时降级标注（不视为失败）。
+    """
+    d = res.get("data_dir") or ""
+    # --- 机制标注 ---
+    L.append("## 机制标注（PoB2 数据里确实存在的特征）")
+    L.append("")
+    _mech = _load_json(d, "mechanics.json")
+    if not _mech:
+        L.append("- （无 mechanics.json —— 未跑机制标注，不视为失败）")
+    else:
+        for m in (_mech.get("mechanics") or []):
+            L.append("### %s" % m.get("name"))
+            for e in (m.get("evidence") or []):
+                L.append("- %s -> %s" % (e.get("source"), e.get("detail")))
+    L.append("")
+    # --- 提升方向（梯度表）---
+    L.append("## 提升方向（梯度表：每单位的实测收益）")
+    L.append("")
+    _fc = _load_json(d, "fact_card.json")
+    if not _fc or not ((_fc.get("gradient") or {}).get("results")):
+        L.append("- （无 fact_card.json / 梯度表为空 —— 未跑事实层，不视为失败）")
+    else:
+        _g = _fc.get("gradient") or {}
+        _dims = {x.get("id"): x for x in (_g.get("dims") or [])}
+        _b = _g.get("base") or {}
+        L.append("- 基线：CombinedDPS %s | TotalDPS %s | TotalEHP %s" % (
+            _num(_b.get("CombinedDPS")), _num(_b.get("TotalDPS")), _num(_b.get("TotalEHP"))))
+        L.append("")
+        L.append("| 维度 | 组 | 单位 | ΔDPS/单位 | ΔEHP/单位 | 判定 |")
+        L.append("|---|---|---|---|---|---|")
+        _rows = list(_g.get("results") or [])
+        _rows.sort(key=lambda x: -(x.get("CombinedDPSPerUnit") or 0))
+        for x in _rows[:15]:
+            _dm = _dims.get(x.get("id")) or {}
+            L.append("| %s | %s | 每 1 单位 | %s | %s | %s |" % (
+                x.get("id"), _dm.get("group") or "",
+                _num(x.get("CombinedDPSPerUnit"), 4), _num(x.get("TotalEHPPerUnit"), 4),
+                "实测有收益" if (x.get("CombinedDPSPerUnit") or x.get("TotalEHPPerUnit")) else "实测无收益"))
+    L.append("")
+    # --- 换装建议 ---
+    L.append("## 换装建议（候选逐槽位实测）")
+    L.append("")
+    _sw = _load_json(d, "swap_advice.json")
+    if not _sw or not (_sw.get("rows") or []):
+        L.append("- （无 swap_advice.json —— 未跑换装测量，不视为失败）")
+    else:
+        _sc = _sw.get("selfCheck") or {}
+        _bad = [k for k, v in _sc.items()
+                if abs(v.get("dTotalDPS") or 0) > 0.01 or abs(v.get("dTotalEHP") or 0) > 0.01]
+        L.append("- 候选 %s 件 · 槽位 %s 个 · 实测 %s 次（%s ms）" % (
+            _sw.get("candidateCount"), _sw.get("slotCount"), _sw.get("measured"), _sw.get("elapsedMs")))
+        L.append("- 自检（换回自己 Δ 必须为 0）：%d 个槽位，异常 %d%s" % (
+            len(_sc), len(_bad), ("（%s，已排除）" % ", ".join(_bad[:5])) if _bad else ""))
+        L.append("")
+        L.append("| 候选 | 槽位 | 换掉 | Δ主DPS | Δ合并DPS | ΔEHP | 关联维度 |")
+        L.append("|---|---|---|---|---|---|---|")
+        for x in (_sw.get("rows") or [])[:15]:
+            _gd = []
+            for g in (x.get("gradeDims") or [])[:2]:
+                if g.get("dpsPerUnit"):
+                    _gd.append("%s(+%.0f%%)" % (g.get("dim"), g.get("dpsPerUnit")))
+                elif g.get("ehpPerUnit"):
+                    _gd.append("%s(+%.0f%%)" % (g.get("dim"), g.get("ehpPerUnit")))
+            L.append("| %s | %s | %s | %s | %s | %s | %s |" % (
+                x.get("cn"), x.get("slot"), x.get("replacing") or "（空槽）",
+                _num(x.get("TotalDPSDelta")), _num(x.get("CombinedDPSDelta")),
+                _num(x.get("TotalEHPDelta")), ", ".join(_gd)))
+    L.append("")
+
+
+def _ensure_facts(data_dir):
+    """事实层产物缺失就补跑（报告要完整）。
+
+    只补**缺的那几个**，不重跑已有产物；每一步都是独立工具，失败不影响其它。
+    """
+    d = Path(data_dir)
+    plan = [
+        ("mechanics.json", [str(HERE / "pob2_mechanics.py"), "--data-dir", str(d),
+                          "--out", str(d / "mechanics.json")]),
+        ("fact_card.json", [str(HERE / "make_fact_card.py"), "--data-dir", str(d)]),
+        ("advice.json", [str(HERE / "poe2_advice.py"), "--data-dir", str(d),
+                        "--out", str(d / "advice.json")]),
+        ("swap_advice.json", [str(HERE / "measure_swap.py"), "--data-dir", str(d),
+                             "--out", str(d / "swap_advice.json"), "--top", "40"]),
+    ]
+    for name, cmd in plan:
+        if (d / name).is_file():
+            continue
+        print("补跑事实层产物: %s" % name)
+        try:
+            subprocess.run([sys.executable] + cmd, cwd=str(HERE), timeout=1800,
+                           capture_output=True, text=True, encoding="utf-8",
+                           errors="replace")
+        except Exception as e:
+            print("  失败: %s" % str(e)[:120])
 
 
 def build_report(res, cand, par, summary):
@@ -95,6 +207,7 @@ def build_report(res, cand, par, summary):
     for u in summary["unresolved"]:
         L.append("- %s: %s" % (u.get("type"), u.get("reason") or u.get("description") or ""))
     L.append("")
+    _render_facts_and_swap(L, res)
     L.append("## 边际收益 Top 10（带归因）")
     L.append("")
     if not cand.get("scanned"):
@@ -858,6 +971,7 @@ def build_goal_report(res, gres, summary, budget_result=None, cross_result=None,
                 len(_s.get("socketed") or []), _s.get("empty", 0), _s.get("candidate_total", 0),
                 " / ".join("%s%s" % (c.get("name"), "(限定)" if c.get("limited") else "") for c in _cands[:4])))
         L.append("")
+    _render_facts_and_swap(L, res)
     if chain_result and chain_result.get("ok"):
         L.append("## 面板乘区链（差异出在哪一层）")
         L.append("")
@@ -1020,6 +1134,8 @@ def main():
         scan_dir = Path(res["data_dir"]) / "scan"
     # scan_dir=None 时指向 <data_dir>/scan（通常不存在）-> 降级"未扫描"，不回落到当前角色记录
     sd = str(scan_dir) if scan_dir else str(Path(res["data_dir"]) / "scan")
+    # 事实层产物（机制/梯度/缺口/换装）—— 缺就补跑，报告要完整
+    _ensure_facts(res["data_dir"])
     cand = api.get_improvement_candidates(sd)
     par = api.get_pareto(sd)
     summary = api.get_structure_summary(Path(res["data_dir"]) / "build_structure.json")
