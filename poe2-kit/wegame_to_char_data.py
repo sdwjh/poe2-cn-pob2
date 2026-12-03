@@ -320,6 +320,23 @@ def _reorder_for_pob2(props):
 #   SocketBound = the socket is bound (GGG has no matching stat).
 CN_MARKERS = {"[SocketBound|插槽绑定]"}
 
+def _jewel_radius(jw, mt):
+    """珠宝的半径（Radius 属性）。
+
+    ★ 按【原数据】判定，不写死：
+      - 国服词条里有「将范围升级为 X」（GGG: "Upgrades Radius to X"）-> "Variable"
+        （PoB2 会 defer 到 mod 里读 timeLostJewelRadiusOverride，得到 2/3/4）
+      - 没有升级词条 -> GGG 默认 "Small"
+    """
+    for _m in (jw.get("mod_descriptions") or []):
+        _d = _m.get("values", [""])[0] if isinstance(_m.get("values"), list) else _m.get("description", "")
+        if not isinstance(_d, str):
+            continue
+        if "升级为" in _d or "Upgrades Radius" in _d:
+            return "Variable"
+    return "Small"
+
+
 def _jw_mods_en(jw, mt, st):
     """珠宝词缀：翻译成英文；翻译不了就跳过并记未翻译（绝不把中文喂给 PoB2）。"""
     out = []
@@ -674,7 +691,17 @@ def main() -> int:
             #   缺了它 => jewelRadiusIndex=nil => PassiveSpec:1389 pairs(nil) 崩溃
             #   （fromNothingKeystone 珠宝，如 socket13 的 元素之相 半径珠宝）。
             #   国服样本不含半径字段；引擎自身数据(Rares.lua/Generated.lua)全部用 Small。
-            "properties": [{"name": "Radius", "values": [["Small"]]}], "requirements": [],
+            # ★ 珠宝的半径（Radius）：**必须按原数据给，不能写死**。
+            #   PoB2 的 Classes/Item.lua:830-841 按 Radius 属性的值定 jewelRadiusIndex：
+            #     Small=1 / Medium=2 / Large=3 / Very Large=4（Modules/Data.lua:668-684），
+            #     而 **"Variable" 会让它 defer，改从 mod 里读** timeLostJewelRadiusOverride
+            #     （Item.lua:1823-1825）；GGG 的 "Upgrades Radius to X" 正是设成 2/3/4
+            #     （Data/ModCache.lua:9719-9721）。
+            #   => 国服词条里有「将范围升级为 X」的，喂 "Variable"，PoB2 自己从 mod 读出正确半径；
+            #      没有升级词条的，才是 GGG 默认的 "Small"。
+            #   ★ 写死 Small 会让 Time-Lost Emerald（极大型）只覆盖 1 环而不是 4 环
+            #     -> 「范围内的核心天赋」少算（属性/技能等级都少）。
+            "properties": [{"name": "Radius", "values": [[_jewel_radius(jw, mt)]]}], "requirements": [],
             # ★ 翻译失败**不塞中文**（PoB2 零中文支持）：记入未翻译并跳过。
             #   注：PoB2 真正读的珠宝数据是 char_data.jewels（那边是英文的）；
             #   passives.jewel_data 只有 subgraph 会被 PoB2 读，所以这里漏译不会影响数值。
