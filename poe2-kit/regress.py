@@ -109,6 +109,20 @@ def run_one(sample_dir, with_report=True):
     check("导出PoB原生build", bool(_builds),
           ("%s（%d 字节）" % (_builds[0].name, _builds[0].stat().st_size)) if _builds else "没有 .build")
 
+    # 2b) 事实层：fact_card + advice（PoB2 原生数据 -> 可复现的行动清单）
+    r = _run([PY, HERE / "make_fact_card.py", "--data-dir", str(wdir)])
+    check("事实卡", r.returncode == 0, (r.stdout or r.stderr)[-160:])
+    r = _run([PY, HERE / "poe2_advice.py", "--data-dir", str(wdir),
+              "--out", str(wdir / "advice.json")])
+    check("行动清单", r.returncode == 0, (r.stdout or r.stderr)[-160:])
+    _adv = wdir / "advice.json"
+    if _adv.is_file():
+        try:
+            _a = json.loads(_adv.read_text(encoding="utf-8"))
+            _live = len(_a.get("live") or [])
+            check("行动清单有有效项", _live > 0, "有效 %d 项" % _live)
+        except Exception as _e:
+            check("行动清单有有效项", False, str(_e)[:80])
     # 3) 闸门（strict）
     r = _run([PY, HERE / "verify_all.py", "--data-dir", str(wdir)])
     check("全部闸门全绿", r.returncode == 0, "exit=%s %s" % (r.returncode, (r.stdout or "")[-120:]))
