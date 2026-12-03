@@ -21,6 +21,7 @@
 用法: python verify_alignment.py
 """
 import json
+import re
 import os
 import sys
 from pathlib import Path
@@ -103,6 +104,9 @@ def main() -> int:
     # ★ 只统计【装备类】unique：GGG 清单里 map/sanctum 的 unique 旗标是
     #   地图石板/禁域遗物，不是装备，没有英文对应物。
     # ★ GGG 已上线但 **PoB2 尚未收录**的物品 -> 记为「PoB2 未收录」（仅警告，不算我们的缺口）。
+    #   ★ 实测：GGG CN trade API 的 unique 清单里**混了 PoE1 物品**（如「主宰之握」在
+    #     poe2db 上对应 The Master's Reach —— 那是 PoE1 的腰带），
+    #     所以「清单里有、PoB2 没有」多半是 PoE1 遗留，不是 PoE2 版本落后。
     pob2_u = pob2_uniques()
     pob2_b = pob2_bases()
     cn2en_base = {}
@@ -163,6 +167,61 @@ def main() -> int:
         fails.append("B: %d 个 EN 基础类型名映射到多个 CN" % len(dup_en))
     if dup_u:
         fails.append("B: %d 个 CN 传奇名映射到多个 EN" % len(dup_u))
+
+    # ---- C0 词典本地化健康度 ----
+    #   ① 词典里不得出现「简体里没有的繁体字」（poe2db 的 /tw/ 页面混进来的）
+    #   ② unique 映射的 CN 名必须在 GGG CN 清单里，或已被明确标记为「清单外」
+    #      （清单外的通常是国服已下架的 unique，保留但要能看出来）
+    TRAD_ONLY = set(
+        "個們來時體與點擊傷屬護裝備頭項鏈寶藥劑經驗級傳說復聯雙單長殺敵靈閃電藍鹽廠廣場兩這開關門問間無舊萬東絲丟嚴喪臺歸財貨質貴費資賽贏車軍輕較轉輪農運過達遠適選遞邏鄉醫釋針錄鐵鑑陸難雲靜韓顯題類風飛餐館髮鬥魚鳥鹹麗黨齒"
+    )
+    # ★ 分级：
+    #   fail —— 含繁体字，且**能配对到 GGG 清单里的简体名**
+    #          （说明我们有简体版却用了繁体版 -> 必须修）
+    #   warn —— 含繁体字但配不上（GGG 清单外的遗留条目，国服不会用到 -> 只提示）
+    _ggg_set = set()
+    for _c in (load("cn_items.json") or {}).get("result") or []:
+        for _e in _c.get("entries") or []:
+            if _e.get("flags", {}).get("unique") and _e.get("name"):
+                _ggg_set.add(_e["name"])
+    _trad_fixable = []
+    _trad_loose = []
+    for _m in (load("unique_cn_en.json") or []):
+        _cn = str(_m.get("cn") or "")
+        _t = sorted(set(c for c in _cn if c in TRAD_ONLY))
+        if not _t:
+            continue
+        # 能否只靠「繁体字位置不同」配到清单里的名字
+        _t2 = re.sub(r"\s*-\s*(?:\u6d41\u4ea2\u7f16\u5e74\u53f2|Path of Exile Wiki).*$", "", _cn).strip() or _cn
+        _pos = [i for i, ch in enumerate(_t2) if ch in TRAD_ONLY]
+        _cands = []
+        for _g in _ggg_set:
+            if len(_g) != len(_t2):
+                continue
+            _diff = [i for i in range(len(_t2)) if _t2[i] != _g[i]]
+            if _diff and all(i in _pos for i in _diff):
+                _cands.append(_g)
+        if len(_cands) == 1:
+            _trad_fixable.append((_cn, _cands[0], "".join(_t)))
+        else:
+            _trad_loose.append((_cn, "".join(_t)))
+    print("\n[C0] 词典本地化")
+    print("    [C0a] 含繁体字但能配到国服简体名（必须修）: %d 条" % len(_trad_fixable))
+    for _c, _g, _t in _trad_fixable[:6]:
+        print("      %s（%s）-> 应为 %s" % (_c[:36], _t, _g))
+    if _trad_fixable:
+        fails.append("C0: 词典里有 %d 条含繁体字的 unique 映射" % len(_trad_fixable))
+    print("    [C0b] 含繁体字的清单外遗留条目（仅提示）: %d 条" % len(_trad_loose))
+    for _c, _t in _trad_loose[:6]:
+        print("      %s（%s）" % (_c[:36], _t))
+    _cn_clean = set()
+    for _m in (load("unique_cn_en.json") or []):
+        _cn_clean.add(str(_m.get("cn") or ""))
+    _not_in = sorted(_c for _c in cn_uniques if _c not in _cn_clean)
+    print("    [C0b] GGG 清单里未对照的 unique: %d（其中装备类 %d）"
+          % (len(_not_in), len([c for c in _not_in if c in cn_uniques])))
+    if _not_in:
+        print("      %s" % ", ".join(_not_in[:8]))
 
     # ---- C 双路交叉验证 ----
     print("\n[C] 双路交叉验证（顺序 join  vs  poe2db 爬取）")

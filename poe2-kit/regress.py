@@ -109,6 +109,10 @@ def run_one(sample_dir, with_report=True):
     check("导出PoB原生build", bool(_builds),
           ("%s（%d 字节）" % (_builds[0].name, _builds[0].stat().st_size)) if _builds else "没有 .build")
 
+    # 2a-1) 机制标注：PoB2 数据里确实存在的特征
+    r = _run([PY, HERE / "pob2_mechanics.py", "--data-dir", str(wdir),
+              "--out", str(wdir / "mechanics.json")])
+    check("机制标注", r.returncode == 0, (r.stdout or r.stderr)[-160:])
     # 2a) 换装建议：候选逐槽位实测（PoB2 原生重算；自检 Δ 必须为 0）
     r = _run([PY, HERE / "measure_swap.py", "--data-dir", str(wdir),
               "--out", str(wdir / "swap_advice.json"), "--top", "40"])

@@ -73,6 +73,12 @@ def analyze_character(char_data_path, out_dir=None, reuse=False):
                     "reason": "verify_all.py 失败(exit=%s): %s" % (rr.returncode, (rr.stdout or "")[-200:])}
         # ★ 事实层：fact_card（乘区/缺口/梯度）+ advice（行动清单）。
         #   全部来自 PoB2 原生数据；这是「数据 -> 答案」的可复现中间产物。
+        # ★ 机制标注：PoB2 数据里确实存在的特征（不推断）
+        _me = subprocess.run([PY, str(HERE / "pob2_mechanics.py"), "--data-dir", str(out),
+                              "--out", str(out / "mechanics.json")],
+                             capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if _me.returncode != 0:
+            print("[WARN] pob2_mechanics 失败: %s" % (_me.stdout or _me.stderr or "")[-160:])
         # ★ 换装建议：候选（unique）逐槽位实测 ΔDPS/ΔEHP（PoB2 原生重算）
         _sw = subprocess.run([PY, str(HERE / "measure_swap.py"), "--data-dir", str(out),
                               "--out", str(out / "swap_advice.json"), "--top", "40"],

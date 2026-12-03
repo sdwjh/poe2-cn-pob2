@@ -30,6 +30,11 @@ HERE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("POE2_DICT_DIR") or (HERE / "data")).resolve()
 
 WIKI_SUFFIX = re.compile(r"\s*-\s*\u6d41\u4ea2.*$")
+
+# ★ 只列**简体里没有**的繁体字（简体繁体共用的字一律不列，否则误报）
+TRAD_ONLY = set(
+    "個們來時體與點擊傷屬護裝備頭項鏈寶藥劑經驗級傳說復聯雙單長殺敵靈閃電藍鹽廠廣場兩這開關門問間無舊萬東絲丟嚴喪臺歸財貨質貴費資賽贏車軍輕較轉輪農運過達遠適選遞邏鄉醫釋針錄鐵鑑陸難雲靜韓顯題類風飛餐館髮鬥魚鳥鹹麗黨齒"
+)
 # 非装备类别：GGG 清单里这些类别的 unique 不是装备（地图石板 / 禁域遗物等）
 EQUIP_CATS = {"accessory", "armour", "flask", "jewel", "weapon"}
 
@@ -73,6 +78,52 @@ def cn_base_map():
     return out
 
 
+def ggg_unique_names():
+    """GGG CN trade API 里的 unique 名（国服权威源）。"""
+    p = DATA / "cn_items.json"
+    if not p.is_file():
+        return []
+    try:
+        j = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    out = set()
+    for c in j.get("result") or []:
+        for e in c.get("entries") or []:
+            if e.get("flags", {}).get("unique") and e.get("name"):
+                out.add(e["name"])
+    return sorted(out)
+
+
+def trad_fix(cn, ggg_list):
+    """把繁体 / 带 wiki 后缀的 CN 名配对到 GGG 清单里的规范名。
+
+    只接受「差异只出现在繁体字位置」且候选唯一 —— 认不出返回 None（不猜）。
+    """
+    if not ggg_list:
+        return None
+    s = str(cn or "").strip()
+    if s in ggg_list:
+        return s
+    t = WIKI_SUFFIX.sub("", s).strip()
+    if t and t in ggg_list:
+        return t
+    t = t or s
+    tradpos = [i for i, ch in enumerate(t) if ch in TRAD_ONLY]
+    if not tradpos:
+        return None
+    cands = []
+    for g in ggg_list:
+        if len(g) != len(t):
+            continue
+        diff = [i for i in range(len(t)) if t[i] != g[i]]
+        if diff and all(i in tradpos for i in diff):
+            cands.append(g)
+    if len(cands) == 1:
+        return cands[0]
+    return None
+
+
 def _norm(s):
     """归一化英文名（去变音符 + 小写），用于跨源匹配（Mjölner vs Mjolner）。"""
     import unicodedata
@@ -88,13 +139,18 @@ def _split_cn_base(cn, cn_base):
     return s
 
 
-def clean(cn_raw, en, uniq_cn, en2cn_base, pob2_uniq):
+def clean(cn_raw, en, uniq_cn, en2cn_base, pob2_uniq, ggg_list=None):
     """返回 (清洗后的 CN 名, 判定方式)。"""
     s = str(cn_raw or "").strip()
     if not s:
         return s, "empty"
     if s in uniq_cn:
         return s, "clean"
+    # 0) 繁体 / wiki 后缀 -> 配对到 GGG 清单里的规范名（trad-fix）
+    if ggg_list:
+        _fx = trad_fix(s, ggg_list)
+        if _fx:
+            return _fx, "trad-fix"
     t = WIKI_SUFFIX.sub("", s).strip()
     t = re.sub(r"\s*,\s*Path of Exile Wiki.*$", "", t).strip()
     if t in uniq_cn:
@@ -113,6 +169,7 @@ def main() -> int:
     pob2_uniq = pob2_uniques()
     eq_uniq, all_uniq, bases = authoritative()
     en2cn_base = cn_base_map()
+    ggg_list = ggg_unique_names()
     bulk = load("unique_bulk.json") or []
     # ★ 种子是**只读**的原始表（unique_cn_en_seed.json）：本脚本的输出会被覆盖，
     #   若拿输出当种子，重建时会逐步丢条目（增量链断裂）。
@@ -128,7 +185,7 @@ def main() -> int:
         cn = str(b.get("cn") or "").strip()
         if en not in pob2_uniq or not cn:
             continue
-        cn2, how = clean(cn, en, eq_uniq, en2cn_base, pob2_uniq)
+        cn2, how = clean(cn, en, eq_uniq, en2cn_base, pob2_uniq, ggg_list)
         if cn2 and cn2 not in seen_en:
             seen_en[cn2] = en
             out.append({"cn": cn2, "en": en})
@@ -197,7 +254,7 @@ def main() -> int:
         cn = str(o.get("cn") or "").strip()
         if en not in pob2_uniq or not cn or cn in seen_en:
             continue
-        cn2, how = clean(cn, en, eq_uniq, en2cn_base, pob2_uniq)
+        cn2, how = clean(cn, en, eq_uniq, en2cn_base, pob2_uniq, ggg_list)
         if not cn2:
             continue
         if cn2 in seen_en:
@@ -216,6 +273,16 @@ def main() -> int:
         out.append({"cn": cn2, "en": en})
         added.append({"cn": cn2, "en": en, "how": how, "raw": cn,
                       "in_ggg": cn2 in eq_uniq})
+        # ★ 「名 + 基底」形态（poe2db 标题形如「夜临 冰川要塞」）-> 国服 API 给的是**纯名**，
+        #   所以再补一条纯名（第一个空格前）。中文 unique 名本身不含空格、基底用空格分隔
+        #   —— 通用规则，不针对具体物品。
+        if " " in cn2:
+            _pure = cn2.split(" ", 1)[0].strip()
+            if _pure and _pure not in seen_en and len(_pure) >= 2:
+                seen_en[_pure] = en
+                out.append({"cn": _pure, "en": en})
+                added.append({"cn": _pure, "en": en, "how": "pure-name", "raw": cn,
+                              "in_ggg": _pure in eq_uniq})
     out.sort(key=lambda m: m["en"])
     print("\n主源(bulk) %d 条 + 旧表补充 %d 条 = %d 条" % (len(out) - len(added), len(added), len(out)))
     for a in added[:24]:
