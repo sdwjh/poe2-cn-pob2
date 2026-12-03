@@ -4,108 +4,180 @@
   "en": "+20 to maximum Life"
  },
  {
-  "cn": "生命上限提高 5%",
-  "en": "5% increased maximum Life"
- },
- {
-  "cn": "魔力上限提高 5%",
-  "en": "5% increased Maximum Mana"
- },
- {
-  "cn": "+100 [Spirit|精魂]",
-  "en": "+100 to Spirit"
- },
- {
-  "cn": "[Charm|咒符]效果的持续时间提高 30%",
-  "en": "30% increased Charm Effect Duration"
- },
- {
-  "cn": "所有[ElementalDamage|元素][Resistances|抗性] +5%",
-  "en": "+5% to all Elemental Resistances"
- },
- {
-  "cn": "[Resistances|火焰抗性] +15%",
-  "en": "+15% to Fire Resistance"
- },
- {
-  "cn": "[Resistances|冰霜抗性] +15%",
-  "en": "+15% to Cold Resistance"
- },
- {
-  "cn": "[Resistances|闪电抗性] +15%",
-  "en": "+15% to Lightning Resistance"
- },
- {
-  "cn": "[Flask|药剂]的生命回复提高 30%",
-  "en": "30% increased Life Recovery from Flasks"
- },
- {
-  "cn": "全局[Armour|护甲]，[Evasion|闪避]与[EnergyShield|能量护盾]提高 30%",
-  "en": "30% increased Global Armour, Evasion and Energy Shield"
- },
- {
-  "cn": "[StunThreshold|晕眩阈值]提高 25%",
-  "en": "25% increased Stun Threshold"
- },
- {
-  "cn": "[Charm|咒符]栏 +1",
-  "en": "+1 Charm Slot"
- },
- {
-  "cn": "58 个[BrokenFace|毁面首领]",
-  "en": "58 Broken Boss Faces"
- },
- {
   "cn": "+# 生命上限",
   "en": "+# to maximum Life"
+ },
+ {
+  "cn": "生命上限提高 5%",
+  "en": "5% increased maximum Life"
  },
  {
   "cn": "生命上限提高 #%",
   "en": "#% increased maximum Life"
  },
  {
+  "cn": "魔力上限提高 5%",
+  "en": "5% increased Maximum Mana"
+ },
+ {
   "cn": "魔力上限提高 #%",
   "en": "#% increased Maximum Mana"
+ },
+ {
+  "cn": "+100 [Spirit|精魂]",
+  "en": "+100 to Spirit"
  },
  {
   "cn": "+# [Spirit|精魂]",
   "en": "+# to Spirit"
  },
  {
+  "cn": "[Charm|咒符]效果的持续时间提高 30%",
+  "en": "30% increased Charm Effect Duration"
+ },
+ {
   "cn": "[Charm|咒符]效果的持续时间提高 #%",
   "en": "#% increased Charm Effect Duration"
+ },
+ {
+  "cn": "所有[ElementalDamage|元素][Resistances|抗性] +5%",
+  "en": "+5% to all Elemental Resistances"
  },
  {
   "cn": "所有[ElementalDamage|元素][Resistances|抗性] +#%",
   "en": "+#% to all Elemental Resistances"
  },
  {
+  "cn": "[Resistances|火焰抗性] +15%",
+  "en": "+15% to Fire Resistance"
+ },
+ {
   "cn": "[Resistances|火焰抗性] +#%",
   "en": "+#% to Fire Resistance"
+ },
+ {
+  "cn": "[Resistances|冰霜抗性] +15%",
+  "en": "+15% to Cold Resistance"
  },
  {
   "cn": "[Resistances|冰霜抗性] +#%",
   "en": "+#% to Cold Resistance"
  },
  {
+  "cn": "[Resistances|闪电抗性] +15%",
+  "en": "+15% to Lightning Resistance"
+ },
+ {
   "cn": "[Resistances|闪电抗性] +#%",
   "en": "+#% to Lightning Resistance"
+ },
+ {
+  "cn": "[Flask|药剂]的生命回复提高 30%",
+  "en": "30% increased Life Recovery from Flasks"
  },
  {
   "cn": "[Flask|药剂]的生命回复提高 #%",
   "en": "#% increased Life Recovery from Flasks"
  },
  {
+  "cn": "全局[Armour|护甲]，[Evasion|闪避]与[EnergyShield|能量护盾]提高 30%",
+  "en": "30% increased Global Armour, Evasion and Energy Shield"
+ },
+ {
   "cn": "全局[Armour|护甲]，[Evasion|闪避]与[EnergyShield|能量护盾]提高 #%",
   "en": "#% increased Global Armour, Evasion and Energy Shield"
+ },
+ {
+  "cn": "[StunThreshold|晕眩阈值]提高 25%",
+  "en": "25% increased Stun Threshold"
  },
  {
   "cn": "[StunThreshold|晕眩阈值]提高 #%",
   "en": "#% increased Stun Threshold"
  },
  {
+  "cn": "[Charm|咒符]栏 +1",
+  "en": "+1 Charm Slot"
+ },
+ {
   "cn": "[Charm|咒符]栏 +#",
   "en": "+# Charm Slot"
+ },
+ {
+  "cn": "58 个[BrokenFace|毁面首领]",
+  "en": "58 Broken Boss Faces"
+ },
+ {
+  "cn": "# 个[BrokenFace|毁面首领]",
+  "en": "# Broken Boss Faces"
+ },
+ {
+  "cn": "+15% 的[Armour|护甲]同样作用于[ElementalDamage|元素伤害]",
+  "en": null
+ },
+ {
+  "cn": "+#% 的[Armour|护甲]同样作用于[ElementalDamage|元素伤害]",
+  "en": null
+ },
+ {
+  "cn": "获得相当于[Evasion|闪避值] 12% 的[Deflect|偏转值]",
+  "en": null
+ },
+ {
+  "cn": "获得相当于[Evasion|闪避值] #% 的[Deflect|偏转值]",
+  "en": null
+ },
+ {
+  "cn": "[FasterESRechargeStart|能量护盾充能时间提前] 12%",
+  "en": null
+ },
+ {
+  "cn": "[FasterESRechargeStart|能量护盾充能时间提前] #%",
+  "en": null
+ },
+ {
+  "cn": "全[Attributes|属性] +5",
+  "en": null
+ },
+ {
+  "cn": "全[Attributes|属性] +#",
+  "en": null
+ },
+ {
+  "cn": "57 个[BrokenFace|毁面首领]",
+  "en": "57 Broken Boss Faces"
+ },
+ {
+  "cn": "# 个[BrokenFace|毁面首领]",
+  "en": "# Broken Boss Faces"
+ },
+ {
+  "cn": "[Resistances|闪电抗性] +5%",
+  "en": "+5% to Lightning Resistance"
+ },
+ {
+  "cn": "[Resistances|闪电抗性] +#%",
+  "en": "+#% to Lightning Resistance"
+ },
+ {
+  "cn": "魔力再生率提高 25%",
+  "en": null
+ },
+ {
+  "cn": "魔力再生率提高 #%",
+  "en": null
+ },
+ {
+  "cn": "[Flask|药剂]的魔力回复提高 30%",
+  "en": null
+ },
+ {
+  "cn": "[Flask|药剂]的魔力回复提高 #%",
+  "en": null
+ },
+ {
+  "cn": "52 个[BrokenFace|毁面首领]",
+  "en": "52 Broken Boss Faces"
  },
  {
   "cn": "# 个[BrokenFace|毁面首领]",
