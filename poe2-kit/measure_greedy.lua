@@ -171,6 +171,21 @@ local function measureSet(items)
 	return r
 end
 
+local GOAL = plan.goal or "dps"     -- dps | ehp | balanced
+-- 双约束的目标函数（仍是**实测值**的排序，不加总）：
+--   dps      : 最大化 ΔDPS（生存不管）
+--   ehp      : 在 ΔDPS >= 0 的前提下最大化 ΔEHP（"不掉伤害换生存"）
+--   balanced : 最大化 ΔDPS + ΔEHP 的规范化和
+local function score(d, de)
+	if GOAL == "ehp" then
+		if d < -0.01 then return -1e18 end          -- 掉伤害的组合直接排除
+		return de
+	elseif GOAL == "balanced" then
+		return d / math.max(1, (base.TotalDPS or 1)) * 1000 + de / math.max(1, (base.TotalEHP or 1)) * 1000
+	end
+	return d
+end
+out.goal = GOAL
 local cur = { items = {} }
 local curDPS = base.TotalDPS or 0
 local curEHP = base.TotalEHP or 0
@@ -189,8 +204,9 @@ for _round = 1, candLimit do
 			if r then
 				local d = (r.TotalDPS or 0) - (base.TotalDPS or 0)
 				local de = (r.TotalEHP or 0) - (base.TotalEHP or 0)
-				if not best or d > best.dTotalDPS then
-					best = { item = c, dTotalDPS = d, dTotalEHP = de,
+				local _sc = score(d, de)
+				if not best or _sc > best.score then
+					best = { score = _sc, item = c, dTotalDPS = d, dTotalEHP = de,
 						dCombinedDPS = (r.CombinedDPS or 0) - (base.CombinedDPS or 0),
 						mainSkillChanged = (r.mainSkill ~= out.baseMainSkill) }
 				end
@@ -198,7 +214,8 @@ for _round = 1, candLimit do
 		end
 	end
 	if not best then break end
-	if best.dTotalDPS <= (curDPS - (base.TotalDPS or 0)) + 0.01 then break end   -- 没有提升 -> 停
+	local _curScore = score(curDPS - (base.TotalDPS or 0), curEHP - (base.TotalEHP or 0))
+	if best.score <= _curScore + 0.01 then break end   -- 没有提升 -> 停
 	cur.items[#cur.items+1] = best.item
 	usedSlots[best.item.slot] = true
 	curDPS = base.TotalDPS + best.dTotalDPS

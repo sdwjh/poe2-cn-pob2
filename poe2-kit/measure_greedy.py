@@ -27,7 +27,7 @@ sys.path.insert(0, str(HERE))
 import measure_swap as MS  # noqa: E402
 
 
-def run_greedy(data_dir, cand_limit=12, slots=None):
+def run_greedy(data_dir, cand_limit=12, slots=None, goal="dps"):
     cands = MS.load_candidates()
     if not cands:
         return {"ok": False, "reason": "候选池为空（先跑 build_candidates.py）"}
@@ -38,6 +38,7 @@ def run_greedy(data_dir, cand_limit=12, slots=None):
                    "raw": c.get("raw"), "rarity": "UNIQUE"} for c in cands],
         "slots": slot_names,
         "candLimit": cand_limit,
+        "goal": goal,
     }
     plan_path = Path(os.environ.get("TEMP", ".")) / ("greedy_plan_%d.json" % os.getpid())
     plan_path.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
@@ -65,19 +66,26 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default=None)
     ap.add_argument("--cand-limit", type=int, default=12, help="参与贪心的候选上限")
+    ap.add_argument("--goal", default="dps", choices=["dps", "ehp", "balanced"],
+                    help="目标：dps=最大伤害 / ehp=不掉伤害前提下最大生存 / balanced=两者归一和")
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
     dd = Path(a.data_dir).resolve() if a.data_dir else (HERE / "data")
-    res = run_greedy(dd, a.cand_limit)
+    res = run_greedy(dd, a.cand_limit, goal=a.goal)
     if not res.get("ok"):
         print("失败: %s" % res.get("reason"))
         return 1
     base = res.get("base") or {}
     print("=" * 96)
-    print("实测贪心帕累托（每一步都由 PoB2 实测）  单件候选 %d · 选中 %d 步 · 耗时 %s ms"
-          % (res.get("singleCount", 0), res.get("steps", 0), res.get("elapsedMs")))
+    print("实测贪心帕累托[%s]（每一步都由 PoB2 实测）  单件候选 %d · 选中 %d 步 · 耗时 %s ms"
+          % (res.get("goal", "dps"), res.get("singleCount", 0), res.get("steps", 0), res.get("elapsedMs")))
     print("  基线: TotalDPS %s | TotalEHP %s" % (base.get("TotalDPS"), base.get("TotalEHP")))
     print("-" * 96)
+    if not (res.get("chain") or []) or (res.get("steps") or 0) == 0:
+        if res.get("goal") == "ehp":
+            print("（没有可行解：候选里没有任何一件能在**不掉伤害**的前提下提升生存）")
+        else:
+            print("（没有可加入的候选：实测都没有正收益）")
     print("%-5s %-34s %14s %12s %10s" % ("步骤", "加入", "累计ΔDPS", "Δ合并DPS", "ΔEHP"))
     for st in res.get("chain") or []:
         print("%-5s %-34s %14.1f %12.1f %10.1f"
