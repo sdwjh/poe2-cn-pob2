@@ -194,22 +194,37 @@ def load_candidates():
 CAND_EQ, CAND_JW = load_candidates()
 
 
-def group_skill_index(base_bridge, char, group):
-    """PoB2 组号 -> char_data skills 下标：经桥接层组签名（主技能+辅助序列）匹配。"""
+def group_skill_index(base_bridge, char, group, skill_name=None):
+    """组号 -> char_data skills 下标：按**签名**（主技能 + 辅助序列）匹配。
+
+    ★ **不假设「结构层组号 == PoB2 组号」**：两套编号来源不同，在某些角色上会错位
+      （实测 char3：结构层 9 组，而变体引用到 PoB2 的组 11 -> 未找到组 -> 崩）。
+      组号找不到时按**主技能名**回退（结构层的 active_skill）。
+    """
     sg = base_bridge.get_skill_groups()
     if not sg.get("ok"):
         raise RuntimeError("桥接层拒绝（skill-groups）: %s" % sg.get("reason"))
     g = next((x for x in sg["socketGroups"] if x["group"] == group), None)
-    if not g:
-        raise RuntimeError("未找到组 %s" % group)
-    main = next(gm["name"] for gm in g["gems"] if not gm["support"])
-    sups = [gm["name"] for gm in g["gems"] if gm["support"]]
-    for i, sk in enumerate(char["skills"]):
-        if sk.get("typeLine") == main:
-            csups = [si.get("typeLine") for si in sk.get("socketedItems", []) if si.get("support")]
-            if csups == sups:
+    if not g and skill_name:
+        for x in sg["socketGroups"]:
+            if any((not gm.get("support")) and gm.get("name") == skill_name
+                   for gm in (x.get("gems") or [])):
+                g = x
+                break
+    if g:
+        main = next(gm["name"] for gm in g["gems"] if not gm["support"])
+        sups = [gm["name"] for gm in g["gems"] if gm["support"]]
+        for i, sk in enumerate(char["skills"]):
+            if sk.get("typeLine") == main:
+                csups = [si.get("typeLine") for si in sk.get("socketedItems", []) if si.get("support")]
+                if csups == sups:
+                    return i
+    # 回退 2：直接按主技能名在 char_data 里找（同名可能有多个，取第一个）
+    if skill_name:
+        for i, sk in enumerate(char["skills"]):
+            if sk.get("typeLine") == skill_name:
                 return i
-    raise RuntimeError("组 %s 签名在 char_data 中无匹配" % group)
+    raise RuntimeError("未找到组 %s（技能名 %s）" % (group, skill_name))
 
 
 def apply_variants(base, variants, idx_map):
