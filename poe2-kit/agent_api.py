@@ -73,6 +73,12 @@ def analyze_character(char_data_path, out_dir=None, reuse=False):
                     "reason": "verify_all.py 失败(exit=%s): %s" % (rr.returncode, (rr.stdout or "")[-200:])}
         # ★ 事实层：fact_card（乘区/缺口/梯度）+ advice（行动清单）。
         #   全部来自 PoB2 原生数据；这是「数据 -> 答案」的可复现中间产物。
+        # ★ 换装建议：候选（unique）逐槽位实测 ΔDPS/ΔEHP（PoB2 原生重算）
+        _sw = subprocess.run([PY, str(HERE / "measure_swap.py"), "--data-dir", str(out),
+                              "--out", str(out / "swap_advice.json"), "--top", "40"],
+                             capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if _sw.returncode != 0:
+            print("[WARN] measure_swap 失败: %s" % (_sw.stdout or _sw.stderr or "")[-160:])
         for _fs, _fargs in (("make_fact_card.py", []), ("poe2_advice.py", ["--out", str(out / "advice.json")])):
             _fr = subprocess.run([PY, str(HERE / _fs), "--data-dir", str(out)] + _fargs,
                                  capture_output=True, text=True, encoding="utf-8", errors="replace")
