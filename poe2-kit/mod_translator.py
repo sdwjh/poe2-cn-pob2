@@ -228,6 +228,22 @@ class ModTranslator:
                 return self._fill(en, nums)
         return None
 
+    def is_unsupported(self, line: str) -> bool:
+        """这条词缀是不是「PoB2 明确不支持」的（而非我们没翻译）。
+
+        ★ 这两件事必须分开报：
+          - 「未翻译」：词典缺变体 -> 应该补词典（闸门该红）
+          - 「PoB2 不支持」：GGG/PoB2 根本没有这个 stat -> 跳过即可（不该红）
+        判据：UNSUPPORTED 列表命中（**允许带 [Tag|中文]： 前缀**，
+        因为国服常在词缀前加适用性标注）。
+        """
+        _core = str(line or "")
+        _core = re.sub(r"^\[[^\]]*\]\s*[:：]\s*", "", _core)
+        for _pat in UNSUPPORTED:
+            if re.match(_pat, _core):
+                return True
+        return False
+
     def translate(self, line: str) -> str | None:
         """对外入口：翻译 + PoB2 措辞归一化。
 

@@ -557,16 +557,31 @@ def main() -> int:
             en = mt.translate(d)
             if en:
                 st["mods_ok"] += 1
-                out["explicitMods"].append({"description": en, "flags": m.get("flags", {})})
+                # ★ 一条原文可能对应多个 stat（翻译器用 " ||| " 分隔，如
+                #   「闪避与能量护盾提高 78%」-> 闪避 +78% 与 护盾 +78%）。
+                #   必须**拆成独立的 description**：PoB2 的 ImportTab 按行解析词缀，
+                #   收到带 " ||| " 的整条会 parseMod 失败 -> extra -> 整行被丢弃
+                #   （Item.lua:2761/2785 的 "if not modLine.extra then"）。
+                #   ★ 之前只有 implicitMods 那条路径拆了，explicitMods 没拆 ->
+                #     Boots 的「闪避与能量护盾提高 78%」整条失效（实测去掉它闪避不变）。
+                for _part in str(en).split(" ||| "):
+                    out["explicitMods"].append({"description": _part, "flags": m.get("flags", {})})
             else:
-                st["untr"].append("mod:" + d)
+                if mt.is_unsupported(d):
+                    st.setdefault("unsup", []).append("mod:" + str(d)[:40])
+                else:
+                    st["untr"].append("mod:" + d)
         for m in (e.get("implicitMods") or []):
             en = mt.translate(m.get("description", ""))
             if en:
                 for _part in str(en).split(" ||| "):
                     out["implicitMods"].append({"description": _part})
             else:
-                st["untr"].append("imod:" + str(m.get("description", ""))[:40])
+                _im = str(m.get("description", ""))
+                if mt.is_unsupported(_im):
+                    st.setdefault("unsup", []).append("imod:" + _im[:40])
+                else:
+                    st["untr"].append("imod:" + _im[:40])
         # ★ enchantMods（谵妄涂油）：PoB2 **有独立字段** ImportTab:1511
         #   "if itemData.enchantMods then ... item.enchantModLines"，
         #   而 Item.lua:292 会把 enchantModLines 合并进总 mod 列表。
@@ -626,7 +641,10 @@ def main() -> int:
                 continue
             en = mt.translate(r) if isinstance(r, str) else None
             if not en and isinstance(r, str):
-                st["untr"].append("runemod:" + r[:40])
+                if mt.is_unsupported(r):
+                    st.setdefault("unsup", []).append("runemod:" + str(r)[:40])
+                else:
+                    st["untr"].append("runemod:" + str(r)[:40])
             if en:
                 for _part in str(en).split(" ||| "):
                     if _has_idol and _part.startswith("Bonded: "):
@@ -802,6 +820,19 @@ def main() -> int:
             continue
         _qs = str(_q)
         _en = quest_map.get(_qs)
+        if not _en:
+            # ★ 词典里的数值型键用 "#" 通配（国服是**逐任务**的实际数值，
+            #   不同角色不同：「58 个[BrokenFace|毁面首领]」vs「57 个…」）。
+            #   这里把原文数字归一后再查，并把查到的英文里的 "#" 用**原文的实际数字**回填。
+            _norm_qs = re.sub(r"[0-9]+", "#", _qs)
+            _tpl = quest_map.get(_norm_qs)
+            if _tpl:
+                _nums = re.findall(r"[0-9]+", _qs)
+                _tnums = re.findall(r"[0-9]+", _tpl)
+                _en = _tpl
+                for _i, _n in enumerate(_tnums):
+                    if _i < len(_nums):
+                        _en = _en.replace(_n, _nums[_i], 1)
         if not _en:
             _en = mt.translate(_qs)
         # ★ 未翻译的 quest 条目**不能原样输出**（PoB2 零中文支持，读到中文等于没喂，

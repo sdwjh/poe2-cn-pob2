@@ -56,12 +56,14 @@ TOL = {
 
 
 def _num(v):
+    """数值解析：容忍 "69%" / "1,234" / "+5" 这类写法。"""
     if isinstance(v, (int, float)):
-
         return float(v)
+    s = str(v).strip().replace(",", "").replace("%", "").replace("+", "")
     try:
-        return float(str(v).strip())
+        return float(s)
     except Exception:
+        return None
         return None
 
 
@@ -107,21 +109,92 @@ def over_cap_note(field, pob2_value):
                 "而非国服口径的「实际值」，属口径差异（出处 POE2-RULES.md §1.1）"
                 % (pob2_value, cap))
     return None
-def load_cn_panel(samples_dir):
-    """读国服原始面板（GetPanelAttr.json）。"""
-    p = Path(samples_dir) / "GetPanelAttr.json"
-    if not p.is_file():
-        return None
-    j = json.loads(p.read_text(encoding="utf-8"))
-    if not isinstance(j, dict):
-        return None
+# ★ 国服面板的**分级来源**（见 poe2-dev/FORMULA.md 第 0 节）：
+#     A 级 = GetRoleKeyData.json（游戏连接原值，唯一验收基准）
+#     B 级 = GetPanelAttr.json（腾讯面板；只有 estimated_* 字段是算出来的，
+#             estimated_evasion_chance / estimated_physical_damage_reduction
+#             **不在** FIELD_MAP 里，不会被采用）
+#   实测两个端点的共同字段完全一致；闪避/护甲只有 GetPanelAttr 有（非 estimated）。
+#   => 下面按 A 级优先取，并**逐字段记录来源**，让「这个数字从哪来」一眼可见。
+CN_SOURCE_A = "A: GetRoleKeyData"
+CN_SOURCE_B = "B: GetPanelAttr"
+
+
+def _cn_from_keydata(data):
+    """从 GetRoleKeyData.json 的 data 里取面板字段。"""
     out = {}
-    for cn_key, pob_key in FIELD_MAP.items():
-        if cn_key in j:
-            v = _num(j.get(cn_key))
-            if v is not None:
-                out[pob_key] = v
-    return out or None
+    if not isinstance(data, dict):
+        return out
+    for _k, _v in (("life", data.get("life")), ("mana", data.get("mana")),
+                   ("spirit", data.get("spirit"))):
+        _n = _num(_v)
+        if _n is not None:
+            out[_k] = _n
+    _ab = data.get("abilities") or {}
+    for _cn, _pob in (("strength", "str"), ("intelligence", "int"), ("dexterity", "dex")):
+        _n = _num(_ab.get(_cn))
+        if _n is not None:
+            out[_pob] = _n
+    _ra = data.get("resist_attr") or {}
+    for _cn, _pob in (("fire_resistance", "fireResist"), ("cold_resistance", "coldResist"),
+                      ("lightning_resistance", "lightningResist"),
+                      ("chaos_resistance", "chaosResist")):
+        _n = _num(_ra.get(_cn))
+        if _n is not None:
+            out[_pob] = _n
+    # ★ defense_attr 的 name 会告诉它是**哪个**属性 —— 不能写死：
+    #   char1 是「能量护盾」（3639），char2 是「闪避值」（16835）。
+    #   写死成 energyShield 会让 char2 的能量护盾错成 16835（假偏差 16265）。
+    _da = data.get("defense_attr") or {}
+    _n = _num(_da.get("value"))
+    _dn = str(_da.get("name") or "")
+    if _n is not None and _dn:
+        _key = None
+        for _cn_name, _pob_key in (("能量护盾", "energyShield"), ("护盾", "energyShield"),
+                                    ("闪避值", "evasion"), ("闪避", "evasion"),
+                                    ("护甲值", "armour"), ("护甲", "armour")):
+            if _cn_name in _dn:
+                _key = _pob_key
+                break
+        # 认不出名字就不猜（宁缺勿错）-> 留给 B 级 GetPanelAttr 补
+        if _key:
+            out[_key] = _n
+
+
+def load_cn_panel(samples_dir):
+    """读国服原始面板。**A 级优先**（GetRoleKeyData），B 级补齐（GetPanelAttr）。
+
+    返回 (values, sources)：sources 记录每个字段的来源，供报告展示。
+    """
+    src = Path(samples_dir)
+    out = {}
+    sources = {}
+    kd_p = src / "GetRoleKeyData.json"
+    if kd_p.is_file():
+        try:
+            _kd = json.loads(kd_p.read_text(encoding="utf-8"))
+            for _k, _v in _cn_from_keydata(_kd.get("data") or {}).items():
+                out[_k] = _v
+                sources[_k] = CN_SOURCE_A
+        except Exception:
+            pass
+    pa_p = src / "GetPanelAttr.json"
+    if pa_p.is_file():
+        try:
+            j = json.loads(pa_p.read_text(encoding="utf-8"))
+            if isinstance(j, dict):
+                for cn_key, pob_key in FIELD_MAP.items():
+                    if pob_key in out:
+                        continue
+                    v = _num(j.get(cn_key))
+                    if v is not None:
+                        out[pob_key] = v
+                        sources[pob_key] = CN_SOURCE_B
+        except Exception:
+            pass
+    if not out:
+        return None, {}
+    return out, sources
 
 
 def crosscheck(cn_panel, pob_panels, single_weapon_set=True):
@@ -261,7 +334,7 @@ def run(data_dir=None, samples_dir=None):
             samples_dir = sdir
         except Exception as e:
             return {"ok": False, "reason": "找不到原始样本（%s）" % str(e)[:120]}
-    cn = load_cn_panel(samples_dir)
+    cn, cn_sources = load_cn_panel(samples_dir)
     if not cn:
         return {"ok": False, "reason": "样本里没有可用的面板数据（GetPanelAttr.json）: %s" % samples_dir}
     b = Bridge(data)
@@ -289,6 +362,8 @@ def run(data_dir=None, samples_dir=None):
         res["quest_conservation"] = quest_conservation(qlines, cn, panels.get("ws1") or {})
     except Exception:
         res["quest_conservation"] = []
+    # 逐字段标注国服侧的来源（A 级 = GetRoleKeyData，B 级 = GetPanelAttr）
+    res["cn_sources"] = cn_sources
     res["ok"] = True
     res["samples_dir"] = str(samples_dir)
     return res
