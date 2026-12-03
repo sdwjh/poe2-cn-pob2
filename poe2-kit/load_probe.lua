@@ -186,32 +186,18 @@ do
         end
     end
 end
--- ★ 资源面板的乘区链：自己按 CalcDefence.lua:96 的公式算（不依赖 PoB2 是否开启 breakdown）
---   output[res] = (base + extra) * (1 + inc/100) * more + total
---   有了它，面板与国服对不上时能定位到**哪一层**不同，而不只是知道"差了多少"。
-report.resourceChains = {}
--- ★ 资源 mod 的完整明细（type / tag / source），用于定位某个属性多算了多少
+-- ★ 资源乘区链：**不再自算**。
+--   PoB2 自己在算（CalcDefence.lua:99-110 写进 actor.breakdown[res]，
+--   形态是字符串链 base / x N (increased) / x N (more) / = 结果）。
+--   自算一份只会污染 PoB2 的权威口径 —— 转换层必须 100%，
+--   面板口径以 PoB2 原生 breakdown 为唯一依据。
+-- ★ 资源 mod 的完整明细（type / tag / source）：这是 modDB 的**真实** mod 列表
+--   （不是推算），用于定位「我们少喂了什么 / PoB2 多算了什么」。
 report.resourceIncDetail = {}
 do
     local _db = env.modDB
     if _db and _db.mods then
-        local function _num(v, dflt)
-            if type(v) == "number" then return v end
-            if type(v) == "string" then return tonumber(v) or dflt end
-            return dflt
-        end
         for _, _nm in ipairs({"Life", "Mana", "Spirit", "Evasion", "Armour", "EnergyShield"}) do
-            local _base = _num(_db:Sum("BASE", nil, _nm), 0)
-            local _extra = _num(_db:Sum("BASE", nil, "Extra" .. _nm), 0)
-            local _total = _num(_db:Sum("BASE", nil, _nm .. "Total"), 0)
-            local _inc = _num(_db:Sum("INC", nil, _nm), 0)
-            local _more = _num(_db:More(nil, _nm), 1)
-            local _calc = (_base + _extra) * (1 + _inc / 100) * _more + _total
-            if _calc < 1 then _calc = 1 end
-            report.resourceChains[_nm] = {
-                base = _base, extra = _extra, total = _total, inc = _inc, more = _more,
-                result = math.floor(_calc + 0.5),
-            }
             local _lst = _db.mods[_nm] or {}
             local _out = {}
             for _i = 1, #_lst do
@@ -234,19 +220,63 @@ for k, v in pairs(po) do
 	if type(v) == "number" then report.outputAll[k] = v end
 end
 report.analysis = ana
--- 增伤乘区：breakdown 是 dict（按段名索引，非数组）。取核心技能的乘区链供分析层用。
---   每段是 PoB2 算好的乘区链字符串（base / x N (increased) / x N (more) / = 结果）。
+-- ★★ PoB2 原生 breakdown —— **全量导出，不自算、不兜底**。
+--   权威来源：Modules/CalcPerform.lua:1463-1471（env.buildBreakdown 时创建 actor.breakdown）
+--             Modules/CalcBreakdown.lua:20  multiChain（字符串链：base / x N / = 结果）
+--             Modules/CalcOffence.lua:2523    breakdown.MainHand = <新的 breakdown 模块>
+--             Modules/CalcOffence.lua:4140    breakdown[damageType] = { damageTypes = {} }
+--   ★ 伤害类型的乘区链在 **bd["MainHand"][元素]**（数组形态），
+--     不是 bd[元素].damageTypes —— 之前读错了路径，所以一直是空的。
+--   段含义（实测 162 段）：
+--     乘区链 : TotalDPS / AverageHit / CritChance / Speed / Duration / GemLevel /
+--             Life / EnergyShield / Evasion / Armour / Mana / Spirit / Ward
+--     伤害   : MainHand.Physical|Fire|Cold|Lightning|Chaos（base/inc/more/total）
+--             MainHand.*EffMult（抗性/穿透后的有效伤害乘区）
+--             MainHand.Ignite*|Chill*|Shock*（异常）
+--     缺口   : *MaximumHitTaken / *TakenHit / *TakenHitMult / *TotalPool /
+--             *Resist（Min: -200% 即已超上限）/ TotalEHP / EHPSurvivalTime /
+--             TotalNumberOfHits / preventedLifeLossTotal
+--     其它   : DeflectChance / EvadeChance / BlockChance / ManaCost / AreaOfEffect ...
+local function _bdExport(v, depth)
+	if type(v) ~= "table" or depth > 4 then return nil end
+	local out = {}
+	local n = 0
+	for k, x in pairs(v) do
+		if k == "Object" then
+			-- 跳过（Lua 侧的内部引用）
+		elseif k == "item" and type(x) == "table" then
+			-- ★ 物品对象只留关键字段（完整 Item 含 armourData/baseModList 等，
+			--   会把产物撑爆且没有分析价值）
+			out[k] = { baseName = x.baseName, name = x.name, rarity = x.rarity }
+		elseif type(x) ~= "function" then
+			if type(x) == "table" then
+				local sub = _bdExport(x, depth + 1)
+				if sub ~= nil then
+					if type(k) == "number" then n = n + 1 end
+					out[k] = sub
+				end
+			else
+				if type(k) == "number" then n = n + 1 end
+				out[k] = x
+			end
+		end
+	end
+	if n > 0 then
+		-- 纯数组 -> 用数组形态（保顺序）
+		local arr = {}
+		for i = 1, #v do arr[i] = _bdExport(v[i], depth + 1) or v[i] end
+		return arr
+	end
+	if next(out) == nil then return nil end
+	return out
+end
 report.breakdown = {}
 local bd = env.player.breakdown
 if bd then
-	for _, sec in ipairs({"TotalDPS","AverageHit","CritChance","Duration","Speed","GemLevel","Mana"}) do
-		if type(bd[sec]) == "table" then report.breakdown[sec] = bd[sec] end
-	end
-	-- 各元素伤害的乘区：base / increased(x N) / more(x N) / total / source
-	report.breakdown.damageTypes = {}
-	for _, el in ipairs({"Physical","Fire","Cold","Lightning","Chaos"}) do
-		if type(bd[el]) == "table" and bd[el].damageTypes then
-			report.breakdown.damageTypes[el] = bd[el].damageTypes
+	for k, v in pairs(bd) do
+		if type(v) ~= "function" then
+			local e = _bdExport(v, 0)
+			if e ~= nil then report.breakdown[k] = e end
 		end
 	end
 end
