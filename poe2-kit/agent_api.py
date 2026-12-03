@@ -71,6 +71,13 @@ def analyze_character(char_data_path, out_dir=None, reuse=False):
         if rr.returncode != 0:
             return {"ok": False, "refused": True, "strict": True,
                     "reason": "verify_all.py 失败(exit=%s): %s" % (rr.returncode, (rr.stdout or "")[-200:])}
+        # ★ 事实层：fact_card（乘区/缺口/梯度）+ advice（行动清单）。
+        #   全部来自 PoB2 原生数据；这是「数据 -> 答案」的可复现中间产物。
+        for _fs, _fargs in (("make_fact_card.py", []), ("poe2_advice.py", ["--out", str(out / "advice.json")])):
+            _fr = subprocess.run([PY, str(HERE / _fs), "--data-dir", str(out)] + _fargs,
+                                 capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if _fr.returncode != 0:
+                print("[WARN] %s 失败: %s" % (_fs, (_fr.stdout or _fr.stderr or "")[-160:]))
         # 闸门已在 out 目录产出 verify_all.json（--data-dir 指向 out）
         # 对齐报告：跟着 char_data 走（转换器写在输出文件同目录）；
         # 找不到再退回共享 data/（旧流程的产物）。
