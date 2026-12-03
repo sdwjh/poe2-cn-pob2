@@ -196,6 +196,26 @@ enemyMultiplierPvpDamage multiplierPvpTvalueOverride
 ★ 诊断脚本：`poe2-kit/diag_aura.lua`（逐组计算 + 读 modDB 的光环 mod + 扫技能等级类 mod），
   用法：`python poe2-kit/run_lua.py <engine> poe2-kit/diag_aura.lua <char_data.json> 1 <pob2_adapter.lua>`
 
+
+## 第三方交叉验证（拿另一个实现当基准）
+
+**原理**：同一个角色，让**另一个独立实现**读同一份国服数据，逐项对比 ——
+它有的我们没有 / 我们有的它没有，就暴露了转换的缺口。
+
+可用的第三方：`poe2db.tw/cn/account`（WeGame 一键分享网址 -> `.build`）。
+链路与逐项对比见 `poe2-dev/THIRD-PARTY-CROSSCHECK.md`。
+
+★ 本轮验证到的三件事（可复用的方法）：
+1. **天赋**：它的 155 个节点（PoB 的 stringId）与我们的 155 个（GGG 数字 ID）
+   经映射后**完全一致** -> 天赋转换可信。
+2. **词缀原文**：解它的页面得到 425 条国服中文词缀，与我们的原始数据对比。
+   差异全是**辅助宝石的 gemTabs stats** —— 那些**不需要我们喂**
+   （PoB2 从自己的 `Data/Gems.lua` 按 gem 名+品质算）；
+   我们要保证的是**名字与品质**正确（主技能 Quality 实测已对）。
+3. **ID 空间**：它用 GGG 的 gameId（单数 `Metadata/Items/Gem/`），
+   PoB2 的表键是复数 `Gems/` -> 它踩了 PoB2 自己数据不一致的坑。
+   这催生了 **G6 标识符落位闸门**。
+
 ## 版本更新怎么做
 
 PoB2 换版本 = `Data/` 变了。新增数据的流程：
