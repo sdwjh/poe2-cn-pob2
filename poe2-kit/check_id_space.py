@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""G6 标识符落位检查：char_data 里给出的每个标识符，必须能在 PoB2 **对应的那张表**里找到。
+
+★ 针对「同一实体、两个 ID 空间」这类坑：
+  - GGG 官方 ID (gameId): Metadata/Items/Gem/...   （单数）
+  - PoB2 的表键:          Metadata/Items/Gems/...  （复数）
+  PoB2 自己的 Data/CharacterMeleeSkills.lua 用单数、Data/Gems.lua 用复数
+  -> 喂错空间 = PoB2 查不到 = 静默失效（战矛突刺之类显示为 ?）。
+  参考：第三方 poe2db 的 .build 就踩了这个坑（11 个 melee skill id 用了 GGG 的 gameId）。
+
+检查项（每项 -> PoB2 的哪张表）：
+  装备基底          -> Data/Bases/*.lua 的 itemBases
+  传奇装备名        -> Data/Uniques/*.lua
+  传奇珠宝名        -> Data/Uniques/jewel.lua
+  插槽雕纹/灵魂核心 -> Data/ModRunes.lua
+  技能宝石/辅助宝石  -> Data/Gems.lua 的 baseTypeName
+  天赋节点 ID       -> TreeData/<ver>/tree.json
+  获得技能名        -> Data/Gems.lua（PoB2 按名字查 gem）
+
+用法：python poe2-kit/check_id_space.py [--data-dir <dir>] [--json]
+"""
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+DATA = Path(os.environ.get("POE2_DATA_DIR") or (HERE / "data")).resolve()
+
+
+def _game_dir():
+    for _c in (ROOT / "poe2-engine" / "PoE2Game",
+                ROOT.parent / "poe2-engine" / "PoE2Game"):
+        if _c.is_dir():
+            return _c
+    return None
+
+
+def _tree_dir(game):
+    t = game / "TreeData"
+    if not t.is_dir():
+        return None
+    vers = sorted([d.name for d in t.iterdir()
+                   if d.is_dir() and re.match(r"^[0-9]+_[0-9]+$", d.name)],
+                  key=lambda s: [int(x) for x in s.split("_")])
+    return (t / vers[-1]) if vers else None
+
+
+def _po_tables(game):
+    out = {}
+    bases = set()
+    for f in (game / "Data" / "Bases").glob("*.lua"):
+        t = f.read_text(encoding="utf-8", errors="replace")
+        bases |= set(re.findall(r'itemBases\["([^"]+)"\]', t))
+    out["bases"] = bases
+    out["base_cores"] = set(re.sub(r"\s*\([^)]*\)", "", b).strip() for b in bases)
+
+    uniq = set()
+    for f in (game / "Data" / "Uniques").glob("*.lua"):
+        t = f.read_text(encoding="utf-8", errors="replace")
+        for m in re.finditer(r"\[\[\s*([\s\S]*?)\]\]", t):
+            head = m.group(1).split("\n")[0].strip()
+            if head and not head.startswith("--"):
+                uniq.add(head.split(",")[0].strip())
+    out["uniques"] = uniq
+
+    gems = set()
+    gt = (game / "Data" / "Gems.lua").read_text(encoding="utf-8", errors="replace")
+    gems |= set(re.findall(r'baseTypeName = "([^"]*)"', gt))
+    gems |= set(re.findall(r'^\s*name = "([^"]*)"', gt, re.M))
+    out["gems"] = gems
+
+    runes = set()
+    rt = (game / "Data" / "ModRunes.lua").read_text(encoding="utf-8", errors="replace")
+    runes |= set(re.findall(r'^\t\["([^"]+)"\]', rt, re.M))
+    out["runes"] = runes
+    return out
+
+
+def check(char_data_path=None):
+    game = _game_dir()
+    if game is None:
+        return {"ok": False, "reason": "未找到 PoB2 引擎目录（无法核对 ID 落位）"}
+    tabs = _po_tables(game)
+    td = _tree_dir(game)
+    tree_nodes = set()
+    if td is not None:
+        try:
+            tree_nodes = set(json.loads((td / "tree.json")
+                                       .read_text(encoding="utf-8"))["nodes"].keys())
+        except Exception:
+            tree_nodes = set()
+    cp = Path(char_data_path) if char_data_path else (DATA / "char_data.json")
+    if cp.is_dir():
+        cp = cp / "char_data.json"
+    if not cp.is_file():
+        return {"ok": False, "reason": "找不到 char_data.json：%s" % cp}
+    cd = json.loads(cp.read_text(encoding="utf-8"))
+    fails = []
+    cnt = [0]
+
+    def need_any(kinds, name, where):
+        """命中任意一张表即通过（符文/灵魂核心在 ModRunes，技能宝石在 Gems）。"""
+        if not name:
+            return
+        cnt[0] += 1
+        for kind in kinds:
+            tab = {"base": tabs["bases"], "base_core": tabs["base_cores"],
+                   "unique": tabs["uniques"], "gem": tabs["gems"],
+                   "rune": tabs["runes"], "tree": tree_nodes}.get(kind, set())
+            if name in tab:
+                return
+        fails.append({"kind": "|".join(kinds), "name": name, "where": where})
+
+    warns = []
+
+    def need_soft(kind, name, where):
+        """软失败（只警告，不阻塞）：PoB2 收录差异，不是我们喂错。
+
+        典型：GGG 官方的传奇装备名在 PoB2 的 Data/Uniques 里还没有
+        （实测：我们的词典 453 条里 63 条不在 PoB2 的 395 条库里）。
+        => 该 unique 的【固有机制】在 PoB2 侧不生效，但它的词缀是我们喂的（照样生效）。
+        """
+        if not name:
+            return
+        cnt[0] += 1
+        tab = {"unique": tabs["uniques"]}.get(kind, set())
+        if name in tab:
+            return
+        warns.append({"kind": kind, "name": name, "where": where})
+
+    def need(kind, name, where, allow=()):
+        if not name:
+            return
+        cnt[0] += 1
+        tab = {"base": tabs["bases"], "base_core": tabs["base_cores"],
+               "unique": tabs["uniques"], "gem": tabs["gems"],
+               "rune": tabs["runes"], "tree": tree_nodes}.get(kind, set())
+        if name in tab or name in allow:
+            return
+        fails.append({"kind": kind, "name": name, "where": where})
+
+    for e in (cd.get("equipment") or []):
+        need("base", e.get("baseType"), "equipment[%s].baseType" % e.get("inventoryId"))
+        need("base_core", e.get("baseType"), "equipment[%s].baseType(core)" % e.get("inventoryId"))
+        if e.get("frameType") == 3 and e.get("name"):
+            need_soft("unique", e.get("name"), "equipment[%s].name(unique)" % e.get("inventoryId"))
+        for si in (e.get("socketedItems") or []):
+            b = si.get("baseType")
+            if not b:
+                continue
+            need_any(("rune", "gem"), b, "equipment[%s].socketedItems" % e.get("inventoryId"))
+        for gs in (e.get("grantedSkills") or []):
+            for v in (gs.get("values") or []):
+                n = str(v[0]) if v else ""
+                n = re.sub(r"^level [0-9]+ ", "", n)
+                need("gem", n, "equipment[%s].grantedSkills" % e.get("inventoryId"))
+
+    for s in (cd.get("skills") or []):
+        need("gem", s.get("typeLine"), "skills[%s].typeLine" % s.get("typeLine"))
+        for si in (s.get("socketedItems") or []):
+            need("gem", si.get("typeLine"), "skills[%s].socketedItems" % s.get("typeLine"))
+
+    for j in (cd.get("jewels") or []):
+        need("base", j.get("typeLine"), "jewels[%s].typeLine" % j.get("x"))
+        if j.get("frameType") == 3 and j.get("name"):
+            need_soft("unique", j.get("name"), "jewels[%s].name(unique)" % j.get("x"))
+
+    pas = cd.get("passives") or {}
+    for nid in (pas.get("hashes") or []):
+        need("tree", str(nid), "passives.hashes")
+    for setname, ids in (pas.get("specialisations") or {}).items():
+        for nid in ids:
+            need("tree", str(nid), "passives.specialisations.%s" % setname)
+
+    return {"ok": True, "checked": cnt[0], "fails": fails, "warns": warns,
+            "note": ("每个标识符都必须能在 PoB2 对应的表里找到；找不到 = PoB2 读不到 = 静默失效。"
+                     "同名不同 ID 空间（GGG gameId 单数 Gem/ vs PoB2 表键复数 Gems/）是这类坑的典型。")}
+
+
+def main():
+    args = sys.argv[1:]
+    dd = None
+    if "--data-dir" in args:
+        dd = args[args.index("--data-dir") + 1]
+    r = check(dd)
+    if "--json" in args:
+        print(json.dumps(r, ensure_ascii=False, indent=1))
+        return 0 if (r.get("ok") and not r.get("fails")) else 1
+    if not r.get("ok"):
+        print(r.get("reason"))
+        return 1
+    print("=" * 70)
+    print("G6 标识符落位检查（每个 ID 必须落在 PoB2 对应的表里）")
+    print("  检查 %d 个标识符：落位失败 %d 个（阻塞），软失败 %d 个（仅警告）"
+          % (r["checked"], len(r["fails"]), len(r.get("warns") or [])))
+    for f in r["fails"][:20]:
+        print("      X %-10s %-28s (%s)" % (f["kind"], f["name"][:28], f["where"][:40]))
+    for f in (r.get("warns") or [])[:8]:
+        print("      ! %-10s %-28s (%s)" % (f["kind"], f["name"][:28], f["where"][:40]))
+    return 0 if not r["fails"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

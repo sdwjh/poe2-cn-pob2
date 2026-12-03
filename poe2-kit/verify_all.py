@@ -21,6 +21,8 @@ GATES = [
     #   ModParser.lua 里 0 个汉字、0 条 CJK 规则；唯一含中文的数据文件
     #   Data/TradeSiteStats_CN.lua 只用于交易站展示，不进计算。
     ("G5", "输出无中文", "check_no_cjk.py", True),
+    # G6: 标识符落位（装备基底/技能宝石/辅助宝石/天赋节点/插槽物必须落在 PoB2 对应表里）
+    ("G6", "标识符落位", "check_id_space.py", True),
 ]
 
 
