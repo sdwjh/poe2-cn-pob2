@@ -840,6 +840,8 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
         field = target["panel_field"]
         base_val = {("ws%d" % ws): (base_p[ws].get("panel") or {}).get(field) for ws in (1, 2)}
     # 变体执行准备（与 marginal_scan.py main 同款）
+    scan_skipped = []
+    skip_ids = set()
     base_char = None
     idx_map = {}
     ws_groups = (base_p[1].get("mainSocketGroup"), base_p[2].get("mainSocketGroup"))
@@ -847,9 +849,18 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
         base_char = json.loads((DATA / "char_data.json").read_text(encoding="utf-8"))
         for v in variants:
             if v["kind"] == "support" and v["group"] not in idx_map:
-                idx_map[v["group"]] = ms.group_skill_index(base, base_char, v["group"])
+                # ★ 组号可能对不上（结构层 vs PoB2），按主技能名回退；
+                #   实在定位不到就跳过该变体（不中断整个扫描）。
+                try:
+                    idx_map[v["group"]] = ms.group_skill_index(
+                        base, base_char, v["group"], skill_name=v.get("skill"))
+                except Exception as _e:
+                    scan_skipped.append({"variant": v.get("id"), "reason": str(_e)[:120]})
+                    skip_ids.add(v.get("id"))
     records = []
     for v in variants:
+        if v.get("id") in skip_ids:
+            continue
         vdir = SCAN / v["id"]
         try:
             if not reuse:
@@ -948,5 +959,6 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
             "confidence": r.get("confidence"), "baseline": base_val,
             "records": records[:top_n], "scanned": len(records),
             "sorted_by": "target_delta desc（按用户目标变化排序，不以全局主输出组排序）",
+        "skipped_variants": scan_skipped,
             "note": "扫描目标=%s；变体构造复用 marginal_scan.py；数值只来自 PoB2（桥接层读取）。"
                     % (target.get("socket_group_id") if kind == "skill_dps" else target.get("panel_field"))}

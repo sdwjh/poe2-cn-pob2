@@ -135,6 +135,16 @@ def _variants(line: str) -> list[str]:
     add(KW.sub(lambda m: KW_EXPAND.get(m.group(1), m.group(2)), line))
     add(KW.sub(lambda m: m.group(2), line))
     add(KW.sub("", line))
+    # ★ 国服用 "[ShamanOnlyMods|羁绊]：" 前缀标注"羁绊"，而 GGG 的 stat 表用
+    #   "羁绊： " 前缀（例：rune.stat_1611856026
+    #   cn="羁绊： 召唤生物的命令技能的冷却回复速度提高 #%"）。
+    #   补这个变体，否则这类词缀查不到 stat 表 -> 漏译。
+    _bonded_cn = re.sub(r"^\[[^\]]*\]\s*[:：]\s*", "", line)
+    if _bonded_cn != line:
+        for _pre in ("羁绊： ", "羁绊:"):
+            add(_pre + _bonded_cn)
+            add(KW.sub(lambda m: KW_EXPAND.get(m.group(1), m.group(2)), _pre + _bonded_cn))
+            add(KW.sub(lambda m: m.group(2), _pre + _bonded_cn))
     add(KW.sub(lambda m: m.group(1), line))
     # 规整：去"值"/"总计"、total to -> to、maximum X -> X
     for s in list(out):
@@ -301,6 +311,15 @@ class ModTranslator:
                 return None
         _l = _core
         out = self._translate_raw(_l)
+        # ★ 羁绊词缀：GGG 的 stat 表用「羁绊： 」前缀（例：rune.stat_1611856026
+        #   cn="羁绊： 召唤生物的命令技能的冷却回复速度提高 #%"），
+        #   而我们已把国服的 "[ShamanOnlyMods|羁绊]：" 前缀剥掉了 -> 查不到。
+        #   这里用「羁绊： 」前缀把核心文本再拼回去查一次（只对羁绊词缀做）。
+        if not out and _bonded:
+            for _pre in ("羁绊： ", "羁绊:"):
+                out = self._translate_raw(_pre + _core)
+                if out:
+                    break
         if not out:
             # ★ 通用适用性前缀兜底：剥掉任意「槽位/武器名 + 冒号」前缀再试一次。
             #   仅当原行/显式剥离都失败时才剥，且只在剥完能命中模板时采用，
