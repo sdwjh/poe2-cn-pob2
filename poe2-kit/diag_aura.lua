@@ -204,4 +204,26 @@ if build.spec and build.spec.allocNodes then
     out.allocTypes = ty
     out.masteryNodes = mast
 end
+-- 5) 直接问 PoB2 的 ModParser：这几句英文分别解析成什么
+do
+    local _ml = rawget(_G, "modLib")
+    if _ml and _ml.parseMod then
+        local _tests = {
+            "78% increased Evasion Rating",
+            "78% increased Energy Shield",
+            "78% increased Evasion and Energy Shield",
+            "44% increased Global Armour, Evasion and Energy Shield",
+        }
+        local _res = {}
+        for _, _line in ipairs(_tests) do
+            local _mods, _extra = _ml.parseMod(_line)
+            local _names = {}
+            for _, _m in ipairs(_mods or {}) do
+                _names[#_names+1] = tostring(_m.type) .. ":" .. tostring(_m.name) .. "=" .. tostring(_m.value)
+            end
+            _res[#_res+1] = { line = _line, extra = tostring(_extra or ""), mods = table.concat(_names, " | ") }
+        end
+        out.parseTests = _res
+    end
+end
 io.stdout:write(json.encode(out), "\n") io.stdout:flush()
