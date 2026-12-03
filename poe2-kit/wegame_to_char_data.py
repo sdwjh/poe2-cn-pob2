@@ -503,7 +503,25 @@ def main() -> int:
         out = {
             "inventoryId": e.get("inventoryId", ""),
             "frameType": e.get("frameType", 0),
-            "name": (en_entity(e.get("name") or "") if e.get("frameType") == 3 else (e.get("name") or "")),
+            # ★ 装备名必须是【英文】，且与 GGG 原版同形：
+            #   - Unique：英文 unique 名（PoB2 据此匹配 uniqueDB 取固有词缀）；
+            #   - 其它（Rare/Normal/Currency）：**name 留空** —— 这正是 GGG API 原版的形态
+            #     （rare 的 name 字段为空字符串）；ImportTab.lua:1369-1384 会走 else 分支
+            #     `item.name = itemData.typeLine` -> .build 里只显示一行英文基底。
+            #   保留中文会让 .build 里出现「?????? ??????」，与 GGG 原版不一致。
+            # ★ 装备名必须是【英文】，且与 GGG 原版**同形**：
+            #   - Unique：英文 unique 名（PoB2 据此匹配 uniqueDB 取固有词缀）；
+            #   - 其它（Rare/Normal/Currency）：**英文基底名**当 title。
+            #     GGG 原版的 rare 是有 title 的（服务器生成的随机英文名），PoB2 的
+            #     物品文本也是 title + base 两行（Item.lua:1863-1869）。
+            #     国服只给中文随机名（「恶行 护手」），我们拿不到英文随机名，
+            #     故用英文基底名代替 —— **title 不参与任何计算**。
+            #   ★ 不能留空：留空会走 ImportTab.lua:1383 的 else 分支，那里用
+            #     item.name:find(baseName, 1, true) 做**子串匹配**找基底，
+            #     "Ornate Ringmail" 会错配成 "Ring"（type 错 -> 装不上槽位 -> 装备丢失）。
+            #     实测：name 留空时 16 件装备只剩 8 件、生命 1944->1833、护盾 3639->689。
+            "name": (en_entity(e.get("name") or "") if e.get("frameType") == 3
+                     else (en_base or e.get("name") or "")),
             "typeLine": en_base or cn_base,
             # ★ 插槽雕纹的 baseType：国服导入走的是【重建路径】（Item.lua:1390 canRebuildRunes）。
             #   ImportSocketedItems 把 socketedItem.baseType 填进 item.runes，

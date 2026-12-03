@@ -82,6 +82,17 @@ def check(xml_path, samples_dir=None, char_data_path=None):
             "modline_count": len([l for l in _ls if l and not l.startswith("<") and ":" not in l.split(" ")[0]]),
         })
     res["items"] = _items_info
+    # ★ 产物必须 0 中文 —— 这是「转换后全英文、与 GGG 原版一致」的最终验收。
+    #   （char_data 里的中文由 G5 分级检查；这里是**导出后的 .build**。）
+    cjk_re = re.compile(r"[\u4e00-\u9fff]")
+    cjk_hits = []
+    for m in cjk_re.finditer(x):
+        s = max(0, m.start() - 40)
+        cjk_hits.append(x[s:m.end() + 20].replace("\n", " "))
+    add(len(cjk_hits) == 0, "build XML 里 0 个中文",
+        ("%d 处: %s" % (len(cjk_hits), cjk_hits[:3])) if cjk_hits else "0 处")
+    res["cjk_total"] = len(cjk_hits)
+
     res["item_count"] = len(items)
 
     # ---- Skills ----
