@@ -41,6 +41,36 @@ TRADE_HOST = "https://poe.game.qq.com"
 _UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
        "(KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36")
 
+# ★ 限流：GGG 对 search 有严格限流（实测 429 会返回「请等待 N 秒之后再试」）。
+#   默认【60 秒一次】，并且串行化 —— 宁可慢，不可触发风控。
+MIN_INTERVAL = 60.0
+_last_search = [0.0]
+
+# ★ 会话持久化：存到 %LOCALAPPDATA%（**不在仓库里**），避免重启就要重粘。
+_SESSION_FILE = Path(os.environ.get("LOCALAPPDATA") or (HERE / "data")) / "poe2-cn-pob2" / "bridge_session.json"
+
+
+def _load_session():
+    try:
+        if _SESSION_FILE.is_file():
+            j = json.loads(_SESSION_FILE.read_text(encoding="utf-8"))
+            return str(j.get("cookie") or "")
+    except Exception:
+        pass
+    return ""
+
+
+def _save_session(ck):
+    try:
+        _SESSION_FILE.parent.mkdir(parents=True, exist_ok=True)
+        _SESSION_FILE.write_text(json.dumps({"cookie": ck}, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+
+
+_search_lock = threading.Lock()
+
+
 HOME_HTML = HERE / "trade_bridge_home.html"
 
 
@@ -86,7 +116,7 @@ def _bookmarklet(port):
 
 
 class Bridge(BaseHTTPRequestHandler):
-    cookie = ""          # 只在内存：不写盘、不上传
+    cookie = _load_session()          # 只在本机（%LOCALAPPDATA%），不进仓库
 
     pending = []
     lock = threading.Lock()
@@ -140,6 +170,7 @@ class Bridge(BaseHTTPRequestHandler):
             if "=" not in ck:
                 ck = "POESESSID=" + ck
             Bridge.cookie = ck
+            _save_session(ck)
             self._send(200, json.dumps({"ok": True, "hasCookie": True,
                                         "stored": len(ck)}, ensure_ascii=False))
         elif u.path == "/enqueue":
@@ -160,41 +191,46 @@ class Bridge(BaseHTTPRequestHandler):
 
 
     def _do_search(self, u):
-        """用内存里的会话直连国服 search（不经浏览器）。"""
+        """用内存里的会话直连国服 search（不经浏览器）。
+
+        ★ 限流：全局串行 + 最小间隔（默认 60s），429 时按 GGG 提示等待。
+        """
         if not Bridge.cookie:
             self._send(401, json.dumps({"error": "no session"}, ensure_ascii=False))
             return
         qs = urllib.parse.parse_qs(u.query)
         league = (qs.get("league") or ["永久"])[0]
         raw = (qs.get("query") or ["{}"])[0]
-        req = urllib.request.Request(
-            "https://poe.game.qq.com/api/trade2/search/poe2/" + urllib.parse.quote(league),
-            data=raw.encode("utf-8"), method="POST",
-            headers={"User-Agent": _UA, "Content-Type": "application/json",
-                     "Accept": "application/json", "Cookie": Bridge.cookie,
-                     "Origin": "https://poe.game.qq.com",
-                     "Referer": "https://poe.game.qq.com/trade2/search/poe2/" + urllib.parse.quote(league)})
-        try:
-            with urllib.request.urlopen(req, timeout=40) as r:
-                self._send(200, r.read().decode("utf-8", "replace"))
-        except Exception as e:
-            code = getattr(e, "code", 0)
-            detail = ""
+        import time as _time
+        with _search_lock:
+            gap = _time.time() - _last_search[0]
+            if gap < MIN_INTERVAL:
+                wait = MIN_INTERVAL - gap
+                sys.stderr.write("[bridge] 限流等待 %.1fs\n" % wait)
+                _time.sleep(wait)
+            _last_search[0] = _time.time()
+            req = urllib.request.Request(
+                TRADE_HOST + "/api/trade2/search/poe2/" + urllib.parse.quote(league),
+                data=raw.encode("utf-8"), method="POST",
+                headers={"User-Agent": _UA, "Content-Type": "application/json",
+                         "Accept": "application/json", "Cookie": Bridge.cookie,
+                         "Origin": TRADE_HOST,
+                         "Referer": TRADE_HOST + "/trade2/search/poe2/" + urllib.parse.quote(league)})
             try:
-                detail = e.read().decode("utf-8", "replace")[:300]
-            except Exception:
-                pass
-            self._send(code or 502, json.dumps({"error": str(e)[:160], "detail": detail},
-                                           ensure_ascii=False))
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    self._send(200, r.read().decode("utf-8", "replace"))
+            except Exception as e:
+                code = getattr(e, "code", 0)
+                detail = ""
+                try:
+                    detail = e.read().decode("utf-8", "replace")[:300]
+                except Exception:
+                    pass
+                if code == 429:
+                    sys.stderr.write("[bridge] 429 限流: %s\n" % detail)
+                self._send(code or 502, json.dumps({"error": str(e)[:160], "detail": detail},
+                                               ensure_ascii=False))
 
-
-def enqueue(game, league, query, qid=None):
-    """派一个活（给外部工具调用）。"""
-    item = {"id": qid or ("q%d" % int(time.time() * 1000)), "game": game, "league": league,
-            "query": query}
-    with Bridge.lock:
-        Bridge.pending.append(item)
-    return item
 
 
 def main():
@@ -202,7 +238,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8731)
     ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--min-interval", type=float, default=MIN_INTERVAL,
+                    help="两次 search 之间的最小间隔秒数（GGG 限流，默认 60）")
     a = ap.parse_args()
+    globals()["MIN_INTERVAL"] = max(1.0, a.min_interval)
     srv = ThreadingHTTPServer((a.host, a.port), Bridge)
     print("国服市场代跑桥: http://%s:%d" % (a.host, a.port))
     print("  1) 打开本机这个地址，点 /bookmarklet 复制脚本")

@@ -44,7 +44,20 @@ code{background:#f0f0f0;padding:1px 4px}
 <script>
 var PORT=8731;
 function post(u,b,cb){var x=new XMLHttpRequest();x.open("POST",u,true);x.setRequestHeader("Content-Type","application/json");x.onreadystatechange=function(){if(x.readyState===4)cb(x.responseText)};x.send(JSON.stringify(b));}
-var SNIP=String.raw`(async()=>{let n=0;for(;;){const j=await (await fetch("http://127.0.0.1:8731/next")).json();if(!j||!j.query){break;}n++;const r=await fetch("/api/trade2/search/poe2/"+encodeURIComponent(j.league),{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify(j.query)});const t=await r.text();await fetch("http://127.0.0.1:8731/collect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:j.id,status:r.status,body:t})});alert("已回传 "+j.id+" (HTTP "+r.status+")");}alert("全部完成，共 "+n+" 个");})()`;
+var SNIP=String.raw`(async()=>{
+let n=0;
+for(;;){
+  const j=await (await fetch("http://127.0.0.1:8731/next")).json();
+  if(!j||!j.query){break;}
+  n++;
+  const r=await fetch("/api/trade2/search/poe2/"+encodeURIComponent(j.league),{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify(j.query)});
+  const t=await r.text();
+  await fetch("http://127.0.0.1:8731/collect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:j.id,status:r.status,body:t})});
+  console.log("已回传 "+j.id+" HTTP "+r.status+" "+(t||"").slice(0,200));
+}
+console.log("全部完成，共 "+n+" 个");
+alert("全部完成，共 "+n+" 个（详细看控制台）");
+})()`;
 document.getElementById("snip").value=SNIP;
 function copySnip(){var t=document.getElementById("snip");t.focus();t.select();document.execCommand("copy");document.getElementById("out").textContent="已复制 —— 到交易行页面的控制台粘贴";}
 var _t=null;

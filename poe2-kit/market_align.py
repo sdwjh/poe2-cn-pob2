@@ -57,10 +57,21 @@ def prepare(league="永久", limit=40):
         for r in rarities:
             if n >= limit:
                 break
-            q = {"query": {"status": {"option": "online"}, "stats": [{"type": "and", "filters": [
-                 {"id": "category", "value": {"option": c}},
-                 {"id": "rarity", "value": {"option": r}}]}], "sort": {"price": "asc"}},
-                 "sort": {"price": "asc"}}
+            # ★ PoB2 权威 query 结构（见 PoB2 Classes/TradeQueryGenerator.lua:971-996）：
+            #   filters.type_filters.filters.category / rarity
+            #   + filters.misc_filters（mirrored）
+            #   + status（在线状态）
+            #   + stats 三组（weight / and / not）
+            #   ★ 不是 PoE1 的扁平 stats:[{type:"and",filters:[{id:...}]}] —— 那样会 400
+            q = {"query": {"filters": {
+                 "type_filters": {"filters": {"category": {"option": c},
+                                                "rarity": {"option": r}}},
+                 "misc_filters": {"disabled": False, "filters": {"mirrored": False}}},
+                 "status": {"option": "online"},
+                 "stats": [{"type": "weight", "value": {"min": 1}, "filters": []},
+                           {"type": "and", "filters": []},
+                           {"type": "not", "filters": []}]},
+             "sort": {"price": "asc"}}
             qid = "q_%s_%s_%d" % (c, r, int(time.time() * 1000))
             try:
                 _post("/enqueue", {"id": qid, "game": "poe2", "league": league, "query": q})
