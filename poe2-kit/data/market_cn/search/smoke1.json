@@ -1,0 +1,5 @@
+{
+ "id": "smoke1",
+ "status": 200,
+ "body": "{\"result\":[{\"id\":\"x\"}]}"
+}

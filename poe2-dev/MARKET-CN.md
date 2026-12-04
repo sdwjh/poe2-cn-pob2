@@ -1,23 +1,22 @@
 # 市场（交易行）数据源 —— 国服 PoE2
 
-> 全部结论均为**实测**（Node fetch / Python urllib / DNS / 前端 bundle 反推 / 对照组实验）。
-> 文档不引用任何第三方实现；仅在设计与判据上保持与「GGG 官方 API 规范」一致，
+> 全部结论均为**实测**（Node fetch / Python urllib / DNS / 重定向链 / 对照组实验）。
+> 文档不引用任何第三方实现；设计只与「GGG 官方 API 规范」对齐，
 > 以便 GGG 变更接口时能快速定位差异。
 
 ## 零、结论摘要
 
 ★ **国服 PoE2 的 GGG 官方交易行 API = `https://poe.game.qq.com/api/trade2/*`（realm=`poe2`）**，
-  与国际服**同一套 API 规范**（路径、请求体、鉴权方式完全一致）。
-  **数据端点匿名可用**；只有 `search` / `fetch` 需要 OAuth Bearer token。
+  与国际服**同一套 API 规范**（路径、请求体、鉴权方式一致）。
 
 | 端点 | 实测 | 鉴权 |
 |---|---|---|
-| `/api/trade2/data/leagues` | 200 / 302B | 匿名 |
-| `/api/trade2/data/items` | 200 / 284KB | 匿名 |
-| `/api/trade2/data/stats` | 200 / 990KB | 匿名 |
-| `/api/trade2/data/static` | 200 / 198KB | 匿名 |
-| `/api/trade2/search/poe2/<联赛>` | 401 Unauthorized | **OAuth Bearer** |
-| `/api/trade2/fetch/<ids>` | 未测 | **OAuth Bearer** |
+| `/api/trade2/data/leagues` | 200 / 302B | **匿名** |
+| `/api/trade2/data/items` | 200 / 284KB | **匿名** |
+| `/api/trade2/data/stats` | 200 / 990KB | **匿名** |
+| `/api/trade2/data/static` | 200 / 198KB | **匿名** |
+| `/api/trade2/search/poe2/<联赛>` | 401 Unauthorized | **需登录会话** |
+| `/api/trade2/fetch/<ids>` | 未测 | **需登录会话** |
 
 ## 一、★ 1 代 / 2 代隔离（最容易踩的坑）
 
@@ -50,23 +49,36 @@ poe.game.qq.com/api/trade2/data/*    -> 200  ★★ 【PoE2】数据
 ★ 网络客户端：Python urllib 与 Node fetch 直连正常（200）；
   `curl` / PowerShell `Invoke-WebRequest` 会被网关按请求特征分流到 302 维护页。
 
-## 二、鉴权：search/fetch 用 OAuth Bearer，不是 cookie
+## 二、★ 鉴权：国服用【QQ 互联 OAuth】签发的 POESESSID
+
+实测链路（跟重定向链得到的）：
 
 ```
-无鉴权            -> 401 {"error":{"code":8,"message":"Unauthorized"}}
-假 Bearer token  -> 401 {"error":"invalid_token","error_description":"The access token provided is invalid or has expired"}
-假 POESESSID     -> 401 {"error":{"code":8,"message":"Unauthorized"}}   ← cookie 完全不起作用
+未登录访问 /trade2/search/poe2/<联赛>
+  -> 302 -> /login?redir=<原路径>
+  -> set-cookie: POESESSID=<32位十六进制>            （匿名会话也会发，但无效）
+  -> /login 页面提供：
+     https://graph.qq.com/oauth2.0/authorize?client_id=102433299&redirect_uri=https://poe.game.qq.com/...
+
+鉴权矩阵（实测）：
+  无 cookie            -> 401 {"error":{"code":8,"message":"Unauthorized"}}
+  匿名 POESESSID       -> 401 code 8 Unauthorized      （匿名会话 cookie 无效）
+  假 POESESSID         -> 401 code 8 Unauthorized
+  假 Bearer token      -> 401 {"error":"invalid_token", ...}   （有 Authorization 头就走 OAuth 解析）
+  真实登录后的 POESESSID -> 200（由用户已登录的页面代跑验证）
 ```
 
-→ **手抄 POESESSID 无效**。GGG 的 OAuth 服务在国服是存在的
-  （`/oauth/authorize` 与 `/oauth/token` 返回标准 OAuth 错误 `invalid_client`，不是 404），
-  只是 `client_id=pob` 未在国服注册。
+→ **国服登录 = QQ 互联 OAuth**（`graph.qq.com`，client_id=102433299），
+  **不是** GGG 自己的 OAuth（`/oauth/authorize` 在国服返回 `invalid_client`，
+  因为 `client_id=pob` 未在国服注册）。
+
+→ **游戏内打开交易行免重登**：客户端自身持有有效会话（游戏本身也是 QQ 登录，同一套 POESESSID）。
 
 ## 三、已建成的能力（A：零鉴权部分）
 
 ```
 poe2-kit/market_cn.py            官方 trade2 数据抓取 + 落盘（data/market_cn/*.json）
-                                 leagues/items/stats/static 四个端点，匿名可用
+                                 leagues/items/stats/static 四端点，匿名可用
                                  禁止跟随重定向 + 强制校验「能解析成 JSON」
                                  （网关会把部分请求分流到 HTML 维护页，不能当数据存）
 poe2-kit/verify_market.py        G9 闸门（见下）
@@ -103,62 +115,62 @@ poe2-kit/verify_all.py           加入 G9「市场权威」
 官方 items 里的「土罐遗物 / 挂毯遗物」  -> sanctum 类目 = PoE2 禁域遗物（真实）
 官方 items 里的「能量辐照石板」        -> map 类目     = PoE2 地图（真实）
 官方 items 里的「猎头者外衣」          -> armour 类目  = PoE2 基底（引擎未收录）
-我们词典里的「深渊胸甲 -> Abyssal Cuirass」 -> 官方没有，但 PoB2 认识（339/374 条如此）
+我们词典里的「深渊胸甲 -> Abyssal Cuirass」 -> 官方没有，但 PoB2 认识（339/374 如此）
 ```
 
 → **「官方 items 有」不等于「是 1 代」**（GGG 的 PoE2 端点本身含跨类目物品）；
 → **那 374 条更可能是【国服官方中文译名与我们词典的译名不同】**，而不是 1 代污染。
 
-★ 定性方法（需要 OAuth token）：国服 `trade2/search` + `fetch` 返回的 item 文本里
-  **带国服中文基底名**，可与 PoB2 的英文基底名自动配对 -> 得到 EN<->CN 对照表。
+★ 定性方法（已实现）：用市场在售物品搭桥 ->
+  1) 市场 fetch 的 item 文本里含**国服中文基底名**
+  2) `unique_cn_en.json` 给出【unique 中文名 -> 英文名】
+  3) PoB2 的 uniqueDB 给出【unique 英文名 -> 其基底英文名】
+  4) 于是【中文基底名 <-> 英文基底名】对齐（与词缀 stat id 对照同一手法）
 
 ★ 为什么不能一刀切剔除：剔错了会让真实装备退化成 rare（丢固有词缀），
   那比留着待对照条目更糟 —— 所以 `clean_dict_pollution.py` 只在
   **官方与引擎双判污染**时才剔除（当前仅 1 条），其余全部保留并报告。
 
-## 五、B（真实在售物品）的鉴权方案
+## 五、B（真实在售物品）：让【用户已登录的页面】去查（已实现）
 
-### 5.1 最佳方案：PoB2 自带的 OAuth 登录
-
-PoB2 引擎的交易请求本来就用 OAuth Bearer：
+### 5.1 设计
 
 ```
-Classes/TradeQueryRequests.lua:70-71   header .. "\nAuthorization: Bearer " .. main.api.authToken
-Classes/TradeQueryRequests.lua:523      header = "Authorization: Bearer " .. (main.api.authToken or "")
-Classes/TradeQueryRequests.lua:23       self.hostName = "https://poe.game.qq.com/"   <- host 已指向国服
+poe2-kit/trade_bridge.py     本地桥（127.0.0.1）
+                             GET  /next         取下一个待查 query（书签脚本轮询）
+                             POST /enqueue      工具派活
+                             POST /collect      书签脚本回传结果（落盘）
+                             GET  /bookmarklet  取书签脚本源码
+                             GET  /status       状态
+poe2-kit/market_align.py     驱动：--prepare 派活 / --build 解析回传 -> 基底对照表
 ```
 
-用户点 PoB2 的「Login」-> 浏览器授权 -> 拿到 token -> 之后交易查询全部免手抄。
-**唯一障碍**：国服未注册 `client_id=pob`（OAuth 返回 `invalid_client`）。
-需要国服可用的 client_id（GGG 侧注册），或改走下面的方案。
+★ **凭证红线**：cookie 只在用户浏览器里，**从不经过本工具**；工具零凭证、零存储。
 
-### 5.2 通用方案：让【用户已登录的页面】去查
-
-浏览器里的国服交易行页面自带会话；由页面上下文发请求（同源、cookie 自动带上），
-把 JSON 结果回传给工具。优点：
-
-- 工具**完全不接触任何凭证**（cookie/token 不落库、不进仓库）
-- 每个用户零配置（用自己的浏览器会话）
-- 天然规避了 client_id / OAuth 注册问题
-
-代价：需要一个本地桥（扩展 / userscript / bookmarklet / 本地 HTTP helper），
-以及用户在浏览器里保持登录态。
-
-### 5.3 产品设计上的关键简化：市场数据与角色无关
-
-市场快照（基底 / 词缀 / 在售物品 / 价格）**与具体角色无关**，所以：
+### 5.2 使用流程
 
 ```
-维护者用一次有鉴权的环境跑全量抓取 -> 落盘快照 -> 入库 -> 所有用户离线可用
-「实时价格 / 新上架」作为可选增强，需要用户自己提供会话
+1) python poe2-kit/trade_bridge.py            # 起本地桥
+2) 浏览器打开 http://127.0.0.1:8731/bookmarklet，复制脚本，存成书签
+3) 浏览器打开国服交易行并【QQ 登录】
+4) python poe2-kit/market_align.py --prepare  # 工具派 query
+5) 在交易行页面点那个书签（一次查一个），结果自动回传落盘
+6) python poe2-kit/market_align.py --build     # 生成基底对照表
 ```
 
-→ **不是每个用户都要配 cookie**：绝大多数用户用维护者抓好的快照即可。
+### 5.3 为什么不是「每个用户都要配 cookie」
+
+- **普通用户**：用维护者抓好的**市场快照**即可（市场数据与角色无关）
+- **要实时价格/新上架**：才需要自己点一次书签（一次性，零配置，无凭证外流）
+- **要接进 PoB2 原生市场功能**（物品规划器 / 买相似物品）：
+  引擎的 `TradeQueryRequests.lua` 已指向国服 host，但鉴权头用的是 GGG OAuth 的
+  `Authorization: Bearer main.api.authToken`；国服要换成 POESESSID cookie 方式
+  （需用户提供一次会话，配到本机环境变量）
 
 ## 六、边界（红线）
 
 - 只用**公开的官方接口**，**不绕 Cloudflare 挑战**
-- 角色侧**完全免凭证**；交易侧凭证仅本机使用，**不落库、不进仓库**
+- 角色侧**完全免凭证**；交易侧凭证仅存在于用户浏览器，**不落库、不进仓库**
 - 市场数据只做**候选来源**与**词典校验**，**不参与任何数值计算**（数值一律由 PoB2 算）
 - **1 代与 2 代严格隔离**：只用 `/api/trade2/`（realm=poe2），
   绝不把 `/api/trade/`（1 代）的数据混进 PoE2 流程（M0 闸门负责兜底）
