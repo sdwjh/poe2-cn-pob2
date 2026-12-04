@@ -275,7 +275,7 @@ def get_output_source_contributions(structure_path=None, reuse=False):
             idx_map = {gid: ms.group_skill_index(base, base_char, gid)}
             vdir = SCAN / v["id"]
             if not (reuse and (vdir / _DPS_ROWS).is_file()):
-                _run_variant_pipeline(ms, v, base_char, idx_map, ws_groups)
+                _run_variant_pipeline(ms, v, base_char, idx_map, ws_groups, light=True, only_skill=main_skill)
             vr = _bridge(vdir).get_dps_rows()
             after = None
             for r in (vr.get("rows") or []):
@@ -815,7 +815,7 @@ def resolve_goal(goal_text, structure_path=None):
             "unresolved_reason": "词典与关键词表均未命中「%s」（不猜）" % text}
 
 
-def _run_variant_pipeline(ms, v, base_char, idx_map, ws_groups):
+def _run_variant_pipeline(ms, v, base_char, idx_map, ws_groups, light=False, only_skill=None):
     """按 marginal_scan.py 同款流程跑一个变体（复用其 apply_variant/run_cmd）。"""
     vdir = SCAN / v["id"]
     vdir.mkdir(parents=True, exist_ok=True)
@@ -823,13 +823,24 @@ def _run_variant_pipeline(ms, v, base_char, idx_map, ws_groups):
     (vdir / "char_data.json").write_text(json.dumps(vchar, ensure_ascii=False), encoding="utf-8")
     for f in ("verify_all.json", "char_data_alignment.json"):
         (vdir / f).write_bytes((DATA / f).read_bytes())
+    # ★ 轻量模式（消融用）：只扫【主输出技能】那一个组 -> 3 秒；
+    #   全量 scan_all_dps 要算 35 组 x 2 武器组 = 17 秒，而消融只需要主技能的 DPS。
+    #   不跑 run_build：消融不比 build/闸门，只要 DPS。
+    if light:
+        _cmd = [ms.PY, str(HERE / "scan_all_dps.py"), str(vdir / "char_data.json"), "--out", str(vdir)]
+        if only_skill:
+            _cmd += ["--only-skill", only_skill]
+        _r = ms.run_cmd(_cmd)
+        if _r.returncode != 0:
+            raise RuntimeError("scan_all_dps(轻量) 失败: %s" % ((_r.stdout or "") + (_r.stderr or ""))[-200:])
+        return vdir
     r1 = ms.run_cmd([ms.PY, str(HERE / "run_build.py"), "--char", str(vdir / "char_data.json"),
-                     "--out", str(vdir), "--ws1-group", str(ws_groups[0]), "--ws2-group", str(ws_groups[1])])
+                      "--out", str(vdir), "--ws1-group", str(ws_groups[0]), "--ws2-group", str(ws_groups[1])])
     if r1.returncode != 0:
         raise RuntimeError("run_build 失败: %s" % ((r1.stdout or "") + (r1.stderr or ""))[-200:])
     r2 = ms.run_cmd([ms.PY, str(HERE / "scan_all_dps.py"), str(vdir / "char_data.json"), "--out", str(vdir)])
     if r2.returncode != 0:
-        raise RuntimeError("scan_all_dps 失败: %s" % ((r2.stdout or "") + (r2.stderr or ""))[-200:])
+        raise RuntimeError("scan_all_dps 失败: %s" % ((r1.stdout or "") + (r2.stderr or ""))[-200:])
     return vdir
 
 

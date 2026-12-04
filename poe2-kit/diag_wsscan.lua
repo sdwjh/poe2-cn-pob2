@@ -80,9 +80,19 @@ local function gname(gem)
 	end
 	return "?"
 end
+-- ★ 可选过滤：arg[5] = "skill:<技能名>" 或 "group:<组号>"
+--   消融只需要主输出技能那一组 -> 只算它（2 次 BuildOutput），而不是全部 35 组 x 2
+--   注意：变体移除组后 PoB2 的组号会重排 -> 必须按【技能名】过滤，不能按组号
+local _flt = (arg and arg[5]) or ""
+local _fltKind, _fltVal = _flt:match("^([%w_]+):(.*)$")
+local _fltSkill, _fltGroup = nil, nil
+if _fltKind == "skill" then _fltSkill = _fltVal
+elseif _fltKind == "group" then _fltGroup = tonumber(_fltVal) end
 for gi = 1, #(build.skillsTab.socketGroupList or {}) do
 	local g = build.skillsTab.socketGroupList[gi]
 	local nm = gname(g.gemList and g.gemList[1])
+	if _fltSkill and nm ~= _fltSkill then goto continueGroup end
+	if _fltGroup and gi ~= _fltGroup then goto continueGroup end
 	for _, useSet2 in ipairs({false, true}) do
 		build.itemsTab.activeItemSet.useSecondWeaponSet = useSet2
 		build.mainSocketGroup = gi
@@ -93,5 +103,6 @@ for gi = 1, #(build.skillsTab.socketGroupList or {}) do
 		out.rows[#out.rows+1] = { gi = gi, skill = nm, useSet2 = useSet2, ws = env.weaponSet,
 			dps = mo.TotalDPS or 0, hit = mo.AverageDamage or 0, spd = mo.Speed or 0, crit = mo.CritChance or 0 }
 	end
+	::continueGroup::
 end
 io.stdout:write(json.encode(out), "\n") io.stdout:flush()
