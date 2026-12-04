@@ -21,6 +21,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("char", nargs="?", default="char_data.json")
     ap.add_argument("--out", default=None, help="输出目录（变体模式；默认 data/）")
+    ap.add_argument("--only-skill", default=None, help="只算该技能所在的组（消融用：组号会重排，按技能名过滤）")
+    ap.add_argument("--only-group", default=None, type=int, help="只算该组号")
     a = ap.parse_args()
     char = a.char
     out_dir = Path(a.out) if a.out else (HERE / "data")
@@ -28,11 +30,18 @@ def main():
     char_path = Path(char)
     if not char_path.is_absolute():
         char_path = HERE / "data" / char
+    # 过滤参数（消融用）："skill:<名>" 或 "group:<号>"；空串 = 全扫
+    _flt = ""
+    if a.only_skill:
+        _flt = "skill:" + a.only_skill
+    elif a.only_group:
+        _flt = "group:" + str(a.only_group)
     pr = subprocess.run([PY, str(HERE / "run_lua.py"),
                          str(ROOT / "poe2-engine" / "PoE2Game"),
                          str(HERE / "diag_wsscan.lua"),
                          str(char_path), "1",
-                         str(HERE / "pob2_adapter.lua")],
+                         str(HERE / "pob2_adapter.lua"),
+                         _flt],
                         capture_output=True, text=True, encoding="utf-8", errors="replace")
     lines = [l for l in pr.stdout.splitlines() if l.strip().startswith("{")]
     if not lines:
