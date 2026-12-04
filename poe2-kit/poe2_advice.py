@@ -155,10 +155,19 @@ def build(card):
                         "en": a.get("affix"), "cn": a.get("cn")})
             if len(affs) >= 4:
                 break
+        # ★ 来源标签按【实际找到的装备词缀】给，不硬编码：
+        #   没有对应词缀的维度（PoE2 的通用增伤多来自天赋/技能）就说清楚，
+        #   避免把「装备词缀 / 天赋 / 珠宝」当成都有装备词缀。
+        _src = _source_of(did)
+        if did != "gem_level":
+            if affs:
+                _src = "装备词缀（%d 条）+ 天赋 / 珠宝" % len(affs)
+            else:
+                _src = "天赋 / 技能 / 雕纹（该维度无对应装备词缀）"
         actions.append({"dim": did, "group": d.get("group"), "note": d.get("note"),
                         "unit": r.get("unit"),
                         "unitLabel": _unit_label(did, r.get("unit")),
-                        "source": _source_of(did),
+                         "source": _src,
                         "dpsPerUnit": dps, "ehpPerUnit": ehp,
                         "current": cur, "verdict": verdict, "reason": reason,
                         "affixes": affs})

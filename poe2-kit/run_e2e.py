@@ -55,6 +55,36 @@ def _load_json(d, name):
         return None
 
 
+def _render_narrative(L, res):
+    """表达层：把 fact_card + advice 写成人类可读的分析（数字全部来自 PoB2 实测）。
+
+    ★ 只读：analysis.md 由 poe2_narrative.py 生成，不回写任何闸门输入。
+    ★ AI 润色是可选的（需 --ai-endpoint），且 AI 的每个数字都要能在 fact_card 里找到，
+      否则整段丢弃 -> 所以「AI 只表达、不判断、不加计算」。
+    """
+    p = Path(res.get("data_dir") or "") / "analysis.md"
+    if not p.is_file():
+        return
+    try:
+        txt = p.read_text(encoding="utf-8")
+    except Exception:
+        return
+    rows = [l for l in txt.splitlines()]
+    # 去掉 analysis.md 自己的一级标题（报告已有标题）
+    if rows and rows[0].startswith("# "):
+        rows = rows[1:]
+    while rows and not rows[0].strip():
+        rows = rows[1:]
+    if not rows:
+        return
+    # 作为报告的一个二级节，原文的小节降一级（避免和报告里已有的小节标题撞车）
+    L.append("## 角色分析（表达层：数字全部来自 PoB2 实测）")
+    L.append("")
+    for l in rows:
+        L.append(("#" + l) if l.startswith("## ") else l)
+    L.append("")
+
+
 def _render_market_boundary(L):
     """市场权威带来的边界（国服 GGG 官方 trade2 数据 vs 我们的词典 / PoB2 引擎）。
 
@@ -77,22 +107,24 @@ def _render_market_boundary(L):
                 _cat[_e["type"]] = _c.get("id")
     _BASE = ("accessory", "armour", "weapon", "flask", "jewel", "map", "sanctum", "wombgift")
     _off = set(t for t, c in _cat.items() if c in _BASE)
-    _our = _json.loads((HERE / "data" / "base_cn_en_full.json").read_text(encoding="utf-8"))
+    try:
+        _our = _json.loads((HERE / "data" / "base_cn_en_full.json").read_text(encoding="utf-8"))
+    except Exception:
+        _our = []
     _ourcn = set(b.get("cn") for b in _our)
     _miss = sorted(_off - _ourcn)
-    _flag = HERE / "data" / "base_not_in_official.json"
     _nf = 0
     try:
-        _nf = len(_json.loads(_flag.read_text(encoding="utf-8")))
+        _nf = len(_json.loads((HERE / "data" / "base_not_in_official.json").read_text(encoding="utf-8")))
     except Exception:
         pass
     L.append("### 市场权威边界（国服 GGG 官方 trade2 清单 vs 词典 / PoB2）")
     L.append("")
-    L.append("- 官方基底类 %d 个（国服 GGG 的 PoE2 清单，去重）→ 我们词典覆盖 %d 个 = %.1f%%"
+    L.append("- 官方基底类 %d 个（国服 GGG 的 PoE2 清单，去重）-> 我们词典覆盖 %d 个 = %.1f%%"
              % (len(_off), len(_off) - len(_miss), 100.0 * (len(_off) - len(_miss)) / max(1, len(_off))))
     if _miss:
         L.append("  - GGG 有、我们没有的 %d 个基底：%s"
-                 % (len(_miss), ", ".join(_miss[:6]) + (" …" if len(_miss) > 6 else "")))
+                 % (len(_miss), ", ".join(_miss[:6]) + (" ..." if len(_miss) > 6 else "")))
         L.append("  - ★ 这些是 **PoB2 引擎未收录**（版本落后），不是词典缺口；国服角色若穿了它们，"
                  "转换器会**显式报未翻译**（不静默丢装备）")
     if _nf:
@@ -191,6 +223,8 @@ def _ensure_facts(data_dir):
                              "--out", str(d / "swap_advice.json"), "--top", "40"]),
     ]
     for name, cmd in plan:
+        # 表达层（分析）：依赖 fact_card + advice，放最后
+        ("analysis.md", [str(HERE / "poe2_narrative.py"), "--data-dir", str(d)]),
         if (d / name).is_file():
             continue
         print("补跑事实层产物: %s" % name)
@@ -256,6 +290,7 @@ def build_report(res, cand, par, summary):
     L.append("")
     _render_facts_and_swap(L, res)
     _render_market_boundary(L)
+    _render_narrative(L, res)
     L.append("## 边际收益 Top 10（带归因）")
     L.append("")
     if not cand.get("scanned"):
@@ -958,6 +993,7 @@ def build_goal_report(res, gres, summary, budget_result=None, cross_result=None,
             L.append("- （本目标无跨武器组边界问题；数值只来自 PoB2，不猜）")
     for n in notes:
         L.append("- %s" % n)
+    _render_narrative(L, res)
     _render_market_boundary(L)
     if budget_result:
         L.append("## 属性收益求解（哪个候选最能提高目标属性，代价是什么）")
