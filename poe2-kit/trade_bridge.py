@@ -156,6 +156,10 @@ class Bridge(BaseHTTPRequestHandler):
             self._send(200, _home_page(bool(self.cookie)), "text/html; charset=utf-8")
         elif u.path == "/search":
             self._do_search(u)
+        elif u.path == "/raw":
+            self._do_raw(u)
+        elif u.path == "/fetch":
+            self._do_fetch(u)
         elif u.path == "/status":
             self._send(200, json.dumps({"hasCookie": bool(self.cookie), "pending": len(self.pending)}, ensure_ascii=False))
         elif u.path == "/next":
@@ -242,6 +246,68 @@ class Bridge(BaseHTTPRequestHandler):
                     sys.stderr.write("[bridge] 429 限流: %s\n" % detail)
                 self._send(code or 502, json.dumps({"error": str(e)[:160], "detail": detail},
                                                ensure_ascii=False))
+
+
+
+    def _do_fetch(self, u):
+        """用内存会话取回物品正文（GGG 原版物品文本：含基底名/词缀/属性）。"""
+        if not Bridge.cookie:
+            self._send(401, json.dumps({"error": "no session"}, ensure_ascii=False))
+            return
+        qs = urllib.parse.parse_qs(u.query)
+        ids = (qs.get("ids") or [""])[0]
+        qid = (qs.get("query") or [""])[0]
+        if not ids:
+            self._send(400, json.dumps({"error": "missing ids"}, ensure_ascii=False))
+            return
+        url = TRADE_HOST + "/api/trade2/fetch/" + urllib.parse.quote(ids) + "?query=" + urllib.parse.quote(qid)
+        req = urllib.request.Request(url, method="GET", headers={
+            "User-Agent": _UA, "Accept": "application/json", "Cookie": Bridge.cookie,
+            "Origin": TRADE_HOST, "Referer": TRADE_HOST + "/trade2/search/"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                self._send(200, r.read().decode("utf-8", "replace"))
+        except Exception as e:
+            code = getattr(e, "code", 0)
+            detail = ""
+            try:
+                detail = e.read().decode("utf-8", "replace")[:300]
+            except Exception:
+                pass
+            self._send(code or 502, json.dumps({"error": str(e)[:160], "detail": detail},
+                                           ensure_ascii=False))
+
+
+
+    def _do_raw(self, u):
+        """用会话取 GGG 国服站点的任意路径（本地桥专用；会话不出本机）。
+
+        用途：交易行页面/前端 bundle 等需要登录态才能拿到的公开资源。
+        """
+        if not Bridge.cookie:
+            self._send(401, json.dumps({"error": "no session"}, ensure_ascii=False))
+            return
+        qs = urllib.parse.parse_qs(u.query)
+        path = (qs.get("path") or [""])[0]
+        if not path.startswith("/"):
+            self._send(400, json.dumps({"error": "path must start with /"}, ensure_ascii=False))
+            return
+        url = TRADE_HOST + path
+        req = urllib.request.Request(url, method="GET", headers={
+            "User-Agent": _UA, "Accept": "text/html,application/json,*/*",
+            "Cookie": Bridge.cookie, "Referer": TRADE_HOST + "/"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                self._send(200, r.read().decode("utf-8", "replace"), "text/plain; charset=utf-8")
+        except Exception as e:
+            code = getattr(e, "code", 0)
+            detail = ""
+            try:
+                detail = e.read().decode("utf-8", "replace")[:300]
+            except Exception:
+                pass
+            self._send(code or 502, json.dumps({"error": str(e)[:160], "detail": detail},
+                                           ensure_ascii=False))
 
 
 

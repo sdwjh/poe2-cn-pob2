@@ -138,6 +138,32 @@ poe2-kit/verify_all.py           加入 G9「市场权威」
   （`Abyssal Cuirass` / `Amphora Relic` / `Irradiated Tablet` 等 —— 官方国服 PoE2 清单里都没有）。
   这解释了为什么「PoB2 认识」不能单独当作「国服存在」的证据。
 
+## 三·补·三、★ 国服 search 的实测结论（会话有效，但返回 0）
+
+```
+POST /api/trade2/search/poe2/<联赛>
+  -> HTTP 200  {"id":"H4sIA...","complexity":60,"result":[],"total":0}
+```
+
+★ 已确证的部分：
+
+| 事项 | 结论 |
+|---|---|
+| 会话 | 有效（无会话是 401 code 8；有会话是 200） |
+| 联赛名 | **必须用中文**（`永久` / `周年庆巅峰挑战` / `奥杜尔秘符`）；英文 `Standard` -> 400 `Invalid query` |
+| 中文编码 | **必须 `ensure_ascii=False`**（`\u62a4\u7532` 会被拒） |
+| `type_filters.filters` | 必须是**对象** `{"category":{...},"rarity":{...}}`，写成数组 -> 400 `Invalid filter group` |
+| `status` | 只能用 GGG 认可的值（`online` / `onlineleague`）；`any` -> 400 `Invalid filter group` |
+| `misc_filters` | 可接受（加了仍是 200） |
+| category 取值 | 未知（PoB2 用的 `Body Armour`/`Ring` 等细粒度值与中文大類 `护甲` 都被拒） |
+
+★ 未解决：**所有组合都 `total=0`**（3 联赛 x {online, onlineleague} x {无筛选, 稀有度筛选}）。
+  可能原因：(a) 该账号在交易行没有可查物品；(b) PoE2 的交易搜索实际走另一个 host；
+  (c) 需要 POESESSID 之外的额外认证态。
+
+★ **最省事的定位办法**（一次抓包即可）：在用户自己的浏览器里打开交易行页面，
+  F12 -> Network -> 点一次搜索 -> 复制那条 search 请求的 **URL + Request Headers + Request Payload**
+  （cookie 可以打码）—— 对比我们发的，就能看出差在哪（host / 额外头 / query 结构）。
 ## 三·补·二、★ 浏览器代跑的两个硬性前提（实测踩出来的）
 
 **(1) Chrome Private Network Access（PNA）**
