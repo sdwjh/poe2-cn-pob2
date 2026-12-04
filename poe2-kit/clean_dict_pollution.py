@@ -74,6 +74,7 @@ def main():
         "kept_cn_only": [{"cn": b.get("cn"), "en": b.get("en")} for b in buckets["cn_only"]],
         "kept_en_only": [{"cn": b.get("cn"), "en": b.get("en")} for b in buckets["en_only"]],
     }
+    # ★ 双判污染（官方无 + 引擎无）-> 剔除：PoB2 都不认识，留着无用
     if a.apply and buckets["both"]:
         drop = set(id(b) for b in buckets["both"])
         keep = [b for b in items if id(b) not in drop]
@@ -81,6 +82,12 @@ def main():
         print("  已写 %s：%d -> %d 条" % (p, len(items), len(keep)))
     else:
         print("  （未写回；加 --apply 才剔除）")
+    # ★ 单判「官方无、引擎有」的条目：**保留**（不删！删了若真角色在用会静默丢装备），
+    #   但要单独成清单 -> 报告与转换器据此显式提示（显式报错 > 静默错误）
+    onlyA = [{"cn": b.get("cn"), "en": b.get("en")} for b in buckets["cn_only"]]
+    op = DATA / "base_not_in_official.json"
+    op.write_text(json.dumps(onlyA, ensure_ascii=False, indent=1), encoding="utf-8")
+    print("  官方清单外（引擎认识）的基底：%d 条 -> %s（保留 + 标记）" % (len(onlyA), op.name))
     if a.out:
         Path(a.out).write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
         print("  报告: %s" % a.out)
