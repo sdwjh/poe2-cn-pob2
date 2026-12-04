@@ -1,77 +1,130 @@
 # 市场（交易行）数据源调研 —— 国服 PoE2
 
-> 调研时间：2026-12-03/04　方式：实测（curl / DNS / 前端 bundle 反推）+ 与上游 pob4agents 交叉
->
-> 结论先行：**国服 PoE2 的 GGG 官方交易行入口与国际服同构（路径完全一致），宿主域名是 `poe.game.qq.com`，
-> 需要 `POESESSID` 会话 cookie**；未带会话时腾讯网关统一 302 -> 维护页（不是 404），说明路由存在、只差鉴权。
-> 而 **poe.ninja 的 PoE2 没有交易 API**，**poe2db 也没有普通稀有装备的词缀目录** —— 这两点是我们
-> 候选池只有 unique 的直接原因。
+> 调研：2026-12-03/04（实测：Node fetch / curl / DNS / 前端 bundle 反推 / 对照组实验）
+> 与上游 pob4agents 交叉：`repo/docs/architecture.md`、`profile_import/site.py`
 
-## 一、端点形态（GGG 官方，国际服，已确证结构）
+## 零、结论摘要
 
-| 用途 | 方法 | 路径 |
+| 通道 | 实测结果 | 能否用于 PoE2 市场 |
 |---|---|---|
-| 静态数据（词缀/基底/配方等） | GET | `/api/trade/data/static` |
-| 物品目录 | GET | `/api/trade/data/items` |
-| 词缀目录 | GET | `/api/trade/data/stats` |
-| 搜索 | POST | `/api/trade/search/poe2/<league>` |
-| 取回具体物品 | GET | `/api/trade/fetch/<ids>?query=<queryId>` |
-| 赛季列表 | GET | `/api/leagues?realm=pc&type=league` |
+| 国服 GGG 官方 `poe.game.qq.com/api/trade/*` | **200 免鉴权**，但内容是 **PoE1**（类目含夺宝奇兵/禁域/灵能护卫/酊剂/魔偶/移植物/雾隐/海图/脏器…，**无护符类目**）；国服角色在用的「黄金咒符 / 坚固裹手 / 翱翔战矛 / 终极生命药剂」**全不在其中** | **否**（不是 PoE2 数据） |
+| 国际服 GGG 官方 `www.pathofexile.com/api/trade/*` | **403 + 5664 字节 Cloudflare 挑战页**（本环境出口 IP 是机房 IP） | 需代理或本机执行 |
+| `poe.ninja/poe2/api/*` | 无 trade API（只有 build 榜 + economy 通货） | **否** |
+| `poe2db.tw/cn/*` | 无普通稀有装备的随机词缀组合 | **否**（只能给基底与 unique） |
+| WeGame `wegame.pallas.poe2.*` | 只有角色方法（`Profile/GetRoleInfo` 等）；`Trade`/`Market`/`Consign`/`Auction`/`Shop`/`ItemTrade`/`TradeSearch` **全部返回 0 字节 = 方法不存在** | **否** |
 
-搜索请求体（PoE2 与 PoE1 同结构）：
+★ **所以「国服和国际服走同一个 API」这个说法要分两层看**：
+
+1. **API 规范同构** —— 路径形态完全一致（GGG 同一套 trade API）：
+   `/api/trade/data/static` · `/api/trade/data/items` · `/api/trade/data/stats` ·
+   `/api/trade/search/<game>/<league>` · `/api/trade/fetch/<ids>?query=<id>` · `/api/leagues`
+2. **但国服这个宿主目前提供的是 PoE1 的数据**，PoE2 的国服交易行**尚未经由这套公开 API 提供**。
+
+## 一、端点形态（GGG 官方）
+
+| 用途 | 方法 | 路径 | 国服实测 | 国际服实测 |
+|---|---|---|---|---|
+| 静态数据 | GET | `/api/trade/data/static` | 200 / 186KB（**PoE1**） | 403 |
+| 物品目录 | GET | `/api/trade/data/items` | 200 / 508KB（**PoE1**） | 403 |
+| 词缀目录 | GET | `/api/trade/data/stats` | 200 / 2.84MB（**PoE1**） | 403 |
+| 赛季列表 | GET | `/api/leagues?realm=pc&type=league` | **401**（需会话） | 403 |
+| 搜索 | POST | `/api/trade/search/poe2/<league>` | **401**（需会话） | 403 |
+| 取回物品 | GET | `/api/trade/fetch/<ids>?query=<id>` | 未测（同样需会话） | 403 |
+
+搜索请求体（PoE1/PoE2 同结构）：
 
 ```json
 {"query":{"status":{"option":"online"},"stats":[{"type":"and","filters":[]}],"sort":{"price":"asc"}},
  "sort":{"price":"asc"}}
 ```
 
-返回含 `result`（物品列表）、`id`（queryId）、`total`；物品带 `id`/`listing`/`item`，
-fetch 回来的 `item` 里是 **GGG 原版物品文本**（可直接喂 PoB2 的 `Item(raw)`）。
+## 二、两个必须记录的「方法论教训」
 
-## 二、国服（poe.game.qq.com）实测
+### 2.1 不能用「302」当作「路由存在」的证据
 
-| 路径 | 无 cookie | 有假 cookie |
-|---|---|---|
-| `/api/trade/data/static` | **302 -> poe.qq.com/503.shtml** | 302（同） |
-| `/api/trade/data/items` | 302 -> 503 | - |
-| `/api/trade/search/poe2/Standard` | 302 -> 503 | - |
-| `/api/leagues` | 302 -> 503 | - |
-
-**读法**：302（而不是 404/401）说明 `/api/*` 路由**存在**；腾讯网关把未登录请求统一导向维护页。
-这与 README 里记的「需要 POESESSID、受 X-Rate-Limit 约束」一致。
-
-**已排除的域名**
-
-- `api.poe.garena.cn` -> **DNS 解析失败**（域名不存在/已废弃）
-- `poe.qq.com/api/*` -> 404
-- `poe2.qq.com/api/*` -> 404（该站是活动导航页）
-- `api.poe.qq.com` / `api2.poe.qq.com` / `webapi.poe.qq.com` / `poe2.game.qq.com` -> DNS 失败
-
-**网页入口的坑**：
+腾讯网关对 `poe.game.qq.com/api/*` **任何**路径都 302 到 `poe.qq.com/503.shtml`（维护页），包括：
 
 ```
-https://poe.game.qq.com/trade                    -> 200，但内容是 **PoE1** 国服站（GBK 编码、2016 模板）
-https://poe.game.qq.com/trade/search/poe2/Standard -> 200，同一个 PoE1 导航页
+/api/trade/data/static          -> 302
+/api/account/view-profile/      -> 302   ← 已知不存在的路径
+/api/this/route/does/not/exist -> 302
 ```
 
--> **不要用网页版反推 API**（网页是 PoE1 的）。PoE2 的交易行在**客户端内**。
--> 反推只能从**客户端**或**已验证可用的 bundle** 做；WeGame helper 的 bundle（88KB）里
-   只有角色相关端点（`GetCfg` / `GameProfile/GetUserSetting` / `PriceDesign/GetProductDetail`），
-   **没有 trade/market**。
+→ **302 是网关兜底，不能区分「路由存在但要登录」与「路由不存在」。**
+（本文档上一版曾据 302 推断「路由存在、只差鉴权」——该推论**不成立**，已修正。）
 
-## 三、国际服 GGG 官方 API 在本环境的可达性
+### 2.2 但 Node fetch 能打通，curl/Invoke-WebRequest 不行
+
+同一 URL、同一 UA，**curl 与 PowerShell 拿到 302，Node fetch 拿到 200**：
 
 ```
-GET  /api/trade/data/static            -> 403 | 5664 字节（Cloudflare 挑战页）
-POST /api/trade/search/poe2/Standard   -> 403 | 5664
-GET  /api/leagues?realm=pc&type=league -> 403 | 5664
+Node fetch : GET /api/trade/data/items  -> 200 | 508029b
+curl       : GET /api/trade/data/items  -> 302 -> poe.qq.com/503.shtml
 ```
 
--> 我们的出口 IP（机房）被 Cloudflare 拦。UA 用 `Path of Building/2.68.1`（上游用的）或浏览器 UA 都一样。
--> **正规解法**：上游 pob4agents 支持 `POB_PROXY` 环境变量（`docs/architecture.md` 提到），
-  或**让用户在自己机器上跑**（本机 IP 不被拦）。
+→ 腾讯网关按 **TLS/HTTP 指纹**分流。**本项目的网络访问必须用 Node fetch（或等价的指纹），不能用裸 curl。**
 
-## 四、poe.ninja 的 PoE2 没有交易 API
+## 三、国服 `poe.game.qq.com/api/trade/*` 返回的是 PoE1 数据（决定性证据）
+
+`/api/trade/data/items` 的 24 个类目：
+
+```
+accessory 配饰 425   armour 护甲 1034   card 卡片 451        currency 通货 793
+flask 药剂 89        gem 技能宝石 876    jewel 珠宝 208        map 地图 707
+weapon 武器 716      monster 整理的怪物 531                            heistequipment 夺宝奇兵装备 56
+heistmission 夺宝奇兵任务 28   logbook 先祖密藏日志 1   sanctum 禁域 21   sentinel 灵能护卫 43
+memoryline 异界回忆 4   tincture 酊剂 15   corpse 灵柩物品 100   idol 魔偶 45
+graft 移植物 17     wombgift 孕育之礼 5   enshrined 雾隐物品 6     chart 海图 19
+viscera 脏器 164     microtransaction 交易品 1
+```
+
+★ 「夺宝奇兵 / 先祖密藏 / 禁域 / 灵能护卫 / 异界回忆 / 酊剂 / 灵柩 / 魔偶 / 移植物 / 雾隐 / 海图 / 脏器」**全部是 PoE1 物品类目**；
+且**没有 Charm（护符）类目**，而国服 PoE2 角色装备里全是护符。
+
+逐条反查国服角色实际基底：
+
+```
+黄金咒符 / 真银咒符 / 融冰咒符 / 坚固裹手 / 翱翔战矛 / 万用腰带 / 圣地权杖 / 终极生命药剂
+  -> 官方 items 里【全部没有】
+```
+
+→ **国服这套公开 trade API 目前只服务 PoE1，不能用于 PoE2 市场。**
+
+## 四、词缀数据形态不同（重要，影响词典设计）
+
+官方 `stats` 的 `text` 是**词缀模板**（数值用 `#` 占位）：
+
+```
+"+#% 攻击速度"      "+#% 全局暴击率"      "增加 # 至 # 物理伤害"
+```
+
+而**角色 API 返回的是填充了数值的实例**：
+
+```
+"攻击速度提高 16%"   "攻击附加 17 - 30 物理伤害"   "所有投射物技能等级 +2"
+```
+
+→ **两者措辞风格不同，不能文本互替。** 三个角色共 225 条原文词缀在官方 stats 里**只命中 2~4 条**。
+
+★ 但 **stat id 命名空间是跨游戏共享的**（我们的 `explicit.stat_2301718443` 能在官方 stats 里找到），
+  且 PoB2 的 `Data/TradeSiteStats.lua` 存的是 **id + 英文原文**，官方 stats 存 **id + 中文模板**
+  → **id↔id 是唯一可靠的连接方式**（不是文本匹配）。
+
+## 五、WeGame pallas 没有贸易方法（对照组实验）
+
+`wegame.pallas.poe2.*` 的路由能可靠区分「方法不存在」（**返回 0 字节**）：
+
+```
+wegame.pallas.poe2.Profile/GetRoleInfo     -> 200 | 107b   ← 有效
+wegame.pallas.poe.Profile/GetRoleInfo      -> 200 |  53b   ← 有效（PoE1）
+wegame.pallas.poe2.NonexistentMethodXyz123 -> 200 |   0b   ← 方法不存在
+wegame.pallas.poe2.Trade / Market / Consign / Auction / Shop / ItemTrade / TradeSearch
+                                          -> 200 |   0b   ← 全不存在
+```
+
+→ WeGame 的 pallas 只有**角色**方法，没有市场方法。（角色侧完全免凭证，这与 README 记录一致。）
+
+## 六、poe.ninja 的 PoE2 没有交易 API
 
 ```
 /poe2/api/data/index-state        200  OK（build 榜 + economy）
@@ -84,9 +137,7 @@ GET  /api/leagues?realm=pc&type=league -> 403 | 5664
 /poe2/trade                     403（Cloudflare）
 ```
 
--> PoE2 在 poe.ninja 只有 **build 榜** 与 **economy（通货价格）**，没有物品交易搜索。
-
-## 五、poe2db 也没有普通稀有装备的词缀目录
+## 七、poe2db 没有普通稀有装备的词缀目录
 
 ```
 /cn/Items         200（基底列表）
@@ -95,38 +146,33 @@ GET  /api/leagues?realm=pc&type=league -> 403 | 5664
 /cn/Item_class    404
 ```
 
--> poe2db 是 wiki：它有基底与 unique，**没有「普通稀有装备的随机词缀组合」**（那是交易行的东西）。
+★ 这正是我们候选池只有 430 个 unique 的根源 —— **「普通稀有装备的随机词缀组合」只存在于交易行**。
 
-★ 这正是我们候选池只有 430 个 unique 的根源。
+## 八、这对我们的意义
 
-## 六、对我们的意义
+### 8.1 市场补的仍是「稀有装备候选」这个缺口
+我们现在的换装建议只能换 unique（430 个），原因见第七节。稀有候选的唯一现成来源是**交易行**。
 
-### 6.1 市场能补上我们最大的缺口：稀有装备候选
-我们现在的换装建议只能换 **unique**（430 个），因为 poe2db 没有稀有词缀目录、poe.ninja PoE2 没有 trade API。
--> **国服 GGG 官方 trade API 是唯一能拿到「国服真实在售的稀有装备（含实际词缀组合）」的通道**。
+### 8.2 国服 PoE2 的交易行需要另找入口
+可能性（均待验证，需要真实会话/客户端）：
+1. 国服 PoE2 交易行走**另一套 API 宿主**（不是 `poe.game.qq.com`）；
+2. 走**客户端内**实现（WeGame 客户端），需要抓包；
+3. 腾讯已上线但**尚未对本工具的请求特征开放**（例如要求特定 Referer/Origin/TLS 指纹）。
 
-### 6.2 国服数据天然对齐我们的词典
-国服 API 返回**国服本地化**的物品名/词缀 —— 与我们的国服词典（GGG CN trade API 口径）同源，
-比 poe2db（国际服本地化，混过繁体）**更可靠**。
+### 8.3 一旦国际服 API 可用，可立刻做「id↔id」的官方词缀对照
+PoB2 `Data/TradeSiteStats.lua`（id + 英文原文，8213 条）
+× 国际服 `/api/trade/data/stats`（id + 英文模板，17952 条）
+× 国服 `/api/trade/data/stats`（id + 中文模板）
+→ **同一 id 三方对齐**，得到官方词缀的 CN↔EN 模板对照，**零爬取、零推测**。
+当前已用 PoE1 官方 stats 验证过该 id 体系可用（交集 948 条，中文一致 371 / 措辞漂移 577）。
 
-### 6.3 能直接复用已有的 PoB2 测量能力
-交易行返回的物品是 **GGG 原版物品文本** -> 直接喂 `Item(raw)` -> 我们已验证的
-`calcFunc({repSlotName, repItem})`（8.3ms/次）-> 「这件换上值多少 DPS/EHP」。
+### 8.4 数据形态差异要求「匹配靠 id，不靠文本」
+官方是模板（`+#% 攻击速度`），角色 API 是实例（`攻击速度提高 16%`）
+→ 我们的转换器继续用现有词典（实例文本 ↔ 英文原文），**不要试图用官方 stats 直接替换词典的 cn 侧**。
 
-### 6.4 价格维度（可选）
-trade API 的 `listing` 带价格 -> 可做**每 DPS 多少金币**的性价比排序
-（poe.ninja 的 economy 只能给通货）。
-
-## 七、还需要什么才能落地
-
-| 需要 | 为什么 | 备注 |
-|---|---|---|
-| **国服 POESESSID**（或本机一次抓包） | 国服 trade API 要会话；也用于确认 PoE2 的 trade API 宿主域名 | 我们测到的 `poe.game.qq.com/api/*` 全 302，**无法区分「路由存在但要登录」与「PoE2 走别的域名」** —— 需要一次真实会话才能定论 |
-| 国际服代理（`POB_PROXY`）或本机执行 | 本环境 IP 被 Cloudflare 403 | 上游已有这个机制 |
-| 确认 league 名 | 国服 PoE2 当前 league（如 `Standard`） | 可从国服客户端/交易行页面取 |
-
-## 八、边界（红线）
+## 九、边界（红线）
 
 - 只用**公开的官方接口**，**不绕 Cloudflare 挑战**（上游 R-4 红线：`COMPLIANCE-PoE2CN.md` / `RESEARCH.md:98`）
-- 角色侧**完全免凭证**（WeGame 分享码）；**只有交易侧需要 cookie** —— cookie 只用于本机调用，**不落库、不进仓库**
+- 角色侧**完全免凭证**；**只有交易侧需要 cookie** —— cookie 仅用于本机调用，**不落库、不进仓库**
 - 市场数据只做**候选来源**，**不参与任何数值计算**（数值一律由 PoB2 算）
+- 网络访问用 Node fetch（TLS 指纹），不用裸 curl
