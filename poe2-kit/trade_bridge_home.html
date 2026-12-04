@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>PoE2 国服市场桥</title>
+<style>
+body{font-family:system-ui,"Microsoft YaHei",sans-serif;max-width:880px;margin:36px auto;padding:0 18px;line-height:1.8}
+h2{font-size:22px}h3{font-size:17px;margin:6px 0}
+textarea{width:100%;height:96px;font-family:Consolas,monospace;font-size:12px;padding:8px}
+button{font-size:15px;padding:8px 18px;margin:8px 8px 8px 0;cursor:pointer}
+.ok{color:#0a0}.bad{color:#c00}
+pre{background:#f5f5f5;padding:10px;overflow:auto;max-height:300px;font-size:12px}
+code{background:#f0f0f0;padding:1px 4px}
+.box{border:1px solid #ddd;border-radius:8px;padding:12px 18px;margin:14px 0}
+</style>
+</head>
+<body>
+<h2>PoE2 国服市场桥（本地）</h2>
+<p>状态：<b class="__CLS__">__STATE__</b>　|　待查 query：<span id="pend">-</span></p>
+<div class="box">
+<h3>用法 A（推荐：cookie 完全不出浏览器）</h3>
+<ol>
+<li>浏览器打开国服交易行 <code>https://poe.game.qq.com/trade2/</code> 并登录</li>
+<li>在那个页面按 F12 打开【控制台 / Console】</li>
+<li>复制下面整段脚本，粘贴进去回车（Chrome 会提示输入 <code>allow pasting</code>，照做）</li>
+<li>看到「全部完成」就回来告诉我</li>
+</ol>
+<textarea id="snip" rows="7"></textarea>
+<p><button onclick="copySnip()">复制脚本</button></p>
+</div>
+<div class="box">
+<h3>用法 B（把 cookie 粘进本机）</h3>
+<p>cookie 只存在这个本地进程的内存里，不写盘、不上传。</p>
+<p><textarea id="ck" placeholder="POESESSID=... 或整行 cookie: ..."></textarea></p>
+<p><button onclick="saveCk()">保存会话</button> <button onclick="testSearch()">测试查询</button></p>
+</div>
+<pre id="out">(还没有输出)</pre>
+<script>
+function post(u,b,cb){var x=new XMLHttpRequest();x.open("POST",u,true);x.setRequestHeader("Content-Type","application/json");x.onreadystatechange=function(){if(x.readyState===4)cb(x.responseText)};x.send(JSON.stringify(b));}
+var SNIP=String.raw`(async()=>{let n=0;for(;;){const j=await (await fetch("http://127.0.0.1:8731/next")).json();if(!j||!j.query){break;}n++;const r=await fetch("/api/trade2/search/poe2/"+encodeURIComponent(j.league),{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify(j.query)});const t=await r.text();await fetch("http://127.0.0.1:8731/collect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:j.id,status:r.status,body:t})});alert("已回传 "+j.id+" (HTTP "+r.status+")");}alert("全部完成，共 "+n+" 个");})()`;
+document.getElementById("snip").value=SNIP;
+function copySnip(){var t=document.getElementById("snip");t.focus();t.select();document.execCommand("copy");document.getElementById("out").textContent="已复制 —— 到交易行页面的控制台粘贴";}
+function saveCk(){post("/login",{cookie:document.getElementById("ck").value},function(t){document.getElementById("out").textContent="保存: "+t;});}
+function testSearch(){var q=encodeURIComponent(JSON.stringify({query:{status:{option:"online"},stats:[{type:"and",filters:[]}]},sort:{price:"asc"}}));fetch("/search?league="+encodeURIComponent("永久")+"&query="+q).then(function(r){return r.text().then(function(t){return r.status+" | "+t;});}).then(function(t){document.getElementById("out").textContent=t;});}
+function st(){fetch("/status").then(function(r){return r.json();}).then(function(j){document.getElementById("pend").textContent=j.pending;document.getElementById("out").textContent=JSON.stringify(j);});}
+st();setInterval(st,3000);
+</script>
+</body>
+</html>

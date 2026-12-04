@@ -31,10 +31,25 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
+import urllib.parse
+import urllib.request
 
 HERE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("POE2_DICT_DIR") or (HERE / "data")).resolve()
 OUT = DATA / "market_cn" / "search"
+
+HOME_HTML = HERE / "trade_bridge_home.html"
+
+
+def _home_page(has_cookie=False):
+    """本地网页（独立文件，避免内嵌 HTML 里的引号/百分号问题）。"""
+    try:
+        html = HOME_HTML.read_text(encoding="utf-8")
+    except Exception:
+        html = "<h2>bridge</h2><p>missing trade_bridge_home.html</p>"
+    html = html.replace("__CLS__", "ok" if has_cookie else "bad")
+    html = html.replace("__STATE__", "已登录会话" if has_cookie else "未设置（用法 A 不需要）")
+    return html
 
 
 def _bookmarklet(port):
@@ -68,6 +83,8 @@ def _bookmarklet(port):
 
 
 class Bridge(BaseHTTPRequestHandler):
+    cookie = ""          # 只在内存：不写盘、不上传
+
     pending = []
     lock = threading.Lock()
 
@@ -90,16 +107,18 @@ class Bridge(BaseHTTPRequestHandler):
 
     def do_GET(self):
         u = urlparse(self.path)
-        if u.path == "/next":
+        if u.path == "/":
+            self._send(200, _home_page(bool(self.cookie)), "text/html; charset=utf-8")
+        elif u.path == "/search":
+            self._do_search(u)
+        elif u.path == "/status":
+            self._send(200, json.dumps({"hasCookie": bool(self.cookie), "pending": len(self.pending)}, ensure_ascii=False))
+        elif u.path == "/next":
             with self.lock:
                 q = self.pending.pop(0) if self.pending else None
             self._send(200, json.dumps(q or {}, ensure_ascii=False))
         elif u.path == "/bookmarklet":
             self._send(200, _bookmarklet(self.server.server_address[1]), "text/plain; charset=utf-8")
-        elif u.path == "/status":
-            with self.lock:
-                n = len(self.pending)
-            self._send(200, json.dumps({"pending": n}, ensure_ascii=False))
         else:
             self._send(200, "国服市场代跑桥\n")
 
@@ -118,6 +137,12 @@ class Bridge(BaseHTTPRequestHandler):
             with self.lock:
                 self.pending.append(item)
             self._send(200, json.dumps({"ok": True, "id": qid}, ensure_ascii=False))
+        if u.path == "/login":
+            ck = str(j.get("cookie") or "").strip()
+            if "=" not in ck:
+                ck = "POESESSID=" + ck
+            Bridge.cookie = ck
+            self._send(200, json.dumps({"ok": True, "hasCookie": True}, ensure_ascii=False))
         elif u.path == "/collect":
             try:
                 j = json.loads(raw)
@@ -130,6 +155,35 @@ class Bridge(BaseHTTPRequestHandler):
             self._send(200, json.dumps({"ok": True, "saved": str(p)}, ensure_ascii=False))
         else:
             self._send(404, json.dumps({"error": "not found"}))
+
+
+    def _do_search(self, u):
+        """用内存里的会话直连国服 search（不经浏览器）。"""
+        if not Bridge.cookie:
+            self._send(401, json.dumps({"error": "no session"}, ensure_ascii=False))
+            return
+        qs = urllib.parse.parse_qs(u.query)
+        league = (qs.get("league") or ["永久"])[0]
+        raw = (qs.get("query") or ["{}"])[0]
+        req = urllib.request.Request(
+            "https://poe.game.qq.com/api/trade2/search/poe2/" + urllib.parse.quote(league),
+            data=raw.encode("utf-8"), method="POST",
+            headers={"User-Agent": _UA, "Content-Type": "application/json",
+                     "Accept": "application/json", "Cookie": Bridge.cookie,
+                     "Origin": "https://poe.game.qq.com",
+                     "Referer": "https://poe.game.qq.com/trade2/search/poe2/" + urllib.parse.quote(league)})
+        try:
+            with urllib.request.urlopen(req, timeout=40) as r:
+                self._send(200, r.read().decode("utf-8", "replace"))
+        except Exception as e:
+            code = getattr(e, "code", 0)
+            detail = ""
+            try:
+                detail = e.read().decode("utf-8", "replace")[:300]
+            except Exception:
+                pass
+            self._send(code or 502, json.dumps({"error": str(e)[:160], "detail": detail},
+                                           ensure_ascii=False))
 
 
 def enqueue(game, league, query, qid=None):
