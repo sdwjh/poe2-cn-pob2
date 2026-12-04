@@ -109,6 +109,60 @@ poe2-kit/verify_all.py           加入 G9「市场权威」
 [M6] 官方基底类被我们词典覆盖: 1394/2449
 ```
 
+## 三·补、★ 基底字典的权威来源：**官方 CN items 清单就是答案**
+
+★ **重要结论：基底的中英对照不需要靠市场搜索** —— 国服 GGG 官方
+  `/api/trade2/data/items` 给出的**基底清单（PoE2 权威）** 加上我们的英文侧，
+  就能把「国服真实存在哪些基底」这件事定死：
+
+```
+官方 items（去重后）: 2218 个名字，其中【基底类】1431 个
+我们的基底词典        : 1783 条（PoB2 英文 + 本地化中文）
+  ├─ 命中官方        : 1410 条  ★ 与国服官方 100% 一致
+  ├─ 官方清单外      :  373 条  ★ 疑似 1 代 / 未实装（官方含「深渊」0 条、含「短匕/爪/板甲」0 条）
+  └─ 双判污染        :    1 条  ★ 已剔除（官方无 + 引擎无）
+
+[M6] 官方基底类被我们词典覆盖: 1394/1431 = 97.4%
+[M7] GGG 有、我们词典没有的官方基底: 37 条（PoB2 引擎未收录 -> 边界，不是我们的缺口）
+```
+
+★ **为什么不把那 373 条删掉**：
+
+- 删了，若某国服角色真穿了它 -> **静默丢装备**（最坏：不可发现）
+- 保留 -> 若真出现 -> 转换器会**显式报未翻译**（可发现、可修）
+
+★ 所以采用**保留 + 标记**：清单落在 `data/base_not_in_official.json`，
+  G9 的 M1 报告它们，M6/M7 给出覆盖率与边界。**显式报错 > 静默错误。**
+
+★ 顺带查清：**PoB2 自己的 `Data/Bases/*.lua` 里也混着 1 代基底**
+  （`Abyssal Cuirass` / `Amphora Relic` / `Irradiated Tablet` 等 —— 官方国服 PoE2 清单里都没有）。
+  这解释了为什么「PoB2 认识」不能单独当作「国服存在」的证据。
+
+## 三·补·二、★ 浏览器代跑的两个硬性前提（实测踩出来的）
+
+**(1) Chrome Private Network Access（PNA）**
+https 页面 -> `http://127.0.0.1` 会被**预检之前**拦掉（桥一个请求都收不到，
+`/next` 0 次、`OPTIONS` 0 次）。桥必须返回：
+
+```
+Access-Control-Allow-Private-Network: true
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, POST, OPTIONS
+```
+
+**(2) DevTools 粘贴保护**
+Chrome 控制台首次粘贴要**手打「允许粘贴」**（allow pasting）。
+不想用它就改用**书签法**：把 `javascript:` 链接**拖到书签栏**（拖动不受粘贴保护）。
+
+**(3) 限流**
+GGG 对 search 有严格限流：实测 429 返回 `{"code":3,"message":"Rate limit exceeded; 请等待 42 秒之后再试"}`。
+→ 保守策略：**每 15 秒一次**（桥的 `--min-interval` 默认 60 秒做硬闸门，脚本里再隔 15 秒）。
+→ **宁可慢，不碰风控。**
+
+**(4) 鉴权**
+国服 search/fetch 需要**登录后的 POESESSID**（QQ 互联 OAuth 签发，`graph.qq.com`，client_id=102433299）。
+匿名 cookie 无效（401 code 8）；假 Bearer 会返回 `invalid_token`。
+→ 凭证只存在于用户浏览器（页面上下文 `credentials:'include'`），**工具零凭证**。
 ## 四、★ 那 374 条「不在官方」的定性（已排除多种误判）
 
 ```

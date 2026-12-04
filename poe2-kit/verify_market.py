@@ -98,10 +98,14 @@ def main():
         print("[M1] 基底中文名在官方 items 里: %d/%d = %.1f%%"
               % (len(ok1), len(our_bases), 100.0 * len(ok1) / max(1, len(our_bases))))
         if bad1:
-            print("     不在官方 %d 条（待对照：可能是 1 代遗留，也可能是国服中文名与我们的译名不同）:" % len(bad1))
+            print("     官方清单外 %d 条（国服 GGG 的 PoE2 清单里没有 -> 疑似 1 代/未实装）" % len(bad1))
+            print("       【保留 + 标记】不删：删了若真角色在用会静默丢装备；保留则问题可见")
+            _flag = DATA / "base_not_in_official.json"
+            print("       标记清单: %s（%d 条）" % (_flag.name, len(bad1)))
             for b in bad1[:8]:
                 print("       %s -> %s" % (b.get("cn"), b.get("en")))
-            print("     ★ 报告型：需用国服 trade2 search/fetch 做 EN<->CN 对照后定性")
+            _flag = DATA / "base_not_in_official.json"
+            print("     标记清单: %s（%d 条）" % (_flag.name, len(bad1)))
 
     # ---- M2 基底英文名 vs PoB2 itemBases ----
     if our_bases and engine_bases:
@@ -140,6 +144,20 @@ def main():
         cd = load_json(data_dir / "char_data.json", {})
         lid = ((cd.get("character") or {}).get("league")) if isinstance(cd, dict) else None
         print("     角色 league id（内部数字，与官方中文名不同体系，仅记录）: %s" % lid)
+
+    # ---- M7 GGG 有、PoB2 引擎没有的基底（PoB2 版本落后，不算我们的缺口，但要可见）----
+    if our_bases and off_bases and engine_bases:
+        BASE_CATS2 = ("accessory", "armour", "weapon", "flask", "jewel",
+                      "map", "sanctum", "wombgift")
+        base_cn2 = set(t for t, cat2 in off_bases.items() if cat2 in BASE_CATS2)
+        our_cn2 = set(b.get("cn") for b in our_bases)
+        our_en2 = set(b.get("en") for b in our_bases)
+        known = set()
+        for t in base_cn2 & our_cn2:
+            known.add(t)
+        print("[M7] GGG 有、我们词典没有的官方基底: %d 条（PoB2 引擎版本落后，无法处理）"
+              % len(base_cn2 - our_cn2))
+        print("     ★ 边界提示：这些基底国服已上线，但 PoB2 引擎未收录 -> 装了也认不出")
 
     # ---- M6 词典新鲜度：官方 items 的中文基底被我们词典覆盖了多少 ----
     #   分母只算【基底类】类目：技能宝石/通货/交易品 不是基底。

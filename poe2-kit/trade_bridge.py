@@ -94,20 +94,19 @@ def _bookmarklet(port):
     x.setRequestHeader("Content-Type", "application/json");
     x.send(JSON.stringify(b));
   }
-  function next(){
-    fetch("http://127.0.0.1:" + P + "/next").then(function(r){ return r.json(); })
-     .then(function(j){
-       if (!j || !j.query) { alert("没有待查的 query"); return; }
-       var url = "https://poe.game.qq.com/api/trade2/search/" + j.game + "/" + encodeURIComponent(j.league);
-       fetch(url, {method:"POST", credentials:"include",
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+  async function next(){
+    var j = await (await fetch("http://127.0.0.1:" + P + "/next")).json();
+    if (!j || !j.query) { alert("没有待查的 query"); return; }
+    var url = "https://poe.game.qq.com/api/trade2/search/" + j.game + "/" + encodeURIComponent(j.league);
+    var r = await fetch(url, {method:"POST", credentials:"include",
                   headers:{"Content-Type":"application/json"},
-                  body: JSON.stringify(j.query)})
-        .then(function(r){ return r.text().then(function(t){ return {s:r.status, t:t}; }); })
-        .then(function(res){
-           post("http://127.0.0.1:" + P + "/collect", {id: j.id, status: res.s, body: res.t});
-           alert("已回传 query " + j.id + "（HTTP " + res.s + "）");
-         });
-     });
+                  body: JSON.stringify(j.query)});
+    var t = await r.text();
+    console.log("已回传 " + j.id + " HTTP " + r.status + " " + t.slice(0,300));
+    await post("http://127.0.0.1:" + P + "/collect", {id: j.id, status: r.status, body: t});
+    await sleep(15000);   // ★ 保守节奏：避免触发 GGG 的 60 秒惩罚
+    return next();
   }
   next();
 })();"""
@@ -132,11 +131,24 @@ class Bridge(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        # ★ Chrome Private Network Access：https 页面 -> 127.0.0.1 需要这个头，
+        #   否则浏览器在预检前就把请求拦掉（表现为桥完全收不到请求）
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.send_header("Vary", "Origin")
         self.end_headers()
         self.wfile.write(b)
 
     def do_OPTIONS(self):
-        self._send(204, "")
+        # 预检：必须允许 PNA + 任意头 + GET/POST
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Accept")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.send_header("Access-Control-Max-Age", "600")
+        self.send_header("Vary", "Origin")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def do_GET(self):
         u = urlparse(self.path)

@@ -38,13 +38,26 @@ code{background:#f0f0f0;padding:1px 4px}
 <li>看到「全部完成」就回来告诉我</li>
 </ol>
 <textarea id="snip" rows="7"></textarea>
-<p><button onclick="copySnip()">复制脚本</button></p>
+<p style="font-size:15px"><b>不用 DevTools 的办法：</b>把下面这个链接<b>拖到浏览器书签栏</b>
+（拖动即可，不用粘贴、不用控制台），然后在国服交易行页面<b>点这个书签</b>即可代跑。</p>
+<p><a id="bml" href="#" style="font-size:16px;padding:6px 14px;border:2px solid #4a90d9;
+   border-radius:6px;text-decoration:none;background:#eaf3ff"
+   title="拖到书签栏">▶ PoE2 市场代跑（拖我到书签栏）</a></p>
+<hr style="margin:22px 0">
+<p style="font-size:13px;color:#666">下面是给愿意用控制台的人用的等价做法（Chrome 会要求先手动输入
+<code>允许粘贴</code>再粘贴）：</p>
+<p><button onclick="copySnip()">复制脚本</button>
+   <button onclick="copyTest()">复制「连通性测试」</button></p>
+<p style="font-size:13px;color:#666">连通性测试（先跑这个，能立刻知道浏览器能不能连到本机桥）：</p>
+<textarea id="test" rows="3"></textarea>
 </div>
 <pre id="out">(还没有输出)</pre>
 <script>
 var PORT=8731;
 function post(u,b,cb){var x=new XMLHttpRequest();x.open("POST",u,true);x.setRequestHeader("Content-Type","application/json");x.onreadystatechange=function(){if(x.readyState===4)cb(x.responseText)};x.send(JSON.stringify(b));}
 var SNIP=String.raw`(async()=>{
+try{
+const GAP=15000;   // ★ 每个 query 之间隔 15 秒（保守：避免触发 60 秒惩罚）
 let n=0;
 for(;;){
   const j=await (await fetch("http://127.0.0.1:8731/next")).json();
@@ -52,13 +65,22 @@ for(;;){
   n++;
   const r=await fetch("/api/trade2/search/poe2/"+encodeURIComponent(j.league),{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify(j.query)});
   const t=await r.text();
+  console.log("已回传 "+j.id+" HTTP "+r.status+" "+(t||"").slice(0,300));
   await fetch("http://127.0.0.1:8731/collect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:j.id,status:r.status,body:t})});
-  console.log("已回传 "+j.id+" HTTP "+r.status+" "+(t||"").slice(0,200));
+  if(n>0){await new Promise(r=>setTimeout(r,GAP));}
 }
 console.log("全部完成，共 "+n+" 个");
 alert("全部完成，共 "+n+" 个（详细看控制台）");
+}catch(e){console.error("运行失败:",e);alert("失败: "+e);}
 })()`;
 document.getElementById("snip").value=SNIP;
+fetch("/bookmarklet").then(function(r){return r.text();}).then(function(t){
+  var a=document.getElementById("bml"); a.href=t; a.setAttribute("data-bml",t);
+  document.getElementById("out").textContent="书签链接已就绪（把它拖到书签栏）";
+});
+var TEST=String.raw`fetch("http://127.0.0.1:8731/status").then(r=>r.text()).then(t=>console.log("BRIDGE OK",t)).catch(e=>console.error("BRIDGE FAIL",e))`;
+document.getElementById("test").value=TEST;
+function copyTest(){var t=document.getElementById("test");t.focus();t.select();document.execCommand("copy");document.getElementById("out").textContent="已复制 —— 到交易行页面控制台粘贴，看是否打印 BRIDGE OK";}
 function copySnip(){var t=document.getElementById("snip");t.focus();t.select();document.execCommand("copy");document.getElementById("out").textContent="已复制 —— 到交易行页面的控制台粘贴";}
 var _t=null;
 function autoSave(){document.getElementById("hint").textContent="检测到输入，正在保存…";
