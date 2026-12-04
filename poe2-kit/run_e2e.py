@@ -55,6 +55,53 @@ def _load_json(d, name):
         return None
 
 
+def _render_market_boundary(L):
+    """市场权威带来的边界（国服 GGG 官方 trade2 数据 vs 我们的词典 / PoB2 引擎）。
+
+    ★ 这不是「我们的缺口」，而是【GGG 已上线但 PoB2 引擎版本落后】的边界，
+      以及【我们词典里官方清单没有的疑似 1 代条目】——都要让读者看见。
+    """
+    import json as _json
+    _mk = HERE / "data" / "market_cn"
+    _items = _mk / "items.json"
+    if not _items.is_file():
+        return
+    try:
+        _j = _json.loads(_items.read_text(encoding="utf-8"))
+    except Exception:
+        return
+    _cat = {}
+    for _c in (_j.get("result") or []):
+        for _e in (_c.get("entries") or []):
+            if _e.get("type"):
+                _cat[_e["type"]] = _c.get("id")
+    _BASE = ("accessory", "armour", "weapon", "flask", "jewel", "map", "sanctum", "wombgift")
+    _off = set(t for t, c in _cat.items() if c in _BASE)
+    _our = _json.loads((HERE / "data" / "base_cn_en_full.json").read_text(encoding="utf-8"))
+    _ourcn = set(b.get("cn") for b in _our)
+    _miss = sorted(_off - _ourcn)
+    _flag = HERE / "data" / "base_not_in_official.json"
+    _nf = 0
+    try:
+        _nf = len(_json.loads(_flag.read_text(encoding="utf-8")))
+    except Exception:
+        pass
+    L.append("### 市场权威边界（国服 GGG 官方 trade2 清单 vs 词典 / PoB2）")
+    L.append("")
+    L.append("- 官方基底类 %d 个（国服 GGG 的 PoE2 清单，去重）→ 我们词典覆盖 %d 个 = %.1f%%"
+             % (len(_off), len(_off) - len(_miss), 100.0 * (len(_off) - len(_miss)) / max(1, len(_off))))
+    if _miss:
+        L.append("  - GGG 有、我们没有的 %d 个基底：%s"
+                 % (len(_miss), ", ".join(_miss[:6]) + (" …" if len(_miss) > 6 else "")))
+        L.append("  - ★ 这些是 **PoB2 引擎未收录**（版本落后），不是词典缺口；国服角色若穿了它们，"
+                 "转换器会**显式报未翻译**（不静默丢装备）")
+    if _nf:
+        L.append("- 我们词典里官方清单没有的 %d 条（疑似 1 代 / 未实装）：**保留 + 标记**" % _nf)
+        L.append("  - 清单: `data/base_not_in_official.json`；删掉若真角色在用会静默丢装备，"
+                 "保留则问题可见（G9/M1 会报告）")
+    L.append("")
+
+
 def _render_facts_and_swap(L, res):
     """机制标注 / 提升方向（梯度表） / 换装建议。
 
@@ -208,6 +255,7 @@ def build_report(res, cand, par, summary):
         L.append("- %s: %s" % (u.get("type"), u.get("reason") or u.get("description") or ""))
     L.append("")
     _render_facts_and_swap(L, res)
+    _render_market_boundary(L)
     L.append("## 边际收益 Top 10（带归因）")
     L.append("")
     if not cand.get("scanned"):
@@ -243,7 +291,8 @@ def build_report(res, cand, par, summary):
     L.append("## 三条已知偏差（归属 PoB2，不追、勿修）")
     L.append("")
     for d in res["deviations"]:
-        L.append("- %s: %s | 归属: %s | %s" % (d.get("key"), d.get("deviation"), d.get("owner"), d.get("action")))
+        L.append("- %s（%s）| 国服 %s | PoB2 %s | Δ %s" % (d.get("label"), d.get("key"),
+                 d.get("cn"), d.get("pob2"), d.get("delta")))
     L.append("")
     return "\n".join(L)
 
@@ -335,10 +384,25 @@ def _render_intent(L, res, gres):
     L.append("")
 
 
-def _render_output_source_contributions(L, res):
-    """输出源贡献度（消融法）：哪些组改动会影响主输出，哪些完全不影响。"""
+# ★ 全局开关：--no-ablation（消融要逐组重跑 PoB2，慢）
+SKIP_ABLATION = False
+def _render_output_source_contributions(L, res, skip=None):
+    """输出源贡献度（消融法）：哪些组改动会影响主输出，哪些完全不影响。
+
+    ★ 性能：消融 = 逐组移除后重跑 PoB2（每个变体约 11 秒，32 个变体约 6 分钟）。
+      变体产物落在 <data_dir>/scan/<变体>/，**reuse=True 时直接复用**
+      -> 同一角色第二次生成报告就不再重跑（秒级）。
+    """
+    if skip is None:
+        skip = SKIP_ABLATION
+    if skip:
+        L.append("## 输出源贡献度（消融法）")
+        L.append("")
+        L.append("- 已按 --no-ablation 跳过（消融需逐组重跑 PoB2，较慢）")
+        L.append("")
+        return
     try:
-        contrib = api.get_output_source_contributions()
+        contrib = api.get_output_source_contributions(reuse=True)
     except Exception as e:
         L.append("## 输出源贡献度（消融法）")
         L.append("")
@@ -894,6 +958,7 @@ def build_goal_report(res, gres, summary, budget_result=None, cross_result=None,
             L.append("- （本目标无跨武器组边界问题；数值只来自 PoB2，不猜）")
     for n in notes:
         L.append("- %s" % n)
+    _render_market_boundary(L)
     if budget_result:
         L.append("## 属性收益求解（哪个候选最能提高目标属性，代价是什么）")
         L.append("")
@@ -1100,11 +1165,16 @@ def main():
     ap.add_argument("--out", default=None, help="报告输出路径（默认 poe2/bd_report.md）")
     ap.add_argument("--goal", default=None, help="用户目标（目标驱动模式：定位 -> 定向扫描 -> 按目标排序）")
     ap.add_argument("--scan-reuse", action="store_true", help="目标模式下复用已有变体产物（不重跑管线）")
+    ap.add_argument("--no-ablation", action="store_true",
+                    help="跳过『输出源贡献度（消融法）』—— 它要逐组重跑 PoB2（每个角色约 6 分钟）；"
+                         "变体产物会缓存，同角色第二次生成报告会很快")
     ap.add_argument("--target-field", default=None,
                     help="目标属性（spirit/mana/life/energyShield/evasion/armour）：求最能提高该属性的候选组合")
     ap.add_argument("--verify-combos", type=int, default=0,
                     help="对前 N 个组合真的跑 PoB2 出精确值（每个组合都要跑一次 PoB2，较慢）")
     a = ap.parse_args()
+    global SKIP_ABLATION
+    SKIP_ABLATION = a.no_ablation
 
     if a.data_dir:
         res = api.analyze_character(None, out_dir=a.data_dir, reuse=True)
