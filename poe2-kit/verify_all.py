@@ -35,6 +35,10 @@ GATES = [
     #   C 互证 —— 【顺序 join 路径】与【poe2db 爬取路径】两条独立路径一致率 >= 99%
     #            （这是正确性的真正证明：两条路都不依赖对方的结论）
     ("G8", "原版对齐互证", "verify_alignment.py", True),
+    # G9: 市场权威 —— 用【国服 GGG 官方 trade2 数据（realm=poe2）】校验词典。
+    #   官方 items 是 PoE2 基底权威（可揪出 1 代遗留）；官方 stats 是 stat id 权威
+    #   （可发现版本更新后的新词缀）。无快照时降级跳过，不阻塞离线验收。
+    ("G9", "市场权威", "verify_market.py", True),
 ]
 
 
