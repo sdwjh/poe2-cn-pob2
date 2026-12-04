@@ -37,6 +37,9 @@ import urllib.request
 HERE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("POE2_DICT_DIR") or (HERE / "data")).resolve()
 OUT = DATA / "market_cn" / "search"
+TRADE_HOST = "https://poe.game.qq.com"
+_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+       "(KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36")
 
 HOME_HTML = HERE / "trade_bridge_home.html"
 
@@ -126,35 +129,34 @@ class Bridge(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(n).decode("utf-8", "replace") if n else "{}"
         u = urlparse(self.path)
-        if u.path == "/enqueue":
-            try:
-                j = json.loads(raw)
-            except Exception:
-                j = {}
+        try:
+            j = json.loads(raw)
+        except Exception:
+            j = {}
+        # ★ 严格的 if/elif 链：每个请求只回一次
+        #   （之前是两个独立 if -> 双响应；且 /login 用了只在 /enqueue 里定义的 j -> NameError）
+        if u.path == "/login":
+            ck = str(j.get("cookie") or "").strip()
+            if "=" not in ck:
+                ck = "POESESSID=" + ck
+            Bridge.cookie = ck
+            self._send(200, json.dumps({"ok": True, "hasCookie": True,
+                                        "stored": len(ck)}, ensure_ascii=False))
+        elif u.path == "/enqueue":
             qid = str(j.get("id") or ("q%d" % int(time.time() * 1000)))
             item = {"id": qid, "game": j.get("game") or "poe2",
                     "league": j.get("league") or "永久", "query": j.get("query")}
             with self.lock:
                 self.pending.append(item)
             self._send(200, json.dumps({"ok": True, "id": qid}, ensure_ascii=False))
-        if u.path == "/login":
-            ck = str(j.get("cookie") or "").strip()
-            if "=" not in ck:
-                ck = "POESESSID=" + ck
-            Bridge.cookie = ck
-            self._send(200, json.dumps({"ok": True, "hasCookie": True}, ensure_ascii=False))
         elif u.path == "/collect":
-            try:
-                j = json.loads(raw)
-            except Exception:
-                j = {"raw": raw}
             OUT.mkdir(parents=True, exist_ok=True)
             qid = str(j.get("id") or int(time.time() * 1000))
-            p = OUT / ("%s.json" % qid)
-            p.write_text(json.dumps(j, ensure_ascii=False, indent=1), encoding="utf-8")
-            self._send(200, json.dumps({"ok": True, "saved": str(p)}, ensure_ascii=False))
+            fp = OUT / ("%s.json" % qid)
+            fp.write_text(json.dumps(j, ensure_ascii=False, indent=1), encoding="utf-8")
+            self._send(200, json.dumps({"ok": True, "saved": str(fp)}, ensure_ascii=False))
         else:
-            self._send(404, json.dumps({"error": "not found"}))
+            self._send(404, json.dumps({"error": "not found"}, ensure_ascii=False))
 
 
     def _do_search(self, u):
