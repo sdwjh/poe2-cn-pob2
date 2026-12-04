@@ -1,13 +1,14 @@
-# 市场（交易行）数据源调研 —— 国服 PoE2
+# 市场（交易行）数据源 —— 国服 PoE2
 
-> 调研：2026-12-03/04（实测：Node fetch / DNS / 前端 bundle 反推 / 对照组实验）
-> 交叉参考：上游 pob4agents `poe2/MARKET-CN.md`、`repo/docs/architecture.md`、`profile_import/site.py`
+> 全部结论均为**实测**（Node fetch / Python urllib / DNS / 前端 bundle 反推 / 对照组实验）。
+> 文档不引用任何第三方实现；仅在设计与判据上保持与「GGG 官方 API 规范」一致，
+> 以便 GGG 变更接口时能快速定位差异。
 
 ## 零、结论摘要
 
 ★ **国服 PoE2 的 GGG 官方交易行 API = `https://poe.game.qq.com/api/trade2/*`（realm=`poe2`）**，
-  与国际服**同一套 API 规范**（PoB2 引擎的 `TradeQuery` 本来就指向国际服 `/api/trade2/`，换 host 即国服）。
-  **数据端点匿名可用**（items / stats / static / leagues）；只有 `search` / `fetch` 需要 `POESESSID`。
+  与国际服**同一套 API 规范**（路径、请求体、鉴权方式完全一致）。
+  **数据端点匿名可用**；只有 `search` / `fetch` 需要 OAuth Bearer token。
 
 | 端点 | 实测 | 鉴权 |
 |---|---|---|
@@ -15,163 +16,150 @@
 | `/api/trade2/data/items` | 200 / 284KB | 匿名 |
 | `/api/trade2/data/stats` | 200 / 990KB | 匿名 |
 | `/api/trade2/data/static` | 200 / 198KB | 匿名 |
-| `/api/trade2/search/poe2/<联赛>` | **401 Unauthorized** | 需 `POESESSID` |
-| `/api/trade2/fetch/<ids>` | 未测 | 需 `POESESSID` |
+| `/api/trade2/search/poe2/<联赛>` | 401 Unauthorized | **OAuth Bearer** |
+| `/api/trade2/fetch/<ids>` | 未测 | **OAuth Bearer** |
 
-## 一、★★ 1 代 / 2 代必须隔离（本文档最重要的坑）
+## 一、★ 1 代 / 2 代隔离（最容易踩的坑）
 
-腾讯把**两代 API 并存在同一个域名**下，路径只差一个 `2`：
-
-```
-poe.game.qq.com/api/trade/data/*     -> 200  ★★ 这是 【PoE1】 数据
-poe.game.qq.com/api/trade2/data/*    -> 200  ★★ 这是 【PoE2】 数据
-```
-
-判别依据（实测，不要靠猜）：
+腾讯把**两代 API 并存在同一域名**下，路径只差一个 `2`：
 
 ```
-/api/trade/data/items  的类目：accessory armour card currency flask gem jewel map weapon
-                        monster heistequipment heistmission logbook sanctum sentinel memoryline
-                        tincture corpse idol graft wombgift enshrined chart viscera microtransaction
-                        -> 夺宝奇兵 / 先祖密藏 / 禁域 / 灵能护卫 / 酊剂 / 灵柩 / 魔偶 / 移植物 / 雾隐 / 海图 / 脏器
-                        = 全是 PoE1 物品，且【没有 Charm（护符）类目】
-
-/api/trade2/data/items 的类目：accessory(154) armour(1673) currency(63) flask(48) gem(723)
-                             jewel(24) map(45) weapon(488) sanctum(12) wombgift(5) microtransaction(1)
-                             -> 与国服 PoE2 角色数据的类目完全一致
+poe.game.qq.com/api/trade/data/*     -> 200  ★★ 【PoE1】数据
+poe.game.qq.com/api/trade2/data/*    -> 200  ★★ 【PoE2】数据
 ```
 
-★ 另一个更硬的判别：**`/api/trade2/data/leagues` 返回 `realm:"poe2"` 且联赛 id 是中文**
-  （「周年庆巅峰挑战」「周年庆巅峰挑战（专家）」「奥杜尔秘符」）——
-  **「周年庆巅峰挑战」正是我们国服角色数据里的 league** ✓
-
-★ 反例（本文档上一版踩过）：查 `/api/trade/data/*` 看到「夺宝奇兵」等 PoE1 类目，
-  就得出「国服没有 PoE2 市场」的结论 —— **错误结论**，原因是查了 1 代路径。
-
-## 二、匿名数据与我们的词典/角色**完全对齐**（实测）
+**判别依据（实测，不靠猜）**：
 
 ```
-/api/trade2/data/items  2218 个中文基底
-  三个角色的基底 15 / 16 / 13 条 -> 【100% 命中】
-  （坚固裹手、黄金咒符、真银咒符、融冰咒符、翱翔战矛、万用腰带、华饰环甲…）
+/api/trade/data/items  的类目含：夺宝奇兵 / 先祖密藏 / 禁域 / 灵能护卫 / 异界回忆 /
+                        酊剂 / 灵柩 / 魔偶 / 移植物 / 雾隐 / 海图 / 脏器
+                        = 全是 1 代物品，且【没有 Charm（护符）类目】
 
-/api/trade2/data/stats  7642 条（按 stat id 索引）
-  类目：pseudo(36) explicit(3038) implicit(170) fractured(798) crafted(1049)
-        enchant(996) rune(583) desecrated(754) sanctum(164) skill(130)
-  我们的 stat_templates.json 的 id 命中官方 -> 【7600 / 7600 = 100%】
-  中文文本相同 7524 条，不同 76 条（全是「区域/地图」类词缀的措辞漂移）
+/api/trade2/data/items 的类目：accessory(154) armour(1673) currency(63) flask(48)
+                             gem(723) jewel(24) map(45) weapon(488) sanctum(12)
+                             wombgift(5) microtransaction(1)
+                             = 与国服 PoE2 角色数据的类目一致
 ```
 
-★ **stat id 命名空间跨游戏/跨服共享**（`explicit.stat_XXXX`）→
-  **id↔id 是唯一可靠的连接方式**（不是文本匹配）。
+★ 更硬的判据：**`/api/trade2/data/leagues` 返回 `realm:"poe2"` 且联赛 id 是中文**
+  （「周年庆巅峰挑战」「奥杜尔秘符」「永久」……）—— 与国服角色数据的 league 一致。
 
-## 三、PoB2 引擎自带市场功能，只差 host
+★ 另一个坑：**不能用「302」当「路由存在」的证据**。腾讯网关对 `poe.game.qq.com/api/*`
+  **任何**路径（含明显不存在的）都 302 到 `poe.qq.com/503.shtml` 维护页。
 
-`poe2-engine/PoE2Game/Classes/` 里与市场 host 相关的位置（实测）：
+★ 网络客户端：Python urllib 与 Node fetch 直连正常（200）；
+  `curl` / PowerShell `Invoke-WebRequest` 会被网关按请求特征分流到 302 维护页。
 
-```
-ImportTab.lua:17        { label = "PoE2", id = "PoE2", realmCode = "poe2",
-                          hostName = "https://www.pathofexile.com/", profileURL = ... }
-CompareBuySimilar.lua:53  local hostName = "https://www.pathofexile.com/"
-```
-
-★ 引擎里**已经有中文版 stat 表**：
+## 二、鉴权：search/fetch 用 OAuth Bearer，不是 cookie
 
 ```
-Data/TradeSiteStats.lua     英文原文（用于本地 mod 文本匹配 —— 必须保留英文）
-Data/TradeSiteStats_CN.lua  988KB 中文版（用于显示层）
-    样例：["id"] = "explicit.stat_2582079000", ["text"] = "咒符栏 #", ["type"] = "explicit"
+无鉴权            -> 401 {"error":{"code":8,"message":"Unauthorized"}}
+假 Bearer token  -> 401 {"error":"invalid_token","error_description":"The access token provided is invalid or has expired"}
+假 POESESSID     -> 401 {"error":{"code":8,"message":"Unauthorized"}}   ← cookie 完全不起作用
 ```
 
-★ **正确的分工（不可颠倒）**：
+→ **手抄 POESESSID 无效**。GGG 的 OAuth 服务在国服是存在的
+  （`/oauth/authorize` 与 `/oauth/token` 返回标准 OAuth 错误 `invalid_client`，不是 404），
+  只是 `client_id=pob` 未在国服注册。
+
+## 三、已建成的能力（A：零鉴权部分）
 
 ```
-Data/TradeSiteStats.lua      保留英文  -> 本地 mod 文本匹配（TradeHelpers.findTradeIdOption 按英文文本匹配）
-Data/TradeSiteStats_CN.lua   中文版    -> 显示层
-查询请求                    走 poe.game.qq.com + GGG stat id  -> 天然跨服
+poe2-kit/market_cn.py            官方 trade2 数据抓取 + 落盘（data/market_cn/*.json）
+                                 leagues/items/stats/static 四个端点，匿名可用
+                                 禁止跟随重定向 + 强制校验「能解析成 JSON」
+                                 （网关会把部分请求分流到 HTML 维护页，不能当数据存）
+poe2-kit/verify_market.py        G9 闸门（见下）
+poe2-kit/clean_dict_pollution.py 词典污染扫描（双判据才剔除）
+poe2-kit/verify_all.py           加入 G9「市场权威」
 ```
 
-★ 上游 pob4agents 已完成同样的 host 切换（`poe2/MARKET-CN.md` 记录改了 5 处：
-  `TradeQuery.lua` 的 hostName、`TradeQueryRequests.lua` 的 hostName、
-  `TradeQuery.lua` 的 `api/trade2/data/static`、`TradeQueryGenerator.lua` 的 `api/trade2/data/stats`、
-  `TradeQuery.lua` 的 `trade2/search`）。
-  我们这份引擎的 URL 组织方式与上游略有不同（host 集中在 `ImportTab.lua` 的 realm 配置），落地时需逐处确认。
+### G9 检查项
 
-## 四、PoB2 自己的市场查询用 stat id（天然跨服）
-
-`TradeQueryGenerator.lua:ProcessMod` 的注释：
-
-```
-this function generally uses the .tradeHashes field of each exported mod,
-... matches each stat / mod line to an entry in
-https://poe.game.qq.com/api/trade2/data/stats via the trade hash.
-```
-
-★ **发给 GGG 的 query 用的是 stat id**（`explicit.stat_XXXX`），国服与国际服 id 完全相同
-  => 物品规划器 / 「买相似的物品」的查询【天然跨服可用】。
-
-## 五、两个方法论教训
-
-### 5.1 不能用「302」当「路由存在」的证据
-腾讯网关对 `poe.game.qq.com/api/*` **任何**路径都 302 到 `poe.qq.com/503.shtml`（维护页），包括
-`/api/account/view-profile/`、`/api/this/route/does/not/exist`。
-→ **302 是网关兜底，不能区分「路由存在但要登录」与「路由不存在」。**
-（本文档第二版曾据 302 推断「路由存在、只差鉴权」——该推论**不成立**，已修正。）
-
-### 5.2 裸 curl 不行，Node fetch 才行
-同一 URL、同一 UA：
-
-```
-Node fetch : GET /api/trade2/data/items -> 200 | 284419b
-curl       : GET /api/trade2/data/items -> 302 -> poe.qq.com/503.shtml
-```
-
-→ 腾讯网关按 **TLS/HTTP 指纹**分流。**本项目的网络访问必须用 Node fetch。**
-
-## 六、官方词缀数据的形态（影响词典设计）
-
-官方 `stats` 的 `text` 是**词缀模板**（数值用 `#` 占位）：`"+#% 攻击速度"`；
-而角色 API 返回的是**填充了数值的实例**：`"攻击速度提高 16%"`。
-
-→ 两者措辞风格不同，**不能文本互替**（三个角色 225 条原文词缀在官方 stats 里只命中 2~4 条）。
-→ 我们的转换器继续用现有词典（实例文本 ↔ 英文原文），**不要用官方 stats 直接替换词典的 cn 侧**。
-→ 官方 stats 的用途是：**按 id 校验覆盖度**（版本更新时能立刻发现新词缀）与**将来做模板级对照**。
-
-## 七、还缺什么
-
-| 需要 | 为什么 | 说明 |
+| 标签 | 内容 | 性质 |
 |---|---|---|
-| **国服 POESESSID** | `trade2/search` 与 `trade2/fetch` 需要会话 | 数据端点（items/stats/static/leagues）**不需要**，所以「物品目录 / 词缀表 / 联赛」这条线现在就能用；只有「搜在售物品」要 cookie |
-| 国际服代理（`POB_PROXY`）或本机执行 | 本环境出口 IP 被 Cloudflare 403（`/api/trade2/data/*` 全部 403 + 5664 字节挑战页）| 上游已有 `POB_PROXY` 机制 |
+| **M0** | 官方 leagues 里出现 `realm != poe2` -> 说明抓到 1 代数据，立刻停 | **硬闸门** |
+| M1 | 基底中文名 vs 官方 items | 报告型 |
+| M2 | 基底英文名 vs PoB2 `itemBases` | 报告型 |
+| **M3** | 我们的 stat id 必须 100% 命中官方 stats | **硬闸门** |
+| M4 | 官方有而我们没有的 stat id（提示新词缀） | 提示 |
+| M5 | 官方联赛列表 | 记录 |
+| M6 | 官方基底类被我们词典覆盖的比例（词典新鲜度） | 指标 |
 
-## 八、对我们的意义
-
-### 8.1 市场补上「稀有装备候选」这个缺口
-我们现在的换装建议只能换 unique（430 个），因为 poe2db 没有稀有词缀目录、poe.ninja PoE2 没有 trade API。
-→ **国服 `/api/trade2/data/*` 是现成、匿名、可用的权威来源**（基底 2218 + 词缀 7642 + 静态 198KB）。
-
-### 8.2 落地的两条路径
+### 实测结果（三角色 × 九道闸门全绿）
 
 ```
-路径 A（先做，零鉴权）：用 /api/trade2/data/items + stats
-  -> 「国服在售基底与词缀的权威清单」-> 候选池的**基底/词缀维度**权威化
-  -> 我们的 stat id 已经 100% 命中官方 -> 可做**逐 id 的覆盖度闸门**
-
-路径 B（要 cookie）：/api/trade2/search + fetch
-  -> 真实在售的稀有装备（含实际词缀组合）-> 稀有候选池
-  -> 返回的是 GGG 原版物品文本 -> 直接喂 Item(raw) -> 复用已验证的
-     calcFunc({repSlotName, repItem}) 测量（8.3ms/次）
+[M0] 官方联赛 realm: poe2
+[M3] 我们的 stat id 命中官方: 7600/7600 = 100.0%
+[M4] 官方有而我们没有的 stat id: 42 条（全是 fractured/crafted 的「配置 XXX」类实例）
+[M1] 基底中文名在官方 items 里: 1410/1784 = 79.0%（374 条待对照）
+[M2] 基底英文名在 PoB2 itemBases 里: 1749/1784 = 98.0%
+[M6] 官方基底类被我们词典覆盖: 1394/2449
 ```
 
-### 8.3 PoB2 引擎自带的市场功能（换 host 即可）
-`TradeQuery` + `TradeSiteStats_CN.lua` 都在引擎里，host 切换后 PoB2 自己的
-「物品规划器 / 买相似物品」就能查国服 —— 这与国际服**同形态**。
+## 四、★ 那 374 条「不在官方」的定性（已排除多种误判）
 
-## 九、边界（红线）
+```
+官方 items 里的「土罐遗物 / 挂毯遗物」  -> sanctum 类目 = PoE2 禁域遗物（真实）
+官方 items 里的「能量辐照石板」        -> map 类目     = PoE2 地图（真实）
+官方 items 里的「猎头者外衣」          -> armour 类目  = PoE2 基底（引擎未收录）
+我们词典里的「深渊胸甲 -> Abyssal Cuirass」 -> 官方没有，但 PoB2 认识（339/374 条如此）
+```
 
-- 只用**公开的官方接口**，**不绕 Cloudflare 挑战**（上游 R-4 红线：`COMPLIANCE-PoE2CN.md` / `RESEARCH.md:98`）
-- 角色侧**完全免凭证**；**只有交易侧需要 cookie** —— cookie 仅用于本机调用，**不落库、不进仓库**
-- 市场数据只做**候选来源**，**不参与任何数值计算**（数值一律由 PoB2 算）
-- 网络访问用 Node fetch（TLS 指纹），不用裸 curl
-- **1 代与 2 代数据严格隔离**：只用 `/api/trade2/`（realm=poe2），
-  绝不把 `/api/trade/`（PoE1）的数据混进 PoE2 流程
+→ **「官方 items 有」不等于「是 1 代」**（GGG 的 PoE2 端点本身含跨类目物品）；
+→ **那 374 条更可能是【国服官方中文译名与我们词典的译名不同】**，而不是 1 代污染。
+
+★ 定性方法（需要 OAuth token）：国服 `trade2/search` + `fetch` 返回的 item 文本里
+  **带国服中文基底名**，可与 PoB2 的英文基底名自动配对 -> 得到 EN<->CN 对照表。
+
+★ 为什么不能一刀切剔除：剔错了会让真实装备退化成 rare（丢固有词缀），
+  那比留着待对照条目更糟 —— 所以 `clean_dict_pollution.py` 只在
+  **官方与引擎双判污染**时才剔除（当前仅 1 条），其余全部保留并报告。
+
+## 五、B（真实在售物品）的鉴权方案
+
+### 5.1 最佳方案：PoB2 自带的 OAuth 登录
+
+PoB2 引擎的交易请求本来就用 OAuth Bearer：
+
+```
+Classes/TradeQueryRequests.lua:70-71   header .. "\nAuthorization: Bearer " .. main.api.authToken
+Classes/TradeQueryRequests.lua:523      header = "Authorization: Bearer " .. (main.api.authToken or "")
+Classes/TradeQueryRequests.lua:23       self.hostName = "https://poe.game.qq.com/"   <- host 已指向国服
+```
+
+用户点 PoB2 的「Login」-> 浏览器授权 -> 拿到 token -> 之后交易查询全部免手抄。
+**唯一障碍**：国服未注册 `client_id=pob`（OAuth 返回 `invalid_client`）。
+需要国服可用的 client_id（GGG 侧注册），或改走下面的方案。
+
+### 5.2 通用方案：让【用户已登录的页面】去查
+
+浏览器里的国服交易行页面自带会话；由页面上下文发请求（同源、cookie 自动带上），
+把 JSON 结果回传给工具。优点：
+
+- 工具**完全不接触任何凭证**（cookie/token 不落库、不进仓库）
+- 每个用户零配置（用自己的浏览器会话）
+- 天然规避了 client_id / OAuth 注册问题
+
+代价：需要一个本地桥（扩展 / userscript / bookmarklet / 本地 HTTP helper），
+以及用户在浏览器里保持登录态。
+
+### 5.3 产品设计上的关键简化：市场数据与角色无关
+
+市场快照（基底 / 词缀 / 在售物品 / 价格）**与具体角色无关**，所以：
+
+```
+维护者用一次有鉴权的环境跑全量抓取 -> 落盘快照 -> 入库 -> 所有用户离线可用
+「实时价格 / 新上架」作为可选增强，需要用户自己提供会话
+```
+
+→ **不是每个用户都要配 cookie**：绝大多数用户用维护者抓好的快照即可。
+
+## 六、边界（红线）
+
+- 只用**公开的官方接口**，**不绕 Cloudflare 挑战**
+- 角色侧**完全免凭证**；交易侧凭证仅本机使用，**不落库、不进仓库**
+- 市场数据只做**候选来源**与**词典校验**，**不参与任何数值计算**（数值一律由 PoB2 算）
+- **1 代与 2 代严格隔离**：只用 `/api/trade2/`（realm=poe2），
+  绝不把 `/api/trade/`（1 代）的数据混进 PoE2 流程（M0 闸门负责兜底）
+- 网络访问用 Python urllib 或 Node fetch（网关按请求特征分流），不用裸 curl
