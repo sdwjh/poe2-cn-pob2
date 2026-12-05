@@ -103,10 +103,12 @@ def search(league, category=None, rarity=None, status="any", stats_and=None, sta
 
 
 def fetch_items(query_id, ids):
-    """取回物品正文（GGG 原版物品文本）。
+    """取回物品正文（GGG 原版物品文本）+ listing（价格/卖家/上架时间）。
 
     ★ 桥（trade_bridge）负责转成 GGG 的形态：GET /api/trade2/fetch/<ids>?query=<qid>
       （ids 在路径里、query 在 query string）—— 我们这里只给桥传参数。
+    ★★ 实测（2026-12-05）：fetch 的 result 项 = {id, item, listing}，
+      **listing 就是价格**（price{type,amount,currency} / fee / stash / indexed / account）。
     """
     if not ids:
         return {}
@@ -116,7 +118,20 @@ def fetch_items(query_id, ids):
     out = {}
     for r in (j.get("result") or []):
         it = r.get("item") or {}
-        out[r.get("id")] = {"text": it.get("text"), "json": it.get("json")}
+        ls = r.get("listing") or {}
+        pr = ls.get("price") or {}
+        out[r.get("id")] = {
+            "text": it.get("text"), "json": it.get("json"),
+            "name": it.get("name"), "typeLine": it.get("typeLine"),
+            "baseType": it.get("baseType"), "rarity": it.get("rarity"),
+            "ilvl": it.get("ilvl"), "realm": it.get("realm"),
+            "explicitMods": it.get("explicitMods") or [],
+            "implicitMods": it.get("implicitMods") or [],
+            "properties": it.get("properties") or [],
+            "price": pr, "fee": ls.get("fee"),
+            "stash": ls.get("stash"), "indexed": ls.get("indexed"),
+            "method": ls.get("method"),
+        }
     return out
 
 
