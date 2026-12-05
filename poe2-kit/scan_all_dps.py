@@ -8,7 +8,7 @@ PoB2 的 socket group 与武器组绑定（SkillsTab:1398 GetSocketGroupWeaponSe
 
 用法: python poe2/scan_all_dps.py
 """
-import json, subprocess, sys
+import json, os, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
