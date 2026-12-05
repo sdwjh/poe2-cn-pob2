@@ -4,6 +4,49 @@
 > 文档不引用任何第三方实现；设计只与「GGG 官方 API 规范」对齐，
 > 以便 GGG 变更接口时能快速定位差异。
 
+## 国服 search/fetch 的四个真坑（2026-12-05 实测打通）
+
+★ 之前 search 一直 `total=0`，**不是会话问题、也不是限流**（会话有效：query 被接受、返回 200）。
+★ 真实原因有四个，全部是**我们自己抄来的错误假设**（抄自 PoB2 的 TradeQueryGenerator，PoB2 内部用没问题，但 GGG 的 HTTP 接口不吃）：
+
+| # | 坑 | 错误做法 | 正确做法 | 症状 |
+|---|---|---|---|---|
+| 1 | **category 粒度** | 用 PoB2 的细粒度基底类（`Body Armour` / `Ring` / `Flask: Life`） | 用 **GGG 的粗类目**（`armour` / `weapon` / `accessory` / `jewel` / `gem` / `flask` …） | `400 {"error":{"code":2,"message":"Unknown category"}}` |
+| 2 | **status 取值** | `"online"` | **`"any"`** | 200 但**静默返回 0 条**（最阴的一个：不报错） |
+| 3 | **多一个 `sort` 键** | query 里带 `"sort":{"price":"asc"}` | **不能带** | `400 "Unknown or invalid top-level filter: sort"` |
+| 4 | **result 的形态** | 当成 `[{"id":…,"listing":…}]` 对象数组 | **是 id 的字符串列表** `[ "aaa39a49…", … ]` | 取 `x["id"]` 直接 TypeError |
+
+★ 正确形态（实测 `total=10000` / 100 个 id）：
+
+```json
+{
+  "query": {
+    "filters": {
+      "type_filters": { "filters": { "category": {"option": "armour"},
+                                      "rarity":   {"option": "RARE"} } },
+      "misc_filters": { "disabled": false, "filters": { "mirrored": false } }
+    },
+    "status": { "option": "any" },
+    "stats": [ { "type": "weight", "value": {"min": 1}, "filters": [] },
+               { "type": "and", "filters": [] },
+               { "type": "not", "filters": [] } ]
+  }
+}
+```
+
+★ fetch 形态（物品正文）：
+
+```
+GET  https://poe.game.qq.com/api/trade2/fetch/<id1,id2,…>?query=<query_id>
+```
+
+★ 返回的 item 结构**与我们的 char_data 同源**（explicitMods / properties / socketedItems / requirements / grantedSkills），
+★ 且带 `extended.hashes`（GGG 的 stat id + 层级）→ **国服在售物品可以直接喂进我们的转换层**。
+★ 另有 `realm: "poe2"` → 1代/2代隔离的判据照旧可用。
+
+★ 推论：**GGG 的交易搜索只支持「类目 + 词缀」，不支持按基底类搜**（官方交易站也是这样）。
+  → 我们要做「按槽位搜在售」时，**用词缀（stat id）过滤**，不是用基底类。
+
 ## 零、结论摘要
 
 ★ **国服 PoE2 的 GGG 官方交易行 API = `https://poe.game.qq.com/api/trade2/*`（realm=`poe2`）**，
