@@ -916,15 +916,49 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
                 except Exception as _e:
                     scan_skipped.append({"variant": v.get("id"), "reason": str(_e)[:120]})
                     skip_ids.add(v.get("id"))
+    # ★ 批量路径（性能）：能走批量的变体**一个进程跑完**（原来每个变体起 1~2 个进程）。
+    #   批量脚本带**自检**：数值与基线相同的变体视为「编辑未生效」-> 回退原路径。
+    #   ★ 只对**技能类目标**用（它只用 all_skill_dps.json；面板类目标需要 pob2_output.json）。
+    _batch_ids = set()
+    if not reuse and kind == "skill_dps" and not os.environ.get("POE2_NO_BATCH"):
+        try:
+            import measure_variants_batch as _mvb
+            _only = target.get("active_skill")
+            _ops, _skip = _mvb.build_ops(variants, base_char, idx_map, ms)
+            _res = _mvb.run_batch(DATA, _ops, _only)
+            if not _res.get("error"):
+                _brows = _mvb._rows_to_list((_res.get("base") or {}).get("rows"))
+                _bd = _brows[0]["dps"] if _brows else None
+                _trust = []
+                for _vr in (_res.get("variants") or []):
+                    _vid = _vr.get("id")
+                    if not _vid or not _vr.get("ok"):
+                        continue
+                    _rws = _mvb._rows_to_list(_vr.get("rows"))
+                    _d = _rws[0]["dps"] if _rws else None
+                    if _bd is not None and _d is not None and abs(_d - _bd) < 1e-9:
+                        continue      # 数值与基线相同 -> 编辑没生效 -> 走原路径
+                    _trust.append(_vid)
+                if _trust:
+                    _mvb.write_products(SCAN, _res, _trust)
+                    _batch_ids = set(_trust)
+                    print("[batch] %d 个变体走单进程批量（%d 个回退原路径）" % (
+                          len(_trust), len(_ops) - len(_trust)), flush=True)
+        except Exception as _e:
+            print("[batch] 批量路径不可用，回退原路径: %s" % str(_e)[:120], flush=True)
+
     records = []
     for v in variants:
         if v.get("id") in skip_ids:
             continue
         vdir = SCAN / v["id"]
         try:
-            if not reuse:
-                    # ★ 面板类目标：差值直接来自变体的 pob2_output 面板 -> 不用跑全量扫描；
-                    #   技能类目标：只需要目标技能的 DPS -> 扫描按技能名过滤（21s -> 3s）
+            if v.get("id") in _batch_ids:
+                # ★ 批量已产出（数值经自检）-> 直接用，不再重跑
+                pass
+            elif not reuse:
+                # ★ 面板类目标：差值直接来自变体的 pob2_output 面板 -> 不用跑全量扫描；
+                #   技能类目标：只需要目标技能的 DPS -> 扫描按技能名过滤（21s -> 3s）
                     vdir = _run_variant_pipeline(
                         ms, v, base_char, idx_map, ws_groups,
                         need_scan=(kind == "skill_dps"),
