@@ -166,6 +166,9 @@ class Bridge(BaseHTTPRequestHandler):
             self._do_raw(u)
         elif u.path == "/fetch":
             self._do_fetch(u)
+        elif u.path.startswith("/fetch/"):
+            # ★ GGG 原生形态：ids 在路径里（/fetch/<id1,id2>/?query=<qid>）
+            self._do_fetch(u, u.path[len("/fetch/"):])
         elif u.path == "/status":
             self._send(200, json.dumps({"hasCookie": bool(self.cookie),
                                       "pending": len(self.pending),
@@ -260,13 +263,13 @@ class Bridge(BaseHTTPRequestHandler):
 
 
 
-    def _do_fetch(self, u):
+    def _do_fetch(self, u, ids_in_path=None):
         """用内存会话取回物品正文（GGG 原版物品文本：含基底名/词缀/属性）。"""
         if not Bridge.cookie:
             self._send(401, json.dumps({"error": "no session", "hint": "会话未设置或已失效：把浏览器里的 POESESSID 重新给一次"}, ensure_ascii=False))
             return
         qs = urllib.parse.parse_qs(u.query)
-        ids = (qs.get("ids") or [""])[0]
+        ids = ids_in_path or (qs.get("ids") or [""])[0]
         qid = (qs.get("query") or [""])[0]
         if not ids:
             self._send(400, json.dumps({"error": "missing ids"}, ensure_ascii=False))

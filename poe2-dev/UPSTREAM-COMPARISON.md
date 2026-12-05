@@ -74,5 +74,29 @@
 | 一键诊断 / pitfalls / 阈值探针 | 多为 PoE1 特定规则；PoE2 化需要**自造规则** → 违反「只提供数据，不做推算」 | 除非能拿到 GGG 原版语义依据，否则不做 |
 | 天赋树剪枝 / ROI | 工程量大，优先级低于「该改哪里最赚」 | 待排期 |
 | 双 build 对比 | **上游 SCOPE 明确「不做对比」**，不是我们的职责 | 不做 |
-| 市场在售物品 | ✅ **已打通**（2026-12-05 实测）：国服官方交易站可搜到在售物品（含价格/卖家/上架时间），返回结构与我们的 char_data 同源 |
+| 市场在售物品 | ✅ **已打通**（2026-12-05 实测）：国服官方交易站可搜到在售物品（含价格/卖家/上架时间），返回结构与我们的 char_data 同源；**在售物品 -> 换装实测 -> 带价格**已进报告 |
 | PoB2 未建模的机制（Barrage / The Stars Answer / 符咒持续效果） | PoB2 引擎侧限制，不是我们的数据问题 | 如实标注；如上游 PoB2 建模后自动生效 |
+
+## 八、这一轮（对齐上游）补上的能力
+
+| 能力 | 对应上游 | 状态 |
+|---|---|---|
+| **编辑内核**：换装 / 改词缀 / 加删词缀 / 涂油 / 药剂品质 / 天赋节点 | `pob item try` 等 | ✅ 同一进程内改 -> 重算 -> 对比，**零残留**（上游的 what-if 语义） |
+| **状态层**：build 槽 / revision / 来源标签 / 提交才落盘 | `BuildTransaction` / `SlotHistory` | ✅ `slots.py` + PoB2 自带 undo 栈 |
+| **快照/恢复/undo/redo** | 同上 | ✅ 全部落在 PoB2 的 UndoHandler 上（不自己造语义） |
+| **统一命令入口**（11 个子命令） | `pob <verb>`（46 个） | ✅ `pob2.py load/build/summary/diagnose/edit/verify/panel/slots/report/market/clean` |
+| **Agent 使用路径 SKILL** | `skills/pob/SKILL.md`（按使用路径分） | ✅ 五步闭环（含**交回 build**）+ 命令配方 + 高风险事实 + 边界 |
+| **变体扫描单进程化** | 常驻 daemon + CoW（<0.3s） | ⚠️ 部分：单进程批量 + **自检回退**（数值与旧路径逐个一致），仍是每次全量 |
+| **药剂去水**（flasks 维度） | `pob audit` 的 4 维之一 | ✅ 逐瓶卸下实测（国服下 config/customMods 不适用，skills 已有） |
+| **市场在售 -> 换装实测** | `pob trade` / `trade_eval` | ✅ **国服官方交易站**直连 + GGG stat id 还原英文 + 带价格的实测 |
+
+### 这一轮定位到的四个真 bug（都是「抄来的错误假设」）
+
+```
+① category 用了 PoB2 的细粒度基底类 -> GGG 只认粗类目（400 Unknown category）
+② status 用了 "online" -> 必须 "any"（200 但静默返回 0 条）
+③ query 里多带 "sort" -> 400 Unknown or invalid top-level filter
+④ fetch 的 result 当成对象数组 -> 实际是 id 字符串列表；且 fetch 是 GET、ids 在路径里
+```
+
+★ 教训：**PoB2 内部用的形态 ≠ GGG HTTP 接口吃的形态**。抄过来必须实测。
