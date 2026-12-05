@@ -208,6 +208,27 @@ def _render_facts_and_swap(L, res):
     L.append("")
 
 
+    # --- 药剂去水（flasks 维度）---
+    L.append("## 药剂去水（逐瓶卸下实测）")
+    L.append("")
+    _fw = _load_json(d, "flask_water.json")
+    if not _fw or not (_fw.get("rows") or []):
+        L.append("- （无 flask_water.json —— 未跑药剂去水测量，不视为失败）")
+    else:
+        L.append("- 做法：每瓶药剂**单独跑一次 PoB2**（卸下该瓶），对比基线；零残留、基线干净")
+        L.append("- ★ 只报实测差异，不下该不该用的结论")
+        L.append("")
+        L.append("| 槽位 | 药剂 | ΔDPS | 面板差异 |")
+        L.append("|---|---|---|---|")
+        for x in (_fw.get("rows") or []):
+            _pd = {k: v for k, v in (x.get("panelDelta") or {}).items() if abs(v or 0) > 0.0001}
+            L.append("| %s | %s | %s | %s |" % (
+                x.get("slot"), x.get("name") or "?",
+                _num(x.get("dpsDelta"), 0),
+                (", ".join("%s %s" % (k, _num(v, 0)) for k, v in list(_pd.items())[:4]) or "无变化")))
+        L.append("")
+        L.append("- ★ 注：基线里 `CharmEffect`/`FlaskEffect` 为 0 时，说明 **PoB2 未建模**该药剂的持续效果 -> 卸下前后无差异属 PoB2 侧边界，不是数据缺失")
+
 def _ensure_facts(data_dir):
     """事实层产物缺失就补跑（报告要完整）。
 
@@ -222,6 +243,8 @@ def _ensure_facts(data_dir):
                         "--out", str(d / "advice.json")]),
         ("swap_advice.json", [str(HERE / "measure_swap.py"), "--data-dir", str(d),
                              "--out", str(d / "swap_advice.json"), "--top", "40"]),
+        ("flask_water.json", [str(HERE / "measure_flask_water.py"), "--data-dir", str(d),
+                             "--out", str(d / "flask_water.json")]),
         # 表达层（分析）：依赖 fact_card + advice -> 放最后
         ("analysis.md", [str(HERE / "poe2_narrative.py"), "--data-dir", str(d)]),
     ]
@@ -244,6 +267,7 @@ def build_report(res, cand, par, summary):
     _render_output_source_contributions(L, res)
     _render_group_table(L, res, None)
     g = res["gates"]
+
     L.append("## 闸门状态")
     L.append("")
     L.append("- allPass: %s | ok: %s" % (g.get("allPass"), g.get("ok")))

@@ -101,9 +101,13 @@ local function snapshot()
 			FireResist = po.FireResist, ColdResist = po.ColdResist,
 			LightningResist = po.LightningResist, ChaosResist = po.ChaosResist,
 			-- ★ 药剂/回复类字段（药剂品质动作要看得见效果）
-			FlaskEffect = po.FlaskEffect, LifeFlaskRecovery = po.LifeFlaskRecovery,
-			ManaRecovery = po.ManaRecovery, LifeRecovery = po.LifeRecovery,
-			LifeRegen = po.LifeRegen, ManaRegen = po.ManaRegen } }
+			FlaskEffect = po.FlaskEffect, CharmEffect = po.CharmEffect,
+			LifeFlaskRecovery = po.LifeFlaskRecovery,
+			ManaFlaskChargeGen = po.ManaFlaskChargeGen,
+			LifeFlaskChargeGen = po.LifeFlaskChargeGen,
+			LifeRecovery = po.LifeRecovery, LifeRegen = po.LifeRegen,
+			ManaRecovery = po.ManaRecovery, ManaRegen = po.ManaRegen,
+			EnergyShieldRecovery = po.EnergyShieldRecovery } }
 	local mo = build.calcsTab.mainOutput or {}
 	out.mainDps = mo.TotalDPS
 	out.avgHit = mo.AverageDamage
@@ -161,22 +165,42 @@ local function applyOp(op)
 		end
 		build.itemsTab:AddItem(item, true)
 		local setId = build.itemsTab.activeItemSet.id
-		build.itemsTab:EquipItemInSet(item, setId)
-		return true, "equipped " .. tostring(op.slot or item:GetPrimarySlot())
+		-- ★ 指定槽位时直接塞进该槽位（药剂/符咒的槽位名是 "Charm 1"/"Flask 2" 这种，
+		--   EquipItemInSet 按物品自己的 primary slot 放，会放错）
+		if op.slot and build.itemsTab.slots[op.slot] then
+			build.itemsTab.slots[op.slot]:SetSelItemId(item.id)
+			build.itemsTab.itemSets[setId][op.slot].selItemId = item.id
+			build.itemsTab:PopulateSlots()
+			build.itemsTab:AddUndoState()
+		else
+			build.itemsTab:EquipItemInSet(item, setId)
+		end
+		build.buildFlag = true
 	end
 	if op.op == "unequip" then
 		local slotName = op.slot
 		local slot = build.itemsTab.slots[slotName]
 		if not slot then return false, "没有槽位 " .. tostring(slotName) end
-		local item = slot.selItemId ~= 0 and build.itemsTab.items[slot.selItemId] or nil
-		if item then
-			build.itemsTab:EquipItemInSet(item, build.itemsTab.activeItemSet.id)
-		end
-		-- 卸下：把该槽位在当前装备组里的 selItemId 清零
-		build.itemsTab.itemSets[build.itemsTab.activeItemSet.id][slotName].selItemId = 0
+		-- ★ 直接清该槽位在**当前装备组**里的 selItemId（不要走 EquipItemInSet：
+		--   它会按物品自己的 primary slot 装备，可能装错槽位）
+		local _set = build.itemsTab.itemSets[build.itemsTab.activeItemSet.id]
+		local _old = _set and _set[slotName] and _set[slotName].selItemId or 0
+		if _set and _set[slotName] then _set[slotName].selItemId = 0 end
+		if slot.selItemId and slot.selItemId ~= 0 then slot.selItemId = 0 end
 		build.itemsTab:PopulateSlots()
 		build.itemsTab:AddUndoState()
-		return true, "unequipped " .. tostring(slotName)
+		build.buildFlag = true
+		if os.getenv("CN_DIAG_MOD") then
+			print("[DIAG] UNEQUIP slot=" .. tostring(slotName)
+				.. " slot.selItemId=" .. tostring(slot.selItemId)
+				.. " set.selItemId=" .. tostring(_set and _set[slotName] and _set[slotName].selItemId)
+				.. " activeSetId=" .. tostring(build.itemsTab.activeItemSet.id)
+				.. " setKeys=" .. tostring(#build.itemsTab.itemSets))
+			for _sn, _s in pairs(build.itemsTab.itemSets or {}) do
+				print("[DIAG]   set " .. tostring(_sn) .. " " .. tostring(slotName) .. "=" .. tostring(_s[slotName] and _s[slotName].selItemId))
+			end
+		end
+		return true, ("unequipped " .. tostring(slotName) .. "（原物品 id " .. tostring(_old) .. "）")
 	end
 	if op.op == "allocate" then
 		local node = build.spec.nodes[tonumber(op.node)]

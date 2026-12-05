@@ -308,6 +308,11 @@ def _diff(raw, ops):
             a = ap_.get(k)
             if isinstance(b, (int, float)) and isinstance(a, (int, float)):
                 d["panelDelta"][k] = a - b
+            elif isinstance(b, (int, float)) and a is None:
+                # ★ PoB2 不输出某个 stat = 那个 stat 为 0（例如卸下药剂后 LifeFlaskRecovery 消失）
+                d["panelDelta"][k] = -b
+            elif isinstance(a, (int, float)) and b is None:
+                d["panelDelta"][k] = a
         steps.append(d)
     return {"ok": raw.get("ok"), "mainSocketGroup": raw.get("mainSocketGroup"),
             "weaponSet": raw.get("weaponSet"),
