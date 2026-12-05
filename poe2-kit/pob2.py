@@ -169,6 +169,18 @@ def cmd_slots(a):
     return _run(argv, "slots")
 
 
+def cmd_market(a):
+    """在售物品 -> 换装实测（带价格）。"""
+    argv = [HERE / "market_swap.py", "--data-dir", _data_dir(a)]
+    argv += ["--category", a.category]
+    if a.rarity:
+        argv += ["--rarity", a.rarity]
+    if a.stat:
+        argv += ["--stat", a.stat]
+    argv += ["--limit", str(a.limit)]
+    return _run(argv, "market")
+
+
 def cmd_clean(a):
     """清理残留的扫描进程。"""
     return _run([HERE / "cleanup_scan.py"], "clean")
@@ -213,6 +225,13 @@ def main():
     p.add_argument("slug", nargs="?", default=None)
     p.add_argument("--note", default="")
     p.set_defaults(fn=cmd_slots)
+
+    p = _add(sub.add_parser("market", help="在售物品 -> 换装实测（带价格）"))
+    p.add_argument("--category", default="armour", help="GGG 粗类目")
+    p.add_argument("--rarity", default=None)
+    p.add_argument("--stat", default=None, help="中文词缀过滤")
+    p.add_argument("--limit", type=int, default=10)
+    p.set_defaults(fn=cmd_market)
 
     _add(sub.add_parser("clean", help="清理残留扫描进程")).set_defaults(fn=cmd_clean)
 

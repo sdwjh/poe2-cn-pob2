@@ -209,6 +209,28 @@ def _render_facts_and_swap(L, res):
 
 
     # --- 药剂去水（flasks 维度）---
+    # --- 在售市场（国服官方交易站）---
+    L.append("## 在售市场（国服官方交易站 + 换装实测）")
+    L.append("")
+    _mk = _load_json(d, "market_swap.json")
+    if not _mk or not (_mk.get("marketRows") or []):
+        L.append("- （无 market_swap.json —— 未跑在售实测，不视为失败）")
+        L.append("- 跑法：`python poe2-kit/market_swap.py --data-dir <角色产物目录> --category armour --limit 10`")
+    else:
+        L.append("- 在售 %s 件 · 词缀未全英文 %s 件（未全英文的数值会偏低，**不静默忽略**）" % (
+            _mk.get("listingCount"), _mk.get("untranslatedCount")))
+        L.append("- ΔDPS/ΔEHP = 装到该槽位后的 PoB2 实测；价格 = 国服官方 listing")
+        L.append("")
+        L.append("| 物品 | 槽位 | ΔDPS | ΔEHP | 价格 |")
+        L.append("|---|---|---|---|---|")
+        for _x in (_mk.get("marketRows") or [])[:15]:
+            _pr = _x.get("price") or {}
+            L.append("| %s | %s | %s | %s | %s %s |" % (
+                _x.get("name"), _x.get("slot"),
+                _num(_x.get("dpsDelta"), 0), _num(_x.get("ehpDelta"), 0),
+                _pr.get("amount"), _pr.get("currency") or ""))
+        L.append("")
+
     L.append("## 药剂去水（逐瓶卸下实测）")
     L.append("")
     _fw = _load_json(d, "flask_water.json")
