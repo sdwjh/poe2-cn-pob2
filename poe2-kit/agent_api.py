@@ -39,6 +39,12 @@ PY = sys.executable
 
 
 # ---------------------------------------------------------------- 1. analyze_character
+# ★ PoB2 无头模式要靠 CI=1 关掉交互等待（continuousIntegrationMode = os.getenv("CI")）；
+#   没有它，PoB2 会停在交互等待上（表现为「进程还在、CPU 为 0、永远不返回」）。
+#   在这里设一次 -> 本进程的所有子进程都继承。
+os.environ.setdefault("CI", "1")
+
+
 def analyze_character(char_data_path, out_dir=None, reuse=False):
     """char_data.json -> 完整链，返回 {structure, gates, main_dps, panels, deviations}。
 

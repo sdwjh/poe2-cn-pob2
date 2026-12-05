@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PoE2 国服角色分析</title>
+<style>:root{--bg:#0f1115;--card:#171a21;--line:#252a34;--fg:#e6e9ef;--dim:#98a2b3;
+--ok:#2fbf71;--warn:#f5a524;--bad:#f4506b;--acc:#4a9eff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+font-family:-apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;line-height:1.65}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 70px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 12px}
+h3{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:600}
+.sub{color:var(--dim);font-size:13px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kpi{flex:1 1 150px;background:#12151b;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:20px;letter-spacing:.2px}
+.kpi span{color:var(--dim);font-size:12px}
+.gates{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.g{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.g.ok{color:var(--ok);border-color:#1d5c3c;background:#10231a}
+.g.bad{color:var(--bad);border-color:#6b2436;background:#2a1218}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;cursor:pointer;user-select:none;white-space:nowrap}
+th:hover{color:var(--fg)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:#141821}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);
+background:#141821;color:var(--dim);cursor:pointer}
+.chip.on{color:#0f1115;background:var(--acc);border-color:var(--acc);font-weight:600}
+input[type=search]{background:#12151b;border:1px solid var(--line);border-radius:8px;
+color:var(--fg);padding:7px 10px;font-size:13px;width:240px}
+.mech{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.m{background:#12151b;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.m b{display:block;margin-bottom:4px}
+.m small{color:var(--dim);display:block;font-size:11.5px}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#12151b;margin-bottom:10px}
+summary{cursor:pointer;color:var(--dim);font-size:13px}
+.mdt{margin:6px 0 12px;font-size:12.5px}
+blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--line);color:var(--dim);font-size:13px}
+code{background:#0d1015;padding:1px 5px;border-radius:4px;font-size:12px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+a{color:var(--acc)}
+.note{font-size:12px;color:var(--dim);margin-top:8px}
+.bd{margin:4px 0 0;padding-left:18px;font-size:12.5px;color:var(--dim)}
+</style></head><body><div class="wrap">
+<h1>PoE2 国服角色分析</h1>
+<div class="sub">数据来源：Path of Building 2 原生实测 ｜ 与国服 GGG 数据逐项对照 ｜ 本页只展示，不计算</div>
+<div id="app"></div>
+</div>
+<script type="application/json" id="payload">{"generatedAt":"2026-12-05 15:04","character":{"name":"想唔发达都难","class":"Shaman","baseClass":"Druid","level":96,"league":"1152921504606849089","accountName":"雷刻杀尸#2160"},"gates":[{"gate":"G1","name":"词典完整","pass":true},{"gate":"G2","name":"数据完整","pass":true},{"gate":"G3","name":"数值一致","pass":true},{"gate":"G4","name":"物品原值","pass":true},{"gate":"G5","name":"输出无中文","pass":true},{"gate":"G6","name":"标识符落位","pass":true},{"gate":"G7","name":"PoB原生build","pass":true},{"gate":"G8","name":"原版对齐互证","pass":true},{"gate":"G9","name":"市场权威","pass":true}],"allPass":true,"card":{"CombinedDPS":0,"TotalDPS":0,"TotalEHP":27123.858370972,"Life":{"final":1698.0,"lines":["1544 ^8(base)","x 1.10 ^8(increased/reduced)","= 1698"]},"Mana":{"final":7007.0,"lines":["2293 ^8(base)","+ 1853 ^8(converted to)","= 4146","x 1.69 ^8(increased/reduced)","= 7007"]},"EnergyShield":{"final":0.0,"lines":["Non-bypassed Energy Shield: 0"]}},"pools":{"Chaos":["Life: 1698","Mana through MoM: 7007","Non-bypassed Energy Shield: 0","Total Pool: 8705"],"Cold":["Life: 1698","Mana through MoM: 7007","Non-bypassed Energy Shield: 0","Total Pool: 8705"],"Fire":["Life: 1698","Mana through MoM: 7007","Non-bypassed Energy Shield: 0","Total Pool: 8705"],"Lightning":["Life: 1698","Mana through MoM: 7007","Non-bypassed Energy Shield: 0","Total Pool: 8705"],"Physical":["Life: 1698","Mana through MoM: 7007","Non-bypassed Energy Shield: 0","Total Pool: 8705"]},"mechanics":[{"id":"mote","name":"Mote 供能（生命/魔力转 Mote）","evidence":[{"s":"breakdown.TotalPool","d":"Mana through MoM: 7007.0"}]},{"id":"reserved_spiritreserved","name":"精魂保留","evidence":[{"s":"output.SpiritReserved","d":"精魂保留: 221"}]}],"live":[{"dim":"inc_mana","group":"资源生存","note":"魔力 +10%","unitLabel":"每 1%","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","dps":0.0,"ehp":107.24878098695001,"affixes":[],"reason":"实测：每 1 单位 ΔDPS 0.0 / ΔEHP 107.2488","current":{},"stat":"Mana","tag":"INC","note2":"魔力 +10%"},{"dim":"inc_life","group":"资源生存","note":"生命 +10%","unitLabel":"每 1%","source":"装备词缀（1 条）+ 天赋 / 珠宝","dps":0.0,"ehp":36.895413972006004,"affixes":["药剂的生命和魔力回复提高 #%"],"reason":"实测：每 1 单位 ΔDPS 0.0 / ΔEHP 36.8954","current":{},"stat":"Life","tag":"INC","note2":"生命 +10%"},{"dim":"flat_mana","group":"资源生存","note":"魔力 +50","unitLabel":"每 1 点","source":"装备词缀（4 条）+ 天赋 / 珠宝","dps":0.0,"ehp":4.9499437378592,"affixes":["# 魔力上限","# 魔力上限","# 魔力上限","# 魔力上限"],"reason":"实测：每 1 单位 ΔDPS 0.0 / ΔEHP 4.9499","current":{},"stat":"Mana","tag":"BASE","note2":"魔力 +50"},{"dim":"flat_es","group":"资源生存","note":"护盾 +100","unitLabel":"每 1 点","source":"装备词缀（1 条）+ 天赋 / 珠宝","dps":0.0,"ehp":4.9270273316652995,"affixes":["# 能量护盾上限"],"reason":"实测：每 1 单位 ΔDPS 0.0 / ΔEHP 4.927","current":{},"stat":"EnergyShield","tag":"BASE","note2":"护盾 +100"},{"dim":"flat_evasion","group":"资源生存","note":"闪避 +500","unitLabel":"每 1 点","source":"装备词缀（1 条）+ 天赋 / 珠宝","dps":0.0,"ehp":3.52885978503,"affixes":["# 点闪避值"],"reason":"实测：每 1 单位 ΔDPS 0.0 / ΔEHP 3.5289","current":{},"stat":"Evasion","tag":"BASE","note2":"闪避 +500"},{"dim":"flat_life","group":"资源生存","note":"生命 +100","unitLabel":"每 1 点","source":"装备词缀（4 条）+ 天赋 / 珠宝","dps":0.0,"ehp":2.5208046813172,"affixes":["# 生命上限","# 生命上限","# 生命上限","# 生命上限"],"reason":"实测：每 1 单位 ΔDPS 0.0 / ΔEHP 2.5208","current":{},"stat":"Life","tag":"BASE","note2":"生命 +100"},{"dim":"flat_ward","group":"资源生存","note":"符文结界 +100（PoE2 独有）","unitLabel":"每 1 点","source":"装备词缀（1 条）+ 天赋 / 珠宝","dps":0.0,"ehp":2.2916406193792,"affixes":["# 符文结界上限"],"reason":"实测：每 1 单位 ΔDPS 0.0 / ΔEHP 2.2916","current":{},"stat":"Ward","tag":"BASE","note2":"符文结界 +100（PoE2 独有）"},{"dim":"flat_armour","group":"资源生存","note":"护甲 +500","unitLabel":"每 1 点","source":"装备词缀（1 条）+ 天赋 / 珠宝","dps":0.0,"ehp":1.47762627384794,"affixes":["# 护甲"],"reason":"实测：每 1 单位 ΔDPS 0.0 / ΔEHP 1.4776","current":{},"stat":"Armour","tag":"BASE","note2":"护甲 +500"},{"dim":"elemental_res","group":"抗性","note":"全元素抗性 +10%","unitLabel":"每 1%","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","dps":0.0,"ehp":200.35657644843,"affixes":[],"reason":"实测：每 1 单位 ΔDPS 0.0 / ΔEHP 200.3566","current":{},"stat":"ElementalResist","tag":"INC","note2":"全元素抗性 +10%"},{"dim":"cold_res","group":"抗性","note":"冰霜抗性 +10%","unitLabel":"每 1%","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","dps":0.0,"ehp":26.918056300316998,"affixes":[],"reason":"实测：每 1 单位 ΔDPS 0.0 / ΔEHP 26.9181","current":{"current":73,"cap":75.0,"gap":2.0,"full":false,"total":73.0},"stat":"ColdResist","tag":"INC","note2":"冰霜抗性 +10%"}],"capped":[{"dim":"lightning_res","group":"抗性","note":"闪电抗性 +10%","current":{"current":75,"cap":75.0,"gap":0.0,"full":true,"total":82.0},"reason":"当前 75 已达有效上限 75.0","unitLabel":"每 1%","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）"},{"dim":"fire_res","group":"抗性","note":"火焰抗性 +10%","current":{"current":75,"cap":75.0,"gap":0.0,"full":true,"total":87.0},"reason":"当前 75 已达有效上限 75.0","unitLabel":"每 1%","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）"},{"dim":"chaos_res","group":"抗性","note":"混沌抗性 +10%","current":{"current":75,"cap":75.0,"gap":0.0,"full":true,"total":91.0},"reason":"已达 PoB2 给出的有效上限（当前 75 / 上限 75.0），投入没有收益","unitLabel":"每 1%","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）"}],"inert":[{"dim":"gem_level","group":"技能等级","note":"技能等级 +1","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"技能/辅助宝石等级","affixes":[]},{"dim":"inc_damage","group":"伤害乘区","note":"通用增伤 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"inc_melee_damage","group":"伤害乘区","note":"近战增伤 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"装备词缀（1 条）+ 天赋 / 珠宝","affixes":["近战伤害提高 #%"]},{"dim":"inc_projectile_damage","group":"伤害乘区","note":"投射物增伤 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"装备词缀（1 条）+ 天赋 / 珠宝","affixes":["投射物伤害提高 #%"]},{"dim":"inc_attack_damage","group":"伤害乘区","note":"攻击增伤 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"inc_spell_damage","group":"伤害乘区","note":"法术增伤 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"inc_hit_damage","group":"伤害乘区","note":"命中伤害增伤 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"inc_dot_damage","group":"伤害乘区","note":"持续伤害增伤 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"inc_ailment_damage","group":"伤害乘区","note":"异常伤害增伤 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"inc_physical_damage","group":"伤害乘区","note":"物理增伤 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"inc_fire_damage","group":"伤害乘区","note":"火焰增伤 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"inc_cold_damage","group":"伤害乘区","note":"冰霜增伤 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"inc_lightning_damage","group":"伤害乘区","note":"闪电增伤 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"inc_chaos_damage","group":"伤害乘区","note":"混沌增伤 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"inc_elemental_damage","group":"伤害乘区","note":"元素增伤 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"more_damage","group":"伤害乘区","note":"独立增伤(more) 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"inc_crit_chance","group":"伤害乘区","note":"暴击率 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"inc_crit_multi","group":"伤害乘区","note":"暴击伤害 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"inc_speed","group":"伤害乘区","note":"攻击/施法速度 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"装备词缀（4 条）+ 天赋 / 珠宝","affixes":["印记技能的施法速度提高 #%","技能速度提高 #%","攻击和施法速度提高 #%"]},{"dim":"inc_hit_chance","group":"伤害乘区","note":"命中 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"inc_es","group":"资源生存","note":"护盾 +10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"装备词缀（4 条）+ 天赋 / 珠宝","affixes":["能量护盾提高 #%","能量护盾提高 #%","能量护盾提高 #%"]},{"dim":"flat_spirit","group":"资源生存","note":"精魂 +10（PoE2 独有）","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"装备词缀（2 条）+ 天赋 / 珠宝","affixes":["# 精魂","每 # 生命上限使精魂上限 +#"]},{"dim":"life_regen","group":"资源生存","note":"生命回复 +10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"装备词缀（1 条）+ 天赋 / 珠宝","affixes":["生命再生率提高 #%"]},{"dim":"es_regen","group":"资源生存","note":"护盾回复 +10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"life_leech","group":"资源生存","note":"生命偷取 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"life_recoup","group":"资源生存","note":"生命回报 10%（PoE2 独有）","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"es_recoup","group":"资源生存","note":"护盾回报 10%（PoE2 独有）","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"life_cost_efficiency","group":"消耗效率","note":"生命消耗降低 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"装备词缀（1 条）+ 天赋 / 珠宝","affixes":["生命消耗效能提高 #%"]},{"dim":"mana_cost_efficiency","group":"消耗效率","note":"魔力消耗降低 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"装备词缀（1 条）+ 天赋 / 珠宝","affixes":["魔力消耗效能提高 #%"]},{"dim":"spirit_cost_efficiency","group":"消耗效率","note":"精魂消耗降低 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"ward_cost_efficiency","group":"消耗效率","note":"结界消耗降低 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"装备词缀（1 条）+ 天赋 / 珠宝","affixes":["羁绊： 符文结界消耗效能提高 #%"]},{"dim":"mana_reservation_efficiency","group":"消耗效率","note":"魔力保留降低 10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"max_fire_res","group":"抗性","note":"火焰抗性上限 +10%（PoE2 独有 ResistMax）","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"max_cold_res","group":"抗性","note":"冰霜抗性上限 +10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"max_lightning_res","group":"抗性","note":"闪电抗性上限 +10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]},{"dim":"max_chaos_res","group":"抗性","note":"混沌抗性上限 +10%","reason":"实测投入无收益（该维度对当前构筑不生效）","source":"天赋 / 技能 / 雕纹（该维度无对应装备词缀）","affixes":[]}],"swaps":[{"cn":"贪欲之记","en":"Andvarius","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Gold Ring","dps":0,"cdps":0,"ehp":-13539.195482418,"gd":[],"mods":3},{"cn":"贪欲之记","en":"Andvarius","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Gold Ring","dps":0,"cdps":0,"ehp":-8380.8022647435,"gd":[],"mods":3},{"cn":"均衡之符","en":"Astramentis","slot":"Amulet","replacing":"Jade Amulet, Jade Amulet","base":"Stellar Amulet","dps":0,"cdps":0,"ehp":-326.56762036851,"gd":[],"mods":3},{"cn":"阿吉斯的道标","en":"Beacon of Azis","slot":"Amulet","replacing":"Jade Amulet, Jade Amulet","base":"Solar Amulet","dps":0,"cdps":0,"ehp":-1148.111950309,"gd":[],"mods":4},{"cn":"贝雷克的冰与雷之曲","en":"Berek's Grip","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Two-Stone Ring","dps":0,"cdps":0,"ehp":-3787.0585649724,"gd":[],"mods":5},{"cn":"贝雷克的冰与雷之曲","en":"Berek's Grip","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Two-Stone Ring","dps":0,"cdps":0,"ehp":-1055.0887146109,"gd":[],"mods":5},{"cn":"贝雷克的冰与火之歌","en":"Berek's Pass","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Two-Stone Ring","dps":0,"cdps":0,"ehp":-4226.3822883142,"gd":[],"mods":5},{"cn":"贝雷克的冰与火之歌","en":"Berek's Pass","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Two-Stone Ring","dps":0,"cdps":0,"ehp":-1642.9916645494,"gd":[],"mods":5},{"cn":"贝雷克的火与雷之乐","en":"Berek's Respite","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Two-Stone Ring","dps":0,"cdps":0,"ehp":-3396.6373671995,"gd":[],"mods":5},{"cn":"贝雷克的火与雷之乐","en":"Berek's Respite","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Two-Stone Ring","dps":0,"cdps":0,"ehp":-561.07317515832,"gd":[],"mods":5},{"cn":"珠宝承载者","en":"Bijouborne","slot":"Belt","replacing":"Mageblood, Utility Belt","base":"Double Belt","dps":0,"cdps":0,"ehp":-13791.289615157,"gd":[],"mods":5},{"cn":"天赋扣带","en":"Birthright Buckle","slot":"Belt","replacing":"Mageblood, Utility Belt","base":"Wide Belt","dps":0,"cdps":0,"ehp":-13913.589449494,"gd":[],"mods":5},{"cn":"黑焰","en":"Blackflame","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Amethyst Ring","dps":0,"cdps":0,"ehp":-5529.728814562,"gd":[],"mods":8},{"cn":"黑焰","en":"Blackflame","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Amethyst Ring","dps":0,"cdps":0,"ehp":-2855.3842117465,"gd":[],"mods":8},{"cn":"幽暗之语","en":"Blackheart","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Iron Ring","dps":0,"cdps":0,"ehp":-5529.728814562,"gd":[],"mods":5},{"cn":"幽暗之语","en":"Blackheart","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Iron Ring","dps":0,"cdps":0,"ehp":-2855.3842117465,"gd":[],"mods":5},{"cn":"沸腾桎梏","en":"Blistering Bond","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Ruby Ring","dps":0,"cdps":0,"ehp":-7232.3119649776,"gd":[],"mods":6},{"cn":"沸腾桎梏","en":"Blistering Bond","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Ruby Ring","dps":0,"cdps":0,"ehp":-3540.4508523307,"gd":[],"mods":6},{"cn":"伯纳巴斯","en":"Byrnabas","slot":"Belt","replacing":"Mageblood, Utility Belt","base":"Wide Belt","dps":0,"cdps":0,"ehp":-12754.587766878,"gd":[],"mods":5},{"cn":"腐朽迸发","en":"Bursting Decay","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Unset Ring","dps":0,"cdps":0,"ehp":-5529.728814562,"gd":[],"mods":4},{"cn":"腐朽迸发","en":"Bursting Decay","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Unset Ring","dps":0,"cdps":0,"ehp":-2855.3842117465,"gd":[],"mods":4},{"cn":"意志呼唤","en":"Call of the Brotherhood","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Topaz Ring","dps":0,"cdps":0,"ehp":-4029.482175137,"gd":[],"mods":4},{"cn":"意志呼唤","en":"Call of the Brotherhood","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Topaz Ring","dps":0,"cdps":0,"ehp":-1325.8921368959,"gd":[],"mods":4},{"cn":"屠戮之心","en":"Carnage Heart","slot":"Amulet","replacing":"Jade Amulet, Jade Amulet","base":"Amber Amulet","dps":0,"cdps":0,"ehp":578.62572049557,"gd":[],"mods":6},{"cn":"九尾灵猫","en":"Cat O' Nine Tails","slot":"Belt","replacing":"Mageblood, Utility Belt","base":"Utility Belt","dps":0,"cdps":0,"ehp":-13774.619736742,"gd":[],"mods":5},{"cn":"暴风之语","en":"Choir of the Storm","slot":"Amulet","replacing":"Jade Amulet, Jade Amulet","base":"Jade Amulet","dps":0,"cdps":0,"ehp":-63.732271372926,"gd":[],"mods":4},{"cn":"懦夫之遗","en":"Coward's Legacy","slot":"Belt","replacing":"Mageblood, Utility Belt","base":"Mail Belt","dps":0,"cdps":0,"ehp":-14006.886709316,"gd":[],"mods":4},{"cn":"爆裂蔓延","en":"Cracklecreep","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Ruby Ring","dps":0,"cdps":0,"ehp":-4873.8012727902,"gd":[],"mods":4},{"cn":"爆裂蔓延","en":"Cracklecreep","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Ruby Ring","dps":0,"cdps":0,"ehp":-2118.222727361,"gd":[],"mods":4},{"cn":"亡者呼唤","en":"Death Rush","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Emerald Ring","dps":0,"cdps":0,"ehp":-4849.3207303793,"gd":[],"mods":4},{"cn":"亡者呼唤","en":"Death Rush","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Emerald Ring","dps":0,"cdps":0,"ehp":-2350.8574878455,"gd":[],"mods":4},{"cn":"命运之抗争","en":"Defiance of Destiny","slot":"Amulet","replacing":"Jade Amulet, Jade Amulet","base":"Jade Amulet","dps":0,"cdps":0,"ehp":-1150.4035909284,"gd":[],"mods":7},{"cn":"德瑞的魔具","en":"Doedre's Damning","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Lazuli Ring","dps":0,"cdps":0,"ehp":-3073.7547094471,"gd":[],"mods":3},{"cn":"德瑞的魔具","en":"Doedre's Damning","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Lazuli Ring","dps":0,"cdps":0,"ehp":-377.67642519969,"gd":[],"mods":3},{"cn":"梦语之痕","en":"Dream Fragments","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Sapphire Ring","dps":0,"cdps":0,"ehp":-2799.6914906004,"gd":[],"mods":5},{"cn":"梦语之痕","en":"Dream Fragments","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Sapphire Ring","dps":0,"cdps":0,"ehp":-1281.4561458312,"gd":[],"mods":5},{"cn":"黄昏花瓣","en":"Eventide Petals","slot":"Amulet","replacing":"Jade Amulet, Jade Amulet","base":"Veridical Chain","dps":0,"cdps":0,"ehp":-1164.1534346446,"gd":[],"mods":4},{"cn":"永恒紧缩之戒","en":"Evergrasping Ring","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Pearl Ring","dps":0,"cdps":0,"ehp":-5367.3090840012,"gd":[],"mods":3},{"cn":"永恒紧缩之戒","en":"Evergrasping Ring","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Pearl Ring","dps":0,"cdps":0,"ehp":-2775.8446675486,"gd":[],"mods":3},{"cn":"寻宝者的心眼","en":"Eye of Chayula","slot":"Amulet","replacing":"Jade Amulet, Jade Amulet","base":"Gold Amulet","dps":0,"cdps":0,"ehp":-2277.8907756629,"gd":[],"mods":4},{"cn":"烈火繁花","en":"Fireflower","slot":"Amulet","replacing":"Jade Amulet, Jade Amulet","base":"Solar Amulet","dps":0,"cdps":0,"ehp":-1526.2326525066,"gd":[],"mods":5},{"cn":"伊克斯的专注","en":"Fixation of Yix","slot":"Amulet","replacing":"Jade Amulet, Jade Amulet","base":"Stellar Amulet","dps":0,"cdps":0,"ehp":-1189.3614814578,"gd":[],"mods":6},{"cn":"神赐","en":"Gifts from Above","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Prismatic Ring","dps":0,"cdps":0,"ehp":-3306.2938094849,"gd":[],"mods":4},{"cn":"神赐","en":"Gifts from Above","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Prismatic Ring","dps":0,"cdps":0,"ehp":-643.58959344523,"gd":[],"mods":4},{"cn":"微光虫","en":"Glowswarm","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Lazuli Ring","dps":0,"cdps":0,"ehp":-4899.5276442327,"gd":[],"mods":4},{"cn":"微光虫","en":"Glowswarm","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Lazuli Ring","dps":0,"cdps":0,"ehp":-2513.929759459,"gd":[],"mods":4},{"cn":"残血束腰","en":"Goregirdle","slot":"Belt","replacing":"Mageblood, Utility Belt","base":"Plate Belt","dps":0,"cdps":0,"ehp":-13794.824907429,"gd":[],"mods":4},{"cn":"库勒马克之握","en":"Grip of Kulemak","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Abyssal Signet","dps":0,"cdps":0,"ehp":-5529.728814562,"gd":[],"mods":107},{"cn":"库勒马克之握","en":"Grip of Kulemak","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Abyssal Signet","dps":0,"cdps":0,"ehp":-2855.3842117465,"gd":[],"mods":107},{"cn":"猎首","en":"Headhunter","slot":"Belt","replacing":"Mageblood, Utility Belt","base":"Heavy Belt","dps":0,"cdps":0,"ehp":-13835.742624262,"gd":[],"mods":4},{"cn":"结魂之环","en":"Heartbound Loop","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Pearl Ring","dps":0,"cdps":0,"ehp":-5529.728814562,"gd":[],"mods":5},{"cn":"结魂之环","en":"Heartbound Loop","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Pearl Ring","dps":0,"cdps":0,"ehp":-2855.3842117465,"gd":[],"mods":5},{"cn":"辛格拉的凝视","en":"Hinekora's Sight","slot":"Amulet","replacing":"Jade Amulet, Jade Amulet","base":"Stellar Amulet","dps":0,"cdps":0,"ehp":229.22092683969,"gd":[],"mods":3},{"cn":"冰牙指环","en":"Icefang Orbit","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Iron Ring","dps":0,"cdps":0,"ehp":-5529.728814562,"gd":[],"mods":6},{"cn":"冰牙指环","en":"Icefang Orbit","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Iron Ring","dps":0,"cdps":0,"ehp":-2855.3842117465,"gd":[],"mods":6},{"cn":"乌尔顿的雕像","en":"Idol of Uldurn","slot":"Amulet","replacing":"Jade Amulet, Jade Amulet","base":"Crimson Amulet","dps":0,"cdps":0,"ehp":-1349.7763248144,"gd":[],"mods":5},{"cn":"燃印","en":"Igniferis","slot":"Amulet","replacing":"Jade Amulet, Jade Amulet","base":"Crimson Amulet","dps":0,"cdps":0,"ehp":-748.69782903295,"gd":[],"mods":5},{"cn":"完美信条","en":"Immaculate Adherence","slot":"Amulet","replacing":"Jade Amulet, Jade Amulet","base":"Solar Amulet","dps":0,"cdps":0,"ehp":-1526.2326525066,"gd":[],"mods":6},{"cn":"奇思妙想","en":"Ingenuity","slot":"Belt","replacing":"Mageblood, Utility Belt","base":"Utility Belt","dps":0,"cdps":0,"ehp":-13246.740253621,"gd":[],"mods":6},{"cn":"卡兰德之触","en":"Kalandra's Touch","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Ring","dps":0,"cdps":0,"ehp":-5529.728814562,"gd":[],"mods":1},{"cn":"卡兰德之触","en":"Kalandra's Touch","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Ring","dps":0,"cdps":0,"ehp":0,"gd":[],"mods":1},{"cn":"罪罚拖绳","en":"Keelhaul","slot":"Belt","replacing":"Mageblood, Utility Belt","base":"Linen Belt","dps":0,"cdps":0,"ehp":-13970.212976804,"gd":[],"mods":6},{"cn":"电光之石","en":"Levinstone","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Topaz Ring","dps":0,"cdps":0,"ehp":-3852.6344396606,"gd":[],"mods":5},{"cn":"电光之石","en":"Levinstone","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Topaz Ring","dps":0,"cdps":0,"ehp":-1228.9892681417,"gd":[],"mods":5},{"cn":"猞利子护符","en":"Ligurium Talisman","slot":"Amulet","replacing":"Jade Amulet, Jade Amulet","base":"Lapis Amulet","dps":0,"cdps":0,"ehp":-1003.7385912881,"gd":[],"mods":4},{"cn":"法师之血","en":"Mageblood","slot":"Belt","replacing":"Mageblood, Utility Belt","base":"Utility Belt","dps":0,"cdps":0,"ehp":-6574.4933424894,"gd":[],"mods":15},{"cn":"梅吉诺德的力量泉源","en":"Meginord's Girdle","slot":"Belt","replacing":"Mageblood, Utility Belt","base":"Rawhide Belt","dps":0,"cdps":0,"ehp":-13436.216903633,"gd":[],"mods":4},{"cn":"午夜穗带","en":"Midnight Braid","slot":"Belt","replacing":"Mageblood, Utility Belt","base":"Rawhide Belt","dps":0,"cdps":0,"ehp":-13176.77493208,"gd":[],"mods":3},{"cn":"明恩的慧心","en":"Ming's Heart","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Amethyst Ring","dps":0,"cdps":0,"ehp":-7005.5453734422,"gd":[],"mods":3},{"cn":"明恩的慧心","en":"Ming's Heart","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Amethyst Ring","dps":0,"cdps":0,"ehp":-3593.2924911866,"gd":[],"mods":3},{"cn":"原初之罪","en":"Original Sin","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Amethyst Ring","dps":0,"cdps":0,"ehp":-5529.728814562,"gd":[],"mods":3},{"cn":"原初之罪","en":"Original Sin","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Amethyst Ring","dps":0,"cdps":0,"ehp":-2855.3842117465,"gd":[],"mods":3},{"cn":"普兰德斯的印章","en":"Perandus Seal","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Gold Ring","dps":0,"cdps":0,"ehp":-4979.735065911,"gd":[],"mods":3},{"cn":"普兰德斯的印章","en":"Perandus Seal","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Gold Ring","dps":0,"cdps":0,"ehp":-2559.7625718466,"gd":[],"mods":3},{"cn":"极圈","en":"Polcirkeln","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Sapphire Ring","dps":0,"cdps":0,"ehp":-4759.9740165447,"gd":[],"mods":4},{"cn":"极圈","en":"Polcirkeln","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Sapphire Ring","dps":0,"cdps":0,"ehp":-2318.2997959175,"gd":[],"mods":4},{"cn":"珍藏的痛苦","en":"Prized Pain","slot":"Ring 1","replacing":"Mnemonic Ring, Mnemonic Ring","base":"Iron Ring","dps":0,"cdps":0,"ehp":-5277.6483464303,"gd":[],"mods":5},{"cn":"珍藏的痛苦","en":"Prized Pain","slot":"Ring 2","replacing":"Kalandra's Touch, Ring","base":"Iron Ring","dps":0,"cdps":0,"ehp":-2729.3439776806,"gd":[],"mods":5},{"cn":"神圣树脂","en":"Revered Resin","slot":"Amulet","replacing":"Jade Amulet, Jade Amulet","base":"Amber Amulet","dps":0,"cdps":0,"ehp":-1333.7348404787,"gd":[],"mods":3},{"cn":"脆弱的诗文","en":"Rondel of Fragility","slot":"Amulet","replacing":"Jade Amulet, Jade Amulet","base":"Lunar Amulet","dps":0,"cdps":0,"ehp":-9293.7729655392,"gd":[],"mods":4},{"cn":"无始之时","en":"Ab Aeterno","slot":"Boots","replacing":"Luxurious Slippers, Luxurious Slippers","base":"Grand Cuisses","dps":0,"cdps":0,"ehp":-773.99881039528,"gd":[],"mods":8},{"cn":"艾瑞斯维恩之翼","en":"Aerisvane's Wings","slot":"Gloves","replacing":"Secured Wraps, Secured Wraps","base":"Burnished Gauntlets","dps":0,"cdps":0,"ehp":-410.91141726726,"gd":[],"mods":4},{"cn":"极地之眼","en":"Alpha's Howl","slot":"Helmet","replacing":"Ancestral Tiara, Ancestral Tiara","base":"Armoured Cap","dps":0,"cdps":0,"ehp":-5225.8299984096,"gd":[],"mods":4},{"cn":"艾米兰的兜裙","en":"Apron of Emiran","slot":"Body Armour","replacing":"Vile Robe, Vile Robe","base":"Hermit Garb","dps":0,"cdps":0,"ehp":-11143.978801834,"gd":[],"mods":4},{"cn":"阿拉卡力的礼物","en":"Arakaali's Gift","slot":"Charm 1","replacing":"Rite of Passage, Golden Charm","base":"Antidote Charm","dps":0,"cdps":0,"ehp":0,"gd":[],"mods":2},{"cn":"阿拉卡力的礼物","en":"Arakaali's Gift","slot":"Charm 2","replacing":null,"base":"Antidote Charm","dps":0,"cdps":0,"ehp":0,"gd":[],"mods":2},{"cn":"阿拉卡力的礼物","en":"Arakaali's Gift","slot":"Charm 3","replacing":null,"base":"Antidote Charm","dps":0,"cdps":0,"ehp":0,"gd":[],"mods":2},{"cn":"战士之血","en":"Blood of the Warrior","slot":"Flask 1","replacing":"Ultimate Life Flask, Ultimate Life Flask","base":"Gargantuan Life Flask","dps":0,"cdps":0,"ehp":0,"gd":[],"mods":6},{"cn":"拉维安加之灵","en":"Lavianga's Spirits","slot":"Flask 2","replacing":"Ultimate Mana Flask, Ultimate Mana Flask","base":"Gargantuan Mana Flask","dps":0,"cdps":0,"ehp":0,"gd":[],"mods":2},{"cn":"抗衡黑暗","en":"Against the Darkness","slot":"Jewel 7960","replacing":"Time-Lost Sapphire, Time-Lost Sapphire","base":"Time-Lost Diamond","dps":0,"cdps":0,"ehp":-922.72675796653,"gd":[],"mods":23},{"cn":"抗衡黑暗","en":"Against the Darkness","slot":"Jewel 21984","replacing":"Sapphire, Sapphire","base":"Time-Lost Diamond","dps":0,"cdps":0,"ehp":269.18056300317,"gd":[],"mods":23},{"cn":"抗衡黑暗","en":"Against the Darkness","slot":"Jewel 26196","replacing":"Sapphire, Sapphire","base":"Time-Lost Diamond","dps":0,"cdps":0,"ehp":0,"gd":[],"mods":23},{"cn":"抗衡黑暗","en":"Against the Darkness","slot":"Jewel 55190","replacing":"Ritual Jewel, Diamond","base":"Time-Lost Diamond","dps":0,"cdps":0,"ehp":0,"gd":[],"mods":23},{"cn":"抗衡黑暗","en":"Against the Darkness","slot":"Jewel 61419","replacing":"Sapphire, Sapphire","base":"Time-Lost Diamond","dps":0,"cdps":0,"ehp":269.18056300317,"gd":[],"mods":23}],"swapMeta":{"candidateCount":430,"slotCount":22,"measured":414,"elapsedMs":1808,"badSlots":[],"total":414},"analysis":"<h1>角色分析（数据来源：PoB2 原生实测）<\/h1>\n<h2>当前强度<\/h2>\n<ul>\n<li>伤害：CombinedDPS 0.0 / TotalDPS 0.0<\/li>\n<li>生存：TotalEHP 27123.9<\/li>\n<li>可承受命中数 5.11 / 生存时间 3.58 秒<\/li>\n<li>承伤池（Physical）：总 8705.0<\/li>\n<\/ul>\n<p>  - Life 1698.0 / Mana through MoM 7007.0 / Non-bypassed Energy Shield 0.0<\/p>\n<h2>提升方向（每条都有实测依据）<\/h2>\n<table class=\"mdt\">\n<thead><tr><th>优先级<\/th><th>维度<\/th><th>单位收益<\/th><th>来源<\/th><th>可用词缀<\/th><\/tr><\/thead>\n<tbody>\n<tr><td>1<\/td><td>inc_mana<\/td><td>EHP +107.25（每 1%）<\/td><td>天赋 / 技能 / 雕纹（该维度无对应装备词缀）<\/td><td>—<\/td><\/tr>\n<tr><td>2<\/td><td>inc_life<\/td><td>EHP +36.90（每 1%）<\/td><td>装备词缀（1 条）+ 天赋 / 珠宝<\/td><td>药剂的生命和魔力回复提高 #%<\/td><\/tr>\n<tr><td>3<\/td><td>flat_mana<\/td><td>EHP +4.95（每 1 点）<\/td><td>装备词缀（4 条）+ 天赋 / 珠宝<\/td><td># 魔力上限、# 魔力上限<\/td><\/tr>\n<tr><td>4<\/td><td>flat_es<\/td><td>EHP +4.93（每 1 点）<\/td><td>装备词缀（1 条）+ 天赋 / 珠宝<\/td><td># 能量护盾上限<\/td><\/tr>\n<tr><td>5<\/td><td>flat_evasion<\/td><td>EHP +3.53（每 1 点）<\/td><td>装备词缀（1 条）+ 天赋 / 珠宝<\/td><td># 点闪避值<\/td><\/tr>\n<tr><td>6<\/td><td>flat_life<\/td><td>EHP +2.52（每 1 点）<\/td><td>装备词缀（4 条）+ 天赋 / 珠宝<\/td><td># 生命上限、# 生命上限<\/td><\/tr>\n<tr><td>7<\/td><td>flat_ward<\/td><td>EHP +2.29（每 1 点）<\/td><td>装备词缀（1 条）+ 天赋 / 珠宝<\/td><td># 符文结界上限<\/td><\/tr>\n<tr><td>8<\/td><td>flat_armour<\/td><td>EHP +1.48（每 1 点）<\/td><td>装备词缀（1 条）+ 天赋 / 珠宝<\/td><td># 护甲<\/td><\/tr>\n<tr><td>9<\/td><td>elemental_res<\/td><td>EHP +200.36（每 1%）<\/td><td>天赋 / 技能 / 雕纹（该维度无对应装备词缀）<\/td><td>—<\/td><\/tr>\n<tr><td>10<\/td><td>cold_res<\/td><td>EHP +26.92（每 1%）<\/td><td>天赋 / 技能 / 雕纹（该维度无对应装备词缀）<\/td><td>—<\/td><\/tr>\n<\/tbody><\/table>\n<h2>已满 / 无效（不要再投入）<\/h2>\n<ul>\n<li><b>已满<\/b>：lightning_res（当前 75 已达有效上限 75.0）、fire_res（当前 75 已达有效上限 75.0）、chaos_res（已达 PoB2 给出的有效上限（当前 75 / 上限 75.0），投入没有收益）<\/li>\n<li><b>对当前构筑无效<\/b>：gem_level、inc_damage、inc_melee_damage、inc_projectile_damage、inc_attack_damage、inc_spell_damage、inc_hit_damage、inc_dot_damage、inc_ailment_damage、inc_physical_damage、inc_fire_damage、inc_cold_damage<\/li>\n<\/ul>\n<p>  （实测投入没有收益，例如该构筑不吃近战/法术/异常/混沌伤害）<\/p>\n<blockquote>以上数字全部来自 PoB2 原生计算与同进程实测；<\/blockquote>\n<blockquote>「可用词缀」来自 ModParser 反查 + 中英词缀词典，仅供参考，具体数值以游戏为准。<\/blockquote>","buildFile":"想唔发达都难.build","gaps":{"Fire":{"current":75,"cap":75.0,"gap":0.0,"floor":-200.0,"total":87.0,"full":true},"Cold":{"current":73,"cap":75.0,"gap":2.0,"floor":-200.0,"total":73.0,"full":false},"Lightning":{"current":75,"cap":75.0,"gap":0.0,"floor":-200.0,"total":82.0,"full":true},"Chaos":{"current":75,"cap":75.0,"gap":0.0,"floor":-200.0,"total":91.0,"full":true}}}</script>
+<script>/* PoE2 国服角色分析面板 —— 交互脚本（只展示，不计算）
+   数字全部来自 PoB2 实测产物；这里的排序/筛选只是把已有数字重新排列。 */
+var D = JSON.parse(document.getElementById("payload").textContent);
+function esc(s){return String(s==null?"":s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
+function num(v,d){ if(v==null) return "-"; var n=Number(v); if(!isFinite(n)) return "-";
+  return n.toLocaleString("zh-CN",{maximumFractionDigits:(d==null?1:d)}); }
+function sign(v,d){ var n=Number(v||0); return (n>0?"+":"")+num(n,d); }
+function cls(v){ var n=Number(v||0); return n>0?"pos":(n<0?"neg":""); }
+
+function gates(){
+  var h = (D.gates||[]).map(function(g){
+    return "<span class='g "+(g.pass?"ok":"bad")+"'>"+esc(g.gate)+" "+esc(g.name)+"</span>";
+  }).join("");
+  var ok = D.allPass === true;
+  return "<div class='card'><h2>数据可信度</h2><div class='sub'>"
+    +(ok?"九道闸门全通过 —— 下面的数字都来自 PoB2 原生实测，且与国服原始数据逐项对过"
+          :"闸门未全通过 —— 请谨慎使用下面的数字")+"</div><div class='gates'>"+h+"</div></div>";
+}
+
+function card(){
+  var c = D.card||{}, ch = D.character||{};
+  var val = function(x){ var v=c[x]; return (v && typeof v === "object") ? v.final : v; };
+  var dps0 = !(Number(val("CombinedDPS")) > 0);
+  var k = [
+    ["CombinedDPS", num(val("CombinedDPS")), "合并 DPS"],
+    ["TotalDPS", num(val("TotalDPS")), "总 DPS"],
+    ["TotalEHP", num(val("TotalEHP")), "有效生命"],
+    ["Life", num(val("Life")), "生命"],
+    ["EnergyShield", num(val("EnergyShield")), "护盾"],
+    ["Armour", num(val("Armour")), "护甲"],
+    ["Mana", num(val("Mana")), "魔力"],
+  ].map(function(x){ return "<div class='kpi'><b>"+x[1]+"</b><span>"+x[2]+"</span></div>"; }).join("");
+  var pools = Object.keys(D.pools||{}).map(function(key){
+    return "<div style='margin-top:8px'><b style='font-size:13px'>承伤池（"+esc(key)+"）</b>"+
+      "<div class='bd'>"+(D.pools[key]||[]).map(function(l){return esc(l);}).join("<br>")+"</div></div>";
+  }).join("");
+  var warn = dps0 ? "<div class='note' style='color:var(--warn);border:1px solid #6b4a12;background:#241a08;padding:8px 10px;border-radius:8px'>★ PoB2 未建模该角色的主输出机制（主输出组 DPS = 0）→ <b>下面的「提升方向」单位收益不适用</b>（任何投入都不改变 0）。这不是数据缺失，是 PoB2 侧的机制边界。</div>" : "";
+  return "<div class='card'><h2>"+esc(ch.name||"角色")+" · "+esc(ch.class||"")+" · 等级 "+esc(ch.level||"?")+"</h2>"+warn+
+    "<div class='row'>"+k+"</div>"+pools+
+    "<div class='note'>生成时间 "+esc(D.generatedAt)+" ｜ 口径：PoB2 原生实测（双武器组为合并口径，绝对值不可与游戏内直接比较）</div></div>";
+}
+
+function mech(){
+  if(!(D.mechanics||[]).length) return "";
+  var h = D.mechanics.map(function(m){
+    return "<div class='m'><b>"+esc(m.name)+"</b>"+
+      (m.evidence||[]).map(function(e){ return "<small>"+esc(e.s)+" → "+esc(e.d)+"</small>"; }).join("")+"</div>";
+  }).join("");
+  return "<div class='card'><h2>机制（数据里确实存在的特征）</h2><div class='mech'>"+h+"</div></div>";
+}
+
+function live(){
+  if(!(D.live||[]).length) return "";
+  var rows = D.live.map(function(a){
+    var aff = (a.affixes||[]).filter(Boolean);
+    return "<tr><td>"+esc(a.group)+"</td><td><b>"+esc(a.dim)+"</b><div class='note'>"+esc(a.note||"")+"</div></td>"+
+      "<td class='num "+cls(a.dps)+"' data-v='"+(a.dps||0)+"'>"+sign(a.dps,1)+"</td>"+
+      "<td class='num "+cls(a.ehp)+"' data-v='"+(a.ehp||0)+"'>"+sign(a.ehp,1)+"</td>"+
+      "<td>"+esc(a.unitLabel||"")+"</td><td>"+esc(a.source||"")+"</td>"+
+      "<td>"+(aff.length?esc(aff.join(" / ")):"<span style='color:var(--dim)'>—</span>")+"</td></tr>";
+  }).join("");
+  return "<div class='card'><h2>提升方向（每项都有实测依据）</h2>"+
+    "<div class='row' style='margin-bottom:8px'><input type='search' id='q' placeholder='搜维度/来源/词缀'>"+
+    "<span class='note'>点表头排序 ｜ 数字 = 每 1 单位的实测收益</span></div>"+
+    "<table id='tLive'><thead><tr><th>分组</th><th>维度</th><th class='num'>ΔDPS/单位</th><th class='num'>ΔEHP/单位</th><th>单位</th><th>来源</th><th>可用词缀</th></tr></thead>"+
+    "<tbody>"+rows+"</tbody></table></div>";
+}
+
+function swaps(){
+  if(!(D.swaps||[]).length) return "";
+  var slots = {};
+  (D.swaps||[]).forEach(function(r){ if(r.slot) slots[r.slot]=1; });
+  var keys = Object.keys(slots);
+  var chips = "<div class='chips'><span class='chip on' data-s=''>全部</span>"+
+    keys.map(function(s){ return "<span class='chip' data-s='"+esc(s)+"'>"+esc(s)+"</span>"; }).join("")+"</div>";
+  var rows = D.swaps.map(function(r){
+    var gd = (r.gd||[]).map(function(g){ return esc(g.dim); }).join(" / ");
+    return "<tr data-slot='"+esc(r.slot)+"'><td>"+esc(r.cn)+"<div class='note'>"+esc(r.en||"")+"</div></td>"+
+      "<td>"+esc(r.slot)+"</td><td>"+esc(r.replacing||"—")+"</td>"+
+      "<td class='num "+cls(r.dps)+"' data-v='"+(r.dps||0)+"'>"+sign(r.dps,0)+"</td>"+
+      "<td class='num "+cls(r.cdps)+"' data-v='"+(r.cdps||0)+"'>"+sign(r.cdps,0)+"</td>"+
+      "<td class='num "+cls(r.ehp)+"' data-v='"+(r.ehp||0)+"'>"+sign(r.ehp,0)+"</td>"+
+      "<td>"+(gd||"—")+"</td></tr>";
+  }).join("");
+  var m = D.swapMeta||{};
+  return "<div class='card'><h2>换装建议（逐件实测）</h2>"+
+    "<div class='note'>候选 "+num(m.candidateCount)+" 件 ｜ 槽位 "+num(m.slotCount)+" 个 ｜ 实测 "+num(m.measured)+" 次"+
+    (m.elapsedMs?"（"+num(m.elapsedMs,0)+" ms）":"")+" ｜ 表内 "+num((D.swaps||[]).length)+" 条</div>"+chips+
+    "<table id='tSwap'><thead><tr><th>候选</th><th>槽位</th><th>换掉</th><th class='num'>Δ主DPS</th>"+
+    "<th class='num'>Δ合并DPS</th><th class='num'>ΔEHP</th><th>关联维度</th></tr></thead>"+
+    "<tbody>"+rows+"</tbody></table></div>";
+}
+
+function inert(){
+  var c = (D.capped||[]).map(function(a){
+    var cur = a.current||{};
+    return "<li><b>"+esc(a.dim)+"</b>（"+esc(a.group||"")+"）· 当前 "+num(cur.current)+" / 上限 "+num(cur.cap)+" · "+esc(a.reason||"")+"</li>";
+  }).join("");
+  var n = (D.inert||[]).map(function(a){
+    return "<li><b>"+esc(a.dim)+"</b>（"+esc(a.group||"")+"）· "+esc(a.reason||"")+
+      ((a.affixes||[]).length?"<div class='note'>"+esc(a.affixes.join(" / "))+"</div>":"")+"</li>";
+  }).join("");
+  var h = "";
+  if(c) h += "<details><summary>已满（再投入没有收益）· "+num((D.capped||[]).length)+" 项</summary><ul>"+c+"</ul></details>";
+  if(n) h += "<details><summary>对当前构筑无效（不要投入）· "+num((D.inert||[]).length)+" 项</summary><ul>"+n+"</ul></details>";
+  return h ? "<div class='card'><h2>不用管的</h2>"+h+"</div>" : "";
+}
+
+function bounds(){
+  var g = D.gaps||{};
+  var h = "";
+  var gk = Object.keys(g);
+  if(gk.length){
+    h += "<details><summary>抗性缺口（与梯度表互相印证）· "+num(gk.length)+" 项</summary>"+
+      "<table class='mdt'><thead><tr><th>抗性</th><th>当前</th><th>上限</th><th>缺口</th><th>已满</th></tr></thead><tbody>"+
+      gk.map(function(k){ var r=g[k]||{}; var gp=(r.cap||0)-(r.current||0);
+        return "<tr><td>"+esc(k)+"</td><td class='num'>"+num(r.current)+"</td><td class='num'>"+num(r.cap)+"</td>"+
+          "<td class='num'>"+num(gp)+"</td><td>"+(r.full?"是":"否")+"</td></tr>"; }).join("")+
+      "</tbody></table></details>";
+  }
+  var m = D.swapMeta||{};
+  if((m.badSlots||[]).length){
+    h += "<details><summary>换装自检：异常槽位（已自动排除）· "+num(m.badSlots.length)+" 个</summary><ul>"+
+      m.badSlots.map(function(s){ return "<li>"+esc(s)+"</li>"; }).join("")+"</ul></details>";
+  }
+  return h ? "<div class='card'><h2>边界与口径提示</h2>"+h+"</div>" : "";
+}
+
+function sortBy(table, idx){
+  var tb = table.tBodies[0], rows = Array.prototype.slice.call(tb.rows);
+  var asc = table.getAttribute("data-asc-"+idx) !== "1";
+  rows.sort(function(a,b){
+    var x = a.cells[idx].getAttribute("data-v");
+    var y = b.cells[idx].getAttribute("data-v");
+    if(x==null||y==null){ return a.cells[idx].textContent.localeCompare(b.cells[idx].textContent,"zh"); }
+    var nx=Number(x), ny=Number(y);
+    if(isFinite(nx)&&isFinite(ny)) return asc? nx-ny : ny-nx;
+    return asc? String(x).localeCompare(String(y),"zh") : String(y).localeCompare(String(x),"zh");
+  });
+  rows.forEach(function(r){ tb.appendChild(r); });
+  table.setAttribute("data-asc-"+idx, asc?"1":"0");
+}
+function wireSort(id){
+  var t = document.getElementById(id); if(!t) return;
+  Array.prototype.forEach.call(t.querySelectorAll("th"), function(th, i){
+    th.onclick = function(){ sortBy(t, i); };
+  });
+}
+function wireChips(){
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(c){
+    c.onclick = function(){
+      Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(x){ x.classList.remove("on"); });
+      c.classList.add("on");
+      var s = c.getAttribute("data-s");
+      Array.prototype.forEach.call(document.querySelectorAll("#tSwap tbody tr"), function(r){
+        r.style.display = (!s || r.getAttribute("data-slot")===s) ? "" : "none";
+      });
+    };
+  });
+}
+function wireSearch(){
+  var q = document.getElementById("q"); if(!q) return;
+  q.oninput = function(){
+    var t = q.value.toLowerCase();
+    Array.prototype.forEach.call(document.querySelectorAll("#tLive tbody tr"), function(r){
+      r.style.display = r.textContent.toLowerCase().indexOf(t)>=0 ? "" : "none";
+    });
+  };
+}
+
+function render(){
+  var root = document.getElementById("app");
+  root.innerHTML = gates() + card() + mech() + live() + swaps() + inert() + bounds() +
+    (D.analysis ? "<div class='card'><h2>分析（表达层）</h2>"+D.analysis+"</div>" : "") +
+    "<div class='card'><h2>下一步</h2><ul>"+
+    "<li>想把 build 拿去玩：把角色目录里的 <code>"+esc(D.buildFile||"*.build")+"</code> 贴进 Path of Building 2（PoB2 原生格式，零中文）。</li>"+
+    "<li>要改装备/技能：看上面的「换装建议」（逐件实测）与「提升方向」（每项都有实测依据）。</li>"+
+    "<li>本面板只做展示：<b>所有数字都来自 PoB2 原生实测</b>，面板不参与任何计算。</li>"+
+    "</ul><div class='note'>由 poe2-cn-pob2 生成 · "+esc(D.generatedAt)+"</div></div>";
+  wireSort("tLive"); wireSort("tSwap"); wireChips(); wireSearch();
+}
+document.addEventListener("DOMContentLoaded", render);
+</script>
+</body></html>
