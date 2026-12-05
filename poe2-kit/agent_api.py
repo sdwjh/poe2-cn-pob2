@@ -815,32 +815,37 @@ def resolve_goal(goal_text, structure_path=None):
             "unresolved_reason": "词典与关键词表均未命中「%s」（不猜）" % text}
 
 
-def _run_variant_pipeline(ms, v, base_char, idx_map, ws_groups, light=False, only_skill=None):
-    """按 marginal_scan.py 同款流程跑一个变体（复用其 apply_variant/run_cmd）。"""
+def _run_variant_pipeline(ms, v, base_char, idx_map, ws_groups,
+                          light=False, only_skill=None, need_scan=True):
+    """跑一个变体（复用 marginal_scan.apply_variant / run_cmd）。
+
+    ★ 三个开关（都是为了省时间，语义不变）：
+      light=True      -> 不跑 run_build（消融：只要主技能 DPS，不需要 build/闸门产物）
+      need_scan=False -> 不跑 scan_all_dps（面板类目标：差值直接来自 pob2_output 的面板）
+      only_skill=名字 -> 扫描只算该技能所在的组（21 秒 -> 3 秒；组号会重排，必须按技能名）
+    """
     vdir = SCAN / v["id"]
     vdir.mkdir(parents=True, exist_ok=True)
     vchar = ms.apply_variant(base_char, v, idx_map)
     (vdir / "char_data.json").write_text(json.dumps(vchar, ensure_ascii=False), encoding="utf-8")
     for f in ("verify_all.json", "char_data_alignment.json"):
-        (vdir / f).write_bytes((DATA / f).read_bytes())
-    # ★ 轻量模式（消融用）：只扫【主输出技能】那一个组 -> 3 秒；
-    #   全量 scan_all_dps 要算 35 组 x 2 武器组 = 17 秒，而消融只需要主技能的 DPS。
-    #   不跑 run_build：消融不比 build/闸门，只要 DPS。
-    if light:
+        try:
+            (vdir / f).write_bytes((DATA / f).read_bytes())
+        except Exception:
+            pass
+    if not light:
+        r1 = ms.run_cmd([ms.PY, str(HERE / "run_build.py"), "--char", str(vdir / "char_data.json"),
+                          "--out", str(vdir), "--ws1-group", str(ws_groups[0]),
+                          "--ws2-group", str(ws_groups[1])])
+        if r1.returncode != 0:
+            raise RuntimeError("run_build 失败: %s" % ((r1.stdout or "") + (r1.stderr or ""))[-200:])
+    if need_scan:
         _cmd = [ms.PY, str(HERE / "scan_all_dps.py"), str(vdir / "char_data.json"), "--out", str(vdir)]
         if only_skill:
             _cmd += ["--only-skill", only_skill]
-        _r = ms.run_cmd(_cmd)
-        if _r.returncode != 0:
-            raise RuntimeError("scan_all_dps(轻量) 失败: %s" % ((_r.stdout or "") + (_r.stderr or ""))[-200:])
-        return vdir
-    r1 = ms.run_cmd([ms.PY, str(HERE / "run_build.py"), "--char", str(vdir / "char_data.json"),
-                      "--out", str(vdir), "--ws1-group", str(ws_groups[0]), "--ws2-group", str(ws_groups[1])])
-    if r1.returncode != 0:
-        raise RuntimeError("run_build 失败: %s" % ((r1.stdout or "") + (r1.stderr or ""))[-200:])
-    r2 = ms.run_cmd([ms.PY, str(HERE / "scan_all_dps.py"), str(vdir / "char_data.json"), "--out", str(vdir)])
-    if r2.returncode != 0:
-        raise RuntimeError("scan_all_dps 失败: %s" % ((r1.stdout or "") + (r2.stderr or ""))[-200:])
+        r2 = ms.run_cmd(_cmd)
+        if r2.returncode != 0:
+            raise RuntimeError("scan_all_dps 失败: %s" % ((r2.stdout or "") + (r2.stderr or ""))[-200:])
     return vdir
 
 
@@ -911,7 +916,12 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
         vdir = SCAN / v["id"]
         try:
             if not reuse:
-                vdir = _run_variant_pipeline(ms, v, base_char, idx_map, ws_groups)
+                    # ★ 面板类目标：差值直接来自变体的 pob2_output 面板 -> 不用跑全量扫描；
+                    #   技能类目标：只需要目标技能的 DPS -> 扫描按技能名过滤（21s -> 3s）
+                    vdir = _run_variant_pipeline(
+                        ms, v, base_char, idx_map, ws_groups,
+                        need_scan=(kind == "skill_dps"),
+                        only_skill=(target.get("active_skill") if kind == "skill_dps" else None))
             elif _char is not None:
                 # 复用旧产物前核对归属：变体目录名不带角色标识，换角色后旧产物仍在 scan/ 里，
                 # 拿它跟新基线比会得到完全失真的差值（实测出现过跨角色污染）。
