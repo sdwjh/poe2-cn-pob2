@@ -104,6 +104,22 @@ PoB2 未建模的机制不计入。
 
 ## 3. 命令配方（可直接照抄）
 
+★ **统一入口**（推荐，参数位置随意）：`python poe2-kit/pob2.py <子命令> --data-dir <角色产物目录>`
+```bash
+python poe2-kit/pob2.py load <分享码>            # 取数 + 转换（免登录只读）
+python poe2-kit/pob2.py build                   # PoB2 计算 + 导出 .build
+python poe2-kit/pob2.py summary                 # 面板摘要（ws1/ws2 分列）
+python poe2-kit/pob2.py diagnose "提升伤害"      # 目标定位 + 定向扫描 + 排序
+python poe2-kit/pob2.py edit --equip "灵魂甲胄:Body Armour"
+python poe2-kit/pob2.py verify                  # 九道闸门
+python poe2-kit/pob2.py panel                   # 单文件 HTML 面板
+python poe2-kit/pob2.py slots list              # build 槽（状态层）
+python poe2-kit/pob2.py clean                   # 清理残留扫描进程
+```
+
+★ 需要更多控制时用底层脚本：
+
+
 ### 分析类
 ```bash
 python poe2-kit/run_e2e.py --share <分享码>                       # 全链：取数 -> 计算 -> 分析 -> 报告
