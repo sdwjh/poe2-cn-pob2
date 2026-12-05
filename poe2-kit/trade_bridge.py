@@ -47,7 +47,13 @@ MIN_INTERVAL = 60.0
 _last_search = [0.0]
 
 # ★ 会话持久化：存到 %LOCALAPPDATA%（**不在仓库里**），避免重启就要重粘。
-_SESSION_FILE = Path(os.environ.get("LOCALAPPDATA") or (HERE / "data")) / "poe2-cn-pob2" / "bridge_session.json"
+# ★ 会话文件：优先 %LOCALAPPDATA%，否则用用户主目录（保证可写）——
+#   **绝不放在仓库里**（凭证不进版本库）
+_SESSION_DIRS = []
+for _d in (os.environ.get("LOCALAPPDATA"), os.environ.get("APPDATA"), str(Path.home())):
+    if _d:
+        _SESSION_DIRS.append(Path(_d) / "poe2-cn-pob2")
+_SESSION_FILE = _SESSION_DIRS[0] / "bridge_session.json" if _SESSION_DIRS else (HERE / "data" / "bridge_session.json")
 
 
 def _load_session():
@@ -322,6 +328,7 @@ def main():
     globals()["MIN_INTERVAL"] = max(1.0, a.min_interval)
     srv = ThreadingHTTPServer((a.host, a.port), Bridge)
     print("国服市场代跑桥: http://%s:%d" % (a.host, a.port))
+    print("  会话文件: %s" % _SESSION_FILE)
     print("  1) 打开本机这个地址，点 /bookmarklet 复制脚本")
     print("  2) 存成浏览器书签（名字如『PoE2 市场』）")
     print("  3) 在浏览器里打开国服交易行并登录，然后点该书签")
