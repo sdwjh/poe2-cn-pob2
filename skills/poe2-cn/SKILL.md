@@ -5,6 +5,19 @@ description: PoE2 国服（WeGame）角色 → Path of Building 2 精确计算 �
 
 # PoE2 国服用户目标驱动 PoB2 Skill
 
+## 0. 定位（先看这段）
+
+**一句话**：把国服 WeGame 角色数据按 **PoB2 期望的形态**喂准，再**只按 PoB2 的输出**回答用户明确说出的目标。
+
+**该用它**：国服 PoE2 角色分析、分享码角色、面板/抗性/双武器组/精魂、
+「我这个 DPS 是多少」「改哪里最赚」「这件装备换上值多少」「这条机制在 PoB2 里算不算得出来」。
+
+**不该用它**：
+- ❌ **角色之间的对比**（不做对比 —— 这是项目定位，见 `poe2-dev/SCOPE` 同源约定）
+- ❌ PoB2 未建模的机制（算不了就说算不了，见第 5 节边界）
+- ❌ 用户没说目标时的自动诊断（先问）
+- ❌ 市场在售物品的买卖决策（市场链路尚未打通）
+
 ## 1. Iron Laws（铁律）
 
 0. **同一版本 = 同一份数据**：国服与国际服在**同一游戏版本下数据完全一致**，
@@ -23,15 +36,115 @@ description: PoE2 国服（WeGame）角色 → Path of Building 2 精确计算 �
    **不写死任何角色的偏差结论**（写死换个角色即失效）。`explain_deviation` 只返回说明，**不接受任何修正参数**。
    算不准时先复查接口与原数据（见铁律 0/1），**不要加补偿**。
 
-## 2. Core Workflow
+## 2. 五步闭环（按这个顺序走，别跳步）
 
-1. **加载**：`analyze_character(char_data_path)` 或 `run_e2e.py --share <share_code>` → 闸门通过后返回 `structure` + `main_dps` + `panels`。
-2. **定位目标**：`resolve_goal(goal_text)` → `skill_dps` / `panel_stat` / `unsupported_by_pob2`。多候选/未找到 → 把 `question` / `candidates` 抛给用户澄清。
-3. **定向扫描**：`scan_for_goal(goal_text)` → 按**目标**的 Δ 排序（不以全局主输出排序）。
-4. **边界告知**：如果目标涉及跨武器组联动，`resolve_goal` 返回 `unsupported_by_pob2` + issue #510 说明，**明说算不了**。
-5. **解释**：读 `bd_report.md` 的"目标定位 → 当前值 → 定向扫描 Top N → 面板副作用 → PoB2 边界提示"各节，用自然语言向用户解释。**不得自行判定 role/archetype/主输出**。
+### 2.1 取数（国服角色 -> char_data）
 
-## 3. 工具清单（只列 Agent 会用到的）
+```bash
+python poe2-kit/pipeline_formal.py <分享码>
+```
+
+- 得到：`char_data.json`（PoB2 接口形态）+ `char_data_alignment.json`（对齐报告）
+- ★ 分享码是**只读**的一次性查询参数，**不需要登录、不需要任何凭证**
+- ★ 产物落在 `POE2_DATA_DIR` 指向的目录（默认 `poe2-kit/data`）；**换角色要换目录**，否则会污染
+
+### 2.2 计算（PoB2 原生算出全部数值）
+
+```bash
+python poe2-kit/run_build.py --char <char_data.json> --out <产物目录> --export-build
+```
+
+- 得到：`pob2_output.json`（ws1/ws2 双武器组面板）+ `<角色名>.build`（**PoB2 原生格式，0 中文**）
+- ★ 双武器组要分两次进程算（武器组切换会污染数值）—— `run_build.py` 已内部处理
+
+### 2.3 分析（按用户明确说出的目标）
+
+```bash
+python poe2-kit/run_e2e.py --data-dir <产物目录> --goal "<用户原话>" --out <报告路径>
+```
+
+- 得到：`bd_report.md`（**18 个小节**）+ `fact_card.json` / `advice.json` / `mechanics.json` /
+  `swap_advice.json` / `flask_water.json` / `panel.html`
+- ★ 目标定位不到或有多候选 -> `resolve_goal` 返回澄清信息，**把候选列给用户选，不要自己挑**
+- ★ 目标涉及跨武器组联动 -> 返回 `unsupported_by_pob2`，**明说算不了**
+
+### 2.4 动手改（what-if：改 -> 算 -> 对比，零残留）
+
+```bash
+python poe2-kit/edit.py --data-dir <产物目录> \
+    --equip "灵魂甲胄:Body Armour" \
+    --setmod "Weapon 1:1:+20% increased Elemental Damage with Attacks" \
+    --addmod "身体护甲:冰霜抗性:20" \
+    --removemod "Weapon 1:2" \
+    --anoint "Amulet:生命上限:30" \
+    --flask-quality "Flask 1:20"
+```
+
+- 得到：基线 + 每一步的 `after` 与面板逐项差（`panelDelta`）
+- ★ **零残留**：编辑只发生在 PoB2 进程内存里，**不写回** `char_data.json` / `.build`
+- ★ 中文槽位名与中文词缀都行（词典自动转英文）；**查不到就报错并给候选，不要猜**
+
+### 2.5 交回（把结果给玩家）
+
+```bash
+# 面板（单文件 HTML，可直接发给队友）
+python poe2-kit/build_panel.py --data-dir <产物目录> --out <面板路径>
+```
+
+要交给玩家三样东西：
+
+| 交付物 | 位置 | 怎么用 |
+|---|---|---|
+| **`.build`** | 产物目录下 `<角色名>.build` | 贴进 **Path of Building 2** 就能继续玩（原生格式、0 中文） |
+| **报告** | `bd_report.md` | 数字全来自 PoB2 实测；给玩家看结论 |
+| **面板** | `panel.html` | 单文件，双击即用，可直接转发 |
+
+★ 交回时**必须说清口径**：双武器组分列、合并口径的绝对值不可与游戏内面板直接比较、
+PoB2 未建模的机制不计入。
+
+## 3. 命令配方（可直接照抄）
+
+### 分析类
+```bash
+python poe2-kit/run_e2e.py --share <分享码>                       # 全链：取数 -> 计算 -> 分析 -> 报告
+python poe2-kit/run_e2e.py --data-dir <产物目录> --goal "提升伤害"  # 目标驱动
+python poe2-kit/build_panel.py --all                             # 给所有角色各出一个面板
+```
+
+### 校验类
+```bash
+python poe2-kit/verify_all.py --data-dir <产物目录>   # 九道闸门 G1~G9
+python poe2-kit/check_build_xml.py --data-dir <产物目录>  # .build 完整性
+```
+
+### 测量类（都是 PoB2 实测）
+```bash
+python poe2-kit/measure_swap.py --data-dir <产物目录>   # 换装：候选逐件实测
+python poe2-kit/measure_flask_water.py --data-dir <产物目录>  # 药剂去水：逐瓶卸下实测
+python poe2-kit/edit.py --data-dir <产物目录> --equip "<物品>:<槽位>"  # 改一下看差多少
+```
+
+## 4. 高风险事实（Agent 最容易踩的坑）
+
+| 坑 | 事实 | 依据 |
+|---|---|---|
+| 别「追 PoB2 的模型差异」 | 偏差只有两种成因：(a) 数据没喂对 = 我们的活；(b) PoB2 的模型/口径与游戏不同 = PoB2 的活，**不追** | `poe2-dev/SCOPE` 同源约定 |
+| 不要注入 `skill_overrides` | 适配层 A13 **默认不注入**（三角色 A/B 实测：属性与面板完全相同，上游同样停用） | `poe2-dev/ADAPTER-STATE.md` |
+| 机制猜测类补丁默认不启用 | `patchLegacies` 等是**我们自己写的公式**，游戏规则未核实 | `poe2-dev/ADAPTER-STATE.md` |
+| PoB2 树数据版本落后 | 官方 1431 个基底我们覆盖 1394（97.4%）；缺的 37 个是 **PoB2 引擎未收录** | G9 报告 |
+| 词典多出 373 条官方清单外的条目 | **保留 + 标记**（删掉会静默丢装备） | `data/base_not_in_official.json` |
+| 换装自检会有 2 个异常槽位 | `Jewel 32763` / `Ring 2` 换回自己 Δ≠0，已自动排除 | `swap_advice.json.selfCheck` |
+| DPS=0 的角色不是 bug | char2/char3 的主输出机制（Barrage / The Stars Answer）**PoB2 未建模** -> 梯度表 Δ 全 0，**提升方向不适用** | `pob2_not_modeled` |
+| 回归别并发跑 | 两个回归会互相删对方的角色产物目录；**单跑** | 工具实测 |
+
+## 5. 边界（必须如实告知玩家）
+
+- **PoB2 算不了的**：`pob2_not_modeled` 声明清单里的机制（清单外的一律不得声称「已模拟」）
+- **我们不做的**：角色之间的对比；市场在售物品的买卖建议（市场链路未打通）
+- **PoB2 侧未建模的药剂效果**：基线里 `CharmEffect`/`FlaskEffect` 为 0 时，卸下该药剂前后无差异属 **PoB2 边界**
+- **数值口径**：面板绝对值不可与游戏内直接比较；双武器组要分列；合并口径是工具的汇总
+
+## 6. 工具清单（只列 Agent 会用到的）
 
 | 工具 | 用途 |
 |---|---|
@@ -45,7 +158,7 @@ description: PoE2 国服（WeGame）角色 → Path of Building 2 精确计算 �
 
 详细 I/O 契约见 `poe2-kit/AGENT-API.md`。
 
-## 4. 输出规则
+## 7. 输出规则
 
 - DPS 必须带四元组（组 / 武器组 / 每次命中 / 暴击）。
 - 面板按 ws1/ws2 分列，不得只给一套。
