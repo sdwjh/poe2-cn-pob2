@@ -59,11 +59,12 @@ def jewel_slot_map(data_dir):
 
 
 def build_ops(variants, base_char, idx_map, ms):
-    """变体 -> {id, char:<变体 char_data 路径>}。
+    """变体 -> {id, char_data}。
 
-    ★ 用 **与原路径完全相同的转换**（ms.apply_variant 改 char_data -> 转换层重新导入）
+    ★ **所有 kind 都走同一条转换**（ms.apply_variant 改 char_data -> 转换层重新导入）
       => 数值与「每变体起一个进程」完全一致（范围值/确定值都不差）。
-    ★ 批量路径省的是**进程启动开销**（每个变体 ~25 秒 -> ~2 秒），不是改变口径。
+    ★ 批量省的是**进程启动开销**（每变体 ~25 秒 -> ~2 秒），不是改变口径。
+    ★ 数值由批量脚本**自检**：算出来与基线相同 -> 视为编辑未生效 -> 回退原路径。
     """
     out = []
     skipped = []
@@ -77,7 +78,7 @@ def build_ops(variants, base_char, idx_map, ms):
     return out, skipped
 
 
-def run_batch(data_dir, variants, only_skill=None, main_group=11, timeout=3600):
+def run_batch(data_dir, variants, only_skill=None, main_group=11, timeout=900):
     """调批量扫描器，返回 {base, variants}。
 
     ★ 每个变体把自己的 char_data 写进临时目录，Lua 侧按变体重新导入。
@@ -127,6 +128,27 @@ def _rows_to_list(rows):
             "avgHit": v[3], "speed": v[4], "crit": v[5]}
            for v in sorted(best.values(), key=lambda x: -x[0])]
     return out
+
+
+def write_products(scan_dir, res, trust_ids):
+    """把批量算出的变体产物写进扫描目录（每个变体一个目录 + all_skill_dps.json）。"""
+    scdir = Path(scan_dir)
+    scdir.mkdir(parents=True, exist_ok=True)
+    base_rows = _rows_to_list((res.get("base") or {}).get("rows"))
+    (scdir / "all_skill_dps.json").write_text(json.dumps(base_rows, ensure_ascii=False, indent=1),
+                                              encoding="utf-8")
+    n = 0
+    for vr in (res.get("variants") or []):
+        vid = vr.get("id")
+        if not vid or not vr.get("ok") or vid not in trust_ids:
+            continue
+        vd = scdir / vid
+        vd.mkdir(parents=True, exist_ok=True)
+        rows = _rows_to_list(vr.get("rows"))
+        (vd / "all_skill_dps.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1),
+                                               encoding="utf-8")
+        n += 1
+    return n
 
 
 def main():
