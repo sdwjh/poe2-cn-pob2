@@ -213,21 +213,22 @@ def resolve_mod(text, value=None):
 
 
 def _split_spec(spec, parts):
-    """按「第一个冒号分隔槽位，后续冒号分隔其余」拆参数。
+    """拆参数 <槽位>[:<序号>][:<词缀>][:<数值>]。
 
-    ★ 词缀文本本身可能含冒号（如 "..., adds 5 to ..."），所以只按前 parts-1 个冒号切。
+    ★ **数值段固定是最后一段**（可选），词缀段保留中间的冒号
+      （英文词缀里常有冒号，如 "Adds 5 to Physical Damage, ..."）。
+    ★ parts 是「最少几段」：给出 4 段时 = 槽位|序号|词缀(可含冒号)|数值。
     """
     s = str(spec or "")
-    out = []
-    rest = s
-    for _ in range(parts - 1):
-        if ":" not in rest:
-            return None
-        head, _sep, rest = rest.partition(":")
-        out.append(head.strip())
-    out.append(rest.strip())
+    bits = s.split(":")
+    if len(bits) < parts:
+        return None
+    # 前 parts-1 段固定；最后一段给「数值」时，词缀段吃掉中间的冒号
+    head = bits[:parts - 1]
+    tail = bits[parts - 1:]
+    out = [h.strip() for h in head]
+    out.append(":".join(tail).strip())
     return out
-
 
 
 def _slot_cn(slot):
@@ -270,15 +271,23 @@ def run_edits(data_dir, ops, main_group=None, timeout=600):
         t0 = time.time()
         r = _proc.run(cmd, capture_output=True, text=True, encoding="utf-8",
                            errors="replace", cwd=str(HERE), timeout=timeout, env=env)
+        # ★ 检查退出码：PoB2 报错时 stdout 可能还有旧的 JSON -> 不能只看有没有输出
         lines = [l for l in (r.stdout or "").splitlines() if l.strip().startswith("{")]
         if not lines:
-            return {"ok": False, "error": "PoB2 无输出: %s" % ((r.stderr or "")[-300:])}
-        raw = json.loads(lines[-1])
+            return {"ok": False, "error": "PoB2 无输出（exit=%s）: %s" % (
+                r.returncode, ((r.stderr or "")[-300:]))}
+        try:
+            raw = json.loads(lines[-1])
+        except Exception as e:
+            return {"ok": False, "error": "PoB2 输出不是合法 JSON: %s" % str(e)[:120]}
     return _diff(raw, _ops)
 
 
 def _diff(raw, ops):
-    """把前后快照变成差异（**只做减法，不做推算**）。"""
+    """把前后快照变成差异（**只做减法，不做推算**）。
+
+    ★ 失败的那一步**不给数值差**（否则「没算出来」会被显示成「跌到 0」）。
+    """
     base = raw.get("base") or {}
     steps = []
     for i, st in enumerate(raw.get("steps") or []):
@@ -287,18 +296,76 @@ def _diff(raw, ops):
         ap_ = after.get("panel") or {}
         d = {"index": i, "op": ops[i] if i < len(ops) else st.get("op"),
              "ok": st.get("ok"), "message": st.get("message")}
-        d["dpsDelta"] = _num(after.get("mainDps")) - _num(base.get("mainDps"))
+        if st.get("ok") and after.get("ok"):
+            d["dpsDelta"] = _num(after.get("mainDps")) - _num(base.get("mainDps"))
+        else:
+            d["dpsDelta"] = None
         d["before"] = {"mainDps": base.get("mainDps"), "panel": bp}
         d["after"] = {"mainDps": after.get("mainDps"), "panel": ap_}
         d["panelDelta"] = {}
-        for k in bp:
-            if k in ap_ and isinstance(bp[k], (int, float)) and isinstance(ap_[k], (int, float)):
-                d["panelDelta"][k] = ap_[k] - bp[k]
+        for k in set(list(bp.keys()) + list(ap_.keys())):
+            b = bp.get(k)
+            a = ap_.get(k)
+            if isinstance(b, (int, float)) and isinstance(a, (int, float)):
+                d["panelDelta"][k] = a - b
         steps.append(d)
     return {"ok": raw.get("ok"), "mainSocketGroup": raw.get("mainSocketGroup"),
             "weaponSet": raw.get("weaponSet"),
             "base": {"mainDps": base.get("mainDps"), "panel": base.get("panel")},
             "steps": steps}
+
+
+def _is_number(s):
+    """是不是一个数值（可带 % 后缀）。"""
+    t = str(s or "").strip().replace("%", "")
+    if not t:
+        return False
+    try:
+        float(t)
+        return True
+    except Exception:
+        return False
+
+
+def _parse_mod_spec(spec, with_index=False):
+    """解析 <槽位>[:<序号>][:<词缀>][:<数值>]。
+
+    数值段只在「最后一段是纯数字」时才当数值，否则算词缀的一部分。
+    （英文词缀里常有冒号；中文词缀名里也可能有。）
+    返回 (槽位, 序号或None, 词缀, 数值或None)；格式不对返回 None。
+    """
+    bits = str(spec or "").split(":")
+    if with_index:
+        if len(bits) < 3:
+            return None
+        slot = bits[0].strip()
+        idx = bits[1].strip()
+        rest = ":".join(bits[2:]).strip()
+    else:
+        if len(bits) < 2:
+            return None
+        slot = bits[0].strip()
+        idx = None
+        rest = ":".join(bits[1:]).strip()
+    if not slot or not rest:
+        return None
+    segs = rest.split(":")
+    if len(segs) >= 2 and _is_number(segs[-1]):
+        affix = ":".join(segs[:-1]).strip()
+        val = segs[-1].strip()
+    else:
+        affix = rest
+        val = None
+    return slot, idx, affix, val
+
+
+def _to_int(v):
+    """把序号转 int；不是数字时给出友好错误（不 traceback）。"""
+    try:
+        return int(str(v).strip())
+    except Exception:
+        print("序号必须是数字，收到 %s" % v)
+        raise SystemExit(1)
 
 
 def _num(v):
@@ -349,41 +416,45 @@ def main():
     for slot in a.unequip:
         ops.append({"op": "unequip", "slot": slot.strip()})
     for spec in a.setmod:
-        parts = _split_spec(spec, 4) if spec.count(":") >= 3 else _split_spec(spec, 3)
-        if not parts or not parts[0]:
+        pr = _parse_mod_spec(spec, with_index=True)
+        if not pr:
             print("setmod 格式应为 <槽位>:<序号>:<词缀>[:<数值>]，收到 %s" % spec)
             return 1
-        en, err = resolve_mod(parts[2], parts[3] if len(parts) > 3 else None)
+        slot, idx, affix, val = pr
+        en, err = resolve_mod(affix, val)
         if not en:
             print("X " + err)
             return 1
-        ops.append({"op": "setmod", "slot": resolve_slot(parts[0]), "index": int(parts[1]), "line": en})
+        ops.append({"op": "setmod", "slot": resolve_slot(slot), "index": _to_int(idx), "line": en})
     for spec in a.addmod:
-        parts = _split_spec(spec, 3) if spec.count(":") >= 2 else _split_spec(spec, 2)
-        if not parts or not parts[0]:
+        pr = _parse_mod_spec(spec)
+        if not pr:
             print("addmod 格式应为 <槽位>:<词缀>[:<数值>]，收到 %s" % spec)
             return 1
-        en, err = resolve_mod(parts[1], parts[2] if len(parts) > 2 else None)
+        slot, _idx, affix, val = pr
+        en, err = resolve_mod(affix, val)
         if not en:
             print("X " + err)
             return 1
-        ops.append({"op": "addmod", "slot": resolve_slot(parts[0]), "line": en})
+        ops.append({"op": "addmod", "slot": resolve_slot(slot), "line": en})
     for spec in a.removemod:
-        parts = _split_spec(spec, 2)
-        if not parts or not parts[0]:
+        pr = _parse_mod_spec(spec, with_index=True)
+        if not pr:
             print("removemod 格式应为 <槽位>:<序号>，收到 %s" % spec)
             return 1
-        ops.append({"op": "removemod", "slot": resolve_slot(parts[0]), "index": int(parts[1])})
+        slot, idx, _affix, _val = pr
+        ops.append({"op": "removemod", "slot": resolve_slot(slot), "index": _to_int(idx)})
     for spec in a.anoint:
-        parts = _split_spec(spec, 3) if spec.count(":") >= 2 else _split_spec(spec, 2)
-        if not parts or not parts[0]:
+        pr = _parse_mod_spec(spec)
+        if not pr:
             print("anoint 格式应为 <槽位>:<油名>[:<数值>]，收到 %s" % spec)
             return 1
-        en, err = resolve_mod(parts[1], parts[2] if len(parts) > 2 else None)
+        slot, _idx, affix, val = pr
+        en, err = resolve_mod(affix, val)
         if not en:
             print("X " + err)
             return 1
-        ops.append({"op": "anoint", "slot": resolve_slot(parts[0]), "line": en})
+        ops.append({"op": "anoint", "slot": resolve_slot(slot), "line": en})
     for spec in a.flask_quality:
         parts = _split_spec(spec, 2)
         if not parts or not parts[0]:
