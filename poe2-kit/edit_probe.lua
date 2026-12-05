@@ -142,6 +142,30 @@ local function slotItem(slotName)
 	return build.itemsTab.items[slot.selItemId]
 end
 
+-- ★ 状态层原语（PoB2 自带的 undo 机制：UndoHandler.lua）
+--   CreateUndoState / RestoreUndoState / AddUndoState / Undo / Redo
+--   ItemsTab、SkillsTab、PassiveSpec 都继承它。
+local BASE_STATE = nil
+
+local function makeState()
+	return {
+		items = build.itemsTab:CreateUndoState(),
+		spec = build.spec:CreateUndoState(),
+		skills = build.skillsTab:CreateUndoState(),
+		mainSocketGroup = build.mainSocketGroup,
+	}
+end
+
+local function restoreState(st)
+	if not st then return false end
+	if st.items then build.itemsTab:RestoreUndoState(st.items) end
+	if st.spec then build.spec:RestoreUndoState(st.spec) end
+	if st.skills then build.skillsTab:RestoreUndoState(st.skills) end
+	if st.mainSocketGroup then build.mainSocketGroup = st.mainSocketGroup end
+	build.buildFlag = true
+	return true
+end
+
 -- ★ 应用一个编辑操作（PoB2 自己的 API，不自己造语义）
 local function applyOp(op)
 	if not op then return false, "no op" end
@@ -176,6 +200,7 @@ local function applyOp(op)
 			build.itemsTab:EquipItemInSet(item, setId)
 		end
 		build.buildFlag = true
+		return true, "equipped " .. tostring(op.slot or item:GetPrimarySlot())
 	end
 	if op.op == "unequip" then
 		local slotName = op.slot
@@ -315,6 +340,25 @@ local function applyOp(op)
 		itm:BuildAndParseRaw()
 		build.buildFlag = true
 		return true, ("flask quality=" .. tostring(q))
+	end
+	if op.op == "snapshot" then
+		BASE_STATE = makeState()
+		return true, "snapshot 已存"
+	end
+	if op.op == "restore" then
+		if not BASE_STATE then return false, "还没有快照（先跑 snapshot）" end
+		restoreState(BASE_STATE)
+		return true, "已恢复到快照"
+	end
+	if op.op == "undo" then
+		build.itemsTab:Undo()
+		build.buildFlag = true
+		return true, "undo"
+	end
+	if op.op == "redo" then
+		build.itemsTab:Redo()
+		build.buildFlag = true
+		return true, "redo"
 	end
 	return false, "未知操作 " .. tostring(op.op)
 end
