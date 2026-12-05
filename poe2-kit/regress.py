@@ -198,10 +198,16 @@ def main():
     as_json = "--json" in sys.argv
     samples = []
     if "--sample" in sys.argv:
-        i = sys.argv.index("--sample")
-        if i + 1 < len(sys.argv):
-            samples = [Path(sys.argv[i + 1])]
-    if not samples:
+        # ★ 支持多次 --sample；相对路径按**仓库根**解析（否则按 CWD 解析会找不到目录）
+        _args = sys.argv
+        for _i, _a in enumerate(_args):
+            if _a == "--sample" and _i + 1 < len(_args):
+                _p = Path(_args[_i + 1])
+                if not _p.is_absolute() and not _p.is_dir():
+                    _c = REPO / "samples" / _p
+                    if _c.is_dir():
+                        _p = _c
+                samples.append(_p)
         # ★ 只跑**一个**角色：偏差结论必须来自当前角色的实测，
         #   拿多个角色的结论混在一起会分不清是谁的。
         sdir = REPO / "samples"

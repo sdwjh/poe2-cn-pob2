@@ -438,12 +438,12 @@ def main():
             return 1
         ops.append({"op": "addmod", "slot": resolve_slot(slot), "line": en})
     for spec in a.removemod:
-        pr = _parse_mod_spec(spec, with_index=True)
-        if not pr:
+        # removemod 只要 <槽位>:<序号>（两段）
+        _bits = str(spec).split(":")
+        if len(_bits) < 2 or not _bits[0].strip():
             print("removemod 格式应为 <槽位>:<序号>，收到 %s" % spec)
             return 1
-        slot, idx, _affix, _val = pr
-        ops.append({"op": "removemod", "slot": resolve_slot(slot), "index": _to_int(idx)})
+        ops.append({"op": "removemod", "slot": resolve_slot(_bits[0]), "index": _to_int(_bits[1])})
     for spec in a.anoint:
         pr = _parse_mod_spec(spec)
         if not pr:

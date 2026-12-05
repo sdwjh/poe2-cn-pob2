@@ -99,7 +99,11 @@ local function snapshot()
 			EnergyShield = po.EnergyShield, Evasion = po.Evasion, Armour = po.Armour,
 			Ward = po.Ward, Str = po.Str, Dex = po.Dex, Int = po.Int,
 			FireResist = po.FireResist, ColdResist = po.ColdResist,
-			LightningResist = po.LightningResist, ChaosResist = po.ChaosResist } }
+			LightningResist = po.LightningResist, ChaosResist = po.ChaosResist,
+			-- ★ 药剂/回复类字段（药剂品质动作要看得见效果）
+			FlaskEffect = po.FlaskEffect, LifeFlaskRecovery = po.LifeFlaskRecovery,
+			ManaRecovery = po.ManaRecovery, LifeRecovery = po.LifeRecovery,
+			LifeRegen = po.LifeRegen, ManaRegen = po.ManaRegen } }
 	local mo = build.calcsTab.mainOutput or {}
 	out.mainDps = mo.TotalDPS
 	out.avgHit = mo.AverageDamage
