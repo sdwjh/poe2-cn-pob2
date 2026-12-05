@@ -33,29 +33,41 @@ LEAGUES = ["周年庆巅峰挑战", "永久", "奥杜尔秘符"]
 CATEGORIES = [None, "armour", "weapon", "accessory", "flask", "jewel"]
 
 
-def mk_query(category=None, rarity=None, status="online"):
-    """PoE2 query（结构来自 PoB2 TradeQueryGenerator.lua:971-996）。
+def mk_query(category=None, rarity=None, status="any", stats_and=None, stats_not=None):
+    """PoE2 search query。
+    ★★ 实测（2026-12-05，国服 + 真实会话）：
+       - status 必须是 "any"（用 "online" 会 200 但**静默返回 0 条**）
+       - **不能带 "sort" 键** -> 400 "Unknown or invalid top-level filter: sort"
+       - category 必须是 GGG 粗类目 -> 细粒度基底会 400 "Unknown category"
+       - 正确形态：total=10000 / result=100  ★ 市场搜索打通了
 
-    ★ 关键：type_filters.filters 必须是**对象**（{"category":{...},"rarity":{...}}），
-      写成数组会被 GGG 拒（400 "Invalid filter group"）。
-      而 stats 里的 and/not/weight 组用**数组**。
-    ★ category 的取值是 PoE2 的细粒度基底类（Body Armour / Ring / One Hand Mace /
-      Flask: Life / Charm …），不是 armour/weapon 这种大类。
+
+    ★ 结构（实测 2026-12-05）：
+      - type_filters.filters 必须是**对象**（数组 -> 400 "Invalid filter group"）
+      - status 用 GGG 认可的值（"any" -> 400）
+      - stats 里 and/not/weight 三组用**数组**
+
+    ★★ category 的取值 = **GGG 的粗类目**（armour / weapon / accessory / jewel / gem …），
+       **不是** PoB2 的细粒度基底类。
+       实测：category="Body Armour" -> HTTP 400 {"error":{"code":2,"message":"Unknown category"}}；
+             category="armour" -> HTTP 200（查询被接受）。
+       ★ 原因：GGG 的交易搜索只支持「类目 + 词缀」，**不支持按基底类搜**
+         （官方交易站也是这样：类目是 armou/weapon/…，词缀用 stat 过滤）。
+       ★ 词缀过滤用 GGG 的官方 stat id（见 data/stat_affix_index.json）。
     """
     tf = {}
     if category:
         tf["category"] = {"option": category}
     if rarity:
         tf["rarity"] = {"option": rarity}
+    stats = [{"type": "weight", "value": {"min": 1}, "filters": []},
+              {"type": "and", "filters": list(stats_and or [])},
+              {"type": "not", "filters": list(stats_not or [])}]
     return {"query": {"filters": {
             "type_filters": {"filters": tf},
             "misc_filters": {"disabled": False, "filters": {"mirrored": False}}},
             "status": {"option": status},
-            "stats": [{"type": "weight", "value": {"min": 1}, "filters": []},
-                      {"type": "and", "filters": []},
-                      {"type": "not", "filters": []}]},
-            "sort": {"price": "asc"}}
-
+            "stats": stats}}
 
 def _call(path, params, timeout=400):
     # ★ ensure_ascii=False：GGG 要的是真中文，不是 \uXXXX 转义
@@ -74,18 +86,28 @@ def _call(path, params, timeout=400):
         return 0, str(e)[:160]
 
 
-def search(league, category=None, rarity=None, status="online"):
+def search(league, category=None, rarity=None, status="any", stats_and=None, stats_not=None):
+    """搜国服在售物品。
+
+    ★★ 实测（2026-12-05）：result 是**物品 id 的字符串列表**（不是 [{"id":…,"listing":…}] 对象），
+       顶层键 = id / complexity / result / total。
+    """
     st, j = _call("/search", {"league": league,
-                            "query": json.dumps(mk_query(category, rarity, status), ensure_ascii=False)})
+                            "query": json.dumps(mk_query(category, rarity, status, stats_and, stats_not),
+                                               ensure_ascii=False)})
     if st != 200 or not isinstance(j, dict):
         return {"ok": False, "status": st, "error": j}
+    ids = [r for r in (j.get("result") or []) if isinstance(r, str)]
     return {"ok": True, "status": st, "queryId": j.get("id"),
-            "total": j.get("total"),
-            "result": [{"id": r.get("id"), "listing": r.get("listing")} for r in (j.get("result") or [])]}
+            "total": j.get("total"), "result": [{"id": r} for r in ids]}
 
 
 def fetch_items(query_id, ids):
-    """取回物品正文（GGG 原版物品文本）。"""
+    """取回物品正文（GGG 原版物品文本）。
+
+    ★ 桥（trade_bridge）负责转成 GGG 的形态：GET /api/trade2/fetch/<ids>?query=<qid>
+      （ids 在路径里、query 在 query string）—— 我们这里只给桥传参数。
+    """
     if not ids:
         return {}
     st, j = _call("/fetch", {"ids": ",".join(ids[:10]), "query": query_id})
@@ -149,7 +171,7 @@ def main():
     ap.add_argument("--league", default="周年庆巅峰挑战")
     ap.add_argument("--category", default=None)
     ap.add_argument("--rarity", default=None)
-    ap.add_argument("--status", default="online")
+    ap.add_argument("--status", default="any")
     ap.add_argument("--matrix", action="store_true", help="扫 3 联赛 x 6 类目")
     ap.add_argument("--fetch", action="store_true", help="取回物品正文")
     ap.add_argument("--limit", type=int, default=6)
