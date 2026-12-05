@@ -59,3 +59,9 @@ Thumbs.db
 *.tmp
 poe2-kit/data/regress_report.md
 poe2-kit/data/roles/
+
+# 管线产物（不该进版本库：角色相关 + 会随运行变化）
+poe2-kit/char_data.json
+poe2-kit/char_data_alignment.json
+poe2-kit/data/roles/
+poe2-kit/data/panels/
