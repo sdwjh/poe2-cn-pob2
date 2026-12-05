@@ -221,13 +221,13 @@ def _ensure_facts(data_dir):
                         "--out", str(d / "advice.json")]),
         ("swap_advice.json", [str(HERE / "measure_swap.py"), "--data-dir", str(d),
                              "--out", str(d / "swap_advice.json"), "--top", "40"]),
+        # 表达层（分析）：依赖 fact_card + advice -> 放最后
+        ("analysis.md", [str(HERE / "poe2_narrative.py"), "--data-dir", str(d)]),
     ]
     for name, cmd in plan:
-        # 表达层（分析）：依赖 fact_card + advice，放最后
-        ("analysis.md", [str(HERE / "poe2_narrative.py"), "--data-dir", str(d)]),
         if (d / name).is_file():
             continue
-        print("补跑事实层产物: %s" % name)
+        print("补跑事实层产物: %s" % name, flush=True)
         try:
             subprocess.run([sys.executable] + cmd, cwd=str(HERE), timeout=1800,
                            capture_output=True, text=True, encoding="utf-8",
