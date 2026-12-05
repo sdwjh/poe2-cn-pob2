@@ -16,6 +16,7 @@
     python poe2/pipeline_formal.py <share_code> [--samples <dir>]
 """
 import json
+import shutil
 import os, os, subprocess, sys, urllib.request
 from pathlib import Path
 
@@ -112,6 +113,19 @@ def main():
     share = sys.argv[1]
     sdir = ROOT / "samples" / (sys.argv[sys.argv.index("--samples") + 1]
                                if "--samples" in sys.argv else "poe2-cn-wegame-single")
+    # ★ 角色隔离：产物目录可能不是 kit/data（POE2_DATA_DIR 指向别处），
+    #   而共享词典（基础类型/词缀/技能…）住在 kit/data -> 先复制过去，
+    #   否则转换器会因「找不到 base_types_cn_en.json」失败（实测踩过）。
+    _shared = HERE / "data"
+    if DATA.resolve() != _shared.resolve():
+        DATA.mkdir(parents=True, exist_ok=True)
+        for _f in sorted(_shared.glob("*.json")):
+            _dst = DATA / _f.name
+            if not _dst.exists():
+                try:
+                    shutil.copy2(_f, _dst)
+                except Exception:
+                    pass
     print("=== 步骤 1：取全量数据 ===")
     got = step1_fetch(share, sdir)
     bad = [m for m, ok in got if not ok]
@@ -122,8 +136,10 @@ def main():
     print("  OK 步骤1 通过（12/12）")
 
     print("=== 步骤 2+3：转换 + 分类 ===")
+    # ★ --out 必须是 DATA 下的绝对路径：产物目录可能是 POE2_DATA_DIR 指向的别处，
+    #   相对路径会写到 CWD（实测踩过：产物与词典分家）。
     subprocess.run([sys.executable, str(HERE / "wegame_to_char_data.py"),
-                    "--samples", str(sdir), "--out", "char_data.json"], check=True)
+                    "--samples", str(sdir), "--out", str(DATA / "char_data.json")], check=True)
     cd = jload(DATA / "char_data.json", {}) or {}
     cls = step3_classify(sdir)
     align = jload(DATA / "char_data_alignment.json", {}) or {}
@@ -148,7 +164,8 @@ def main():
         print("     %s: %s" % (m["slot"], m["mod"]))
 
     print("=== 步骤 7：1/2 套武器绑定的技能分开算 ===")
-    subprocess.run([sys.executable, str(HERE / "scan_all_dps.py")], check=True)
+    # ★ 必须传绝对路径：scan_all_dps 的默认 "char_data.json" 是相对 CWD 的
+    subprocess.run([sys.executable, str(HERE / "scan_all_dps.py"), str(DATA / "char_data.json")], check=True)
     all_dps = jload(DATA / "all_skill_dps.json", []) or []
     for r in all_dps[:8]:
         print("  %-22s DPS %10.0f  组 %s  武器组 %s" %
