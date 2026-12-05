@@ -12,6 +12,7 @@
   build_structure.json（build_structure.py 的输出，只经桥接层取数）
 """
 import argparse, copy, json, re, subprocess, sys, time
+import _proc  # noqa: E402  (无弹窗子进程)
 from pathlib import Path
 import os
 
@@ -330,7 +331,7 @@ def apply_variant(base, v, idx_map):
 
 
 def run_cmd(args):
-    r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    r = _proc.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r
 
 

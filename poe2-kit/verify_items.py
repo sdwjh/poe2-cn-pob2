@@ -18,6 +18,7 @@
 现在默认按角色身份自动匹配样本，查任何角色都能对得上。
 """
 import json, subprocess, re, sys
+import _proc  # noqa: E402  (无弹窗子进程)
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -60,7 +61,7 @@ def run_case(tag, cdf, gi, sdir, data_dir=None):
     if not cd_path.is_file():
         print("%s 跳过：缺少 %s" % (tag, cdf))
         return 0, 0
-    pr = subprocess.run([PY, str(HERE / "run_lua.py"), str(HERE.parent / "poe2-engine" / "PoE2Game"),
+    pr = _proc.run([PY, str(HERE / "run_lua.py"), str(HERE.parent / "poe2-engine" / "PoE2Game"),
                          str(PROBE), str(cd_path.resolve()), str(gi), str(HERE / "pob2_adapter.lua")],
                         capture_output=True, text=True, encoding="utf-8", errors="replace")
     ls = [l for l in pr.stdout.splitlines() if l.strip().startswith("{")]

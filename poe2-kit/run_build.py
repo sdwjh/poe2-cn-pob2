@@ -13,6 +13,7 @@
                                           # （DIR 同时写单行 all_skill_dps.json，供桥接层 get_main_dps 读取变体口径）
 """
 import argparse, json, os, subprocess, sys
+import _proc  # noqa: E402  (无弹窗子进程)
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -36,7 +37,7 @@ def run_probe(main_group, cd, ws=None, export_dir=None):
     # ★ 导出 PoB 原生 build（与国际服 / poe.ninja 同形态）
     if export_dir:
         os.environ["CN_EXPORT_BUILD"] = str(export_dir)
-    r = subprocess.run(args, capture_output=True, text=True,
+    r = _proc.run(args, capture_output=True, text=True,
                        encoding="utf-8", errors="replace")
     lines = [l for l in r.stdout.splitlines() if l.strip().startswith("{")]
     if not lines:

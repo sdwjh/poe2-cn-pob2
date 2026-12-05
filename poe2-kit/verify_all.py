@@ -6,6 +6,7 @@
       python poe2/verify_all.py --json     # 只输出 JSON
 """
 import json, re, subprocess, sys
+import _proc  # noqa: E402  (无弹窗子进程)
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -90,7 +91,7 @@ def main():
     results = []
     allpass = True
     for gid, name, script, must in GATES:
-        r = subprocess.run([PY, str(HERE / script)] + extra, capture_output=True,
+        r = _proc.run([PY, str(HERE / script)] + extra, capture_output=True,
                            text=True, encoding="utf-8", errors="replace", cwd=str(ROOT))
         p = parse(r.stdout or "")
         ok = (r.returncode == 0)

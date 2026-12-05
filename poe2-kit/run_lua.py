@@ -14,7 +14,19 @@ import win_lua_host  # noqa: E402
 def main() -> int:
     game_dir = Path(sys.argv[1]).resolve()
     script = Path(sys.argv[2]).resolve()
-    args = sys.argv[3:]
+    args = list(sys.argv[3:])
+    # ★ chdir 到引擎目录后，相对路径就失效了（实测：--char data/roles/x/char_data.json 读不到）。
+    #   所以先把「看起来是文件」的参数转成绝对路径，再 chdir。
+    _abs = []
+    for _a in args:
+        try:
+            if _a and not _a.startswith("-") and Path(_a).exists():
+                _abs.append(str(Path(_a).resolve()))
+                continue
+        except Exception:
+            pass
+        _abs.append(_a)
+    args = _abs
     os.chdir(game_dir)
     print(f"[py] game_dir={game_dir}", file=sys.stderr)
     print(f"[py] script={script}", file=sys.stderr)

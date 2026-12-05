@@ -13,6 +13,7 @@
 - 报告内容全部来自桥接层/结构层/扫描层产物，无 LLM 参与。
 """
 import argparse
+import _proc  # noqa: E402  (无弹窗子进程)
 import json
 import os
 import subprocess
@@ -229,7 +230,7 @@ def _ensure_facts(data_dir):
             continue
         print("补跑事实层产物: %s" % name, flush=True)
         try:
-            subprocess.run([sys.executable] + cmd, cwd=str(HERE), timeout=1800,
+            _proc.run([sys.executable] + cmd, cwd=str(HERE), timeout=1800,
                            capture_output=True, text=True, encoding="utf-8",
                            errors="replace")
         except Exception as e:
@@ -1218,7 +1219,7 @@ def main():
         res = api.analyze_character(a.char)
     elif a.share:
         import subprocess
-        rr = subprocess.run([sys.executable, str(HERE / "pipeline_formal.py"), a.share],
+        rr = _proc.run([sys.executable, str(HERE / "pipeline_formal.py"), a.share],
                             capture_output=True, text=True, encoding="utf-8", errors="replace")
         print(rr.stdout or "")  # 转发转换器进度（步骤 1~8）
         if rr.returncode != 0:

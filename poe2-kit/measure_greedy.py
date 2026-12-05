@@ -15,6 +15,7 @@
     python poe2-kit/measure_greedy.py --data-dir <角色产物目录> [--cand-limit 12]
 """
 import json
+import _proc  # noqa: E402  (无弹窗子进程)
 import os
 import subprocess
 import sys
@@ -54,7 +55,7 @@ def run_greedy(data_dir, cand_limit=12, slots=None, goal="dps"):
     cmd = [PY, str(HERE / "run_lua.py"), str(ROOT / "poe2-engine" / "PoE2Game"),
            str(HERE / "measure_greedy.lua"), str(cd.resolve()), str(main_group),
            str(HERE / "pob2_adapter.lua"), str(plan_path)]
-    pr = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    pr = _proc.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     lines = [l for l in (pr.stdout or "").splitlines() if l.strip().startswith("{")]
     if not lines:
         return {"ok": False, "reason": "PoB2 无输出: %s" % (pr.stderr or "")[-300:]}
