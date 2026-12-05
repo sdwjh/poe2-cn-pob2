@@ -16,7 +16,7 @@ description: PoE2 国服（WeGame）角色 → Path of Building 2 精确计算 �
 - ❌ **角色之间的对比**（不做对比 —— 这是项目定位，见 `poe2-dev/SCOPE` 同源约定）
 - ❌ PoB2 未建模的机制（算不了就说算不了，见第 5 节边界）
 - ❌ 用户没说目标时的自动诊断（先问）
-- ❌ 市场在售物品的买卖决策（市场链路尚未打通）
+- ❌ 市场**价格预测/涨跌判断**（我们只报官方 listing 的当前价，不估价）
 
 ## 1. Iron Laws（铁律）
 
@@ -114,7 +114,7 @@ python poe2-kit/pob2.py edit --equip "灵魂甲胄:Body Armour"
 python poe2-kit/pob2.py verify                  # 九道闸门
 python poe2-kit/pob2.py panel                   # 单文件 HTML 面板
 python poe2-kit/pob2.py slots list              # build 槽（状态层）
-python poe2-kit/pob2.py clean                   # 清理残留扫描进程
+python poe2-kit/pob2.py market --category armour  # 在售物品 -> 换装实测（带价格）
 ```
 
 ★ 需要更多控制时用底层脚本：

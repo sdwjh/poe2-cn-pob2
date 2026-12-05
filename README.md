@@ -80,6 +80,16 @@ python poe2-kit/run_all_tests.py
 
 ---
 
+## 在售物品（国服官方交易站）
+
+```bash
+python poe2-kit/market_swap.py --data-dir <角色产物目录> --category armour --rarity UNIQUE --limit 10
+```
+
+- 直接搜**国服官方交易站**的当前在售装备（分享码 + 会话，见 `poe2-dev/MARKET-CAPTURE.md`）
+- 物品数据与价格**全部来自 GGG 官方**；我们只把中文本地化还原成 GGG 原版措辞（按 GGG 的 stat id，8213 条对照）
+- 然后逐件装到当前角色的槽位上**实测**（PoB2 重算）-> 给出「值多少 DPS + 卖多少钱」
+- ★ 词缀没还原成英文的会**显式标注**（不静默丢词缀 -> 数值会偏低）
 ## 统一命令入口
 
 ```bash

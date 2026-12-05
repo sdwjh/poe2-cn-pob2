@@ -167,7 +167,12 @@ class Bridge(BaseHTTPRequestHandler):
         elif u.path == "/fetch":
             self._do_fetch(u)
         elif u.path == "/status":
-            self._send(200, json.dumps({"hasCookie": bool(self.cookie), "pending": len(self.pending)}, ensure_ascii=False))
+            self._send(200, json.dumps({"hasCookie": bool(self.cookie),
+                                      "pending": len(self.pending),
+                                      "sessionFile": str(_SESSION_FILE),
+                                      "note": ("会话已设置（存在 %s）" % _SESSION_FILE) if Bridge.cookie
+                                              else ("没有会话：把浏览器的 POESESSID 复制给 pob2 market / 桥的 /login")},
+                                         ensure_ascii=False))
         elif u.path == "/next":
             with self.lock:
                 q = self.pending.pop(0) if self.pending else None
@@ -218,7 +223,7 @@ class Bridge(BaseHTTPRequestHandler):
         ★ 限流：全局串行 + 最小间隔（默认 60s），429 时按 GGG 提示等待。
         """
         if not Bridge.cookie:
-            self._send(401, json.dumps({"error": "no session"}, ensure_ascii=False))
+            self._send(401, json.dumps({"error": "no session", "hint": "会话未设置或已失效：把浏览器里的 POESESSID 重新给一次"}, ensure_ascii=False))
             return
         qs = urllib.parse.parse_qs(u.query)
         league = (qs.get("league") or ["永久"])[0]
@@ -258,7 +263,7 @@ class Bridge(BaseHTTPRequestHandler):
     def _do_fetch(self, u):
         """用内存会话取回物品正文（GGG 原版物品文本：含基底名/词缀/属性）。"""
         if not Bridge.cookie:
-            self._send(401, json.dumps({"error": "no session"}, ensure_ascii=False))
+            self._send(401, json.dumps({"error": "no session", "hint": "会话未设置或已失效：把浏览器里的 POESESSID 重新给一次"}, ensure_ascii=False))
             return
         qs = urllib.parse.parse_qs(u.query)
         ids = (qs.get("ids") or [""])[0]
@@ -291,7 +296,7 @@ class Bridge(BaseHTTPRequestHandler):
         用途：交易行页面/前端 bundle 等需要登录态才能拿到的公开资源。
         """
         if not Bridge.cookie:
-            self._send(401, json.dumps({"error": "no session"}, ensure_ascii=False))
+            self._send(401, json.dumps({"error": "no session", "hint": "会话未设置或已失效：把浏览器里的 POESESSID 重新给一次"}, ensure_ascii=False))
             return
         qs = urllib.parse.parse_qs(u.query)
         path = (qs.get("path") or [""])[0]
