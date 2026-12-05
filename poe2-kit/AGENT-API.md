@@ -254,6 +254,38 @@ python run_e2e.py --share <share_code>             # WeGame 标识走 pipeline_f
 
 ---
 
+## 8. 编辑内核（edit.py / edit_probe.lua）—— 改什么，值多少
+
+★ 语义 = 上游 `item try` 的 what-if：**在 PoB2 进程内改 build -> 重算 -> 对比**，
+  默认**零残留**（只活在进程内存里，不写回 char_data / .build）。
+
+```
+python poe2-kit/edit.py --data-dir <角色产物目录> \
+    --equip "灵魂甲胄:Body Armour" \
+    --setmod "Weapon 1:1:+20% increased Elemental Damage with Attacks" \
+    --addmod "身体护甲:冰霜抗性:20" \
+    --removemod "Weapon 1:2" \
+    --anoint "Amulet:生命上限:30" \
+    --flask-quality "Flask 1:20"
+```
+
+| 动作 | 含义 | 实现（PoB2 原生） |
+|---|---|---|
+| `--equip <物品>:<槽位>` | 换装（物品名可中文，词典转英文） | `ItemsTab:EquipItemInSet` |
+| `--unequip <槽位>` | 卸下 | 清 `itemSet[slot].selItemId` + `PopulateSlots` |
+| `--setmod <槽位>:<序号>:<词缀>[:<数值>]` | 替换第 N 条显式词缀 | 改 `item.raw` 文本行 -> `ParseRaw` |
+| `--addmod <槽位>:<词缀>[:<数值>]` | 追加一条显式词缀 | 同上 |
+| `--removemod <槽位>:<序号>` | 删掉第 N 条显式词缀 | 同上 |
+| `--anoint <槽位>:<油名>[:<数值>]` | 涂油（写 `{enchant}` 行 + Implicits +1） | 同上 |
+| `--flask-quality <槽位>:<品质>` | 药剂品质 | `item.quality` -> `BuildAndParseRaw` |
+
+★ **词缀文本**：PoB2 的 ModParser 只吃英文。中文走词典转换：
+  `data/mod_templates_cn_en.json`（模板，数值用 `#` 占位）-> `data/stat_affix_index.json`（cn->affix）。
+  数值单独给（`冰霜抗性:20` -> `+20% to Cold Resistance`）；模板无 `#` 时直接用。
+  **查不到就报错并给候选**（不猜、不静默跳过）。
+★ **槽位名**：接受 PoB2 槽位名（`Body Armour` / `Weapon 1` / `Flask 1`…）与国服 inventoryId / 中文别名
+  （映射依据 PoB2 `ImportTab.lua:1334` 的权威表）。
+★ 输出：`base`（改前）+ 每步的 `after` 与 `panelDelta`（面板逐项差）。
 ## 分包与交付（poe2/dist/）
 
 本工作区按用途分四类打包，**只复制，不删改原工作区**：
