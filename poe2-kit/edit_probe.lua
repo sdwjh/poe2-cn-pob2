@@ -118,6 +118,22 @@ local function compute()
 	return snapshot()
 end
 
+-- ★ ModParser：PoB2 自己的词缀解析器（官方 TradeQueryGenerator L685 与我们转换层 L1541 都用它）
+-- ★ modLib 是**全局**（rawget(_G, "modLib")），不是 LoadModule 的返回值
+--   （我们适配层里也是这么拿的：pob2_adapter.lua 的 A5/A11）
+local modLib = rawget(_G, "modLib")
+
+-- ★ 新加/替换的词缀要带 custom = true（PoB2 官方 TradeQueryGenerator L684 就是这么做的）：
+--   Item.lua:1953-1954 —— custom 词缀在 BuildRaw 时会带 {custom} 前缀，
+--   ParseRaw 才能把它还原成「额外词缀」而不是普通显式词缀。
+
+-- ★ 取槽位上的 item 对象
+local function slotItem(slotName)
+	local slot = build.itemsTab.slots[slotName]
+	if not slot or not slot.selItemId or slot.selItemId == 0 then return nil end
+	return build.itemsTab.items[slot.selItemId]
+end
+
 -- ★ 应用一个编辑操作（PoB2 自己的 API，不自己造语义）
 local function applyOp(op)
 	if not op then return false, "no op" end
@@ -171,6 +187,106 @@ local function applyOp(op)
 		build.spec:DeallocNode(node)
 		build.buildFlag = true
 		return true, "deallocated node " .. tostring(op.node)
+	end
+	if op.op == "setmod" or op.op == "addmod" or op.op == "removemod" then
+		local itm = slotItem(op.slot)
+		if not itm then return false, "槽位 " .. tostring(op.slot) .. " 上没有装备" end
+		-- ★★ 改 **raw 文本行** 再 ParseRaw（PoB2 的 Item:ParseRaw 从 raw 重建 explicitModLines；
+		--     直接改 modLines 表会被 BuildRaw 丢掉 —— BuildRaw 不输出 explicitModLines）。
+		-- ★ 行定位**用 PoB2 自己的 explicitModLines[i].line**（它知道哪行是显式词缀），
+		--     不用自己猜（尾部还有 "Corrupted" 这种标志行，猜错就会丢词缀）。
+		local rl = {}
+		for _l in string.gmatch(itm.raw or "", "([^\r\n]+)") do table.insert(rl, _l) end
+		local eml = itm.explicitModLines or {}
+		-- 逐条定位（顺序匹配）
+		local pos = {}
+		local from = 1
+		for _i = 1, #eml do
+			local _txt = eml[_i].line
+			local _found = nil
+			for _k = from, #rl do if rl[_k] == _txt then _found = _k break end end
+			if not _found then
+				for _k = from, #rl do if rl[_k]:find(_txt, 1, true) then _found = _k break end end
+			end
+			if _found then pos[_i] = _found from = _found + 1 end
+		end
+		if op.op == "removemod" then
+			local _idx = tonumber(op.index)
+			if not _idx or not eml[_idx] or not pos[_idx] then
+				return false, ("没有第 %s 条显式词缀（共 %d 条）"):format(tostring(_idx), #eml)
+			end
+			table.remove(rl, pos[_idx])
+		elseif op.op == "addmod" then
+			if not op.line then return false, "addmod 需要 line（英文词缀文本）" end
+			local _ml = modLib.parseMod(op.line)
+			if not _ml or #_ml == 0 then return false, "词缀解析失败: " .. tostring(op.line) end
+			local _at = 1
+			if #eml > 0 and pos[#eml] then _at = pos[#eml] + 1 end
+			table.insert(rl, _at, op.line)
+		else
+			local _idx = tonumber(op.index)
+			if not _idx or not eml[_idx] or not pos[_idx] then
+				return false, ("没有第 %s 条显式词缀（共 %d 条）"):format(tostring(_idx), #eml)
+			end
+			if not op.line then return false, "setmod 需要 line（英文词缀文本）" end
+			local _ml = modLib.parseMod(op.line)
+			if not _ml or #_ml == 0 then return false, "词缀解析失败: " .. tostring(op.line) end
+			rl[pos[_idx]] = op.line
+		end
+		itm.raw = table.concat(rl, "\n")
+		itm:ParseRaw(itm.raw)
+		build.buildFlag = true
+		return true, (op.op .. " " .. tostring(op.slot) .. "（显式词缀 " .. #eml .. " 条）")
+	end
+	if op.op == "anoint" then
+		local itm = slotItem(op.slot)
+		if not itm then return false, "槽位 " .. tostring(op.slot) .. " 上没有装备" end
+		if not op.line then return false, "anoint 需要 line（英文油名文本）" end
+		local _ml = modLib.parseMod(op.line)
+		if not _ml or #_ml == 0 then return false, "油解析失败: " .. tostring(op.line) end
+		-- ★ 同 setmod：改 raw 文本行。涂油行在 raw 里带 {enchant} 前缀。
+		-- ★★ PoB2 把「Implicits: N 之后的前 N 行」当作隐式区（涂油/符文行也计入这个预算），
+		--   所以加涂油时要把 N 加 1，并把涂油行放在隐式区末尾（= 第一条显式词缀之前）。
+		local rl = {}
+		for _l in string.gmatch(itm.raw or "", "([^\r\n]+)") do table.insert(rl, _l) end
+		local _impAt, _impN = nil, nil
+		for _k, _t in ipairs(rl) do
+			local _n = _t:match("^Implicits:%s*(%d+)")
+			if _n then _impAt = _k _impN = tonumber(_n) break end
+		end
+		if not _impAt then return false, "raw 里找不到 Implicits 行" end
+		-- 找到第一条显式词缀的位置（用 PoB2 自己的 explicitModLines）
+		local _at = _impAt + 1 + _impN
+		local eml = itm.explicitModLines or {}
+		local from = 1
+		for _i = 1, #eml do
+			local _txt = eml[_i].line
+			for _k = from, #rl do
+				if rl[_k] == _txt or rl[_k]:find(_txt, 1, true) then _at = _k from = _k + 1 break end
+			end
+		end
+		table.insert(rl, _at, "{enchant}" .. op.line)
+		rl[_impAt] = "Implicits: " .. tostring(_impN + 1)
+		itm.raw = table.concat(rl, "\n")
+		itm:ParseRaw(itm.raw)
+		build.buildFlag = true
+		if os.getenv("CN_DIAG_MOD") then
+			print("[DIAG] ANOINT enchantModLines=" .. tostring(itm.enchantModLines and #itm.enchantModLines))
+			for _k, _v in ipairs(itm.enchantModLines or {}) do print("[DIAG]   EN " .. tostring(_k) .. ": " .. tostring(_v.line) .. " | modList=" .. tostring(_v.modList and #_v.modList or "nil")) end
+			print("[DIAG] ANOINT raw:\n" .. tostring(itm.raw))
+		end
+		return true, ("anoint " .. tostring(op.slot))
+	end
+	if op.op == "flaskquality" then
+		local itm = slotItem(op.slot)
+		if not itm then return false, "槽位 " .. tostring(op.slot) .. " 上没有装备" end
+		if not itm.flaskData then return false, "该装备不是药剂" end
+		local q = tonumber(op.quality)
+		if not q then return false, "flaskquality 需要 quality（0-20）" end
+		itm.quality = q
+		itm:BuildAndParseRaw()
+		build.buildFlag = true
+		return true, ("flask quality=" .. tostring(q))
 	end
 	return false, "未知操作 " .. tostring(op.op)
 end
