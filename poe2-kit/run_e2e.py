@@ -216,6 +216,8 @@ def _render_facts_and_swap(L, res):
         L.append("- （无 flask_water.json —— 未跑药剂去水测量，不视为失败）")
     else:
         L.append("- 做法：每瓶药剂**单独跑一次 PoB2**（卸下该瓶），对比基线；零残留、基线干净")
+        L.append("- ★ 定位：这是上游 de-watering 的 **flasks 维度**；国服场景下 config/customMods 不适用，skills 维度已有（消融贡献度）")
+        L.append("- ★ 内容边界：只有 PoB2 建模了的药剂效果才会显出差异（当前 PoB2 未建模符咒持续效果 -> 显示为无变化）")
         L.append("- ★ 只报实测差异，不下该不该用的结论")
         L.append("")
         L.append("| 槽位 | 药剂 | ΔDPS | 面板差异 |")

@@ -80,6 +80,21 @@ python poe2-kit/run_all_tests.py
 
 ---
 
+## 统一命令入口
+
+```bash
+python poe2-kit/pob2.py load <分享码>        # 取数 + 转换（国服只读分享码，免登录）
+python poe2-kit/pob2.py build               # PoB2 计算 + 导出原生 .build
+python poe2-kit/pob2.py summary             # 面板摘要（ws1/ws2 分列）
+python poe2-kit/pob2.py diagnose "提升伤害"  # 目标定位 + 定向扫描 + 按目标排序
+python poe2-kit/pob2.py edit --equip "灵魂甲胄:Body Armour"   # 改一下看差多少（零残留）
+python poe2-kit/pob2.py verify              # 九道闸门
+python poe2-kit/pob2.py panel               # 单文件 HTML 面板（可转发）
+python poe2-kit/pob2.py slots list          # build 槽（状态层：新建/切换/提交/版本号）
+python poe2-kit/pob2.py clean               # 清理残留的扫描进程
+```
+
+★ `--data-dir <角色产物目录>` 位置随意（放在子命令前后都行）。
 ## 快速开始
 
 三条命令，**在仓库根目录执行**（脚本内部所有路径都相对脚本自身定位，所以在哪执行都能找到词典与产物；
