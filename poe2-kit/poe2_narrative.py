@@ -50,6 +50,30 @@ def _num_in_factcard(card, text):
     return bad
 
 
+def _draft_numbers(draft):
+    """草稿里出现的数字集合（AI 的数字必须全在这里面）。"""
+    out = set()
+    for m in NUM_RE.finditer(draft or ""):
+        out.add(m.group(0))
+    return out
+
+
+def _nums_not_in_draft(draft, text):
+    """AI 输出里【草稿中没有】的数字 —— 这是被挪用的数字（张冠李戴）。"""
+    allowed = _draft_numbers(draft)
+    bad = []
+    for m in NUM_RE.finditer(text or ""):
+        v = m.group(0)
+        if v in allowed:
+            continue
+        try:
+            if ("%.6g" % float(v)) in allowed:
+                continue
+        except Exception:
+            pass
+        bad.append(v)
+    return bad
+
 def narrate(card, adv):
     """确定性叙述（模板 + 事实填充）。不猜、不推算。"""
     L = []
@@ -139,9 +163,15 @@ def ai_polish(text, card, endpoint, model, timeout=60):
         out = resp.get("content") or resp.get("text") or ""
     if not out:
         return None, "AI 返回为空"
-    bad = _num_in_factcard(card, out)
-    if bad:
-        return None, "AI 输出含 fact_card 里没有的数字 %s —— 已丢弃" % bad[:5]
+    # ★ 双层校验（边界）：
+    #   ① AI 的每个数字必须在【草稿】里出现过 —— 防止把 fact_card 里别的数字挪过来张冠李戴
+    #   ② AI 的每个数字必须在【fact_card】里存在 —— 防止凭空造数
+    bad_draft = _nums_not_in_draft(text, out)
+    if bad_draft:
+        return None, "AI 输出含草稿里没有的数字 %s（挪用/杜撰）—— 已丢弃" % bad_draft[:5]
+    bad_card = _num_in_factcard(card, out)
+    if bad_card:
+        return None, "AI 输出含 fact_card 里没有的数字 %s —— 已丢弃" % bad_card[:5]
     return out, None
 
 
@@ -165,8 +195,12 @@ def main():
     if a.ai_endpoint:
         polished, err = ai_polish(text, card, a.ai_endpoint, a.ai_model)
         if polished:
-            text = polished + "\n\n> 本节由 AI 润色生成；数字未改动（已校验），结论来自上文的实测数据。\n"
-            print("[AI] 已润色")
+            # ★ 不替换确定性叙述 —— 两者并列，读者能对照；
+            #   AI 只负责表达，若它的措辞里有建议/判断，也只算建议（下面已标注）。
+            text = (text + "\n\n## AI 润色版（表达层，数字已逐个校验未改动）\n\n" + polished
+                    + "\n\n> 本节由 AI 生成，仅用于**表达**；其中的任何判断/建议都不是实测结论，"
+                      "实测依据见上文各节。\n")
+            print("[AI] 已润色（与确定性叙述并列）")
         else:
             print("[AI] %s（保留确定性叙述）" % err)
     dst = Path(a.out) if a.out else (dd / "analysis.md")

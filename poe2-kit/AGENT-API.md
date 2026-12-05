@@ -187,6 +187,27 @@ spirit / mana / life / energyShield / evasion / armour。
 - `reuse:true` 直接读 `data/scan/` 已有产物；否则走完整变体管线（PoB2 数值只来自 PoB2）。
 - 目标组绑定单一武器组时附 PoB2 边界注记（Calcs.lua crossSetSkill / issue #510）。
 
+## 4f. 市场数据（market_cn.py / market_probe.py / trade_bridge.py）
+
+```
+python poe2-kit/market_cn.py --refresh                    # 官方 trade2 数据（匿名）-> data/market_cn/*.json
+python poe2-kit/verify_market.py                         # G9 闸门（词典权威性 + 边界）
+python poe2-kit/clean_dict_pollution.py [--apply]        # 词典污染扫描（双判才剔）
+python poe2-kit/trade_bridge.py --port 8731              # 本地桥（持会话 + 60s 限流闸门）
+python poe2-kit/market_probe.py --matrix --fetch         # 搜在售物品（经桥，工具零凭证）
+```
+
+★ 边界：
+
+- 官方**数据**端点（items / stats / static / leagues）**匿名可用** -> 已进生产（G9 闸门用它做词典权威校验）
+- 官方 **search / fetch** 需要登录会话：会话由**本地桥**持有（内存 + %LOCALAPPDATA% 持久化，**不进仓库**）；
+  工具只经桥发请求，**从不接触凭证**；桥串行化 + 最小间隔（默认 60 秒）-> 不触发 GGG 限流
+- search 目前**所有组合都返回 total=0**（会话有效、query 被接受，但无在售数据）-> 已记录为边界；
+  定位需要一次浏览器抓包对比（见 poe2-dev/MARKET-CN.md）
+- 市场数据只做**候选来源**与**词典校验**，**不参与任何数值计算**（数值一律由 PoB2 算）
+- **1 代 / 2 代严格隔离**：只用 `/api/trade2/`（realm=poe2）；G9 的 M0 闸门负责兜底
+
+
 ## Agent 工作流（硬性规则）
 
 1. **收到用户请求先调 `resolve_goal`**，按 kind 分流：high → `scan_for_goal`；
