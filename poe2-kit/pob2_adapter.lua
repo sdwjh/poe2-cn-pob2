@@ -422,6 +422,15 @@ end
 --     ★ 解法：调用 PoB2 自己的官方 API SwitchAttributeNode(nodeId, index)，
 --       把游戏指定的属性精确写进去（GUI 上按 1/2/3 走的就是这条路径）。
 function adapter.patchSkillOverrideAttrs(build, data)
+	-- ★ 与上游对齐：**默认不注入**。
+	--   实测（三角色 A/B，开/关各跑一次 build）：
+	--     char1  skill_overrides 43 条 -> Dex/Int/Str/TotalAttr/生命/护盾/闪避/DPS **完全相同**
+	--     char2  skill_overrides 37 条 -> 完全相同
+	--     char3  skill_overrides 44 条 -> 完全相同
+	--   => 注入当前是 no-op（PoB2 新版树里这些「任意属性」节点已经是我们要的属性）。
+	--   上游同样判定「override 本来就对，改它无收益且有风险」并停用（只留定义、零调用）。
+	--   保留 CN_ATTR_OVERRIDE=1 作为实验开关；默认不注入。
+	if not os.getenv("CN_ATTR_OVERRIDE") then return false end
 	local nodes = (data and data.passives and data.passives.skill_overrides) or {}
 	if not nodes or next(nodes) == nil then return false end
 	local spec = build.spec
