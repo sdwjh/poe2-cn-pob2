@@ -35,22 +35,103 @@ def _load(p, default=None):
         return default
 
 
+def _base_en():
+    """中文基底 -> 英文基底（1766 条，data/base_cn_en_full.json）。"""
+    try:
+        b = _load(DATA / "base_cn_en_full.json", []) or []
+    except Exception:
+        b = []
+    out = {}
+    for x in b:
+        if isinstance(x, dict) and x.get("cn") and x.get("en"):
+            out[str(x["cn"]).strip()] = str(x["en"]).strip()
+    return out
+
+
+def ggg_item_text(it):
+    """把国服 GGG 返回的 item JSON -> **GGG 原版物品文本**（PoB2 的 ParseRaw 直接吃）。
+
+    ★ 格式（GGG 原版）：
+      Rarity / 名字 / 基底 / Item Level / -------- / 属性行 / -------- / 词缀行
+    ★ 基底与 stat 名**本来就是英文**（GGG 官方返回），所以属性行不用翻译。
+    ★ **词缀行是中文** -> 用 explicitMods[].hash（GGG 的 stat id）走 cn_text.affix_to_en：
+      1) stat id -> 我们的词典（GGG 原版措辞）
+      2) 词典没有 -> PoB2 自己的英文措辞（PoB2 能解析）
+      3) 都不行 -> **保留中文并标记**（不静默丢词缀）
+    """
+    import cn_text
+    ls = []
+    ls.append("Rarity: %s" % (it.get("rarity") or "NORMAL"))
+    nm = (it.get("name") or "").strip()
+    bl = (it.get("baseType") or it.get("typeLine") or "").strip()
+    # ★ 基底名也要英文（PoB2 按基底名匹配）；国服返回的是中文
+    bl = _base_en().get(bl, bl)
+    if nm:
+        ls.append(nm)
+    if bl:
+        ls.append(bl)
+    if it.get("ilvl"):
+        ls.append("Item Level: %s" % it["ilvl"])
+    props = it.get("properties") or []
+    if props:
+        ls.append("--------")
+        for pr in props:
+            pn = (pr.get("name") or "").strip()
+            vals = pr.get("values") or []
+            vs = []
+            for v in vals:
+                if isinstance(v, list) and v:
+                    vs.append(str(v[0]))
+                elif v is not None:
+                    vs.append(str(v))
+            if pn and vs:
+                # ★ 属性行也要英文（GGG 本地化把 stat 名写成 [Stat|中文]）
+                _pe, _perr = cn_text.prop_to_en("%s: %s" % (pn, ", ".join(vs)))
+                ls.append(_pe if _pe else ("%s: %s" % (pn, ", ".join(vs))))
+    ex = it.get("explicitMods") or []
+    im = it.get("implicitMods") or []
+    conv = []
+    for m in list(im) + list(ex):
+        d = (m or {}).get("description")
+        if not d:
+            continue
+        en, note = cn_text.affix_to_en(d, stat_hash=(m or {}).get("hash"))
+        conv.append(en if en else d)
+    if conv:
+        ls.append("--------")
+        ls.extend(conv)
+    return "\n".join(ls)
+
+
 def stat_ids_for(cn_text):
-    """中文词缀 -> GGG 官方 stat id 列表（取自 stat_affix_index.json）。"""
-    idx = _load(DATA / "stat_affix_index.json", {}) or {}
+    """中文词缀 -> GGG 官方 stat id 列表（**按贴合度排序**）。
+
+    ★ 从国服 GGG 官方 stats 清单反查（data/market_cn/stats.json）：
+      官方清单 = {"result":[{"id":"pseudo","entries":[{"id":…,"text":中文}]}]}
+    ★ 排序：**完全相等优先** -> 类型优先级（explicit > crafted > …）-> 文本短优先。
+      （否则「生命上限」会匹配到 103 个变体，不知道该用哪个）
+    """
+    stats = _load(DATA / "market_cn" / "stats.json", {}) or {}
     key = str(cn_text or "").strip()
     if not key:
         return []
-    out = []
-    for _g, entries in idx.items():
-        for e in (entries or []):
-            cn = (e or {}).get("cn") or ""
-            if cn and (key in cn or cn in key):
-                sid = (e or {}).get("hash") or ""
-                if sid:
-                    out.append(sid)
-    # stat_affix_index 里存的是 hash（如 stat.explicit.stat_124859000）
-    return sorted(set(out))
+    hits = []
+    for grp in (stats.get("result") or []):
+        for e in (grp.get("entries") or []):
+            txt = str(e.get("text") or "").strip()
+            sid = e.get("id")
+            if not txt or not sid:
+                continue
+            if txt == key:
+                hits.append((0, len(txt), sid))
+            elif key in txt or txt in key:
+                hits.append((1, len(txt), sid))
+    def _rank(h):
+        exact, ln, sid = h
+        t = sid.split(".")[0]
+        tr = _TYPE_RANK.index(t) if t in _TYPE_RANK else 99
+        return (exact, tr, ln, sid)
+    return [h[2] for h in sorted(hits, key=_rank)]
 
 
 def main():
@@ -84,6 +165,8 @@ def main():
         if it.get("_error"):
             continue
         out.append({
+            "text": ggg_item_text(it),
+            "json": it.get("json"),
             "id": _id,
             "name": it.get("name"), "baseName": it.get("typeLine"),
             "rarity": it.get("rarity"), "ilvl": it.get("ilvl"),

@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""在售物品 -> 换装实测（带价格）。
+
+★ 做什么：
+   1. 用国服官方交易站搜**当前在售**的装备（类目 + 可选词缀过滤）
+   2. 把 GGG 返回的物品转成 PoB2 能吃的原版文本（cn_text.py：stat id -> 英文）
+   3. 逐个装到**当前角色**的槽位上实测（PoB2 重算 -> ΔDPS / ΔEHP）
+   4. 输出：值多少 + 多少钱
+
+★ 口径：
+   - 装备数据与价格**全部来自国服 GGG 官方**（我们不推算、不估价）
+   - ΔDPS/ΔEHP 来自 PoB2 实测（与换装建议同一套）
+   - ★ 词缀没转成英文的会**显式标记**（不静默丢词缀 -> 数值会偏低）
+
+★ 用法：
+    python poe2-kit/market_swap.py --data-dir <角色产物目录> --category armour --limit 10
+    python poe2-kit/market_swap.py --data-dir <目录> --stat "总冰霜抗性" --min 20 --limit 5
+"""
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+DATA = Path(os.environ.get("POE2_DICT_DIR") or (HERE / "data")).resolve()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data-dir", default=None, help="角色产物目录")
+    ap.add_argument("--category", default="armour", help="GGG 粗类目")
+    ap.add_argument("--rarity", default=None, help="RARE / UNIQUE ...")
+    ap.add_argument("--stat", default=None, help="中文词缀 -> GGG stat id 过滤")
+    ap.add_argument("--min", type=float, default=None)
+    ap.add_argument("--league", default="永久")
+    ap.add_argument("--limit", type=int, default=10)
+    ap.add_argument("--top", type=int, default=15, help="报告前 N 条")
+    ap.add_argument("--out", default=None, help="输出 JSON")
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args()
+    dd = Path(a.data_dir).resolve() if a.data_dir else (HERE / "data")
+    import market_probe as mp
+    import market_candidates as mc
+    import measure_swap as ms
+    stats_and = None
+    if a.stat:
+        sids = mc.stat_ids_for(a.stat)
+        if not sids:
+            print("词典里没有这个中文词缀：%s" % a.stat)
+            return 1
+        stats_and = [{"id": sids[0], "value": {"min": a.min}}]
+    r = mp.search(a.league, a.category, a.rarity, "any", stats_and)
+    if not r.get("ok"):
+        print("搜索失败: %s" % r.get("error"))
+        return 1
+    print("在售 total=%s" % r.get("total"), flush=True)
+    ids = [x["id"] for x in (r.get("result") or [])][:min(a.limit, 10)]
+    fetched = mp.fetch_items(r.get("queryId"), ids)
+    cands = []
+    untranslated = 0
+    for _id, it in fetched.items():
+        if it.get("_error"):
+            continue
+        txt = mc.ggg_item_text(it)
+        # ★ 词缀是否全转成了英文（还带中文 -> PoB2 解析不了 -> 数值会偏低）
+        # ★ 只看**词缀区**（-------- 之后）：物品名/基底是中文是正常的
+        _parts = (txt or "").split("--------")
+        _modzone = _parts[-1] if len(_parts) > 1 else ""
+        has_cn = any("\u4e00" <= ch <= "\u9fff" for ch in _modzone)
+        if has_cn:
+            untranslated += 1
+        cands.append({"id": _id, "name": it.get("name"), "en": it.get("name"),
+                      "base": it.get("typeLine"), "rarity": it.get("rarity"),
+                      "text": txt, "price": it.get("price"), "fee": it.get("fee"),
+                      "indexed": it.get("indexed"), "untranslated": has_cn})
+    if not cands:
+        print("没有取到在售物品")
+        return 1
+    print("取到 %d 件在售物品（其中 %d 件还有中文词缀未转换）" % (len(cands), untranslated), flush=True)
+    res = ms.build_advice(dd, top=a.top, cand_list=cands)
+    if not res.get("ok"):
+        print("换装实测失败: %s" % (res.get("reason") or res.get("error")))
+        return 1
+    rows = res.get("rows") or []
+    # ★ 把价格并进结果（measure_swap 的 row 现在带 price）
+    by_id = {c["id"]: c for c in cands}
+    out = []
+    for x in rows:
+        c = by_id.get(x.get("id")) or {}
+        out.append({"name": x.get("en") or x.get("cn"), "slot": x.get("slot"),
+                    "dpsDelta": x.get("TotalDPSDelta"), "ehpDelta": x.get("TotalEHPDelta"),
+                    "price": c.get("price"), "fee": c.get("fee"),
+                    "untranslated": c.get("untranslated")})
+    res["marketRows"] = out
+    res["listingCount"] = len(cands)
+    res["untranslatedCount"] = untranslated
+    if a.out:
+        Path(a.out).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+        print("已写 %s" % a.out)
+    if a.json:
+        print(json.dumps({"listingCount": len(cands), "untranslated": untranslated,
+                          "rows": out}, ensure_ascii=False, indent=1))
+        return 0
+    print("")
+    print("在售 %d 件 · 词缀未全英文 %d 件" % (len(cands), untranslated))
+    print("%-26s %-14s %12s %12s  %s" % ("物品", "槽位", "ΔDPS", "ΔEHP", "价格"))
+    for x in out[:a.top]:
+        pr = x.get("price") or {}
+        print("%-26s %-14s %12.0f %12.0f  %s%s" % (
+            str(x.get("name"))[:26], str(x.get("slot"))[:14],
+            x.get("dpsDelta") or 0, x.get("ehpDelta") or 0,
+            pr.get("amount"), pr.get("currency")))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

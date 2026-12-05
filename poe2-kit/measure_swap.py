@@ -125,9 +125,15 @@ def filter_candidates(cands, stat=None, affix=None, base=None, slot_type=None):
 
 def run_lua(data_dir, cands, slots):
     plan_path = Path(os.environ.get("TEMP", ".")) / ("swap_plan_%d.json" % os.getpid())
-    plan = {"cands": [{"id": c.get("cn") or c.get("en"), "cn": c.get("cn"), "en": c.get("en"),
-                       "base": c.get("base"), "raw": c.get("raw"), "rarity": "UNIQUE"} for c in cands],
-            "slots": slots}
+    plan = {"cands": [{"id": c.get("id") or c.get("cn") or c.get("en"),
+                        "cn": c.get("cn"), "en": c.get("en") or c.get("name"),
+                        "base": c.get("base") or c.get("baseName"),
+                        "raw": c.get("raw"),
+                        # ★ 在售候选带 GGG 原版文本（PoB2 直接吃）与价格
+                        "text": c.get("text"),
+                        "price": c.get("price"),
+                        "rarity": c.get("rarity") or "UNIQUE"} for c in cands],
+             "slots": slots}
     plan_path.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
     cd = Path(data_dir) / "char_data.json"
     main_group = 11

@@ -102,14 +102,26 @@ local uniqDB = main.uniqueDB and main.uniqueDB.list or {}
 for _, c in ipairs(plan.cands or {}) do
 	-- 1) 取 PoB2 自己的 unique 对象（变体状态正确）
 	local item = nil
-	local key = c.en .. ", " .. (c.base or "")
-	item = uniqDB[key]
-	if not item then
-		-- 退而求其次：按 name 前缀找
-		for k, v in pairs(uniqDB) do
-			if k:sub(1, #c.en) == c.en and k:sub(#c.en + 1, #c.en + 2) == ", " then
-				item = v; break
+	if c.text and c.text ~= "" then
+		-- ★★ 在售候选：带 **GGG 原版物品文本**（国服官方交易站返回的数据）
+		--   -> 直接 new("Item"):Item(text)，PoB2 自己解析（与导入路径同一套）
+		--   （不是 uniqueDB 里的 unique：那是「模板」，在售的是「具体实物」）
+		item = new("Item"):Item(c.text)
+	else
+		-- PoB2 自己的 unique 对象（变体状态正确）
+		local key = (c.en or "") .. ", " .. (c.base or "")
+		item = uniqDB[key]
+		if not item then
+			-- 退而求其次：按 name 前缀找
+			for k, v in pairs(uniqDB) do
+				if k:sub(1, #c.en) == c.en and k:sub(#c.en + 1, #c.en + 2) == ", " then
+					item = v; break
+				end
 			end
+		end
+		if not item then
+			out.errors[#out.errors+1] = (c.id or "?") .. ": PoB2 unique 库里找不到"
+			goto continue
 		end
 	end
 	if not item then
@@ -155,6 +167,8 @@ for _, c in ipairs(plan.cands or {}) do
 			id = c.id, cn = c.cn, en = c.en, base = c.base,
 			slot = slotName, stats = statList,
 			explicitMods = #(item.explicitModLines or {}),
+			-- ★ 在售候选带价格（国服官方交易站 listing.price）
+			price = c.price,
 		}
 		for _, s in ipairs(TARGETS) do
 			local v = rd(o, s)
