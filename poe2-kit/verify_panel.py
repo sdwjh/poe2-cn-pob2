@@ -18,6 +18,7 @@
   2 = 第二武器组（load_probe.lua 的第 6 个参数；以前这里没传，导致两个 ws 返回同一套面板）。
 """
 import json, re, subprocess, sys
+import _proc  # noqa: E402  (无弹窗子进程)
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -77,7 +78,7 @@ def main(argv):
     pa = jload(samples / "GetPanelAttr.json")
     # load_probe.lua 参数：<char_data> [mainSocketGroup] [adapter] [weaponSet]
     # weaponSet 是第 6 个位置参数（arg[5]）——以前没传，WS 永远缺省 => 只能算第一武器组
-    pr = subprocess.run([PY, str(HERE / "run_lua.py"),
+    pr = _proc.run([PY, str(HERE / "run_lua.py"),
                          str(ROOT / "poe2-engine" / "PoE2Game"),
                          str(HERE / "load_probe.lua"),
                          str(cd_path.resolve()), "1",

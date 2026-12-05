@@ -9,6 +9,7 @@ PoB2 的 socket group 与武器组绑定（SkillsTab:1398 GetSocketGroupWeaponSe
 用法: python poe2/scan_all_dps.py
 """
 import json, os, subprocess, sys
+import _proc  # noqa: E402  (无弹窗子进程)
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -42,7 +43,7 @@ def main():
         _flt = "skill:" + a.only_skill
     elif a.only_group:
         _flt = "group:" + str(a.only_group)
-    pr = subprocess.run([PY, str(HERE / "run_lua.py"),
+    pr = _proc.run([PY, str(HERE / "run_lua.py"),
                          str(ROOT / "poe2-engine" / "PoE2Game"),
                          str(HERE / "diag_wsscan.lua"),
                          str(char_path), "1",

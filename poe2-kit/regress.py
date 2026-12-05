@@ -19,6 +19,7 @@
     python poe2-kit/regress.py --json           # 机器可读输出
 """
 import json
+import _proc  # noqa: E402  (无弹窗子进程)
 import shutil
 import os
 import subprocess
@@ -44,7 +45,7 @@ REQUIRED_SECTIONS = [
 
 
 def _run(args, cwd=None, timeout=900):
-    r = subprocess.run([str(a) for a in args], capture_output=True, text=True,
+    r = _proc.run([str(a) for a in args], capture_output=True, text=True,
                        encoding="utf-8", errors="replace",
                        cwd=str(cwd) if cwd else None, timeout=timeout)
     return r

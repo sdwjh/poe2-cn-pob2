@@ -16,6 +16,7 @@
     python build_dict.py --refresh  # 联网重抓缺失项
 """
 import os
+import _proc  # noqa: E402  (无弹窗子进程)
 import subprocess
 import sys
 from pathlib import Path
@@ -39,7 +40,7 @@ STEPS_NET = [
 
 def run(script, args):
     print("\n>>> %s %s" % (script, " ".join(args)), flush=True)
-    r = subprocess.run([PY, str(HERE / script)] + args, cwd=str(HERE))
+    r = _proc.run([PY, str(HERE / script)] + args, cwd=str(HERE))
     if r.returncode != 0:
         print("!! %s 失败(exit=%s)" % (script, r.returncode))
     return r.returncode

@@ -18,6 +18,7 @@
   产物，按现有约定读取（与 marginal_scan.py 读 build_structure.json 同源）。
 """
 import json
+import _proc  # noqa: E402  (无弹窗子进程)
 import re
 import subprocess
 import os
@@ -67,12 +68,12 @@ def analyze_character(char_data_path, out_dir=None, reuse=False):
         for cmd in ([PY, str(HERE / "run_build.py"), "--char", str(char), "--out", str(out),
                      "--export-build"],
                     [PY, str(HERE / "scan_all_dps.py"), str(char), "--out", str(out)]):
-            rr = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+            rr = _proc.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
             if rr.returncode != 0:
                 return {"ok": False, "refused": True,
                         "reason": "管线步骤失败(exit=%s): %s" % (rr.returncode, (rr.stdout or "")[-200:])}
         # 闸门步骤：verify_all.py 产出 data/verify_all.json（G1~G4 数据完整性闸门，与角色无关）
-        rr = subprocess.run([PY, str(HERE / "verify_all.py"), "--json", "--data-dir", str(out)],
+        rr = _proc.run([PY, str(HERE / "verify_all.py"), "--json", "--data-dir", str(out)],
                             capture_output=True, text=True, encoding="utf-8", errors="replace")
         if rr.returncode != 0:
             return {"ok": False, "refused": True, "strict": True,
@@ -80,19 +81,19 @@ def analyze_character(char_data_path, out_dir=None, reuse=False):
         # ★ 事实层：fact_card（乘区/缺口/梯度）+ advice（行动清单）。
         #   全部来自 PoB2 原生数据；这是「数据 -> 答案」的可复现中间产物。
         # ★ 机制标注：PoB2 数据里确实存在的特征（不推断）
-        _me = subprocess.run([PY, str(HERE / "pob2_mechanics.py"), "--data-dir", str(out),
+        _me = _proc.run([PY, str(HERE / "pob2_mechanics.py"), "--data-dir", str(out),
                               "--out", str(out / "mechanics.json")],
                              capture_output=True, text=True, encoding="utf-8", errors="replace")
         if _me.returncode != 0:
             print("[WARN] pob2_mechanics 失败: %s" % (_me.stdout or _me.stderr or "")[-160:])
         # ★ 换装建议：候选（unique）逐槽位实测 ΔDPS/ΔEHP（PoB2 原生重算）
-        _sw = subprocess.run([PY, str(HERE / "measure_swap.py"), "--data-dir", str(out),
+        _sw = _proc.run([PY, str(HERE / "measure_swap.py"), "--data-dir", str(out),
                               "--out", str(out / "swap_advice.json"), "--top", "40"],
                              capture_output=True, text=True, encoding="utf-8", errors="replace")
         if _sw.returncode != 0:
             print("[WARN] measure_swap 失败: %s" % (_sw.stdout or _sw.stderr or "")[-160:])
         for _fs, _fargs in (("make_fact_card.py", []), ("poe2_advice.py", ["--out", str(out / "advice.json")])):
-            _fr = subprocess.run([PY, str(HERE / _fs), "--data-dir", str(out)] + _fargs,
+            _fr = _proc.run([PY, str(HERE / _fs), "--data-dir", str(out)] + _fargs,
                                  capture_output=True, text=True, encoding="utf-8", errors="replace")
             if _fr.returncode != 0:
                 print("[WARN] %s 失败: %s" % (_fs, (_fr.stdout or _fr.stderr or "")[-160:]))
@@ -118,7 +119,7 @@ def analyze_character(char_data_path, out_dir=None, reuse=False):
         return {"ok": False, "refused": True,
                 "reason": [r.get("reason") for r in (main_dps, p1, p2) if not r.get("ok")]}
     sout = out / "build_structure.json"
-    rr = subprocess.run([PY, str(HERE / "build_structure.py"), "--data-dir", str(out), "--out", str(sout)],
+    rr = _proc.run([PY, str(HERE / "build_structure.py"), "--data-dir", str(out), "--out", str(sout)],
                         capture_output=True, text=True, encoding="utf-8", errors="replace")
     if rr.returncode != 0:
         return {"ok": False, "refused": True,

@@ -21,6 +21,7 @@
     python poe2-kit/edit.py --data-dir <目录> --list-roles
 """
 import argparse
+import _proc  # noqa: E402  (无弹窗子进程)
 import json
 import os
 import subprocess
@@ -103,7 +104,7 @@ def run_edits(data_dir, ops, main_group=None, timeout=600):
         env = dict(os.environ)
         env.setdefault("CI", "1")
         t0 = time.time()
-        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+        r = _proc.run(cmd, capture_output=True, text=True, encoding="utf-8",
                            errors="replace", cwd=str(HERE), timeout=timeout, env=env)
         lines = [l for l in (r.stdout or "").splitlines() if l.strip().startswith("{")]
         if not lines:
