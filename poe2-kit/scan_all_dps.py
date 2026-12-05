@@ -16,6 +16,12 @@ ROOT = HERE.parent
 PY = sys.executable
 
 
+# ★ PoB2 无头模式要靠 CI=1 关掉交互等待（continuousIntegrationMode = os.getenv("CI")）；
+#   没有它，PoB2 会停在交互等待上（表现为「进程还在、CPU 为 0、永远不返回」）。
+#   在这里设一次 -> 本进程的所有子进程都继承。
+os.environ.setdefault("CI", "1")
+
+
 def main():
     import argparse
     ap = argparse.ArgumentParser()
