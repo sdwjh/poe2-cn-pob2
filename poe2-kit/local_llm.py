@@ -27,8 +27,65 @@ from pathlib import Path
 DEFAULT_BASE = os.environ.get("POE2_LOCAL_LLM") or "http://127.0.0.1:8080"
 
 
+def _api_key(base=DEFAULT_BASE):
+    """本机模型服务的 api key。
+
+    ★ Strata 的 launch 配置里有 api_key（%LOCALAPPDATA%\\Strata\\launch\\*.json），
+    20261205 起 /v1/* 需要 Authorization: Bearer <key>（之前不需要）。
+    优先级：环境变量 STRATA_API_KEY > launch 配置里最近修改的 json > 空（不带头）。
+
+    ★ 注意：环境变量可能整个缺失（Agent 宿主起的进程 env 是空的），
+    所以还要从 home 推导 LOCALAPPDATA。
+    """
+    k = os.environ.get("STRATA_API_KEY")
+    if k:
+        return k.strip()
+    roots = []
+    for v in (os.environ.get("LOCALAPPDATA"), os.environ.get("APPDATA")):
+        if v:
+            roots.append(Path(v))
+    # ★ 环境变量可能整个缺失（Agent 宿主起的进程 env 只有 PATH 等几个），
+    #   Path.home() 会直接抛异常 -> 逐级祖先找「存在 Strata/launch 的 AppData 根」。
+    for _base in [Path(sys.executable), Path(__file__)]:
+        try:
+            for par in _base.parents:
+                for _sub in ("AppData/Local", "AppData/Roaming"):
+                    _d = par / _sub / "Strata" / "launch"
+                    if _d.is_dir():
+                        roots.append(par / _sub)
+                        break
+        except Exception:
+            pass
+
+    for root in roots:
+        d = root / "Strata" / "launch"
+        try:
+            files = sorted(d.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True)
+        except Exception:
+            continue
+        for f in files:
+            try:
+                j = json.loads(f.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            if isinstance(j, dict) and j.get("api_key"):
+                return str(j["api_key"]).strip()
+    return ""
+
+
+def _headers(extra=None):
+    h = {"Accept": "application/json"}
+    k = _api_key()
+    if k:
+        h["Authorization"] = "Bearer " + k
+    if extra:
+        h.update(extra)
+    return h
+
+
+
 def _get(path, base, timeout=30):
-    req = urllib.request.Request(base + path, headers={"Accept": "application/json"})
+    req = urllib.request.Request(base + path, headers=_headers())
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8"))
 
@@ -56,7 +113,7 @@ def chat(prompt, model=None, base=DEFAULT_BASE, max_tokens=2000, timeout=300, te
                       "messages": [{"role": "user", "content": prompt}],
                       "max_tokens": max_tokens, "temperature": temperature}).encode("utf-8")
     req = urllib.request.Request(base + "/v1/chat/completions", data=body, method="POST",
-                                 headers={"Content-Type": "application/json"})
+                                 headers=_headers({"Content-Type": "application/json"}))
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             j = json.loads(r.read().decode("utf-8"))
