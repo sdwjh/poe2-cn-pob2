@@ -20,6 +20,7 @@
 """
 import argparse
 import json
+import re
 import os
 import sys
 from pathlib import Path
@@ -48,23 +49,87 @@ def _base_en():
     return out
 
 
+# ★ PoB2 的珠宝半径标签（权威：引擎 Modules/Data.lua:668-684 -> Small/Medium/Large/Very Large/Variable）
+#   ★ 只列**实测在国服市场出现过的**中文用词（语义唯一对应）；
+#   其余用词实测出现时再补（不预写，避免用猜的对应关系）。
+_JEWEL_RADIUS_CN = {
+    "小": "Small",
+    "变量": "Variable",
+}
+
+
+def _unique_en():
+    """国服 unique 名 -> 英文（data/unique_cn_en.json，461 条）。"""
+    j = _load(HERE / "data" / "unique_cn_en.json", []) or []
+    if isinstance(j, dict):
+        j = [{"cn": k, "en": v} for k, v in j.items()]
+    out = {}
+    for x in j:
+        cn = (x.get("cn") or "").strip()
+        en = (x.get("en") or "").strip()
+        if cn and en:
+            out[cn] = en
+    return out
+
+
+def _prop_line(pn, vals):
+    """属性行 -> PoB2 的英文属性行。返回 (英文 or None, 说明)。
+
+    ★ 属性名映射**复用转换层的 PROPERTY_MAP**（单一事实源，wegame_to_char_data.py:32）
+    #   —— 那是 PoB2 ImportTab 精确匹配的字符串（ImportTab.lua:1435-1447）。
+    ★ 「范围」是国服**市场**用的词（角色数据用「半径」）-> 都指 radius。
+    """
+    import wegame_to_char_data as _w
+    pm = dict(_w.PROPERTY_MAP)
+    pm.setdefault("范围", "Radius")
+    name = (pn or "").strip()
+    # ★ 双语形态 "[Evasion|闪避值]" -> 取左侧英文 keyword
+    m = re.match(r"^\[([^\]|]+)\|[^\]]*\]$", name)
+    if m:
+        name = m.group(1).strip()
+    en = pm.get(name)
+    if not en:
+        return None, "属性名无映射: %s" % name
+    # ★ 珠宝半径的值也要英文化（PoB2 只认 Small/Medium/Large/Very Large/Variable）
+    if en == "Radius":
+        _vs = []
+        for v in vals or []:
+            _vs.append(_JEWEL_RADIUS_CN.get(str(v), str(v)))
+        return "Radius: %s" % (", ".join(_vs) if _vs else ""), None
+    return "%s: %s" % (en, ", ".join(str(v) for v in vals or [])), None
+
+
 def ggg_item_text(it):
     """把国服 GGG 返回的 item JSON -> **GGG 原版物品文本**（PoB2 的 ParseRaw 直接吃）。
 
     ★ 格式（GGG 原版）：
       Rarity / 名字 / 基底 / Item Level / -------- / 属性行 / -------- / 词缀行
-    ★ 基底与 stat 名**本来就是英文**（GGG 官方返回），所以属性行不用翻译。
-    ★ **词缀行是中文** -> 用 explicitMods[].hash（GGG 的 stat id）走 cn_text.affix_to_en：
-      1) stat id -> 我们的词典（GGG 原版措辞）
-      2) 词典没有 -> PoB2 自己的英文措辞（PoB2 能解析）
-      3) 都不行 -> **保留中文并标记**（不静默丢词缀）
+    ★ 国服返回的三样都是**本地化**的，我们要还原成 GGG 原版：
+      - 基底名  -> data/base_cn_en_full.json
+      - unique 名 -> data/unique_cn_en.json
+      - 属性名  -> 转换层的 PROPERTY_MAP（PoB2 ImportTab 精确匹配的字符串）
+      - 词缀行  -> explicitMods[].hash（GGG stat id）走 cn_text.affix_to_en
+    ★ 查不到映射 -> **保留中文并标记**（不静默丢词缀/属性）。
     """
     import cn_text
     ls = []
     ls.append("Rarity: %s" % (it.get("rarity") or "NORMAL"))
-    nm = (it.get("name") or "").strip()
+    _orig_nm = (it.get("name") or "").strip()
+    nm = _orig_nm
+    _rar = (it.get("rarity") or "NORMAL").upper()
+    if _orig_nm:
+        _uen = _unique_en()
+        _mapped = _uen.get(_orig_nm)
+        if _mapped:
+            nm = _mapped
+        elif _rar == "UNIQUE":
+            # ★ UNIQUE 的名字影响 PoB2 识别 -> 查不到就**保留中文**（调用方会标记 -> 跳过该物品）
+            nm = _orig_nm
+        else:
+            # ★ RARE/MAGIC 的名字只是显示 -> 查不到就**省略名字行**（GGG 原版也允许无名 rare）
+            nm = ""
+
     bl = (it.get("baseType") or it.get("typeLine") or "").strip()
-    # ★ 基底名也要英文（PoB2 按基底名匹配）；国服返回的是中文
     bl = _base_en().get(bl, bl)
     if nm:
         ls.append(nm)
@@ -84,10 +149,15 @@ def ggg_item_text(it):
                     vs.append(str(v[0]))
                 elif v is not None:
                     vs.append(str(v))
-            if pn and vs:
-                # ★ 属性行也要英文（GGG 本地化把 stat 名写成 [Stat|中文]）
-                _pe, _perr = cn_text.prop_to_en("%s: %s" % (pn, ", ".join(vs)))
-                ls.append(_pe if _pe else ("%s: %s" % (pn, ", ".join(vs))))
+            if not pn or not vs:
+                continue
+            # ★ 属性行英文化（PoB2 精确匹配的名字）
+            _pe, _perr = _prop_line(pn, vs)
+            if _pe:
+                ls.append(_pe)
+            else:
+                # ★ 无映射 -> 保留中文（调用方会标记 -> 不静默用错值）
+                ls.append("%s: %s" % (pn, ", ".join(vs)))
     ex = it.get("explicitMods") or []
     im = it.get("implicitMods") or []
     conv = []
@@ -101,6 +171,65 @@ def ggg_item_text(it):
         ls.append("--------")
         ls.extend(conv)
     return "\n".join(ls)
+
+def char_data_item(it, slot_hint=None):
+    """国服市场的在售物品 -> char_data 里的物品条目（PoB2 的 itemData 结构）。
+
+    ★ 为什么要这一步：国服 API 给的是**本地化**文本，PoB2 只吃 GGG 原版英文；
+      而且**在售物品的词缀是那个玩家的实际值**（确定值）-> 用来做换装实测，
+      数值比「词缀范围中值」可信。
+    ★ 查不到英文映射 -> 返回 None（调用方跳过，不静默用中文）。
+    """
+    import cn_text
+    _rar = (it.get("rarity") or "NORMAL").upper()
+    _nm_cn = (it.get("name") or "").strip()
+    _nm_en = _unique_en().get(_nm_cn, "") if _rar == "UNIQUE" else ""
+    if _rar == "UNIQUE" and not _nm_en:
+        return None            # ★ unique 名查不到 -> 不能用（名字影响 PoB2 识别）
+    _bl_cn = (it.get("baseType") or it.get("typeLine") or "").strip()
+    _bl_en = _base_en().get(_bl_cn, "")
+    if not _bl_en:
+        return None            # ★ 基底名查不到 -> PoB2 按基底匹配，缺了会被静默丢弃
+    # ★ 属性行（Radius / Limited to 等）
+    _props = []
+    for _pr in (it.get("properties") or []):
+        _pn = (_pr.get("name") or "").strip()
+        _vals = [_pr.get("values")]
+        _vs = []
+        for _v in (_pr.get("values") or []):
+            if isinstance(_v, list) and _v:
+                _vs.append(str(_v[0]))
+            elif _v is not None:
+                _vs.append(str(_v))
+        if not _pn or not _vs:
+            continue
+        _pe, _perr = _prop_line(_pn, _vs)
+        if not _pe:
+            return None        # ★ 属性行没映射 -> 不用（不静默丢属性）
+        _name, _val = _pe.split(":", 1)
+        _props.append({"name": _name.strip(), "values": [[_val.strip()]]})
+    # ★ 词缀行（英文）
+    _mods = []
+    for _m in (it.get("explicitMods") or []):
+        _d = (_m or {}).get("description")
+        if not _d:
+            continue
+        _en, _note = cn_text.affix_to_en(_d, stat_hash=(_m or {}).get("hash"))
+        if not _en:
+            return None        # ★ 词缀没转成英文 -> 不用（不静默丢词缀）
+        _mods.append({"description": _en})
+    _frame = {"NORMAL": 0, "MAGIC": 1, "RARE": 2, "UNIQUE": 3}.get(_rar, 2)
+    _out = {
+        "name": _nm_en,
+        "typeLine": _bl_en,
+        "frameType": _frame,
+        "properties": _props,
+        "explicitMods": _mods,
+        "implicitMods": [],
+    }
+    if slot_hint:
+        _out["x"] = slot_hint
+    return _out
 
 
 def stat_ids_for(cn_text):
