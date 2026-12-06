@@ -29,6 +29,11 @@ DATA = Path(os.environ.get("POE2_DICT_DIR") or (HERE / "data")).resolve()
 OUT = DATA / "market_cn" / "probe"
 BRIDGE = os.environ.get("POE2_TRADE_BRIDGE") or "http://127.0.0.1:8731"
 
+# ★ 国服官网的交易入口（首页就是这个链接；实测可用）
+#   ★ 深链（/trade/search/...）的**路径形态未验证**（实测会落到 1 代页面）->
+#     报告只给「入口 + 搜索词」，玩家点进去自己搜（市场是快照，价格也自己判断）。
+TRADE_HOME = "https://poe.game.qq.com/trade"
+
 LEAGUES = ["周年庆巅峰挑战", "永久", "奥杜尔秘符"]
 CATEGORIES = [None, "armour", "weapon", "accessory", "flask", "jewel"]
 

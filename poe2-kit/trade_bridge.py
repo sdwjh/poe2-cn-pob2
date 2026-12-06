@@ -169,6 +169,30 @@ class Bridge(BaseHTTPRequestHandler):
         elif u.path.startswith("/fetch/"):
             # ★ GGG 原生形态：ids 在路径里（/fetch/<id1,id2>/?query=<qid>）
             self._do_fetch(u, u.path[len("/fetch/"):])
+        elif u.path == "/save-session":
+            # ★ 把**内存里的会话**写回磁盘（会话文件被清空时用来恢复，
+            #   这样重启桥不会丢会话）
+            if Bridge.cookie:
+                _save_session(Bridge.cookie)
+                self._send(200, json.dumps({"ok": True, "saved": len(Bridge.cookie)},
+                                            ensure_ascii=False))
+            else:
+                self._send(400, json.dumps({"error": "没有会话"}, ensure_ascii=False))
+        elif u.path == "/page":
+            # ★ 带会话取官网页面（探前端路由 / 拿真实页面）
+            #   只允许 poe.game.qq.com 域名（不外发到别处）
+            _u = (qs.get("url") or [""])[0]
+            if not _u.startswith("https://poe.game.qq.com/"):
+                self._send(400, json.dumps({"error": "只允许 poe.game.qq.com"}, ensure_ascii=False))
+                return
+            try:
+                import urllib.request as _rq
+                _req = _rq.Request(_u, headers={"Cookie": "POESESSID=" + (self.cookie or "")})
+                with _rq.urlopen(_req, timeout=30) as _resp:
+                    _html = _resp.read().decode("utf-8", "replace")
+                self._send(200, json.dumps({"ok": True, "len": len(_html), "html": _html[:200000]}, ensure_ascii=False))
+            except Exception as _e:
+                self._send(200, json.dumps({"ok": False, "error": str(_e)[:200]}, ensure_ascii=False))
         elif u.path == "/status":
             self._send(200, json.dumps({"hasCookie": bool(self.cookie),
                                       "pending": len(self.pending),
