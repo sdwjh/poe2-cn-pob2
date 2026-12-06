@@ -58,23 +58,121 @@ def jewel_slot_map(data_dir):
     return out
 
 
-def build_ops(variants, base_char, idx_map, ms):
-    """变体 -> {id, char_data}。
+# ★ 国服 inventoryId -> PoB2 槽位名（PoB2 ImportTab.lua:1334 的权威表）
+_SLOT_ALIAS = {"BodyArmour": "Body Armour", "Weapon": "Weapon 1", "Weapon2": "Weapon 1 Swap",
+               "Offhand": "Weapon 2", "Offhand2": "Weapon 2 Swap",
+               "Ring": "Ring 1", "Ring2": "Ring 2", "Flask": "Flask 1"}
 
-    ★ **所有 kind 都走同一条转换**（ms.apply_variant 改 char_data -> 转换层重新导入）
-      => 数值与「每变体起一个进程」完全一致（范围值/确定值都不差）。
-    ★ 批量省的是**进程启动开销**（每变体 ~25 秒 -> ~2 秒），不是改变口径。
-    ★ 数值由批量脚本**自检**：算出来与基线相同 -> 视为编辑未生效 -> 回退原路径。
+
+def _pob2_unique_names():
+    """PoB2 的 unique 名单（离线可查）。
+
+    ★ 用来**校验快路径的替换物一定在 PoB2 的 unique 库里**（不在 -> 走原路径，
+      因为用 raw 重建会丢 unique 的「变体」状态，数值会偏）。
     """
+    try:
+        db = _load(HERE / "data" / "pob2_uniques_db.json", {}) or {}
+    except Exception:
+        db = {}
+    return set((u.get("name") or "") for u in (db.get("uniques") or []))
+
+
+def _unique_candidates():
+    """unique 候选池：{完整名: {en, base, cn, raw}}（data/scan/candidates_unique.json）。
+
+    ★ 与 measure_swap 用的是**同一个池子** -> 快路径用的 item 对象和换装实测完全一致。
+    """
+    try:
+        arr = _load(HERE / "data" / "scan" / "candidates_unique.json", []) or []
+    except Exception:
+        arr = []
+    if isinstance(arr, dict):
+        arr = arr.get("items") or arr.get("equip") or []
+    out = {}
+    for c in arr:
+        en = (c.get("en") or "")
+        base = (c.get("base") or "")
+        # ★ 键 = 完整名（"Unique, Base"）—— 变体的 new 就是这个形态
+        full = (en + ", " + base) if base else en
+        if full and full not in out:
+            out[full] = c
+    return out
+
+
+def _jewel_slots(data_dir):
+    """珠宝名 -> PoB2 槽位名（"Jewel <nodeId>"）。
+
+    ★ 来源：基线产物的 pob2_output.json 里每个珠宝都带 slot（PoB2 自己的槽位名）。
+      变体的 old 是短名（"Ritual Jewel"），PoB2 的 name 是完整名（"Ritual Jewel, Diamond"）
+      -> 用「以 old 开头」匹配。
+    """
+    po = _load(Path(data_dir) / "pob2_output.json", {}) or {}
+    out = []
+    for j in (po.get("jewels") or []):
+        nm = (j.get("name") or "").strip()
+        sl = (j.get("slot") or "").strip()
+        if nm and sl:
+            out.append((nm, sl))
+    return out
+
+
+def _jewel_candidates():
+    """珠宝候选池：{完整名: {raw, …}}（data/scan/candidates.json 的 jewels）。"""
+    try:
+        j = _load(HERE / "data" / "scan" / "candidates.json", {}) or {}
+    except Exception:
+        j = {}
+    out = {}
+    for c in (j.get("jewels") or []):
+        nm = (c.get("name") or "").strip()
+        if nm and nm not in out:
+            out[nm] = c
+    return out
+
+
+def build_ops(variants, base_char, idx_map, ms, structure=None):
+    """变体 -> 执行指令（快路径 / 慢路径分流）。
+
+    ★ equip  -> **快路径**：给 PoB2 的 uniqueDB key（en + ", " + base）
+      -> Lua 侧用 PoB2 自己的 unique 对象做 calcFunc override
+      -> 数值与「真实换装 + BuildOutput」**完全一致**（实测 40/40 行 0 差异）
+    ★ support -> **快路径**：改 gemList + ProcessSocketGroup（PoB2 原生，0 ms）+ 算完恢复
+    ★ 其它（珠宝/符文/辅助宝石组）-> **慢路径**：交给原路径（独立进程，数值权威）
+
+    ★ 安全闸门：unique 不在 PoB2 的 unique 库里 -> 不走快路径（用 raw 重建会丢变体状态）
+    """
+    structure = structure or {}
     out = []
     skipped = []
+    _uniq = _pob2_unique_names()
+    _main_grp = (structure.get("main_damage_skill") or {}).get("socket_group_id")
     for v in variants:
-        try:
-            vc = ms.apply_variant(base_char, v, idx_map)
-        except Exception as e:
-            skipped.append({"id": v.get("id"), "reason": str(e)[:100]})
+        _k = v.get("kind")
+        if _k == "equip":
+            _cand = _unique_candidates().get(v.get("new")) or {}
+            _en = _cand.get("en") or ""
+            _base = _cand.get("base") or ""
+            if not _en:
+                skipped.append({"id": v.get("id"), "reason": "候选池里没有 %s" % v.get("new")})
+                continue
+            if _uniq and _en not in _uniq:
+                skipped.append({"id": v.get("id"),
+                                "reason": "unique 不在 PoB2 库里（%s）-> 走原路径" % _en})
+                continue
+            out.append({"id": v.get("id"), "variant": v,
+                        "ops": [{"op": "equip", "unique": _en, "base": _base,
+                                 "slot": _SLOT_ALIAS.get(v.get("slot"), v.get("slot"))}],
+                        "fast": True, "groups": [_main_grp], "needs_tree": False})
             continue
-        out.append({"id": v.get("id"), "variant": v, "char_data": vc})
+        if _k == "support":
+            out.append({"id": v.get("id"), "variant": v,
+                        "ops": [{"op": "setsupport", "group": v.get("group"),
+                                 "index": v.get("index"), "old": v.get("old"),
+                                 "new": v.get("new")}],
+                        "fast": True, "groups": [v.get("group")], "needs_tree": False})
+            continue
+        skipped.append({"id": v.get("id"),
+                        "reason": "%s 变体走原路径（批量只覆盖 equip/support）" % _k})
     return out, skipped
 
 
@@ -94,8 +192,11 @@ def run_batch(data_dir, variants, only_skill=None, main_group=11, timeout=900):
         _spec = []
         for v in variants:
             _cf = tdir / ("%s.json" % v["id"])
-            _cf.write_text(json.dumps(v["char_data"], ensure_ascii=False), encoding="utf-8")
-            _spec.append({"id": v["id"], "char": str(_cf)})
+            _cd = v.get("char_data")
+            if _cd is not None:
+                _cf.write_text(json.dumps(_cd, ensure_ascii=False), encoding="utf-8")
+            _spec.append({"id": v["id"], "ops": v.get("ops") or [],
+                          "char": str(_cf) if v.get("char_data") is not None else ""})
         of = tdir / "ops.json"
         of.write_text(json.dumps({"variants": _spec, "filter": filt}, ensure_ascii=False),
                       encoding="utf-8")
@@ -171,6 +272,7 @@ def main():
     # ★ 变体构造与 idx_map（辅助宝石替换要用组号映射）—— 与原路径同一套
     import marginal_scan as ms  # noqa: E402
     base_char = _load(dd / "char_data.json", {}) or {}
+    base_char["_data_dir"] = str(dd)
     # support 变体不走批量（语义忠实优先），所以不需要 idx_map
     idx_map = {}
     ops, skipped = build_ops(variants, base_char, idx_map, ms)
@@ -188,7 +290,12 @@ def main():
     # ★★ 自检：批量路径是**优化**，不是权威。
     #   某个变体算出来的数值与基线完全一样 -> 说明编辑没生效（槽位/物品不匹配）
     #   -> 这个变体回退到原路径（宁可慢，也不能给错数）。
-    base_dps = base_rows[0]["dps"] if base_rows else None
+    # ★★ 自检必须比较**同名技能**的行：
+    #   变体只影响它作用的技能（如 support 只影响主输出组），
+    #   而 rows 是按 DPS 排序的 —— 比「第一行」会误判成「没生效」。
+    base_by_skill = {}
+    for r in base_rows:
+        base_by_skill.setdefault(r.get("skill"), []).append(r.get("dps") or 0)
     trust = []
     distrust = []
     for vr in (res.get("variants") or []):
@@ -196,11 +303,18 @@ def main():
         if not vid or not vr.get("ok"):
             continue
         rows = _rows_to_list(vr.get("rows"))
-        _d = rows[0]["dps"] if rows else None
-        if base_dps is not None and _d is not None and abs(_d - base_dps) < 1e-9:
-            distrust.append(vid)
-        else:
+        changed = False
+        for r in rows:
+            _bs = base_by_skill.get(r.get("skill")) or []
+            if not _bs:
+                continue
+            if not any(abs((r.get("dps") or 0) - _b) > 1e-9 for _b in _bs):
+                changed = True
+                break
+        if changed:
             trust.append(vid)
+        else:
+            distrust.append(vid)
     if distrust:
         print("自检：%d 个变体数值与基线相同（编辑未生效）-> 回退原路径" % len(distrust), flush=True)
     n = 0

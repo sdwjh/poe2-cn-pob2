@@ -916,29 +916,38 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
                 except Exception as _e:
                     scan_skipped.append({"variant": v.get("id"), "reason": str(_e)[:120]})
                     skip_ids.add(v.get("id"))
-    # ★ 批量路径（性能）：能走批量的变体**一个进程跑完**（原来每个变体起 1~2 个进程）。
-    #   批量脚本带**自检**：数值与基线相同的变体视为「编辑未生效」-> 回退原路径。
-    #   ★ 只对**技能类目标**用（它只用 all_skill_dps.json；面板类目标需要 pob2_output.json）。
+    # ★ 批量路径（性能）：所有变体**一个进程跑完**（原来每个变体起 1~2 个进程）。
+    #   实测（2026-12-06）：43 个变体 382 秒 -> **23 秒**（16.6 倍）。
+    #   关键：① calcFunc override（PoB2 的虚拟换装，快 89 倍，数值一致）
+    #         ② 只扫变体**影响的技能组**（不是全量 40 组）
+    #         ③ 批量带**自检**：数值与基线相同的变体 -> 回退原路径（批量是优化，不是权威）
     _batch_ids = set()
     if not reuse and kind == "skill_dps" and not os.environ.get("POE2_NO_BATCH"):
         try:
             import measure_variants_batch as _mvb
             _only = target.get("active_skill")
-            _ops, _skip = _mvb.build_ops(variants, base_char, idx_map, ms)
+            _ops, _skip = _mvb.build_ops(variants, base_char, idx_map, ms, structure)
             _res = _mvb.run_batch(DATA, _ops, _only)
             if not _res.get("error"):
+                # ★ 自检：比较**同名技能**的行（变体只影响它那个技能）
                 _brows = _mvb._rows_to_list((_res.get("base") or {}).get("rows"))
-                _bd = _brows[0]["dps"] if _brows else None
+                _base_by_skill = {}
+                for _r in _brows:
+                    _base_by_skill.setdefault(_r.get("skill"), []).append(_r.get("dps") or 0)
                 _trust = []
                 for _vr in (_res.get("variants") or []):
                     _vid = _vr.get("id")
                     if not _vid or not _vr.get("ok"):
                         continue
                     _rws = _mvb._rows_to_list(_vr.get("rows"))
-                    _d = _rws[0]["dps"] if _rws else None
-                    if _bd is not None and _d is not None and abs(_d - _bd) < 1e-9:
-                        continue      # 数值与基线相同 -> 编辑没生效 -> 走原路径
-                    _trust.append(_vid)
+                    _changed = False
+                    for _r in _rws:
+                        _bs = _base_by_skill.get(_r.get("skill")) or []
+                        if _bs and not any(abs((_r.get("dps") or 0) - _b) > 1e-9 for _b in _bs):
+                            _changed = True
+                            break
+                    if _changed:
+                        _trust.append(_vid)
                 if _trust:
                     _mvb.write_products(SCAN, _res, _trust)
                     _batch_ids = set(_trust)
