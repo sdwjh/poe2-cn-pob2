@@ -238,7 +238,9 @@ def _render_facts_and_swap(L, res):
                      ("%.0f" % _gd) if _gd is not None else "-",
                      ("%.0f" % _ge) if _ge is not None else "-",
                      _x.get("seller") or "-", _x.get("stash") or "-",
-                     ("[点开搜同款](" + _u + ")") if _u else "-"))
+                     # ★ 两个链接：① 收窄到该卖家（上游做法，点开就落在那件上）
+                     #   ② 整个类目的搜索页（兜底）
+                     ("[点开看这件](" + _u + ")" + (" / [看同类全部](" + _x.get("urlCat") + ")" if _x.get("urlCat") else "") + ")") if _u else "-"))
             _pr = _x.get("price") or {}
             L.append("| %s | %s | %s | %s | %s %s | %s | %s |" % (
                 _x.get("name"), _x.get("slot"),

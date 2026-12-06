@@ -408,6 +408,24 @@ PoB2 内部确认换装生效：Jewel 2491 的词缀从基线的 "+3 to Level of
 ```
 ## 十、市场的正确用法：价格是过滤维度，卖家不是
 
+### 上游怎么做的（读了上游代码，2026-12-06）
+
+```
+上游 pob4agents：trade_client/client.py:319 seller_url()
+  ★ 形态：<host>/trade/search/<league>/<query_id>
+  ★ query_id = **gzip + urlsafe-base64**(query JSON)  ← 本地算，不发请求
+  ★ 按卖家收窄：filters.trade_filters.filters.account = {"input": account}
+  ★ 上游注释原文：
+    One seller rarely has two matching items, so this link lands on the item itself.
+  ★ 也就是说：**上游也不是要 listing 直达**，而是「按卖家+词缀收窄的搜索页」
+    -> 那一页里就是那件装备。
+```
+
+★ 我们照此实现（market_probe.search_url / seller_query / query_id_of）。
+★ 每个市场结果给**两个链接**：收窄到该卖家的（主）+ 整个类目的（兜底）。
+★ 顺带修正了此前的错误实现（之前用了 `?q=<裸 base64>`，形态与上游不一致）。
+
+
 ```
 ★ 国服 search **不支持按价格过滤/排序**（实测）：
    sort.price            -> 400 "Unknown or invalid top-level filter: sort"
