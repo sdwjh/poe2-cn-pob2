@@ -102,25 +102,52 @@ def search(league, category=None, rarity=None, status="any", stats_and=None, sta
             "total": j.get("total"), "result": [{"id": r} for r in ids]}
 
 
-def search_url(league, category=None, rarity=None, stats_and=None, stats_not=None):
-    """GGG 官网的**交易搜索链接**（玩家点开就是「按这个条件筛好的在售列表」）。
+def query_id_of(query):
+    """官网的 search id = **gzip + urlsafe-base64**(query JSON)。
 
-    ★ 形态（GGG 官网惯例）：
-      https://<官网>/trade/search/poe2/<联赛id>?q=<base64(query JSON)>
-      q 里的 query JSON 就是我们 mk_query 造的那个（GGG 自己的格式）。
-    ★ 实测（2026-12-06）：路径前缀 /trade/search/poe2/ 会被校验
-      （错的路径返回 404）；联赛段用 GGG API 的 league id（国服是中文「永久」）。
-    ★ 注意：国服 search API **不支持按价格排序/过滤**（sort -> 400），
-      所以链接里给不了价格条件 -> 玩家点开自己看价格（这正合「价格自己判断」）。
+    ★ 依据：上游 pob4agents 的 trade_client/client.py:338-340（seller_url）
+      ——「The site's search id is the gzip + urlsafe-base64 of the query JSON,
+      so it is built locally and costs no request」。
+    ★ 本地算，不发请求。
     """
     import base64
+    import gzip
+    blob = gzip.compress(json.dumps(query, separators=(",", ":"),
+                                  ensure_ascii=False).encode("utf-8"), mtime=0)
+    return base64.urlsafe_b64encode(blob).decode("ascii").rstrip("=")
+
+
+def seller_query(query, account):
+    """把 query 收窄到**某个卖家**（上游同样的做法）。
+
+    ★ 上游注释：One seller rarely has two matching items, so this link lands on the item itself.
+    ★ 交易体验层：不是按卖家「过滤候选」，而是**让玩家点开就落在那件装备上**。
+    """
+    import copy
+    q = copy.deepcopy(query)
+    tf = q.setdefault("filters", {}).setdefault("trade_filters", {})
+    tf.setdefault("filters", {})["account"] = {"input": account}
+    return q
+
+
+def search_url(league, category=None, rarity=None, stats_and=None, stats_not=None,
+               account=None):
+    """GGG 官网的**交易搜索链接**（玩家点开就是「按这个条件筛好的在售列表」）。
+
+    ★ 形态（与上游一致）：<host>/trade/search/<league>/<query_id>
+      其中 query_id = gzip + urlsafe-base64(query JSON)（本地算，不发请求）
+    ★ account 给了就收窄到该卖家（上游 seller_url 的做法：
+      卖家通常只有一件匹配该词缀的装备 -> 点开就落在那件上）。
+    ★ 注意：国服 search API **不支持按价格排序/过滤**（sort -> 400），
+      所以链接里给不了价格条件 -> 玩家点开自己看价格。
+    """
     import urllib.parse
     q = mk_query(category, rarity, "any", stats_and, stats_not)
-    b64 = base64.urlsafe_b64encode(
-        json.dumps(q, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-    ).decode("ascii").rstrip("=")
-    return "https://poe.game.qq.com/trade/search/poe2/%s?q=%s" % (
-        urllib.parse.quote(str(league or "")), b64)
+    if account:
+        q = seller_query(q, account)
+    return "https://poe.game.qq.com/trade/search/%s/%s" % (
+        urllib.parse.quote(str(league or "")), query_id_of(q))
+
 
 
 def fetch_items(query_id, ids, batch=10):

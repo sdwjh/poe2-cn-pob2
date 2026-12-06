@@ -90,7 +90,12 @@ def main():
                       # ★ 交易体验层：卖家 / 仓库（定位信息；不是过滤维度）
                       "seller": it.get("account"), "stash": (it.get("stash") or {}).get("name"),
                       # ★ 搜索链接（玩家点开自己去挑；市场是快照，价格自己判断）
-                      "url": mp.search_url(a.league, a.category, a.rarity),
+                      # ★ 按**该卖家**收窄的链接（上游 seller_url 的做法：
+                      #   卖家通常只有一件匹配该词缀的装备 -> 玩家点开就落在那件上）
+                      "url": mp.search_url(a.league, a.category, a.rarity,
+                                            account=it.get("account")),
+                      # 备选：整个类目的搜索页
+                      "urlCat": mp.search_url(a.league, a.category, a.rarity),
                       "indexed": it.get("indexed"), "untranslated": has_cn})
     # ★ 一口价筛选 + 同卖家去重（上游 README 承诺的交易体验层）
     _priced = _dropped = _negotiable = 0
