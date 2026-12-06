@@ -75,7 +75,8 @@ def build_variants(char_data, items, slot_by_name):
         out.append({"id": "mktj_%s_x%s" % (nm.replace(" ", "_"), x),
                     "name": nm, "x": x, "char_data": c,
                     "price": it.get("price"), "seller": it.get("account"),
-                    "stash": (it.get("stash") or {}).get("name")})
+                    "stash": (it.get("stash") or {}).get("name"),
+                    "url": mp.search_url(a.league, "jewel", a.rarity)})
     return out
 
 

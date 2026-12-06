@@ -89,6 +89,8 @@ def main():
                       "text": txt, "price": it.get("price"), "fee": it.get("fee"),
                       # ★ 交易体验层：卖家 / 仓库（购买链接的定位信息）
                       "seller": it.get("account"), "stash": (it.get("stash") or {}).get("name"),
+                      # ★ 搜索链接（玩家点开自己去挑；市场是快照，价格自己判断）
+                      "url": mp.search_url(a.league, a.category, a.rarity),
                       "indexed": it.get("indexed"),
                       "indexed": it.get("indexed"), "untranslated": has_cn})
     # ★ 一口价筛选 + 同卖家去重（上游 README 承诺的交易体验层）
@@ -132,6 +134,8 @@ def main():
         c = by_id.get(x.get("id")) or {}
         out.append({"name": x.get("en") or x.get("cn"), "slot": x.get("slot"),
                     "seller": c.get("seller"), "stash": c.get("stash"),
+                    # ★ 搜索链接（玩家点开自己去挑；市场是快照，价格自己判断）
+                    "url": c.get("url"),
                     "dpsDelta": x.get("TotalDPSDelta"), "ehpDelta": x.get("TotalEHPDelta"),
                     "price": c.get("price"), "fee": c.get("fee"),
                     "untranslated": c.get("untranslated")})

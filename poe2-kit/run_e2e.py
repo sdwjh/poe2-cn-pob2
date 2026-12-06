@@ -223,20 +223,22 @@ def _render_facts_and_swap(L, res):
         L.append("- ★ 抓取时间：%s（**在售快照**：物品随时可能被别人买走，价格与库存随时变，下单前请自己再确认）" % (_mk.get("fetchedAt") or "?"))
         L.append("- ★ 排序按**每崇高币的收益**（市场是快照 -> 价格是一等公民；卖家是谁不重要，能买到就行）")
         L.append("")
-        L.append("| 物品 | 槽位 | ΔDPS | ΔEHP | 价格 | ΔDPS/崇高币 | ΔEHP/崇高币 | 卖家 | 仓库 |")
-        L.append("|---|---|---|---|---|---|---|---|---|")
+        L.append("| 物品 | 槽位 | ΔDPS | ΔEHP | 价格 | ΔDPS/崇高币 | ΔEHP/崇高币 | 卖家 | 仓库 | 搜索链接 |")
+        L.append("|---|---|---|---|---|---|---|---|---|---|")
         for _x in (_mk.get("marketRows") or [])[:15]:
             _pr = _x.get("price") or {}
             _ex = _x.get("priceExalt")
             _gd = (_x.get("dpsDelta") or 0) / _ex if _ex else None
             _ge = (_x.get("ehpDelta") or 0) / _ex if _ex else None
-            L.append("| %s | %s | %s | %s | %s %s | %s | %s | %s | %s |" % (
+            _u = _x.get("url") or ""
+            L.append("| %s | %s | %s | %s | %s %s | %s | %s | %s | %s | %s |" % (
                      _x.get("name"), _x.get("slot"),
                      _num(_x.get("dpsDelta"), 0), _num(_x.get("ehpDelta"), 0),
                      _pr.get("amount"), _pr.get("currency") or "",
                      ("%.0f" % _gd) if _gd is not None else "-",
                      ("%.0f" % _ge) if _ge is not None else "-",
-                     _x.get("seller") or "-", _x.get("stash") or "-"))
+                     _x.get("seller") or "-", _x.get("stash") or "-",
+                     ("[点开搜同款](" + _u + ")") if _u else "-"))
             _pr = _x.get("price") or {}
             L.append("| %s | %s | %s | %s | %s %s | %s | %s |" % (
                 _x.get("name"), _x.get("slot"),
@@ -276,20 +278,22 @@ def _render_facts_and_swap(L, res):
             L.append("  - `%s`（%s）-> %s" % (_pl.get("attr"), _pl.get("mode"), _pl.get("why")))
         L.append("- ★ 抓取时间：%s（市场在售列表会变）" % (_mg.get("fetchedAt") or "?"))
         L.append("")
-        L.append("| 装备 | 补的属性 | ΔDPS | ΔEHP | 价格 | ΔDPS/崇高币 | ΔEHP/崇高币 | 卖家 | 仓库 |")
-        L.append("|---|---|---|---|---|---|---|---|---|")
+        L.append("| 装备 | 补的属性 | ΔDPS | ΔEHP | 价格 | ΔDPS/崇高币 | ΔEHP/崇高币 | 卖家 | 仓库 | 搜索链接 |")
+        L.append("|---|---|---|---|---|---|---|---|---|---|")
         for _r1 in (_mg.get("rows") or [])[:15]:
             _pr1 = _r1.get("price") or {}
             _ex1 = _r1.get("priceExalt")
             _gd1 = (_r1.get("dpsDelta") or 0) / _ex1 if _ex1 else None
             _ge1 = (_r1.get("ehpDelta") or 0) / _ex1 if _ex1 else None
-            L.append("| %s | %s | %s | %s | %s %s | %s | %s | %s | %s |" % (
+            _u1 = _r1.get("url") or ""
+            L.append("| %s | %s | %s | %s | %s %s | %s | %s | %s | %s | %s |" % (
                      _r1.get("name"), _r1.get("attr"), _num(_r1.get("dpsDelta"), 0),
                      _num(_r1.get("ehpDelta"), 0),
                      _pr1.get("amount"), _pr1.get("currency") or "",
                      ("%.0f" % _gd1) if _gd1 is not None else "-",
                      ("%.0f" % _ge1) if _ge1 is not None else "-",
-                     _r1.get("seller") or "-", _r1.get("stash") or "-"))
+                     _r1.get("seller") or "-", _r1.get("stash") or "-",
+                     ("[点开搜同款](" + _u1 + ")") if _u1 else "-"))
     L.append("")
     _fw = _load_json(d, "flask_water.json")
     if not _fw or not (_fw.get("rows") or []):
