@@ -41,7 +41,8 @@ def main():
     ap.add_argument("--stat", default=None, help="中文词缀 -> GGG stat id 过滤")
     ap.add_argument("--min", type=float, default=None)
     ap.add_argument("--league", default="永久")
-    ap.add_argument("--limit", type=int, default=10)
+    ap.add_argument("--limit", type=int, default=20,
+                    help="一共取几件在售（每批 fetch 10 件 -> 价格筛选的覆盖面）")
     ap.add_argument("--top", type=int, default=15, help="报告前 N 条")
     ap.add_argument("--max-price", type=float, default=None,
                     help="一口价上限（崇高币）；★ GGG 搜索接口不支持按价排序 -> 拉回后本地筛")
@@ -68,7 +69,7 @@ def main():
         print("搜索失败: %s" % r.get("error"))
         return 1
     print("在售 total=%s" % r.get("total"), flush=True)
-    ids = [x["id"] for x in (r.get("result") or [])][:min(a.limit, 10)]
+    ids = [x["id"] for x in (r.get("result") or [])][:a.limit]
     fetched = mp.fetch_items(r.get("queryId"), ids)
     cands = []
     untranslated = 0
@@ -108,6 +109,18 @@ def main():
         return 1
     print("取到 %d 件在售物品（其中 %d 件还有中文词缀未转换）" % (len(cands), untranslated), flush=True)
     res = ms.build_advice(dd, top=a.top, cand_list=cands)
+    # ★ 按「每崇高币的收益」排序（市场是快照 -> 价格是一等公民，卖家是谁不重要）
+    for _x in (res.get("rows") or []):
+        _x["priceExalt"] = mp.listing_exalt_value(_x.get("price"))
+    # ★ 排序键：**ΔDPS 每崇高币**（不做 EHP/DPS 的合成加权 —— 那是人为权重，不是事实）
+    #   生存向的价值单独给一列（ΔEHP/崇高币），玩家自己判断
+    def _val(r0):
+        return r0.get("TotalDPSDelta") or 0.0
+    def _px(r0):
+        _p = r0.get("priceExalt")
+        return _p if _p is not None else 1e9
+    res["rows"] = sorted(res.get("rows") or [],
+                        key=lambda r0: (-(_val(r0) / _px(r0)) if _px(r0) < 1e9 else 0))
     if not res.get("ok"):
         print("换装实测失败: %s" % (res.get("reason") or res.get("error")))
         return 1
