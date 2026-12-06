@@ -252,10 +252,23 @@ def run_batch(data_dir, variants, only_skill=None, main_group=11, timeout=900):
         if not lines:
             return {"ok": False, "error": "PoB2 无输出: %s" % ((r.stderr or "")[-400:])}
         try:
-            return json.loads(lines[-1])
+            out = json.loads(lines[-1])
         except Exception as e:
             return {"ok": False, "error": "输出不是合法 JSON: %s" % str(e)[:120]}
-
+    # ★ 把各变体的 char_data 带回结果（write_products 要写 char_data.json -> 归属核对）
+    # ★ 把各变体的 char_data 带回结果（write_products 要写 char_data.json -> 归属核对）
+    #   快路径变体（equip/support）只改了一件东西 -> 仍属于**同一个角色** -> 用基线 char_data
+    try:
+        _base_char = json.loads(cd.read_text(encoding="utf-8"))
+    except Exception:
+        _base_char = {}
+    _cdmap = {}
+    for v in variants:
+        _cdmap[v["id"]] = v.get("char_data") or _base_char
+    for vr in (out.get("variants") or []):
+        if vr.get("id") in _cdmap:
+            vr["char_data"] = _cdmap[vr["id"]]
+    return out
 
 def _rows_to_list(rows):
     """按 (组, 武器组) 去重取最大 —— 与 scan_all_dps.py 同口径。"""
@@ -289,6 +302,11 @@ def write_products(scan_dir, res, trust_ids):
             continue
         vd = scdir / vid
         vd.mkdir(parents=True, exist_ok=True)
+        # ★ 写变体的 char_data.json（归属核对用：换角色后旧产物仍在 scan/ 里）
+        _cd = vr.get("char_data")
+        if _cd:
+            (vd / "char_data.json").write_text(json.dumps(_cd, ensure_ascii=False),
+                                              encoding="utf-8")
         rows = _rows_to_list(vr.get("rows"))
         (vd / "all_skill_dps.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1),
                                                encoding="utf-8")
@@ -359,7 +377,7 @@ def main():
             _bs = base_by_skill.get(r.get("skill")) or []
             if not _bs:
                 continue
-            if not any(abs((r.get("dps") or 0) - _b) > 1e-9 for _b in _bs):
+            if any(abs((r.get("dps") or 0) - _b) > 1e-9 for _b in _bs):
                 changed = True
                 break
         if changed:
