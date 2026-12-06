@@ -69,3 +69,30 @@ calcFunc override（虚拟换装算一次）            8.7 ms   ← ★ 比 Bui
 - 上游是**常驻 daemon + CoW 快照**（<0.3 秒跟进而非全量重算）；
   我们是「单进程 + calcFunc override」，思路一致（虚拟替换 + 只算受影响部分），
   但还没有常驻进程与 undo/redo 栈的完整语义（`slots.py` 已有基础）。
+## 六、常驻服务（daemon）
+
+```
+★ PoB2 进程常驻（文件 IPC，**不改宿主**）：
+  请求文件 <tmp>/pob2_req.json -> 处理 -> 响应 <tmp>/pob2_req.json.resp（+ .done 标记）
+  ★ 用的 LuaJIT ffi.C.Sleep 做 10ms 轮询（实测可用）
+```
+
+| 项 | 数值 |
+|---|---|
+| 服务启动 | 2.7~2.9 秒（PoB2 加载 + 导入基线） |
+| 单变体（equip/support，虚拟替换） | **41 毫秒**（一次性批量是 450 毫秒 -> 快 11 倍） |
+| 重复问同一目标 | **0.11 秒**（产物复用） |
+
+★ **只让 daemon 处理 equip / support**（虚拟替换类）：
+  数值与一次性批量路径**逐行一致**（实测 14/14 一致，110 行逐行比对）。
+★ jewel / 消融（要改 char_data 结构）**不走 daemon**：reload 路径数值不可信
+  （实测消融差 94%、珠宝差 16%~94%）-> 交给一次性批量路径。
+
+★ 踩过的坑（都是路径/协议问题，不是算法问题）：
+```
+① 服务端 .done 与 Python 端等的路径不一致（RESP..".done" vs REQ..".done"）-> 永远等不到
+② os.remove 一个不存在的文件会抛错 -> 服务静默死掉（要用 pcall 包）
+③ getMiscCalculator 返回两个值（函数 + env.player.output），只取一个会拿到 table
+④ calcFunc 传第三个参数 {} 会走 PoB2 的 fastEnv 增量路径（要 cachedPlayerDB）-> 极慢
+⑤ dkjson 解码的数组要用 ipairs 迭代（通用 for 会崩）
+```
