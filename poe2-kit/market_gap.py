@@ -139,11 +139,11 @@ def search_and_measure(data_dir, plans, league="永久", category="armour",
         for _id, it in fetched.items():
             if it.get("_error"):
                 continue
-            # ★ 槽位类型（PoB2 基底表）-> 用来确定「换掉角色的哪一件」
-            _slot_type = _slot_of(mc, cdi)
             cdi = _item_char_data(mc, it)
             if not cdi:
                 continue
+            # ★ 槽位类型（PoB2 基底表）-> 用来确定「换掉角色的哪一件」
+            _slot_type = _slot_of(mc, cdi)
             vid = "gap_%s_%s" % (plan["attr"][:4], _id[:8])
             all_variants.append({"id": vid, "variant": {"kind": "gap_item"},
                                  "char_data": None, "item": cdi, "fast": False,
@@ -153,7 +153,6 @@ def search_and_measure(data_dir, plans, league="永久", category="armour",
                          "seller": it.get("account"),
                          "stash": (it.get("stash") or {}).get("name"),
                          "name": cdi.get("name"), "base": cdi.get("typeLine"),
-                         # ★ 搜索链接：按这个缺口属性搜（玩家点开就是相关的一堆）
                          # ★ 搜索链接：用**这次搜索 API 返回的 query_id**（官网发的，一定打得开）
                          #   页面就是「按这个缺口属性筛好的在售列表」
                          "url": mp.search_url_for_query(league, r.get("queryId"))}
