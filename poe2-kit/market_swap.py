@@ -87,11 +87,10 @@ def main():
         cands.append({"id": _id, "name": it.get("name"), "en": it.get("name"),
                       "base": it.get("typeLine"), "rarity": it.get("rarity"),
                       "text": txt, "price": it.get("price"), "fee": it.get("fee"),
-                      # ★ 交易体验层：卖家 / 仓库（购买链接的定位信息）
+                      # ★ 交易体验层：卖家 / 仓库（定位信息；不是过滤维度）
                       "seller": it.get("account"), "stash": (it.get("stash") or {}).get("name"),
                       # ★ 搜索链接（玩家点开自己去挑；市场是快照，价格自己判断）
                       "url": mp.search_url(a.league, a.category, a.rarity),
-                      "indexed": it.get("indexed"),
                       "indexed": it.get("indexed"), "untranslated": has_cn})
     # ★ 一口价筛选 + 同卖家去重（上游 README 承诺的交易体验层）
     _priced = _dropped = _negotiable = 0
@@ -128,7 +127,10 @@ def main():
         return 1
     rows = res.get("rows") or []
     # ★ 把价格并进结果（measure_swap 的 row 现在带 price）
+    # ★ 按 id 匹配；measure_swap 回来的行用 en（unique 名）标识 -> 再按名字兜底
     by_id = {c["id"]: c for c in cands}
+    for c in cands:
+        by_id.setdefault(c.get("en") or c.get("name"), c)
     out = []
     for x in rows:
         c = by_id.get(x.get("id")) or {}
@@ -138,6 +140,8 @@ def main():
                     "url": c.get("url"),
                     "dpsDelta": x.get("TotalDPSDelta"), "ehpDelta": x.get("TotalEHPDelta"),
                     "price": c.get("price"), "fee": c.get("fee"),
+                    # ★ 折算成崇高币（排序与「每崇高币收益」要用）
+                    "priceExalt": mp.listing_exalt_value(c.get("price")),
                     "untranslated": c.get("untranslated")})
     res["marketRows"] = out
     res["fetchedAt"] = _now()
