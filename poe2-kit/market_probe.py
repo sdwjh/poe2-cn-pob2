@@ -211,7 +211,9 @@ def fetch_items(query_id, ids, batch=10):
 
 
 # 国服交易货币 -> 崇高币（exalt）的粗略折算（★ 只用于**排序与筛选**，不用于给玩家报价格）
-_CUR_ORDER = {"exalt": 1.0, "regal": 0.05, "chaos": 0.0012, "alch": 0.0003, "fusing": 0.0001}
+_CUR_ORDER = {"exalted": 1.0, "regal": 0.05, "chaos": 0.0012,
+              "alch": 0.0003, "fusing": 0.0001}
+# ★ 只列**确知比例**的货币（崇高币 1:1）。chance（机会币）不折算 —— 比例未查证就不猜。
 
 
 def listing_exalt_value(price):

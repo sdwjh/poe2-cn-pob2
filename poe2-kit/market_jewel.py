@@ -99,6 +99,7 @@ def main():
     a = ap.parse_args()
     # ★ 联赛：默认用**角色当前赛季**（国服 API 的装备数据里带中文 league）
     #   ★ 不要用「永久」区 —— 那是无赛季区，玩家当前赛季买不到。
+    import market_probe as mp
     league = a.league or mp.role_league(dd) or "\u6c38\u4e45"
     if a.league is None and mp.role_league(dd):
         print("\u7528\u89d2\u8272\u5f53\u524d\u8054\u8d5b: %s" % league)
