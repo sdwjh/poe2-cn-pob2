@@ -110,6 +110,8 @@ def search_and_measure(data_dir, plans, league="永久", category="armour",
     except Exception:
         base_rows = []
     base_dps = base_rows[0]["dps"] if base_rows else None
+    base_ehp = base_rows[0].get("ehp") if base_rows else None
+    base_armour = base_rows[0].get("armour") if base_rows else None
     all_variants = []
     meta = {}
     for plan in plans:
@@ -170,15 +172,27 @@ def search_and_measure(data_dir, plans, league="永久", category="armour",
             continue
         m = meta.get(vr.get("id")) or {}
         dp = (rs[0]["dps"] - base_dps) if base_dps is not None else None
+        de = (rs[0].get("ehp") - base_ehp) if (base_ehp is not None and rs[0].get("ehp") is not None) else None
+        da = (rs[0].get("armour") - base_armour) if (base_armour is not None and rs[0].get("armour") is not None) else None
         ex = mp.listing_exalt_value(m.get("price"))
         rows.append({"id": vr.get("id"), "name": m.get("name"), "base": m.get("base"),
                      "attr": (m.get("plan") or {}).get("attr"),
                      "mode": (m.get("plan") or {}).get("mode"),
                      "why": (m.get("plan") or {}).get("why"),
-                     "dpsDelta": dp, "price": m.get("price"), "priceExalt": ex,
+                     "dpsDelta": dp, "ehpDelta": de, "armourDelta": da,
+                     "price": m.get("price"), "priceExalt": ex,
                      "seller": m.get("seller"), "stash": m.get("stash")})
     # ★ 排序：按「每崇高币的收益」（价格已知才排；价格不明的排后面）
-    rows.sort(key=lambda x: (-(x.get("dpsDelta") or 0), (x.get("priceExalt") if x.get("priceExalt") is not None else 1e9)))
+    # ★ 排序：抗性/护盾类缺口的价值在**生存**（ΔEHP），其余看 ΔDPS；
+    #   同类内按「每崇高币的收益」排（价格不明的排后面）。
+    def _score(r0):
+        e = r0.get("ehpDelta")
+        d = r0.get("dpsDelta")
+        if r0.get("mode") == "not":
+            return (e or 0.0) + (d or 0.0)
+        return (e or 0.0) * 1000.0 + (d or 0.0)
+    rows.sort(key=lambda x: (-_score(x),
+                           (x.get("priceExalt") if x.get("priceExalt") is not None else 1e9)))
     return {"rows": rows, "plans": plans, "baseDps": base_dps}
 
 
