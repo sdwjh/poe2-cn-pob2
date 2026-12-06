@@ -354,7 +354,8 @@ for _, v in ipairs(spec.variants or {}) do
 		build.buildFlag = true
 	end
 	if ok then scanGroups(vrows, _ovr, v.groups) end
-	out.variants[#out.variants+1] = { id = v.id, ok = ok, message = msg, rows = vrows }
+	out.variants[#out.variants+1] = { id = v.id, ok = ok, message = msg, rows = vrows,
+		kind = (v.variant or {}).kind }
 	::nextVariant::
 	-- ★ 恢复 support 变体改过的 gemList（否则下一个变体被污染 -> 数值偏移）
 	if APPLY_STATE and APPLY_STATE.kind == "support" then restoreSupport(APPLY_STATE.st) end

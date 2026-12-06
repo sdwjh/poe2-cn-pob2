@@ -133,13 +133,15 @@ def _jewel_candidates():
 def build_ops(variants, base_char, idx_map, ms, structure=None):
     """变体 -> 执行指令（快路径 / 慢路径分流）。
 
-    ★ equip  -> **快路径**：给 PoB2 的 uniqueDB key（en + ", " + base）
-      -> Lua 侧用 PoB2 自己的 unique 对象做 calcFunc override
-      -> 数值与「真实换装 + BuildOutput」**完全一致**（实测 40/40 行 0 差异）
-    ★ support -> **快路径**：改 gemList + ProcessSocketGroup（PoB2 原生，0 ms）+ 算完恢复
-    ★ 其它（珠宝/符文/辅助宝石组）-> **慢路径**：交给原路径（独立进程，数值权威）
+    ★ equip       -> **快路径**：PoB2 的 uniqueDB key（en + ", " + base）
+                   -> Lua 侧用 PoB2 自己的 unique 对象做 calcFunc override
+                   -> 数值与「真实换装 + BuildOutput」**完全一致**（实测 40/40 行 0 差异）
+    ★ support     -> **快路径**：改 gemList + ProcessSocketGroup（PoB2 原生，0 ms）+ 算完恢复
+    ★ group_remove-> **慢路径**（移除技能组要重建结构），但**只扫主输出组**
+                   （消融看的正是「主输出 DPS 掉了多少」，其他组的结果用不上）
+    ★ 其它        -> 走原路径（独立进程，数值权威）
 
-    ★ 安全闸门：unique 不在 PoB2 的 unique 库里 -> 不走快路径（用 raw 重建会丢变体状态）
+    ★ 安全闸门：unique 不在 PoB2 的 unique 库里 -> 不走快路径（raw 重建会丢变体状态）。
     """
     structure = structure or {}
     out = []
@@ -171,8 +173,32 @@ def build_ops(variants, base_char, idx_map, ms, structure=None):
                                  "new": v.get("new")}],
                         "fast": True, "groups": [v.get("group")], "needs_tree": False})
             continue
-        skipped.append({"id": v.get("id"),
-                        "reason": "%s 变体走原路径（批量只覆盖 equip/support）" % _k})
+        if _k == "group_remove":
+            # ★ 消融：整组移除。**自己构造** char_data（删掉对应技能组），
+            #   不依赖 idx_map（那个要桥来解析组号，批量里没有）
+            _si = None
+            for _k2, _g2 in (structure.get("skill_groups") or []).items() if isinstance(structure.get("skill_groups"), dict) else []:
+                if str(_k2) == str(v.get("group")):
+                    _si = _g2.get("active_skill")
+                    break
+            if _si is None:
+                for _g2 in (structure.get("skill_groups") or []):
+                    if str(_g2.get("id")) == str(v.get("group")):
+                        _si = _g2.get("active_skill")
+                        break
+            if _si is None:
+                skipped.append({"id": v.get("id"), "reason": "结构层找不到组 %s" % v.get("group")})
+                continue
+            _vc = json.loads(json.dumps(base_char))
+            _before = len(_vc.get("skills") or [])
+            _vc["skills"] = [s for s in (_vc.get("skills") or [])
+                             if str(s.get("typeLine") or "") != str(_si)]
+            if len(_vc["skills"]) == _before:
+                skipped.append({"id": v.get("id"), "reason": "char_data 里找不到技能组 %s" % _si})
+                continue
+            out.append({"id": v.get("id"), "variant": v, "char_data": _vc,
+                        "fast": False, "groups": [_main_grp], "needs_tree": False})
+            continue
     return out, skipped
 
 
@@ -196,6 +222,7 @@ def run_batch(data_dir, variants, only_skill=None, main_group=11, timeout=900):
             if _cd is not None:
                 _cf.write_text(json.dumps(_cd, ensure_ascii=False), encoding="utf-8")
             _spec.append({"id": v["id"], "ops": v.get("ops") or [],
+                          "variant": {"kind": (v.get("variant") or {}).get("kind")},
                           "char": str(_cf) if v.get("char_data") is not None else ""})
         of = tdir / "ops.json"
         of.write_text(json.dumps({"variants": _spec, "filter": filt}, ensure_ascii=False),
@@ -245,6 +272,12 @@ def write_products(scan_dir, res, trust_ids):
             continue
         vd = scdir / vid
         vd.mkdir(parents=True, exist_ok=True)
+        # ★ 消融（移除技能组）的语义就是「掉了多少」-> **没变化也是有效结论**，
+        #   所以它**不参与自检**（自检是给「编辑应该改变数值」的变体用的）。
+        _vk = vr.get("kind")
+        if _vk == "group_remove":
+            trust.append(vid)
+            continue
         rows = _rows_to_list(vr.get("rows"))
         (vd / "all_skill_dps.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1),
                                                encoding="utf-8")
@@ -266,7 +299,9 @@ def main():
     import marginal_scan as ms  # noqa: E402  (变体构造复用同一套)
     structure = ms.load_structure(dd / "build_structure.json")
     char = _load(dd / "char_data.json", {}) or {}
-    variants = ms.build_variants(structure, char=char)
+    # ★ include_ablation=True：把「消融」变体（移除技能组）也纳入批量
+    #   —— 消融看的正是「主输出组掉了多少」-> 只扫那一组就够（见 groups）
+    variants = ms.build_variants(structure, char=char, include_ablation=True)
     cands = _load(HERE / "data" / "scan" / "candidates.json", {}) or {}
     jwmap = jewel_slot_map(dd)
     # ★ 变体构造与 idx_map（辅助宝石替换要用组号映射）—— 与原路径同一套
@@ -275,7 +310,7 @@ def main():
     base_char["_data_dir"] = str(dd)
     # support 变体不走批量（语义忠实优先），所以不需要 idx_map
     idx_map = {}
-    ops, skipped = build_ops(variants, base_char, idx_map, ms)
+    ops, skipped = build_ops(variants, base_char, idx_map, ms, structure)
     print("变体 %d 个（可批量 %d 个，跳过 %d 个）" % (len(variants), len(ops), len(skipped)), flush=True)
     for _sk in skipped[:6]:
         print("  跳过 %s：%s" % (_sk.get("id"), _sk.get("reason")), flush=True)

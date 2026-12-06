@@ -273,6 +273,21 @@ def get_output_source_contributions(structure_path=None, reuse=False):
         return {"ok": False, "reason": "char_data.json 缺失：%s" % char_path}
     base_char = json.loads(char_path.read_text(encoding="utf-8"))
     items = []
+    # ★ 批量路径（性能）：19 个消融变体**一个进程跑完**（原来每个起 1~2 个进程 -> 约 950 秒）
+    #   消融看的正是「主输出组掉了多少」-> 批量只扫那一组（groups=[主输出组]）
+    if not reuse and not os.environ.get("POE2_NO_BATCH"):
+        try:
+            import measure_variants_batch as _mvb
+            _ops, _skip = _mvb.build_ops(variants, base_char, {}, ms, structure)
+            _res = _mvb.run_batch(DATA, _ops, main_skill)
+            if not _res.get("error"):
+                _trust = [v["id"] for v in (_res.get("variants") or []) if v.get("ok")]
+                if _trust:
+                    _mvb.write_products(SCAN, _res, _trust)
+                    print("[batch] 消融 %d 个变体走单进程批量" % len(_trust), flush=True)
+        except Exception as _e:
+            print("[batch] 消融批量不可用，回退原路径: %s" % str(_e)[:120], flush=True)
+
     for v in variants:
         gid = v.get("group")
         g = groups.get(gid) or {}
