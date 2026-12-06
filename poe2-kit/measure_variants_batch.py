@@ -239,7 +239,16 @@ def run_batch(data_dir, variants, only_skill=None, main_group=11, timeout=900):
                           "variant": {"kind": (v.get("variant") or {}).get("kind")},
                           "char": str(_cf) if v.get("char_data") is not None else ""})
         of = tdir / "ops.json"
-        of.write_text(json.dumps({"variants": _spec, "filter": filt}, ensure_ascii=False),
+        # ★ ws1/ws2 的主技能组（面板导出用；口径与基线 pob2_output 一致）
+        _ws1g, _ws2g = 1, 11
+        try:
+            _po = _load(dd / "pob2_output.json", {}) or {}
+            _ws1g = ((_po.get("panels") or {}).get("ws1") or {}).get("mainSocketGroup") or 1
+            _ws2g = ((_po.get("panels") or {}).get("ws2") or {}).get("mainSocketGroup") or 11
+        except Exception:
+            pass
+        of.write_text(json.dumps({"variants": _spec, "filter": filt,
+                                  "ws1_group": _ws1g, "ws2_group": _ws2g}, ensure_ascii=False),
                       encoding="utf-8")
         cmd = [PY, str(HERE / "run_lua.py"), str(ROOT / "poe2-engine" / "PoE2Game"),
                str(HERE / "diag_variant_batch.lua"), str(cd), str(main_group),
@@ -255,7 +264,6 @@ def run_batch(data_dir, variants, only_skill=None, main_group=11, timeout=900):
             out = json.loads(lines[-1])
         except Exception as e:
             return {"ok": False, "error": "输出不是合法 JSON: %s" % str(e)[:120]}
-    # ★ 把各变体的 char_data 带回结果（write_products 要写 char_data.json -> 归属核对）
     # ★ 把各变体的 char_data 带回结果（write_products 要写 char_data.json -> 归属核对）
     #   快路径变体（equip/support）只改了一件东西 -> 仍属于**同一个角色** -> 用基线 char_data
     try:
@@ -307,6 +315,22 @@ def write_products(scan_dir, res, trust_ids):
         if _cd:
             (vd / "char_data.json").write_text(json.dumps(_cd, ensure_ascii=False),
                                               encoding="utf-8")
+        # ★ 写 pob2_output.json（面板类目标要用；格式与 run_build.py 一致）
+        _pan = vr.get("panels") or {}
+        if _pan.get("ws1") and _pan.get("ws2"):
+            _ws1 = _pan["ws1"]
+            _ws2 = _pan["ws2"]
+            _po = dict(_ws1)
+            _po["panels"] = {"ws1": {"weaponSet": _ws1.get("weaponSet"),
+                                    "mainSocketGroup": _ws1.get("mainSocketGroup"),
+                                    "groupName": _ws1.get("groupName"),
+                                    "main": _ws1.get("main"), "player": _ws1.get("player")},
+                           "ws2": {"weaponSet": _ws2.get("weaponSet"),
+                                    "mainSocketGroup": _ws2.get("mainSocketGroup"),
+                                    "groupName": _ws2.get("groupName"),
+                                    "main": _ws2.get("main"), "player": _ws2.get("player")}}
+            (vd / "pob2_output.json").write_text(json.dumps(_po, ensure_ascii=False, indent=1),
+                                                encoding="utf-8")
         rows = _rows_to_list(vr.get("rows"))
         (vd / "all_skill_dps.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1),
                                                encoding="utf-8")
@@ -386,17 +410,8 @@ def main():
             distrust.append(vid)
     if distrust:
         print("自检：%d 个变体数值与基线相同（编辑未生效）-> 回退原路径" % len(distrust), flush=True)
-    n = 0
-    for vr in (res.get("variants") or []):
-        vid = vr.get("id")
-        if not vid or not vr.get("ok") or vid in distrust:
-            continue
-        vd = scdir / vid
-        vd.mkdir(parents=True, exist_ok=True)
-        rows = _rows_to_list(vr.get("rows"))
-        (vd / "all_skill_dps.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1),
-                                               encoding="utf-8")
-        n += 1
+    # ★ 统一用 write_products 落盘（它会写 all_skill_dps.json + char_data.json + pob2_output.json）
+    n = write_products(scdir, res, set(trust))
     print("已写 %d 个变体产物 -> %s" % (n, scdir), flush=True)
     if distrust:
         print("需回退原路径的变体: %s" % ", ".join(distrust[:10]), flush=True)
