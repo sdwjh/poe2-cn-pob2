@@ -226,24 +226,41 @@ def _slot_of(mc, cdi):
     return None
 
 
+# ★ PoB2 的**基底类型** -> 国服 inventoryId（角色 char_data 的槽位标识）
+#   ★ 依据：国服 API 的 inventoryId 取值（Gloves/Ring/Ring2/Flask/Weapon/Weapon2/Belt/
+#     BodyArmour/Boots/Amulet/Helm/Offhand2）+ PoB2 基底表（candidates_unique.json 的 slotType）
+_SLOT_TYPE_TO_INV = {
+    "Helmet": "Helm", "Gloves": "Gloves", "Amulet": "Amulet", "Belt": "Belt",
+    "Boots": "Boots", "Body Armour": "BodyArmour", "BodyArmour": "BodyArmour",
+    "Ring": "Ring", "Shield": "Offhand2", "Offhand": "Offhand",
+    "Focus": "Weapon", "Wand": "Weapon", "Staff": "Weapon", "Sceptre": "Weapon",
+    "Spear": "Weapon", "Bow": "Weapon", "Crossbow": "Weapon", "Warstaff": "Weapon",
+    "Flask": "Flask", "Charm": "Charm",
+}
+
+
 def _replace_item(char_data, item, slot_type=None):
     """把 char_data 里**某个槽位**的装备换成候选。
 
-    ★ 按**槽位类型**换（不是按同名）：
-      市场搜到的装备是「另一件同类型的装备」（比如角色戴着手套 -> 候选也是手套），
+    ★ 按**槽位**换（不是按同名）：
+      市场搜到的装备是「另一件同类型的装备」（角色戴手套 -> 候选也是手套），
       名字当然不同 -> 按名字找永远找不到 -> 变体等于基线 -> Δ 恒为 0。
-    ★ 槽位类型来自 PoB2 的基底表（data/scan/candidates_unique.json 的 slotType）。
-    ★ 找不到同名同类型的槽位 -> 不换（返回原样，调用方如实报告「未生效」）。
+    ★ 槽位用国服 inventoryId 定位（角色 char_data 的 equipment[].inventoryId）。
+    ★ 找不到对应槽位 -> 不换（返回原样，调用方如实报告「未生效」）。
     """
     if not slot_type:
         return char_data
+    inv = _SLOT_TYPE_TO_INV.get(slot_type)
+    if not inv:
+        return char_data
     c = copy.deepcopy(char_data)
     for e in c.get("equipment") or []:
-        if (e.get("slot") or "") == slot_type:
-            for k in ("name", "typeLine", "frameType", "properties", "explicitMods", "implicitMods"):
-                if k in item:
-                    e[k] = copy.deepcopy(item[k])
-            return c
+        if (e.get("inventoryId") or "") != inv:
+            continue
+        for k in ("name", "typeLine", "frameType", "properties", "explicitMods", "implicitMods"):
+            if k in item:
+                e[k] = copy.deepcopy(item[k])
+        return c
     return c
 
 
