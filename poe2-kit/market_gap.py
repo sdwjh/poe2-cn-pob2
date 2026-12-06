@@ -104,9 +104,13 @@ def search_and_measure(data_dir, plans, league="永久", category="armour",
     structure = ms.load_structure(dd / "build_structure.json")
     main_grp = (structure.get("main_damage_skill") or {}).get("socket_group_id")
     # ★ 基线数值（PoB2 实测）
+    #   ★ 基线必须和变体**取同一组**：基线是全量扫描（所有组），
+    #     变体只扫主输出组 -> 直接比第一行是拿不同组比（差值会全 0）
     base_rows = []
     try:
-        base_rows = mvb._rows_to_list((mvb.run_batch(dd, [], None).get("base") or {}).get("rows"))
+        _all_base = mvb._rows_to_list(
+            (mvb.run_batch(dd, [], None).get("base") or {}).get("rows"))
+        base_rows = [r for r in _all_base if r.get("group") == main_grp] or _all_base
     except Exception:
         base_rows = []
     base_dps = base_rows[0]["dps"] if base_rows else None
@@ -135,12 +139,15 @@ def search_and_measure(data_dir, plans, league="永久", category="armour",
         for _id, it in fetched.items():
             if it.get("_error"):
                 continue
+            # ★ 槽位类型（PoB2 基底表）-> 用来确定「换掉角色的哪一件」
+            _slot_type = _slot_of(mc, cdi)
             cdi = _item_char_data(mc, it)
             if not cdi:
                 continue
             vid = "gap_%s_%s" % (plan["attr"][:4], _id[:8])
             all_variants.append({"id": vid, "variant": {"kind": "gap_item"},
                                  "char_data": None, "item": cdi, "fast": False,
+                                 "slotType": _slot_type,
                                  "groups": [main_grp], "needs_tree": False})
             meta[vid] = {"plan": plan, "price": it.get("price"),
                          "seller": it.get("account"),
@@ -158,7 +165,7 @@ def search_and_measure(data_dir, plans, league="永久", category="armour",
         return {"rows": [], "plans": plans, "note": "没有可测的候选"}
     # ★ 造变体 char_data：把候选装备装到角色身上（同槽位替换）
     for v in all_variants:
-        v["char_data"] = _replace_item(char_data, v["item"])
+        v["char_data"] = _replace_item(char_data, v["item"], v.get("slotType"))
     ops = []
     for v in all_variants:
         ops.append({"id": v["id"], "variant": v["variant"],
@@ -200,15 +207,40 @@ def search_and_measure(data_dir, plans, league="永久", category="armour",
     return {"rows": rows, "plans": plans, "baseDps": base_dps}
 
 
-def _replace_item(char_data, item):
-    """把 char_data 里某件装备替换成候选（按同名同槽位）。
+def _slot_of(mc, cdi):
+    """候选装备的**槽位类型**（PoB2 基底表 data/scan/candidates_unique.json 的 slotType）。
 
-    ★ 槽位：从 char_data 的 equipment 里找**同名**的那件 -> 替换它（槽位一定匹配）。
+    ★ 用英文 unique 名反查；查不到 -> None（调用方不换，如实报告）。
     """
+    nm = (cdi or {}).get("name") or ""
+    if not nm:
+        return None
+    try:
+        import json as _json
+        from pathlib import Path as _P
+        _p = _P(__file__).resolve().parent / "data" / "scan" / "candidates_unique.json"
+        for x in (_json.loads(_p.read_text(encoding="utf-8")) or []):
+            if x.get("en") == nm and x.get("slotType"):
+                return x["slotType"]
+    except Exception:
+        return None
+    return None
+
+
+def _replace_item(char_data, item, slot_type=None):
+    """把 char_data 里**某个槽位**的装备换成候选。
+
+    ★ 按**槽位类型**换（不是按同名）：
+      市场搜到的装备是「另一件同类型的装备」（比如角色戴着手套 -> 候选也是手套），
+      名字当然不同 -> 按名字找永远找不到 -> 变体等于基线 -> Δ 恒为 0。
+    ★ 槽位类型来自 PoB2 的基底表（data/scan/candidates_unique.json 的 slotType）。
+    ★ 找不到同名同类型的槽位 -> 不换（返回原样，调用方如实报告「未生效」）。
+    """
+    if not slot_type:
+        return char_data
     c = copy.deepcopy(char_data)
-    nm = item.get("name")
     for e in c.get("equipment") or []:
-        if nm and e.get("name") == nm:
+        if (e.get("slot") or "") == slot_type:
             for k in ("name", "typeLine", "frameType", "properties", "explicitMods", "implicitMods"):
                 if k in item:
                     e[k] = copy.deepcopy(item[k])
