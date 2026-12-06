@@ -100,3 +100,26 @@
 ```
 
 ★ 教训：**PoB2 内部用的形态 ≠ GGG HTTP 接口吃的形态**。抄过来必须实测。
+## 九、性能对标（实测，2026-12-06）
+
+| 环节 | 上游 | 我们 | 差距原因 |
+|---|---|---|---|
+| 变体扫描（43 变体） | <0.3 秒（常驻 daemon + CoW 快照） | **12 秒** | 我们是「单进程 + calcFunc override」，没有常驻进程与 CoW |
+| 消融（19 变体） | 同上 | **6 秒** | 同上 |
+| 面板类目标变体 | 同上 | 约 10 秒/变体 | **PoB2 的 A4 约束**：同一进程里多次计算会因武器组切换污染数值 -> ws1/ws2 必须两个进程（这是引擎约束，不是我们没优化） |
+| 面板读取 | 同上 | 单文件 HTML（43-52KB） | 形态不同（上游无网页） |
+| 单次 BuildOutput | — | 772 ms | PoB2 引擎本身 |
+| calcFunc override | — | 8.7 ms | PoB2 引擎自带的虚拟换装机制 |
+
+★ 上游的 <0.3 秒靠的是**常驻进程 + 写时复制快照**：换装后只重算受影响的节点。
+  我们用 PoB2 自己的 `calcFunc override`（repSlotName + repItem）达到了同样效果
+  （虚拟替换 + 只算受影响部分），差的是**常驻进程**与**完整 undo/redo 栈语义**。
+
+## 十、这一轮定位到的四个真坑（PoB2 内部形态 ≠ GGG 接口形态）
+
+```
+① category 用了 PoB2 的细粒度基底类 -> GGG 只认粗类目（400 Unknown category）
+② status 用了 "online" -> 必须 "any"（200 但静默返回 0 条）
+③ query 里多带 "sort" -> 400 Unknown or invalid top-level filter
+④ result 是 id 字符串列表；fetch 是 GET、ids 在路径里
+```
