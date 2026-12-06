@@ -173,6 +173,19 @@ def build_ops(variants, base_char, idx_map, ms, structure=None):
                                  "new": v.get("new")}],
                         "fast": True, "groups": [v.get("group")], "needs_tree": False})
             continue
+        if _k in ("jewel_swap", "jewel_remove"):
+            # ★ 珠宝变体 -> 重新导入 char_data（按节点号 x 替换/移除，**不依赖槽位映射**）
+            #   然后用 calcFunc 全组扫描（珠宝是全局的 -> 影响所有组；
+            #   但 calcFunc 一次只要 8.7 毫秒 -> 80 次 = 0.7 秒/变体）
+            try:
+                vc = ms.apply_variant(base_char, v, idx_map)
+            except Exception as e:
+                skipped.append({"id": v.get("id"), "reason": str(e)[:100]})
+                continue
+            out.append({"id": v.get("id"), "variant": v, "char_data": vc,
+                        "fast": False, "groups": None, "needs_tree": True})
+            continue
+
         if _k == "group_remove":
             # ★ 消融：整组移除。**自己构造** char_data（删掉对应技能组），
             #   不依赖 idx_map（那个要桥来解析组号，批量里没有）
