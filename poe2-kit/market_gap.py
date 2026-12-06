@@ -234,6 +234,7 @@ def main():
     if not plans:
         print("没有缺口（属性都满了）")
         return 0
+    import market_probe as mp
     league = a.league or mp.role_league(dd) or "\u6c38\u4e45"
     if a.league is None and mp.role_league(dd):
         print("\u7528\u89d2\u8272\u5f53\u524d\u8054\u8d5b: %s" % league)
