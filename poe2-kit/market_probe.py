@@ -131,8 +131,107 @@ def fetch_items(query_id, ids):
             "price": pr, "fee": ls.get("fee"),
             "stash": ls.get("stash"), "indexed": ls.get("indexed"),
             "method": ls.get("method"),
+            # ★ 购买链接（同卖家去重）需要的字段
+            "listing_id": ls.get("id"),
+            "account": (ls.get("account") or {}).get("name") or ls.get("account"),
+            "account_hash": (ls.get("account") or {}).get("hash"),
         }
     return out
+
+
+# 国服交易货币 -> 崇高币（exalt）的粗略折算（★ 只用于**排序与筛选**，不用于给玩家报价格）
+_CUR_ORDER = {"exalt": 1.0, "regal": 0.05, "chaos": 0.0012, "alch": 0.0003, "fusing": 0.0001}
+
+
+def listing_exalt_value(price):
+    """一口价折算成崇高币数（用于排序/筛选，不用于报价）。
+
+    ★ 只认**一口价**（type 带 "~"）：GGG 的 listing.price.type = "~b/o" 表示一口价，
+      "b/o" 是议价（价格不确定 -> 不能拿来排序）。
+    """
+    if not price:
+        return None
+    t = str(price.get("type") or "")
+    if "~" not in t:
+        return None
+    c = price.get("currency") or ""
+    k = _CUR_ORDER.get(c)
+    if k is None:
+        return None
+    try:
+        amt = float(price.get("amount") or 0)
+    except Exception:
+        return None
+    return amt * k
+
+
+def filter_priced(pairs, max_exalt=None, min_exalt=None):
+    """只留**一口价**（并按崇高币数过滤）。
+
+    ★ pairs = [(id, item), ...]（保留 id 映射）
+    ★ 返回 (kept_pairs, dropped_count, dropped_negotiable)。
+    """
+    kept = []
+    dropped = 0
+    negotiable = 0
+    for _id, it in (pairs or []):
+        v = listing_exalt_value(it.get("price"))
+        if v is None:
+            if (it.get("price") or {}).get("amount"):
+                negotiable += 1
+            else:
+                dropped += 1
+            continue
+        if max_exalt is not None and v > max_exalt:
+            dropped += 1
+            continue
+        if min_exalt is not None and v < min_exalt:
+            dropped += 1
+            continue
+        kept.append((v, _id, it))
+    kept.sort(key=lambda x: x[0])
+    return [(_id, it) for _v, _id, it in kept], dropped, negotiable
+
+
+def dedupe_sellers(pairs):
+    """同卖家去重：同一卖家只留**最便宜**的那件（上游 README 的「同卖家刷屏去重」）。
+
+    ★ pairs = [(id, item), ...]（保留 id 映射）
+    ★ 返回 (kept_pairs, removed_count)。
+    """
+    best = {}
+    order = []
+    for _id, it in (pairs or []):
+        acc = it.get("account")
+        if not acc:
+            order.append((None, _id, it))
+            continue
+        if acc not in best:
+            best[acc] = (_id, it)
+            order.append((acc, _id, it))
+        else:
+            _v = listing_exalt_value(it.get("price"))
+            _bv = listing_exalt_value(best[acc][1].get("price"))
+            if _v is not None and (_bv is None or _v < _bv):
+                best[acc] = (_id, it)
+    kept = []
+    removed = 0
+    for acc, _id, it in order:
+        if acc is None:
+            kept.append((_id, it))
+        elif best.get(acc) and best[acc][0] == _id:
+            kept.append((_id, it))
+        else:
+            removed += 1
+    return kept, removed
+    for acc, it in order:
+        if acc is None:
+            kept.append(it)
+        elif best.get(acc) is it:
+            kept.append(it)
+        else:
+            removed += 1
+    return kept, removed
 
 
 def parse_item_text(txt):

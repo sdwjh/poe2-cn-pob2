@@ -221,14 +221,15 @@ def _render_facts_and_swap(L, res):
             _mk.get("listingCount"), _mk.get("untranslatedCount")))
         L.append("- ΔDPS/ΔEHP = 装到该槽位后的 PoB2 实测；价格 = 国服官方 listing")
         L.append("")
-        L.append("| 物品 | 槽位 | ΔDPS | ΔEHP | 价格 |")
-        L.append("|---|---|---|---|---|")
+        L.append("| 物品 | 槽位 | ΔDPS | ΔEHP | 价格 | 卖家 | 仓库 |")
+        L.append("|---|---|---|---|---|---|---|")
         for _x in (_mk.get("marketRows") or [])[:15]:
             _pr = _x.get("price") or {}
-            L.append("| %s | %s | %s | %s | %s %s |" % (
+            L.append("| %s | %s | %s | %s | %s %s | %s | %s |" % (
                 _x.get("name"), _x.get("slot"),
                 _num(_x.get("dpsDelta"), 0), _num(_x.get("ehpDelta"), 0),
-                _pr.get("amount"), _pr.get("currency") or ""))
+                _pr.get("amount"), _pr.get("currency") or "",
+                _x.get("seller") or "-", _x.get("stash") or "-"))
         L.append("")
 
     L.append("## 药剂去水（逐瓶卸下实测）")
