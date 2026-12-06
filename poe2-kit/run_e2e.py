@@ -297,6 +297,8 @@ def _render_facts_and_swap(L, res):
                      _r1.get("seller") or "-", _r1.get("stash") or "-",
                      ("[点开搜同款](" + _u1 + ")") if _u1 else "-"))
     L.append("")
+    L.append("")
+    L.append("## 药剂去水（逐瓶卸下实测）")
     _fw = _load_json(d, "flask_water.json")
     if not _fw or not (_fw.get("rows") or []):
         L.append("- （无 flask_water.json —— 未跑药剂去水测量，不视为失败）")
