@@ -75,28 +75,38 @@ def _unique_en():
 def _prop_line(pn, vals):
     """属性行 -> PoB2 的英文属性行。返回 (英文 or None, 说明)。
 
-    ★ 属性名映射**复用转换层的 PROPERTY_MAP**（单一事实源，wegame_to_char_data.py:32）
-    #   —— 那是 PoB2 ImportTab 精确匹配的字符串（ImportTab.lua:1435-1447）。
-    ★ 「范围」是国服**市场**用的词（角色数据用「半径」）-> 都指 radius。
+    ★ 属性名映射**复用转换层的 PROPERTY_MAP / PROPERTY_ALIAS**（单一事实源，
+      wegame_to_char_data.py:32/58）—— 那是 PoB2 ImportTab 精确匹配的字符串
+      （ImportTab.lua:1435-1447: Quality / Radius / Limited to / Evasion Rating / ...）。
+    ★ 国服的 properties 里混了三种东西：
+      1) 真正的属性：[Evasion|闪避值] / 护甲
+      2) **基底名**：艾兹麦 [Buckler|轻盾] / 瓦尔 护甲 -> 跳过（不是属性）
+      3) 塞进 properties 的**词缀**：[Block|格挡]几率 -> 跳过（不是 PoB2 属性名）
+    ★ 跳过的一律返回 None（调用方标记 -> 不静默用错值）。
     """
     import wegame_to_char_data as _w
     pm = dict(_w.PROPERTY_MAP)
-    pm.setdefault("范围", "Radius")
+    pm.setdefault("范围", "Radius")   # 国服**市场**用「范围」，角色数据用「半径」
+    alias = dict(_w.PROPERTY_ALIAS)
     name = (pn or "").strip()
-    # ★ 双语形态 "[Evasion|闪避值]" -> 取左侧英文 keyword
-    m = re.match(r"^\[([^\]|]+)\|[^\]]*\]$", name)
+    if not name:
+        return None, "空属性名"
+    _rest = ""
+    m = re.match(r"^\[([^\]|]+)\|[^\]]*\]\s*(.*)$", name)
     if m:
+        _rest = (m.group(2) or "").strip()
         name = m.group(1).strip()
-    en = pm.get(name)
+    en = pm.get(name) or alias.get(name)
     if not en:
-        return None, "属性名无映射: %s" % name
+        return None, "属性名无映射: %s" % (pn or "").strip()
+    if _rest:
+        # ★ 带中文后缀（如「几率」）-> 不是 PoB2 的属性名 -> 跳过
+        return None, "属性名带后缀（非 PoB2 属性）: %s" % (pn or "").strip()
     # ★ 珠宝半径的值也要英文化（PoB2 只认 Small/Medium/Large/Very Large/Variable）
     if en == "Radius":
-        _vs = []
-        for v in vals or []:
-            _vs.append(_JEWEL_RADIUS_CN.get(str(v), str(v)))
+        _vs = [_JEWEL_RADIUS_CN.get(str(v), str(v)) for v in (vals or [])]
         return "Radius: %s" % (", ".join(_vs) if _vs else ""), None
-    return "%s: %s" % (en, ", ".join(str(v) for v in vals or [])), None
+    return "%s: %s" % (en, ", ".join(str(v) for v in (vals or []))), None
 
 
 def ggg_item_text(it):
@@ -231,6 +241,13 @@ def char_data_item(it, slot_hint=None):
         _out["x"] = slot_hint
     return _out
 
+
+# ★ GGG stat id 的类型优先级（实测自国服官方 stats 清单 data/market_cn/stats.json）：
+#   explicit 3038 / crafted 1049 / enchant 996 / fractured 798 / desecrated 754
+#   rune 583 / implicit 170 / sanctum 164 / skill 130 / pseudo 36
+#   排序原则：**玩家在装备上能看到的普通词缀排前面**（explicit > crafted > ...）。
+_TYPE_RANK = ["explicit", "crafted", "enchant", "fractured", "desecrated",
+              "rune", "implicit", "sanctum", "skill", "pseudo"]
 
 def stat_ids_for(cn_text):
     """中文词缀 -> GGG 官方 stat id 列表（**按贴合度排序**）。

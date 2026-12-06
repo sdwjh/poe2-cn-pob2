@@ -27,6 +27,12 @@ HERE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("POE2_DICT_DIR") or (HERE / "data")).resolve()
 
 
+def _now():
+    """抓取时间戳（市场在售列表会变 -> 报告必须标注什么时候抓的）。"""
+    import datetime
+    return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default=None, help="角色产物目录")
@@ -117,6 +123,7 @@ def main():
                     "price": c.get("price"), "fee": c.get("fee"),
                     "untranslated": c.get("untranslated")})
     res["marketRows"] = out
+    res["fetchedAt"] = _now()
     res["listingCount"] = len(cands)
     res["untranslatedCount"] = untranslated
     if a.out:

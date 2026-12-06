@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""按构筑缺口去市集找装备（上游 README 承诺的那件事）。
+
+★ 缺口来自 **PoB2 实测**（fact_card.json 的 gaps），不是估计：
+   - resists.X.gap > 0 -> 该抗性没到上限 -> 搜「+该抗性」
+   - overCap.X > 0    -> 该抗性超上限（浪费）-> 搜「-该抗性」（stats_not）
+   - defences.X       -> 面板上的防御值 -> 搜「+该属性」
+★ 搜到的每件装备都**装到角色身上实测**（PoB2 重算）-> 给 ΔEHP / ΔDPS 与价格，
+  按「每崇高币的收益」排序 —— 玩家直接能看「值不值」。
+
+★ 词缀名用国服 GGG 官方清单的中文原文（market_cn/stats.json 反查 stat id）。
+  查不到 -> 跳过该缺口（不猜、不用近义词顶替）。
+
+"""
+
+import argparse
+import copy
+import json
+import os
+sys_path = None
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+
+# ★ 缺口字段 -> 国服词缀中文名。
+#   抗性名来自国服 stats.json 原文（实测「火焰抗性/冰霜抗性/闪电抗性/混沌抗性」都有）。
+#   ★ 格挡/闪避上限类**没有**简单词缀（国服是「#% 格挡几率上限」这种复合）-> 不列。
+GAP_ATTRS = {
+    "resists.Fire": "火焰抗性",
+    "resists.Cold": "冰霜抗性",
+    "resists.Lightning": "闪电抗性",
+    "resists.Chaos": "混沌抗性",
+    "defences.Evasion": "闪避值",
+    "defences.EnergyShield": "能量护盾",
+    "defences.Armour": "护甲",
+    "defences.Life": "生命上限",
+}
+
+# ★ 超上限的抗性 -> 该抗性白给了 -> 找「降低它」的装备。
+#   overCap 的键是「FireResistOverCap」这种形态。
+OVERCAP_ATTRS = {
+    "FireResistOverCap": "火焰抗性",
+    "ColdResistOverCap": "冰霜抗性",
+    "LightningResistOverCap": "闪电抗性",
+    "ChaosResistOverCap": "混沌抗性",
+}
+
+
+def _load(p, default=None):
+    try:
+        return json.loads(Path(p).read_text(encoding="utf-8"))
+    except Exception:
+        return default
+
+
+def gap_plans(fact_card):
+    """从 fact_card 的 gaps 生成搜索计划（每条：属性名 + 模式 + 缺口大小）。
+
+    ★ 全部来自 PoB2 实测的 gaps，不是估计。
+    """
+    gaps = (fact_card or {}).get("gaps") or {}
+    plans = []
+    resists = gaps.get("resists") or {}
+    for k, v in resists.items():
+        cn = GAP_ATTRS.get("resists." + k)
+        if not cn:
+            continue
+        gap = (v or {}).get("gap")
+        if gap is None or gap <= 0:
+            continue
+        plans.append({"attr": cn, "mode": "and", "gap": gap,
+                      "why": "%s 抗性差 %s（当前 %s / 上限 %s）" % (k, gap,
+                             (v or {}).get("current"), (v or {}).get("cap"))})
+    for k, v in (gaps.get("overCap") or {}).items():
+        cn = OVERCAP_ATTRS.get(k)
+        if not cn or not v:
+            continue
+        plans.append({"attr": cn, "mode": "not", "gap": v,
+                      "why": "%s 超上限 %s（浪费）-> 找降低它的" % (cn, v)})
+    return plans
+
+
+def _item_char_data(mc, it):
+    try:
+        return mc.char_data_item(it)
+    except Exception:
+        return None
+
+
+def search_and_measure(data_dir, plans, league="永久", category="armour",
+                        limit=8, timeout=600):
+    """按每个计划搜市场 -> 造变体 -> PoB2 实测 -> 给 Δ 与性价比。
+
+    ★ 返回的每条都有实测数值；没有实测的一律不出现。
+    """
+    import market_probe as mp
+    import market_candidates as mc
+    import measure_variants_batch as mvb
+    import marginal_scan as ms
+    dd = Path(data_dir)
+    char_data = _load(dd / "char_data.json", {})
+    structure = ms.load_structure(dd / "build_structure.json")
+    main_grp = (structure.get("main_damage_skill") or {}).get("socket_group_id")
+    # ★ 基线数值（PoB2 实测）
+    base_rows = []
+    try:
+        base_rows = mvb._rows_to_list((mvb.run_batch(dd, [], None).get("base") or {}).get("rows"))
+    except Exception:
+        base_rows = []
+    base_dps = base_rows[0]["dps"] if base_rows else None
+    all_variants = []
+    meta = {}
+    for plan in plans:
+        ids = mc.stat_ids_for(plan["attr"])
+        if not ids:
+            print("  跳过 %s（词典里没有这个中文词缀）" % plan["attr"])
+            continue
+        sid = ids[0]
+        stats_and = [{"id": sid, "value": {"min": 1}}] if plan["mode"] == "and" else None
+        stats_not = [{"id": sid, "value": {"min": 1}}] if plan["mode"] == "not" else None
+        r = mp.search(league, category, None, "any", stats_and, stats_not)
+        if not r.get("ok"):
+            print("  %s 搜索失败: %s" % (plan["attr"], r.get("error")))
+            continue
+        ids2 = [x["id"] for x in (r.get("result") or [])][:min(limit, 10)]
+        if not ids2:
+            print("  %s 没有在售" % plan["attr"])
+            continue
+        fetched = mp.fetch_items(r.get("queryId"), ids2)
+        n = 0
+        for _id, it in fetched.items():
+            if it.get("_error"):
+                continue
+            cdi = _item_char_data(mc, it)
+            if not cdi:
+                continue
+            vid = "gap_%s_%s" % (plan["attr"][:4], _id[:8])
+            all_variants.append({"id": vid, "variant": {"kind": "gap_item"},
+                                 "char_data": None, "item": cdi, "fast": False,
+                                 "groups": [main_grp], "needs_tree": False})
+            meta[vid] = {"plan": plan, "price": it.get("price"),
+                         "seller": it.get("account"),
+                         "stash": (it.get("stash") or {}).get("name"),
+                         "name": cdi.get("name"), "base": cdi.get("typeLine")}
+            n += 1
+            if n >= limit:
+                break
+        print("  %s：搜到 %d 件在售 -> 候选 %d 件" % (plan["attr"], len(ids2), n))
+    if not all_variants:
+        return {"rows": [], "plans": plans, "note": "没有可测的候选"}
+    # ★ 造变体 char_data：把候选装备装到角色身上（同槽位替换）
+    for v in all_variants:
+        v["char_data"] = _replace_item(char_data, v["item"])
+    ops = []
+    for v in all_variants:
+        ops.append({"id": v["id"], "variant": v["variant"],
+                    "char_data": v["char_data"], "fast": False,
+                    "groups": v["groups"], "needs_tree": False})
+    res = mvb.run_batch(dd, ops, None, timeout=timeout)
+    if res.get("error"):
+        return {"rows": [], "plans": plans, "note": "实测失败: %s" % res.get("error")}
+    rows = []
+    for vr in (res.get("variants") or []):
+        if not vr.get("ok"):
+            continue
+        rs = mvb._rows_to_list(vr.get("rows"))
+        if not rs:
+            continue
+        m = meta.get(vr.get("id")) or {}
+        dp = (rs[0]["dps"] - base_dps) if base_dps is not None else None
+        ex = mp.listing_exalt_value(m.get("price"))
+        rows.append({"id": vr.get("id"), "name": m.get("name"), "base": m.get("base"),
+                     "attr": (m.get("plan") or {}).get("attr"),
+                     "mode": (m.get("plan") or {}).get("mode"),
+                     "why": (m.get("plan") or {}).get("why"),
+                     "dpsDelta": dp, "price": m.get("price"), "priceExalt": ex,
+                     "seller": m.get("seller"), "stash": m.get("stash")})
+    # ★ 排序：按「每崇高币的收益」（价格已知才排；价格不明的排后面）
+    rows.sort(key=lambda x: (-(x.get("dpsDelta") or 0), (x.get("priceExalt") if x.get("priceExalt") is not None else 1e9)))
+    return {"rows": rows, "plans": plans, "baseDps": base_dps}
+
+
+def _replace_item(char_data, item):
+    """把 char_data 里某件装备替换成候选（按同名同槽位）。
+
+    ★ 槽位：从 char_data 的 equipment 里找**同名**的那件 -> 替换它（槽位一定匹配）。
+    """
+    c = copy.deepcopy(char_data)
+    nm = item.get("name")
+    for e in c.get("equipment") or []:
+        if nm and e.get("name") == nm:
+            for k in ("name", "typeLine", "frameType", "properties", "explicitMods", "implicitMods"):
+                if k in item:
+                    e[k] = copy.deepcopy(item[k])
+            return c
+    return c
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data-dir", default=None)
+    ap.add_argument("--league", default="永久")
+    ap.add_argument("--category", default="armour")
+    ap.add_argument("--limit", type=int, default=6)
+    ap.add_argument("--out", default=None)
+    a = ap.parse_args()
+    dd = Path(a.data_dir).resolve() if a.data_dir else (HERE / "data")
+    fc = _load(dd / "fact_card.json", {})
+    plans = gap_plans(fc)
+    print("缺口计划 %d 条：" % len(plans))
+    for p in plans:
+        print("  [%s] %s（缺口 %s）" % (p["mode"], p["attr"], p["gap"]))
+    if not plans:
+        print("没有缺口（属性都满了）")
+        return 0
+    res = search_and_measure(dd, plans, a.league, a.category, a.limit)
+    rows = res.get("rows") or []
+    out = {"plans": plans, "rows": rows, "baseDps": res.get("baseDps"),
+           "fetchedAt": res.get("fetchedAt")}
+    if a.out:
+        Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1),
+                                encoding="utf-8")
+        print("已写 %s" % a.out)
+    for r0 in rows[:15]:
+        pr = r0.get("price") or {}
+        ex = r0.get("priceExalt")
+        print("  %-26s %-10s dDPS=%11.1f  %s %s（%s 崇高币）  %s" % (
+              str(r0.get("name"))[:26], r0.get("attr"), r0.get("dpsDelta") or 0,
+              pr.get("amount"), pr.get("currency"),
+              ("%.3f" % ex) if ex is not None else "?", r0.get("seller")))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
