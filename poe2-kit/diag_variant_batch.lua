@@ -221,6 +221,12 @@ local FAST = (os.getenv("CN_FAST_SCAN") or "1") ~= "0"   -- ★ 默认开（calc
 -- ★ 扫一组（逐武器组）。
 --   groups：只扫这些组（nil/空 = 全扫）—— 变体只影响它作用的组，
 --   限定后每变体只需 2 次 BuildOutput（0.5 秒）而不是 40 次（10 秒）。
+-- ★★ 面板（pob2_output 的面板）**不能**在批量里算：
+--   PoB2 的 A4 约束（load_probe.lua:117）：同一进程里多次计算会因**武器组切换污染数值**，
+--   所以 ws1 / ws2 必须是**两个独立进程**（run_build.py 就是这么做的）。
+--   calcFunc override 同样不行（它的 env 是 BuildOutput 时建的，改不了武器组环境）。
+--   -> 面板类目标（差值来自面板）只能走慢路径；批量只负责**扫描行**（已验证与慢路径一致）。
+
 local function scanGroups(rows, ovr, groups)
 	local _gs = nil
 	if groups and #groups > 0 then
@@ -353,7 +359,10 @@ for _, v in ipairs(spec.variants or {}) do
 		end
 		build.buildFlag = true
 	end
-	if ok then scanGroups(vrows, _ovr, v.groups) end
+	if ok then
+		scanGroups(vrows, _ovr, v.groups)
+		-- ★ 面板不导出（PoB2 A4 约束：武器组必须分进程算 -> 见上方说明）
+	end
 	out.variants[#out.variants+1] = { id = v.id, ok = ok, message = msg, rows = vrows,
 		kind = (v.variant or {}).kind }
 	::nextVariant::
@@ -361,8 +370,7 @@ for _, v in ipairs(spec.variants or {}) do
 	if APPLY_STATE and APPLY_STATE.kind == "support" then restoreSupport(APPLY_STATE.st) end
 	APPLY_STATE = nil
 end
-
-
-
-
 io.stdout:write(json.encode(out), "\n") io.stdout:flush()
+
+
+
