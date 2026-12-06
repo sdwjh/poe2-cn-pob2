@@ -264,6 +264,12 @@ def _replace_item(char_data, item, slot_type=None):
     return c
 
 
+def _now():
+    """抓取时间戳（市场在售列表会变 -> 报告必须标注什么时候抓的）。"""
+    import datetime
+    return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default=None)
@@ -289,7 +295,7 @@ def main():
     res = search_and_measure(dd, plans, league, a.category, a.limit)
     rows = res.get("rows") or []
     out = {"plans": plans, "rows": rows, "baseDps": res.get("baseDps"),
-           "fetchedAt": res.get("fetchedAt")}
+           "fetchedAt": _now()}
     if a.out:
         Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1),
                                 encoding="utf-8")
