@@ -147,9 +147,9 @@ def search_and_measure(data_dir, plans, league="永久", category="armour",
                          "stash": (it.get("stash") or {}).get("name"),
                          "name": cdi.get("name"), "base": cdi.get("typeLine"),
                          # ★ 搜索链接：按这个缺口属性搜（玩家点开就是相关的一堆）
-                         "url": mp.search_url(league, category, None,
-                                             stats_and if plan["mode"] == "and" else None,
-                                             stats_not if plan["mode"] == "not" else None)}
+                         # ★ 搜索链接：用**这次搜索 API 返回的 query_id**（官网发的，一定打得开）
+                         #   页面就是「按这个缺口属性筛好的在售列表」
+                         "url": mp.search_url_for_query(league, r.get("queryId"))}
             n += 1
             if n >= limit:
                 break

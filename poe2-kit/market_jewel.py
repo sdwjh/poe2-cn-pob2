@@ -42,7 +42,7 @@ def base_jewel_names(char_data):
     return out
 
 
-def build_variants(char_data, items, slot_by_name, league="永久"):
+def build_variants(char_data, items, slot_by_name, league="\u6c38\u4e45", query_id=None):
     """市场在售珠宝 -> 变体 char_data（每个变体换掉一颗同名珠宝）。
 
     ★ 只替换**同款**（同 unique 名）-> 槽位类型一定匹配（不会被 PoB2 拒绝）。
@@ -78,8 +78,7 @@ def build_variants(char_data, items, slot_by_name, league="永久"):
                     "name": nm, "x": x, "char_data": c,
                     "price": it.get("price"), "seller": it.get("account"),
                     "stash": (it.get("stash") or {}).get("name"),
-                    "url": mp.search_url(league, "jewel", None,
-                                        account=it.get("account"))})
+                    "url": mp.search_url_for_query(league, query_id)})
     return out
 
 
@@ -130,7 +129,7 @@ def main():
         items.append(it)
     print("在售 %d 件（映射不全跳过 %d 件）" % (len(items), skipped))
     slot_by_name = base_jewel_names(char_data)
-    variants = build_variants(char_data, items, slot_by_name, league)
+    variants = build_variants(char_data, items, slot_by_name, league, r.get("queryId"))
     print("可换装 %d 个（角色有同款插槽）" % len(variants))
     if not variants:
         print("没有可换装的（角色没有同款珠宝插槽）")
