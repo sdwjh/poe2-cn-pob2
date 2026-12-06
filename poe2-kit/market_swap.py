@@ -96,10 +96,10 @@ def main():
                       # ★ 搜索链接（玩家点开自己去挑；市场是快照，价格自己判断）
                       # ★ 按**该卖家**收窄的链接（上游 seller_url 的做法：
                       #   卖家通常只有一件匹配该词缀的装备 -> 玩家点开就落在那件上）
-                      "url": mp.search_url(league, a.category, a.rarity,
-                                            account=it.get("account")),
-                      # 备选：整个类目的搜索页
-                      "urlCat": mp.search_url(league, a.category, a.rarity),
+                      # ★ 搜索链接：用**这次搜索 API 返回的 query_id**（官网发的，一定打得开）
+                      #   页面就是「按这个类目/词缀筛好的在售列表」-> 玩家自己挑
+                      "url": mp.search_url_for_query(league, r.get("queryId")),
+                      "urlCat": mp.search_url_for_query(league, r.get("queryId")),
                       "indexed": it.get("indexed"), "untranslated": has_cn})
     # ★ 一口价筛选 + 同卖家去重（上游 README 承诺的交易体验层）
     _priced = _dropped = _negotiable = 0
