@@ -275,12 +275,15 @@ def get_output_source_contributions(structure_path=None, reuse=False):
     items = []
     # ★ 批量路径（性能）：19 个消融变体**一个进程跑完**（原来每个起 1~2 个进程 -> 约 950 秒）
     #   消融看的正是「主输出组掉了多少」-> 批量只扫那一组（groups=[主输出组]）
-    if not reuse and not os.environ.get("POE2_NO_BATCH"):
+    #   ★ 只跑**缺失的**变体（reuse=True 只表示「有产物就复用」，不代表「不计算」）
+    _miss = [v for v in variants if not (SCAN / v["id"] / _DPS_ROWS).is_file()]
+    if _miss and not os.environ.get("POE2_NO_BATCH"):
         try:
             import measure_variants_batch as _mvb
-            _ops, _skip = _mvb.build_ops(variants, base_char, {}, ms, structure)
+            _ops, _skip = _mvb.build_ops(_miss, base_char, {}, ms, structure)
             _res = _mvb.run_batch(DATA, _ops, main_skill)
             if not _res.get("error"):
+                # ★ 消融变体：没变化也是有效结论 -> 全部信任
                 _trust = [v["id"] for v in (_res.get("variants") or []) if v.get("ok")]
                 if _trust:
                     _mvb.write_products(SCAN, _res, _trust)
@@ -296,11 +299,12 @@ def get_output_source_contributions(structure_path=None, reuse=False):
         try:
             idx_map = {gid: ms.group_skill_index(base, base_char, gid)}
             vdir = SCAN / v["id"]
-            if not (reuse and (vdir / _DPS_ROWS).is_file()):
+            # ★ 文件已存在就跳过（批量路径可能已经写好了）
+            if not (vdir / _DPS_ROWS).is_file():
                 _run_variant_pipeline(ms, v, base_char, idx_map, ws_groups, light=True, only_skill=main_skill)
-            vr = _bridge(vdir).get_dps_rows()
+            _vrows = _variant_rows(vdir)
             after = None
-            for r in (vr.get("rows") or []):
+            for r in (_vrows or []):
                 if r.get("skill") == main_skill and r.get("dps") is not None:
                     if after is None or (r.get("dps") or 0) > after:
                         after = r.get("dps") or 0
@@ -480,7 +484,7 @@ def rune_swaps(target="dps", top_n=3, max_slots=8, char_data_path=None, run=True
                 pass                      # 复用已有变体产物（不重跑 PoB2）
             else:
                 vdir = _run_variant_pipeline(ms, var, base_char, {}, ws_groups)
-            vrows = _bridge(vdir).get_dps_rows().get("rows") or []
+            vrows = _variant_rows(vdir)
             vmain = None
             if bmain is not None:
                 for r in vrows:
@@ -677,6 +681,24 @@ def _annotate_known_deviation(side):
                 nf[k] = val
         out[ws] = nf
     return out, dev_fields
+
+
+def _variant_rows(vdir):
+    """读变体的 DPS 扫描行。
+
+    ★ 先走桥接层（它带闸门校验：变体目录要有 verify_all.json 等完整产物）。
+    ★ 批量路径只产出扫描行（没有那些管线产物 -> 闸门不通过），
+    #   这时直接读文件；批量行本身就是 PoB2 的计算结果，且批量带**自检**
+    #   （数值与基线完全相同 -> 判定编辑未生效 -> 回退原路径）。
+    """
+    vr = _bridge(vdir).get_dps_rows()
+    if vr.get("ok"):
+        return vr.get("rows") or []
+    f = Path(vdir) / _DPS_ROWS
+    try:
+        return json.loads(f.read_text(encoding="utf-8")) or []
+    except Exception:
+        return []
 
 
 def _bridge(data_dir=None):
@@ -937,11 +959,15 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
     #         ② 只扫变体**影响的技能组**（不是全量 40 组）
     #         ③ 批量带**自检**：数值与基线相同的变体 -> 回退原路径（批量是优化，不是权威）
     _batch_ids = set()
-    if not reuse and kind == "skill_dps" and not os.environ.get("POE2_NO_BATCH"):
+    #   ★ 只跑**缺失的**变体（reuse=True 只表示「有产物就复用」，不代表「不计算」）
+    _miss_ids = set(v.get("id") for v in variants
+                    if not (SCAN / (v.get("id") or "") / _DPS_ROWS).is_file())
+    if kind == "skill_dps" and _miss_ids and not os.environ.get("POE2_NO_BATCH"):
         try:
             import measure_variants_batch as _mvb
             _only = target.get("active_skill")
-            _ops, _skip = _mvb.build_ops(variants, base_char, idx_map, ms, structure)
+            _miss_vars = [v for v in variants if v.get("id") in _miss_ids]
+            _ops, _skip = _mvb.build_ops(_miss_vars, base_char, idx_map, ms, structure)
             _res = _mvb.run_batch(DATA, _ops, _only)
             if not _res.get("error"):
                 # ★ 自检：比较**同名技能**的行（变体只影响它那个技能）
@@ -953,6 +979,11 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
                 for _vr in (_res.get("variants") or []):
                     _vid = _vr.get("id")
                     if not _vid or not _vr.get("ok"):
+                        continue
+                    # ★ 消融（移除技能组）不移除主输出组 -> 主输出 DPS 本来就不变，
+                    #   「没变化」是**有效结论** -> 不参与自检（否则会被误判成没生效）。
+                    if _vr.get("kind") == "group_remove":
+                        _trust.append(_vid)
                         continue
                     _rws = _mvb._rows_to_list(_vr.get("rows"))
                     _changed = False
