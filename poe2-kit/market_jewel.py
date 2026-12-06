@@ -79,6 +79,12 @@ def build_variants(char_data, items, slot_by_name):
     return out
 
 
+def _now():
+    """抓取时间戳（市场在售列表会变 -> 报告必须标注什么时候抓的）。"""
+    import datetime
+    return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default=None)
@@ -150,7 +156,7 @@ def main():
                      "stash": v.get("stash")})
     rows.sort(key=lambda x: -(x.get("dpsDelta") or 0))
     out = {"league": a.league, "listingCount": len(items), "skippedMapping": skipped,
-           "rows": rows}
+           "rows": rows, "fetchedAt": _now()}
     if a.out:
         Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1),
                                 encoding="utf-8")

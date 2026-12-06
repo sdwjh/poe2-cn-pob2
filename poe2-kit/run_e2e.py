@@ -220,6 +220,7 @@ def _render_facts_and_swap(L, res):
         L.append("- 在售 %s 件 · 词缀未全英文 %s 件（未全英文的数值会偏低，**不静默忽略**）" % (
             _mk.get("listingCount"), _mk.get("untranslatedCount")))
         L.append("- ΔDPS/ΔEHP = 装到该槽位后的 PoB2 实测；价格 = 国服官方 listing")
+        L.append("- ★ 抓取时间：%s（市场在售列表会变，**这个时间点之后的价格不一定还在**）" % (_mk.get("fetchedAt") or "?"))
         L.append("")
         L.append("| 物品 | 槽位 | ΔDPS | ΔEHP | 价格 | 卖家 | 仓库 |")
         L.append("|---|---|---|---|---|---|---|")
@@ -251,6 +252,28 @@ def _render_facts_and_swap(L, res):
                      _r0.get("name"), _r0.get("x"), _num(_r0.get("dpsDelta"), 0),
                      _pr0.get("amount"), _pr0.get("currency") or "",
                      _r0.get("seller") or "-", _r0.get("stash") or "-"))
+
+    # --- 按缺口找装备（上游 README 承诺的那件事）---
+    _mg = _load_json(d, "market_gap.json")
+    if _mg and (_mg.get("rows") or []):
+        L.append("")
+        L.append("### 按构筑缺口去市集找装备（缺口来自 PoB2 实测）")
+        L.append("")
+        L.append("- 缺口计划 %d 条（抗性缺口 + 超上限浪费）" % len(_mg.get("plans") or []))
+        for _pl in (_mg.get("plans") or []):
+            L.append("  - `%s`（%s）-> %s" % (_pl.get("attr"), _pl.get("mode"), _pl.get("why")))
+        L.append("- ★ 抓取时间：%s（市场在售列表会变）" % (_mg.get("fetchedAt") or "?"))
+        L.append("")
+        L.append("| 装备 | 补的属性 | ΔDPS | 价格（崇高币） | 卖家 | 仓库 |")
+        L.append("|---|---|---|---|---|---|")
+        for _r1 in (_mg.get("rows") or [])[:15]:
+            _pr1 = _r1.get("price") or {}
+            _ex1 = _r1.get("priceExalt")
+            L.append("| %s | %s | %s | %s %s%s | %s | %s |" % (
+                     _r1.get("name"), _r1.get("attr"), _num(_r1.get("dpsDelta"), 0),
+                     _pr1.get("amount"), _pr1.get("currency") or "",
+                     ("（%.3f 崇高币）" % _ex1) if _ex1 is not None else "",
+                     _r1.get("seller") or "-", _r1.get("stash") or "-"))
 
     L.append("## 药剂去水（逐瓶卸下实测）")
     L.append("")
