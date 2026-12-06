@@ -145,7 +145,11 @@ def search_and_measure(data_dir, plans, league="永久", category="armour",
             meta[vid] = {"plan": plan, "price": it.get("price"),
                          "seller": it.get("account"),
                          "stash": (it.get("stash") or {}).get("name"),
-                         "name": cdi.get("name"), "base": cdi.get("typeLine")}
+                         "name": cdi.get("name"), "base": cdi.get("typeLine"),
+                         # ★ 搜索链接：按这个缺口属性搜（玩家点开就是相关的一堆）
+                         "url": mp.search_url(league, category, None,
+                                             stats_and if plan["mode"] == "and" else None,
+                                             stats_not if plan["mode"] == "not" else None)}
             n += 1
             if n >= limit:
                 break
