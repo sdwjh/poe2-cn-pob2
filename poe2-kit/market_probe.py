@@ -130,6 +130,24 @@ def seller_query(query, account):
     return q
 
 
+def role_league(data_dir=None):
+    """角色当前所在联赛（国服市场 API 用的中文 id）。
+
+    ★ 来源：char_data.json 的 character.leagueName（转换层从国服 API 的装备数据里取的 league 字段）。
+    ★ 重要：市场的「永久」区**不是玩家当前赛季的区** -> 搜错区会给出玩家买不到的东西。
+    ★ 取不到就返回 None（调用方自己决定要不要用默认值）。
+    """
+    import os
+    from pathlib import Path
+    _dd = Path(data_dir) if data_dir else Path(os.environ.get("POE2_DATA_DIR") or (Path(__file__).resolve().parent / "data"))
+    try:
+        _cd = json.loads((_dd / "char_data.json").read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    _n = ((_cd.get("character") or {}).get("leagueName") or "").strip()
+    return _n or None
+
+
 def search_url(league, category=None, rarity=None, stats_and=None, stats_not=None,
                account=None):
     """GGG 官网的**交易搜索链接**（玩家点开就是「按这个条件筛好的在售列表」）。
@@ -145,7 +163,8 @@ def search_url(league, category=None, rarity=None, stats_and=None, stats_not=Non
     q = mk_query(category, rarity, "any", stats_and, stats_not)
     if account:
         q = seller_query(q, account)
-    return "https://poe.game.qq.com/trade/search/%s/%s" % (
+    # ★ PoE2 的交易页路径里有 **poe2** 段（上游是 PoE1，所以它没有这一段）
+    return "https://poe.game.qq.com/trade/search/poe2/%s/%s" % (
         urllib.parse.quote(str(league or "")), query_id_of(q))
 
 

@@ -219,7 +219,8 @@ def _replace_item(char_data, item):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default=None)
-    ap.add_argument("--league", default="永久")
+    ap.add_argument("--league", default=None,
+                    help="市场联赛（默认取角色当前赛季；★ 不要用「永久」区，玩家买不到）")
     ap.add_argument("--category", default="armour")
     ap.add_argument("--limit", type=int, default=6)
     ap.add_argument("--out", default=None)
@@ -233,7 +234,10 @@ def main():
     if not plans:
         print("没有缺口（属性都满了）")
         return 0
-    res = search_and_measure(dd, plans, a.league, a.category, a.limit)
+    league = a.league or mp.role_league(dd) or "\u6c38\u4e45"
+    if a.league is None and mp.role_league(dd):
+        print("\u7528\u89d2\u8272\u5f53\u524d\u8054\u8d5b: %s" % league)
+    res = search_and_measure(dd, plans, league, a.category, a.limit)
     rows = res.get("rows") or []
     out = {"plans": plans, "rows": rows, "baseDps": res.get("baseDps"),
            "fetchedAt": res.get("fetchedAt")}

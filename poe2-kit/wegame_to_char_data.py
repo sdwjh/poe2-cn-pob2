@@ -692,6 +692,12 @@ def main() -> int:
             "请用有效的 share_code 重新抓取后再转换（pipeline_formal.py <share_code>）。"
             % (_err, _code))
     equipment = [conv_item(e) for e in eqs]
+    # ★ 装备原始数据里带**中文联赛名**（国服 API 的 league 是数字 id，league_id 不是市场用的 id）
+    _league_name = ""
+    for _e in eqs:
+        if isinstance(_e, dict) and _e.get("league"):
+            _league_name = str(_e.get("league"))
+            break
 
     jewels = []
     jd = json.loads((SAMPLES / "GetJewels.json").read_text(encoding="utf-8"))["jewel_data"]
@@ -958,7 +964,7 @@ def main() -> int:
         except Exception:
             pass
     chardata = {
-        "character": {"name": en_entity(role.get("name") or ""), "class": raw_class, "baseClass": base_class, "level": role.get("level", 1), "league": role.get("league_id", ""), "accountName": role.get("account_name", "")},
+        "character": {"name": en_entity(role.get("name") or ""), "class": raw_class, "baseClass": base_class, "level": role.get("level", 1), "league": role.get("league_id", ""), "leagueName": _league_name, "accountName": role.get("account_name", "")},
         "class": role.get("class_name", ""), "level": role.get("level", 1),
         "equipment": equipment, "jewels": jewels, "passives": passives, "skills": skills,
         "mainSkills": main_skills,
