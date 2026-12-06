@@ -239,12 +239,6 @@ def _render_facts_and_swap(L, res):
                      ("%.0f" % _ge) if _ge is not None else "-",
                      _x.get("seller") or "-", _x.get("stash") or "-",
                      _x.get("name") or ""))
-            _pr = _x.get("price") or {}
-            L.append("| %s | %s | %s | %s | %s %s | %s | %s |" % (
-                _x.get("name"), _x.get("slot"),
-                _num(_x.get("dpsDelta"), 0), _num(_x.get("ehpDelta"), 0),
-                _pr.get("amount"), _pr.get("currency") or "",
-                _x.get("seller") or "-", _x.get("stash") or "-"))
         L.append("")
 
     # --- 市场在售珠宝（确定值词缀 -> Δ 可信）---
