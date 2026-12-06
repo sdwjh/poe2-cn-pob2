@@ -40,7 +40,8 @@ def main():
     ap.add_argument("--rarity", default=None, help="RARE / UNIQUE ...")
     ap.add_argument("--stat", default=None, help="中文词缀 -> GGG stat id 过滤")
     ap.add_argument("--min", type=float, default=None)
-    ap.add_argument("--league", default="永久")
+    ap.add_argument("--league", default=None,
+                    help="市场联赛（默认取角色当前赛季；★ 不要用「永久」区，玩家买不到）")
     ap.add_argument("--limit", type=int, default=20,
                     help="一共取几件在售（每批 fetch 10 件 -> 价格筛选的覆盖面）")
     ap.add_argument("--top", type=int, default=15, help="报告前 N 条")
@@ -64,7 +65,10 @@ def main():
             print("词典里没有这个中文词缀：%s" % a.stat)
             return 1
         stats_and = [{"id": sids[0], "value": {"min": a.min}}]
-    r = mp.search(a.league, a.category, a.rarity, "any", stats_and)
+    league = a.league or mp.role_league(dd) or "\u6c38\u4e45"
+    if a.league is None and mp.role_league(dd):
+        print("\u7528\u89d2\u8272\u5f53\u524d\u8054\u8d5b: %s" % league)
+    r = mp.search(league, a.category, a.rarity, "any", stats_and)
     if not r.get("ok"):
         print("搜索失败: %s" % r.get("error"))
         return 1
@@ -92,10 +96,10 @@ def main():
                       # ★ 搜索链接（玩家点开自己去挑；市场是快照，价格自己判断）
                       # ★ 按**该卖家**收窄的链接（上游 seller_url 的做法：
                       #   卖家通常只有一件匹配该词缀的装备 -> 玩家点开就落在那件上）
-                      "url": mp.search_url(a.league, a.category, a.rarity,
+                      "url": mp.search_url(league, a.category, a.rarity,
                                             account=it.get("account")),
                       # 备选：整个类目的搜索页
-                      "urlCat": mp.search_url(a.league, a.category, a.rarity),
+                      "urlCat": mp.search_url(league, a.category, a.rarity),
                       "indexed": it.get("indexed"), "untranslated": has_cn})
     # ★ 一口价筛选 + 同卖家去重（上游 README 承诺的交易体验层）
     _priced = _dropped = _negotiable = 0

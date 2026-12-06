@@ -42,11 +42,13 @@ def base_jewel_names(char_data):
     return out
 
 
-def build_variants(char_data, items, slot_by_name):
+def build_variants(char_data, items, slot_by_name, league="永久"):
     """市场在售珠宝 -> 变体 char_data（每个变体换掉一颗同名珠宝）。
 
     ★ 只替换**同款**（同 unique 名）-> 槽位类型一定匹配（不会被 PoB2 拒绝）。
     ★ 找不到同款 -> 跳过（不做「换类型」的猜测）。
+    ★ 链接按**该卖家**收窄（上游 seller_url 的做法：卖家通常只有一件匹配该词缀的装备
+      -> 玩家点开就落在那件上）。
     """
     out = []
     for it in items:
@@ -76,7 +78,7 @@ def build_variants(char_data, items, slot_by_name):
                     "name": nm, "x": x, "char_data": c,
                     "price": it.get("price"), "seller": it.get("account"),
                     "stash": (it.get("stash") or {}).get("name"),
-                    "url": mp.search_url(a.league, "jewel", a.rarity,
+                    "url": mp.search_url(league, "jewel", None,
                                         account=it.get("account"))})
     return out
 
@@ -91,10 +93,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default=None)
     ap.add_argument("--rarity", default="UNIQUE")
-    ap.add_argument("--league", default="永久")
+    ap.add_argument("--league", default=None,
+                    help="市场联赛（默认取角色当前赛季；★ 不要用「永久」区，玩家买不到）")
     ap.add_argument("--limit", type=int, default=10)
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
+    # ★ 联赛：默认用**角色当前赛季**（国服 API 的装备数据里带中文 league）
+    #   ★ 不要用「永久」区 —— 那是无赛季区，玩家当前赛季买不到。
+    league = a.league or mp.role_league(dd) or "\u6c38\u4e45"
+    if a.league is None and mp.role_league(dd):
+        print("\u7528\u89d2\u8272\u5f53\u524d\u8054\u8d5b: %s" % league)
     dd = Path(a.data_dir).resolve() if a.data_dir else DATA
     cd_path = dd / "char_data.json"
     if not cd_path.is_file():
@@ -103,7 +111,7 @@ def main():
     import market_probe as mp
     import market_candidates as mc
     char_data = _load(cd_path, {})
-    r = mp.search(a.league, "jewel", a.rarity, "any", None)
+    r = mp.search(league, "jewel", a.rarity, "any", None)
     if not r.get("ok"):
         print("搜索失败: %s" % r.get("error"))
         return 1
@@ -122,7 +130,7 @@ def main():
         items.append(it)
     print("在售 %d 件（映射不全跳过 %d 件）" % (len(items), skipped))
     slot_by_name = base_jewel_names(char_data)
-    variants = build_variants(char_data, items, slot_by_name)
+    variants = build_variants(char_data, items, slot_by_name, league)
     print("可换装 %d 个（角色有同款插槽）" % len(variants))
     if not variants:
         print("没有可换装的（角色没有同款珠宝插槽）")
@@ -157,7 +165,7 @@ def main():
                      "price": v.get("price"), "seller": v.get("seller"),
                      "stash": v.get("stash")})
     rows.sort(key=lambda x: -(x.get("dpsDelta") or 0))
-    out = {"league": a.league, "listingCount": len(items), "skippedMapping": skipped,
+    out = {"league": league, "listingCount": len(items), "skippedMapping": skipped,
            "rows": rows, "fetchedAt": _now()}
     if a.out:
         Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1),
