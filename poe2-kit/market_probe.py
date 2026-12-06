@@ -102,40 +102,47 @@ def search(league, category=None, rarity=None, status="any", stats_and=None, sta
             "total": j.get("total"), "result": [{"id": r} for r in ids]}
 
 
-def fetch_items(query_id, ids):
+def fetch_items(query_id, ids, batch=10):
     """取回物品正文（GGG 原版物品文本）+ listing（价格/卖家/上架时间）。
 
     ★ 桥（trade_bridge）负责转成 GGG 的形态：GET /api/trade2/fetch/<ids>?query=<qid>
       （ids 在路径里、query 在 query string）—— 我们这里只给桥传参数。
     ★★ 实测（2026-12-05）：fetch 的 result 项 = {id, item, listing}，
       **listing 就是价格**（price{type,amount,currency} / fee / stash / indexed / account）。
+
+    ★ 分批（每批 10 个，GGG 的 fetch 上限）：
+      ★ 为什么要分批 -> **国服 search 不支持按价格过滤/排序**（sort -> 400，
+        filters.price -> 请求挂起），所以价格筛选只能在客户端做 ->
+        **拉回来的批次越多，价格筛选的覆盖面越大**（不然只能筛前 10 件）。
     """
     if not ids:
         return {}
-    st, j = _call("/fetch", {"ids": ",".join(ids[:10]), "query": query_id})
-    if st != 200 or not isinstance(j, dict):
-        return {"_error": j}
     out = {}
-    for r in (j.get("result") or []):
-        it = r.get("item") or {}
-        ls = r.get("listing") or {}
-        pr = ls.get("price") or {}
-        out[r.get("id")] = {
-            "text": it.get("text"), "json": it.get("json"),
-            "name": it.get("name"), "typeLine": it.get("typeLine"),
-            "baseType": it.get("baseType"), "rarity": it.get("rarity"),
-            "ilvl": it.get("ilvl"), "realm": it.get("realm"),
-            "explicitMods": it.get("explicitMods") or [],
-            "implicitMods": it.get("implicitMods") or [],
-            "properties": it.get("properties") or [],
-            "price": pr, "fee": ls.get("fee"),
-            "stash": ls.get("stash"), "indexed": ls.get("indexed"),
-            "method": ls.get("method"),
-            # ★ 购买链接（同卖家去重）需要的字段
-            "listing_id": ls.get("id"),
-            "account": (ls.get("account") or {}).get("name") or ls.get("account"),
-            "account_hash": (ls.get("account") or {}).get("hash"),
-        }
+    for _s in range(0, len(ids), max(1, batch)):
+        _chunk = list(ids)[_s:_s + max(1, batch)]
+        st, j = _call("/fetch", {"ids": ",".join(_chunk), "query": query_id})
+        if st != 200 or not isinstance(j, dict):
+            continue
+        for r in (j.get("result") or []):
+            it = r.get("item") or {}
+            ls = r.get("listing") or {}
+            pr = ls.get("price") or {}
+            out[r.get("id")] = {
+                "text": it.get("text"), "json": it.get("json"),
+                "name": it.get("name"), "typeLine": it.get("typeLine"),
+                "baseType": it.get("baseType"), "rarity": it.get("rarity"),
+                "ilvl": it.get("ilvl"), "realm": it.get("realm"),
+                "explicitMods": it.get("explicitMods") or [],
+                "implicitMods": it.get("implicitMods") or [],
+                "properties": it.get("properties") or [],
+                "price": pr, "fee": ls.get("fee"),
+                "stash": ls.get("stash"), "indexed": ls.get("indexed"),
+                "method": ls.get("method"),
+                # ★ 购买链接（同卖家去重）需要的字段
+                "listing_id": ls.get("id"),
+                "account": (ls.get("account") or {}).get("name") or ls.get("account"),
+                "account_hash": (ls.get("account") or {}).get("hash"),
+            }
     return out
 
 
