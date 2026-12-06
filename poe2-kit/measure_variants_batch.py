@@ -197,8 +197,9 @@ def build_ops(variants, base_char, idx_map, ms, structure=None):
                 skipped.append({"id": v.get("id"), "reason": "char_data 里找不到技能组 %s" % _si})
                 continue
             out.append({"id": v.get("id"), "variant": v, "char_data": _vc,
-                        "fast": False, "groups": [_main_grp], "needs_tree": False})
-            continue
+                        # ★ groups=None（不限定组）：**移除技能组会让后面的组号前移**
+                        #   -> 按原组号限定会扫错组。全组扫描用 calcFunc 也很快（0.7 秒/变体）。
+                        "fast": False, "groups": None, "needs_tree": False})
     return out, skipped
 
 
@@ -259,7 +260,10 @@ def _rows_to_list(rows):
 
 
 def write_products(scan_dir, res, trust_ids):
-    """把批量算出的变体产物写进扫描目录（每个变体一个目录 + all_skill_dps.json）。"""
+    """把批量算出的变体产物写进扫描目录（每个变体一个目录 + all_skill_dps.json）。
+
+    ★ trust_ids 里的变体才会落盘（自检没通过的走原路径重算）。
+    """
     scdir = Path(scan_dir)
     scdir.mkdir(parents=True, exist_ok=True)
     base_rows = _rows_to_list((res.get("base") or {}).get("rows"))
@@ -272,12 +276,6 @@ def write_products(scan_dir, res, trust_ids):
             continue
         vd = scdir / vid
         vd.mkdir(parents=True, exist_ok=True)
-        # ★ 消融（移除技能组）的语义就是「掉了多少」-> **没变化也是有效结论**，
-        #   所以它**不参与自检**（自检是给「编辑应该改变数值」的变体用的）。
-        _vk = vr.get("kind")
-        if _vk == "group_remove":
-            trust.append(vid)
-            continue
         rows = _rows_to_list(vr.get("rows"))
         (vd / "all_skill_dps.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1),
                                                encoding="utf-8")
@@ -338,6 +336,11 @@ def main():
         if not vid or not vr.get("ok"):
             continue
         rows = _rows_to_list(vr.get("rows"))
+        # ★ 消融（移除技能组）的语义就是「掉了多少」-> **没变化也是有效结论**，
+        #   所以它**不参与自检**（自检是给「编辑应该改变数值」的变体用的）。
+        if vr.get("kind") == "group_remove":
+            trust.append(vid)
+            continue
         changed = False
         for r in rows:
             _bs = base_by_skill.get(r.get("skill")) or []
