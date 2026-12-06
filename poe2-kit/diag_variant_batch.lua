@@ -251,7 +251,11 @@ local function scanGroups(rows, ovr, groups)
 					rows[#rows+1] = { gi = gi, skill = nm, useSet2 = useSet2,
 						ws = useSet2 and 2 or 1, dps = rd(o, "TotalDPS") or 0,
 						hit = rd(o, "AverageDamage") or 0, spd = rd(o, "Speed") or 0,
-						crit = rd(o, "CritChance") or 0 }
+					crit = rd(o, "CritChance") or 0,
+					-- ★ EHP（总有效生命）—— 抗性/护盾类缺口的价值在生存，不在 DPS
+					ehp = rd(o, "TotalEHP") or 0,
+					armour = rd(o, "Armour") or 0,
+					es = rd(o, "EnergyShield") or 0 }
 				else
 					rows[#rows+1] = { gi = gi, skill = nm, useSet2 = useSet2, ws = useSet2 and 2 or 1, dps = -1 }
 				end

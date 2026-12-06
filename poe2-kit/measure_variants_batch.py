@@ -325,9 +325,11 @@ def _rows_to_list(rows):
         v = d.get("dps") or 0
         if k not in best or v > best[k][0]:
             best[k] = (v, d.get("gi"), d.get("ws"), d.get("hit"), d.get("spd"),
-                       d.get("crit"), d.get("skill"))
+                        d.get("crit"), d.get("skill"), d.get("ehp"),
+                        d.get("armour"), d.get("es"))
     out = [{"skill": v[6], "dps": v[0], "group": v[1], "weaponSet": v[2],
-            "avgHit": v[3], "speed": v[4], "crit": v[5]}
+            "avgHit": v[3], "speed": v[4], "crit": v[5],
+            "ehp": v[7], "armour": v[8], "es": v[9]}
            for v in sorted(best.values(), key=lambda x: -x[0])]
     return out
 

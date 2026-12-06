@@ -370,3 +370,38 @@ PoB2 内部确认换装生效：Jewel 2491 的词缀从基线的 "+3 to Level of
 | 词缀行 | `explicitMods[].hash` -> stat id -> 英文 | GGG stat id，PoB2 能解析 |
 
 ★ 查不到映射 -> **保留中文并标记** -> 调用方跳过该物品（不静默用错值）。
+## 八、购买链接：实测结论（做不了，别再试）
+
+```
+① 国服 listing **不返回 id** -> GGG 的物品直达链接
+   https://poe.game.qq.com/trade/exchange/poe2/<联赛>/<仓库>/<listing_id>
+   缺 id -> 拼不出来
+② 市场 API **不支持按卖家/仓库过滤**
+   试了 query.account / query.stash -> 400
+   "Unknown or invalid top-level filter: account"
+③ 官网是 SPA（HTML 只有 3.4KB 的壳，bundle 动态加载）
+   -> 静态抓取拿不到物品级 URL 模板；要确认得逆向国服前端 bundle（成本高、结果不确定）
+```
+
+★ **替代方案（已在用）**：报告给「卖家 + 仓库名 + 物品名 + 价格 + 上架时间」，
+  玩家按这些能在官网搜到对应的那件。
+
+## 九、按缺口找装备（上游 README 承诺的那件事）
+
+```
+缺口来自 **PoB2 实测**（fact_card.json 的 gaps），不是估计：
+  resists.X.gap > 0 -> 该抗性没到上限 -> 搜「+该抗性」
+  overCap.X > 0    -> 该抗性超上限（浪费）-> 搜「-该抗性」
+★ 流程：缺口 -> 中文词缀名 -> GGG stat id（market_cn/stats.json 反查）
+  -> 市场搜索 -> char_data 换装 -> PoB2 重算 -> ΔDPS / ΔEHP + 价格（崇高币）
+  -> 按「每崇高币的收益」排序
+★ 抗性类缺口的价值在**生存**（ΔEHP）不在 DPS -> 扫描行里加了 ehp/armour/es
+```
+
+★ 实测（poe2-cn-wegame，2026-12-06）：
+
+```
+缺口计划 4 条：冰霜抗性差 27 / 闪电抗性差 7 / 混沌抗性差 35 / 火焰抗性超 38
+单计划端到端 10.4 秒（在售 -> 候选 -> 实测 -> 崇高币折算 -> 卖家）
+★ 市场 API 单次搜索 30~62 秒（国服慢）-> 4 个计划全跑约 4~6 分钟
+```
