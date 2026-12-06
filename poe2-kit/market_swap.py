@@ -37,6 +37,12 @@ def main():
     ap.add_argument("--league", default="永久")
     ap.add_argument("--limit", type=int, default=10)
     ap.add_argument("--top", type=int, default=15, help="报告前 N 条")
+    ap.add_argument("--max-price", type=float, default=None,
+                    help="一口价上限（崇高币）；★ GGG 搜索接口不支持按价排序 -> 拉回后本地筛")
+    ap.add_argument("--priced-only", action="store_true",
+                    help="只留一口价（listing.price.type 带 ~）")
+    ap.add_argument("--dedupe-sellers", action="store_true",
+                    help="同卖家去重（同一卖家只留最便宜的一件）")
     ap.add_argument("--out", default=None, help="输出 JSON")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
@@ -74,7 +80,23 @@ def main():
         cands.append({"id": _id, "name": it.get("name"), "en": it.get("name"),
                       "base": it.get("typeLine"), "rarity": it.get("rarity"),
                       "text": txt, "price": it.get("price"), "fee": it.get("fee"),
+                      # ★ 交易体验层：卖家 / 仓库（购买链接的定位信息）
+                      "seller": it.get("account"), "stash": (it.get("stash") or {}).get("name"),
+                      "indexed": it.get("indexed"),
                       "indexed": it.get("indexed"), "untranslated": has_cn})
+    # ★ 一口价筛选 + 同卖家去重（上游 README 承诺的交易体验层）
+    _priced = _dropped = _negotiable = 0
+    if a.priced_only or a.max_price is not None:
+        _items = list(fetched.items())
+        _kept, _dropped, _negotiable = mp.filter_priced(_items, a.max_price)
+        fetched = dict(_kept)
+        print("一口价筛选：留 %d 件（丢弃 %d 件超价/无价，%d 件是议价不算一口价）"
+              % (len(fetched), _dropped, _negotiable), flush=True)
+    if a.dedupe_sellers:
+        _items = list(fetched.items())
+        _kept, _removed = mp.dedupe_sellers(_items)
+        fetched = dict(_kept)
+        print("同卖家去重：移除 %d 件（同卖家刷屏）" % _removed, flush=True)
     if not cands:
         print("没有取到在售物品")
         return 1
@@ -90,6 +112,7 @@ def main():
     for x in rows:
         c = by_id.get(x.get("id")) or {}
         out.append({"name": x.get("en") or x.get("cn"), "slot": x.get("slot"),
+                    "seller": c.get("seller"), "stash": c.get("stash"),
                     "dpsDelta": x.get("TotalDPSDelta"), "ehpDelta": x.get("TotalEHPDelta"),
                     "price": c.get("price"), "fee": c.get("fee"),
                     "untranslated": c.get("untranslated")})

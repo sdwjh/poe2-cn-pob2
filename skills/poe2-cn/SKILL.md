@@ -115,6 +115,7 @@ python poe2-kit/pob2.py verify                  # 九道闸门
 python poe2-kit/pob2.py panel                   # 单文件 HTML 面板
 python poe2-kit/pob2.py slots list              # build 槽（状态层）
 python poe2-kit/pob2.py market --category armour  # 在售物品 -> 换装实测（带价格）
+# ★ 交易体验层：--priced-only（只留一口价） --max-price N（崇高币上限） --dedupe-sellers（同卖家去重）
 ```
 
 ★ 需要更多控制时用底层脚本：
