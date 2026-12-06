@@ -232,6 +232,26 @@ def _render_facts_and_swap(L, res):
                 _x.get("seller") or "-", _x.get("stash") or "-"))
         L.append("")
 
+    # --- 市场在售珠宝（确定值词缀 -> Δ 可信）---
+    _mj = _load_json(d, "market_jewel.json")
+    if _mj and (_mj.get("rows") or []):
+        L.append("")
+        L.append("### 在售珠宝（词缀是**卖家那颗的实际值**，不是范围）")
+        L.append("")
+        L.append("- 池子：在售 %s 件（映射不全跳过 %s 件）· 可换装 %s 件" % (
+                 _mj.get("listingCount"), _mj.get("skippedMapping"), len(_mj.get("rows") or [])))
+        L.append("- ★ 角色珠宝变体候选池里的词缀是**范围值**（如 (40-60)%），Δ 不权威；市场在售的这颗是**确定值** -> 这里的 Δ 才可信")
+        L.append("- ★ PoB2 的 unique 库里没有珠宝 -> 珠宝只能走 char_data 导入路径（数值口径与角色自己的珠宝一致）")
+        L.append("")
+        L.append("| 珠宝 | 槽位 | ΔDPS | 价格 | 卖家 | 仓库 |")
+        L.append("|---|---|---|---|---|---|")
+        for _r0 in (_mj.get("rows") or [])[:10]:
+            _pr0 = _r0.get("price") or {}
+            L.append("| %s | %s | %s | %s %s | %s | %s |" % (
+                     _r0.get("name"), _r0.get("x"), _num(_r0.get("dpsDelta"), 0),
+                     _pr0.get("amount"), _pr0.get("currency") or "",
+                     _r0.get("seller") or "-", _r0.get("stash") or "-"))
+
     L.append("## 药剂去水（逐瓶卸下实测）")
     L.append("")
     _fw = _load_json(d, "flask_water.json")
