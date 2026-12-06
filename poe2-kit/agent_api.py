@@ -989,11 +989,14 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
                     _changed = False
                     for _r in _rws:
                         _bs = _base_by_skill.get(_r.get("skill")) or []
-                        if _bs and not any(abs((_r.get("dps") or 0) - _b) > 1e-9 for _b in _bs):
+                        # ★ 有**任一**基线值与变体值不同 -> 编辑生效
+                        if _bs and any(abs((_r.get("dps") or 0) - _b) > 1e-9 for _b in _bs):
                             _changed = True
                             break
                     if _changed:
                         _trust.append(_vid)
+                if _res.get("variants"):
+                    _v0 = _res["variants"][0]
                 if _trust:
                     _mvb.write_products(SCAN, _res, _trust)
                     _batch_ids = set(_trust)
@@ -1032,7 +1035,9 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
                         continue
                 except Exception:
                     pass
-            if not (vdir / _PIPELINE_OUT).is_file() or not (vdir / _DPS_ROWS).is_file():
+            # ★ 批量产物只有扫描行（没有 pob2_output.json）-> 只要求扫描行在
+            _in_batch = v.get("id") in _batch_ids
+            if not ((vdir / _DPS_ROWS).is_file() or _in_batch):
                 records.append({"variant_id": v["id"], "original": v.get("old"),
                                 "replacement": v.get("new"), "target": None,
                                 "target_delta": None, "panel_side_effects": {},
@@ -1040,7 +1045,7 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
                                 "unresolved_reason": "变体产物缺失（未跑管线或 reuse 无产物）"})
                 continue
             vb = _bridge(vdir)
-            v_rows = vb.get_dps_rows()
+            v_rows = _variant_rows(vdir)   # ★ 批量产物只有扫描行 -> 直接读
             v_p = {ws: vb.get_panel_by_weapon_set(ws) for ws in (1, 2)}
             side = {}
             for ws in (1, 2):
@@ -1048,6 +1053,9 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
                     side["ws%d" % ws] = ms.panel_delta(base_p[ws].get("panel") or {},
                                                        v_p[ws].get("panel") or {})
             notes = []
+            if not (vdir / _PIPELINE_OUT).is_file():
+                # ★ 批量路径不产出 pob2_output.json -> 面板副作用不可得（如实标注，不猜）
+                notes.append("批量路径不产出 pob2_output.json -> 面板副作用不可得（只有 DPS 差值）")
             bw = target.get("bound_weapon_set") if kind == "skill_dps" else None
             if bw in ("ws1", "ws2"):
                 notes.append("目标组绑定 %s 专属：PoB2 在该组自身武器组环境计算（Calcs.lua:314-326 crossSetSkill）；"
@@ -1058,10 +1066,10 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
                              % (v.get("group"), bound_by_group[v.get("group")]))
             if kind == "skill_dps":
                 t = {"socket_group_id": gid, "weapon_set": t_ws}
-                if t_ws is None or not v_rows.get("ok"):
+                if t_ws is None or not v_rows:
                     delta, conf = None, "low"
                 else:
-                    vr = next((x for x in v_rows["rows"]
+                    vr = next((x for x in v_rows
                                if x.get("group") == gid and x.get("weaponSet") == t_ws), None)
                     if vr is None or vr.get("dps") is None or base_val is None:
                         delta, conf = None, "low"
