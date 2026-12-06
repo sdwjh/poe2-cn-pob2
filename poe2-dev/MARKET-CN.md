@@ -322,3 +322,51 @@ poe2-kit/market_align.py     驱动：--prepare 派活 / --build 解析回传 ->
 - 数值仍然一律由 PoB2 算（8.3ms/次的换装测量 + 贪心帕累托）
 - 市场不参与任何计算、不改任何结论
 - 普通用户用维护者抓好的快照即可（市场数据与角色无关），不需要各自配 cookie
+## 五、国服市场的三个硬约束（实测，别再踩）
+
+```
+① 国服 API 的 item **没有 text / json 字段**（国际服有）
+   -> 我们自己构造 GGG 原版文本（cn_text.affix_to_en + 属性映射 + unique 映射）
+② **listing 不返回 id** -> 拼不出直达购买链接
+   -> 只给「卖家 + 仓库 + 物品名 + 价格」供定位（国服官网页面格式待抓包确认）
+③ **properties 里没有 Quality** -> 「自动补满 +20% 品质」做不了
+   -> 如实标注；不假装能做
+```
+
+## 六、珠宝：为什么必须走 char_data 路径
+
+```
+PoB2 的 unique 库（447 条）**全是装备/武器/首饰，没有一颗珠宝**
+  -> 珠宝不能走「文本 -> Item -> 装」（PoB2 认不出 base，IsItemValidForSlot 崩）
+  -> 只能走 char_data 导入路径（和角色自己戴的珠宝一样）
+```
+
+★ 这带来一个**重要收益**：
+
+```
+角色珠宝变体候选池里的词缀是**范围值**（Heart of the Well: (40-60)% increased Armour）
+  -> Δ 数值不权威
+市场在售物品的词缀是**那个玩家的实际值**（确定值）
+  -> 用市场在售的珠宝做换装，Δ 才可信
+```
+
+★ 实测（poe2-cn-wegame，2026-12-06）：
+
+```
+在售 8 件珠宝 -> 映射不全跳过 0 件 -> 角色有同款插槽 6 件 -> 全部实测完成
+PoB2 内部确认换装生效：Jewel 2491 的词缀从基线的 "+3 to Level of all Frost Wall Skills"
+  变成市场那颗的 "++1 to Level of all Shockwave Totem Skills"
+ΔDPS = 0（真实结论：这两颗的词缀对 Twister 都没用）
+```
+
+## 七、市场物品 -> GGG 原版文本：三个映射来源（都有依据）
+
+| 要还原的 | 映射来源 | 依据 |
+|---|---|---|
+| 基底名 | `data/base_cn_en_full.json` | PoB2 按基底名匹配，缺了会被静默丢弃 |
+| unique 名 | `data/unique_cn_en.json`（461 条） | PoB2 靠名字识别 unique |
+| 属性名 | 转换层的 `PROPERTY_MAP`（复用，不另建表） | PoB2 ImportTab.lua:1435-1447 精确匹配 |
+| 属性值（radius） | Small/Variable（只映射实测到的） | PoB2 Data.lua:668-684 的 label 集合 |
+| 词缀行 | `explicitMods[].hash` -> stat id -> 英文 | GGG stat id，PoB2 能解析 |
+
+★ 查不到映射 -> **保留中文并标记** -> 调用方跳过该物品（不静默用错值）。
