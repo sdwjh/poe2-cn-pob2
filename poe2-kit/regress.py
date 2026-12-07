@@ -192,6 +192,25 @@ def run_one(sample_dir, with_report=True):
             check("消融贡献度有数据", _cc, "有贡献度数据" if _cc else "无贡献度数据")
             _rc = "符文 / 灵魂核心" in txt
             check("做装有候选", _rc, "有做装节" if _rc else "无做装节")
+
+    # 6) 市场层判据（J5-*，★ 见 poe2-dev/JUDGE-CRITERIA.md 第 5 节）
+    #    ★ 有市场产物才查；★ 没有 -> **跳过**（核心回归不跑市场，★ 不该因此判红）
+    _cm = _run([PY, HERE / "check_market.py", "--data-dir", str(wdir), "--json"], timeout=300)
+    try:
+        _cj = json.loads(_cm.stdout or "{}")
+    except Exception:
+        _cj = {}
+    _mitems = _cj.get("items") or []
+    if not _mitems:
+        res["checks"].append({"name": "市场判据", "ok": True, "skipped": True,
+                              "detail": "无市场产物 -> 跳过（核心回归不跑市场）"})
+    else:
+        _mbad = [i for i in _mitems if not i.get("pass")]
+        check("市场判据全绿", not _mbad,
+              ("%d/%d 项过；红: %s" % (len(_mitems) - len(_mbad), len(_mitems),
+                                     ", ".join(i["tag"] for i in _mbad))) if _mbad
+              else "%d 项全绿" % len(_mitems))
+        res["market_items"] = _mitems
     return res
 
 
@@ -232,6 +251,11 @@ def main():
         results.append(r)
         for c in r["checks"]:
             print("   %-4s %-22s %s" % ("OK" if c["ok"] else "FAIL", c["name"], c["detail"][:70]))
+        # ★ 市场层判据明细（J5-*）
+        for _mi in (r.get("market_items") or []):
+            print("      %-5s %-26s %d/%d = %.1f%%" % ("OK" if _mi.get("pass") else "FAIL",
+                                               _mi.get("tag", ""), _mi.get("ok", 0),
+                                               _mi.get("total", 0), _mi.get("pct", 0)))
     allok = all(r["ok"] for r in results)
     nskip = sum(1 for r in results if r.get("skipped"))
     if as_json:

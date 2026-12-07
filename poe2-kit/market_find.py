@@ -232,6 +232,19 @@ def main():
     if a.out:
         Path(a.out).write_text(json.dumps(_out, ensure_ascii=False, indent=1), encoding="utf-8")
         print("wrote %s" % a.out)
+        # ★ 产出后**自动跑一遍判据**（自证：★ 这一批市场数据是否满足 J5-*）
+        import subprocess as _sp
+        _cm = _sp.run([sys.executable, str(Path(__file__).resolve().parent / "check_market.py"),
+                      "--data-dir", str(dd), "--json"], capture_output=True, text=True,
+                     encoding="utf-8")
+        try:
+            _cj = json.loads(_cm.stdout or "{}")
+            _bi = [i for i in (_cj.get("items") or []) if not i.get("pass")]
+            print("market 判据: %d 项，%d 项红" % (len(_cj.get("items") or []), len(_bi)))
+            for _i in _bi:
+                print("   FAIL %s %s" % (_i.get("tag"), _i.get("label")))
+        except Exception:
+            pass
     for _r0 in _rows[:10]:
         _pr0 = _r0.get("price") or {}
         print("  %-24s %-10s dDPS=%11.1f dEHP=%9.1f  %s %s  %s" % (
