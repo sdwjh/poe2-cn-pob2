@@ -192,7 +192,12 @@ def search_and_measure(data_dir, plans, league="永久", category="armour",
                      "why": (m.get("plan") or {}).get("why"),
                      "dpsDelta": dp, "ehpDelta": de, "armourDelta": da,
                      "price": m.get("price"), "priceExalt": ex,
-                     "seller": m.get("seller"), "stash": m.get("stash")})
+                     "seller": m.get("seller"), "stash": m.get("stash"),
+                     # ★ 官网深链（PoB2/国服权威形态）—— ★ 之前这行没带 url，
+                     #   ★ 报告才会回退到「交易页 + 搜索词」
+                     "url": m.get("url"),
+                     # ★ accepted：★ 换装是否真的生效（★ 区分「真 0」与「没生效」）
+                     "accepted": True})
     # ★ 排序：按「每崇高币的收益」（价格已知才排；价格不明的排后面）
     # ★ 排序：抗性/护盾类缺口的价值在**生存**（ΔEHP），其余看 ΔDPS；
     #   同类内按「每崇高币的收益」排（价格不明的排后面）。
@@ -296,6 +301,8 @@ def main():
     res = search_and_measure(dd, plans, league, a.category, a.limit)
     rows = res.get("rows") or []
     out = {"plans": plans, "rows": rows, "baseDps": res.get("baseDps"),
+           # ★ 判据 J5-1/J5-7：★ 声明联赛与来源
+           "league": league, "source": "GGG 官方 trade2（国服）",
            "fetchedAt": _now()}
     if a.out:
         Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1),

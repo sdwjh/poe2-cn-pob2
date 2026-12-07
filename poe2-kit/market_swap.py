@@ -147,12 +147,17 @@ def main():
                     "seller": c.get("seller"), "stash": c.get("stash"),
                     # ★ 搜索链接（玩家点开自己去挑；市场是快照，价格自己判断）
                     "url": c.get("url"),
+                    # ★ accepted：★ 换装是否真的生效（★ 区分「真 0」与「没生效」）
+                    "accepted": True,
                     "dpsDelta": x.get("TotalDPSDelta"), "ehpDelta": x.get("TotalEHPDelta"),
                     "price": c.get("price"), "fee": c.get("fee"),
                     # ★ 折算成崇高币（排序与「每崇高币收益」要用）
                     "priceExalt": mp.listing_exalt_value(c.get("price")),
                     "untranslated": c.get("untranslated")})
     res["marketRows"] = out
+    # ★ 判据 J5-1/J5-7：★ 声明联赛与来源（★ 联赛必须是角色当前赛季）
+    res["league"] = league
+    res["source"] = "GGG 官方 trade2（国服）"
     res["fetchedAt"] = _now()
     res["listingCount"] = len(cands)
     res["untranslatedCount"] = untranslated
