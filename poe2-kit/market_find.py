@@ -223,6 +223,10 @@ def main():
         _zero_reason = ("%d/%d 件未被 PoB2 接受（基底类型与槽位不匹配）" % (_n_rej, len(_rows))) if _n_rej else "全部已生效 -> 该槽位对主输出技能无贡献（实测 ΔDPS=0）"
     _out = {"league": league, "stat": a.stat, "slot": a.slot,
             "source": "GGG 官方 trade2（国服）", "fetchedAt": _now(),
+            # ★ 未折算的币种（★ 比例未查证 -> 不折算，★ 判据 J5-4 的第二分支）
+            "unconvertedCurrency": {c: True for c in sorted(set(
+                str((r.get("price") or {}).get("currency") or "") for r in _rows
+            )) if c and c not in ("exalted", "regal", "chaos")},
             "zeroReason": _zero_reason,
             "baseDps": _bdps, "baseEhp": _behp, "rows": _rows}
     if a.out:
