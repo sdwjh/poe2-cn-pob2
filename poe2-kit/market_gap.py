@@ -155,7 +155,8 @@ def search_and_measure(data_dir, plans, league="永久", category="armour",
                          "name": cdi.get("name"), "base": cdi.get("typeLine"),
                          # ★ 搜索链接：用**这次搜索 API 返回的 query_id**（官网发的，一定打得开）
                          #   页面就是「按这个缺口属性筛好的在售列表」
-                         "url": mp.search_url_for_query(league, r.get("queryId"))}
+                         # ★ 官网深链（PoB2/国服权威形态）
+                         "url": mp.canonical_url(league, mp.mk_query(category, None, "any", None)["query"])}
             n += 1
             if n >= limit:
                 break
