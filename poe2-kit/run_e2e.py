@@ -230,15 +230,18 @@ def _render_facts_and_swap(L, res):
             _ex = _x.get("priceExalt")
             _gd = (_x.get("dpsDelta") or 0) / _ex if _ex else None
             _ge = (_x.get("ehpDelta") or 0) / _ex if _ex else None
-            # ★ 去哪找：交易入口 + 搜索词（物品名）——玩家点进去搜一下
-            L.append("| %s | %s | %s | %s | %s %s | %s | %s | %s | %s | [交易页](https://poe.game.qq.com/trade) 搜「%s」 |" % (
+            # ★ 去哪找：**官方深链**（PoB2/国服权威形态 /trade2/search/<联赛>/<B64Gzip>）
+            #   ★ 按卖家收窄 -> 点开就落在那件装备上；★ 没有 url 才回退到「交易页 + 搜索词」
+            _u = _x.get("url") or ""
+            _link = ("[点开看这件](" + _u + ")") if _u else ("[交易页](https://poe.game.qq.com/trade) 搜「%s」" % (_x.get("name") or ""))
+            L.append("| %s | %s | %s | %s | %s %s | %s | %s | %s | %s | %s |" % (
                      _x.get("name"), _x.get("slot"),
                      _num(_x.get("dpsDelta"), 0), _num(_x.get("ehpDelta"), 0),
                      _pr.get("amount"), _pr.get("currency") or "",
                      ("%.0f" % _gd) if _gd is not None else "-",
                      ("%.0f" % _ge) if _ge is not None else "-",
                      _x.get("seller") or "-", _x.get("stash") or "-",
-                     _x.get("name") or ""))
+                     _link))
         L.append("")
 
     # --- 市场在售珠宝（确定值词缀 -> Δ 可信）---
@@ -279,16 +282,18 @@ def _render_facts_and_swap(L, res):
             _ex1 = _r1.get("priceExalt")
             _gd1 = (_r1.get("dpsDelta") or 0) / _ex1 if _ex1 else None
             _ge1 = (_r1.get("ehpDelta") or 0) / _ex1 if _ex1 else None
-            # ★ 去哪找：交易入口 + 搜索词（缺口属性名）——
-            #   ★ 那一页就是「按这个词缀筛好的在售列表」-> 目标装备就在里面
-            L.append("| %s | %s | %s | %s | %s %s | %s | %s | %s | %s | [交易页](https://poe.game.qq.com/trade) 搜「%s」 |" % (
+            # ★ 去哪找：**官方深链**（PoB2/国服权威形态）
+            #   ★ 缺口小节的链接按「该缺口属性」搜 -> 那一页就是按该词缀筛好的在售列表
+            _u1 = _r1.get("url") or ""
+            _link1 = ("[点开看这件](" + _u1 + ")") if _u1 else ("[交易页](https://poe.game.qq.com/trade) 搜「%s」" % (_r1.get("attr") or ""))
+            L.append("| %s | %s | %s | %s | %s %s | %s | %s | %s | %s | %s |" % (
                      _r1.get("name"), _r1.get("attr"), _num(_r1.get("dpsDelta"), 0),
                      _num(_r1.get("ehpDelta"), 0),
                      _pr1.get("amount"), _pr1.get("currency") or "",
                      ("%.0f" % _gd1) if _gd1 is not None else "-",
                      ("%.0f" % _ge1) if _ge1 is not None else "-",
                      _r1.get("seller") or "-", _r1.get("stash") or "-",
-                     _r1.get("attr") or ""))
+                     _link1))
     L.append("")
     L.append("")
     L.append("## 药剂去水（逐瓶卸下实测）")
