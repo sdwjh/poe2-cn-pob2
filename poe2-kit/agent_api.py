@@ -696,7 +696,11 @@ def _variant_rows(vdir):
         return vr.get("rows") or []
     f = Path(vdir) / _DPS_ROWS
     try:
-        return json.loads(f.read_text(encoding="utf-8")) or []
+        # ★ 新格式是对象 {rows, mode, ...}；★ 旧格式是数组 -> 兼容两者
+        _o = json.loads(f.read_text(encoding="utf-8"))
+        if isinstance(_o, dict):
+            return _o.get("rows") or []
+        return _o or []
     except Exception:
         return []
 

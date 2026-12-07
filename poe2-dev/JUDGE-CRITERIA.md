@@ -277,3 +277,29 @@
   - ★ 改代码时用「整块替换 + 立刻 py_compile + 打印上下文核对」，★ 不要逐行 splice（★ 本轮多次切坏）
   - ★ ★ 补丁脚本写在 JS 里会被引号/转义坑到 -> ★ 直接用「行级 replace」改目标文件最稳
 ```
+---
+
+### 落地记录（2026-12-08，★ 第一步已完成）
+
+```
+★ 产物格式统一为 {rows, mode, scannedGroups, totalGroups}：
+  写端 5 处：run_build.py（变体单行 mode=limited）/ scan_all_dps.py（full 或 limited）/
+            measure_variants_batch.py ×3（基线 full / 变体 limited）
+  读端 4 处：pob2_bridge.py ×3（_dps_payload 兼容）/ pipeline_formal.py
+  结构层：dps_scan_reason(ws) -> limited 给出「group N not in scannedGroups [...]」；
+          unknown 给出「mode unknown, 口径不可判定」；full 不给 reason
+  fixture：_ensure_rows / _ensure_groups 按 mode 决定补不补；make_fixture 用方案 A；
+          copy_artifacts 删死代码；weapon_sets 三处读写保住 mode/scannedGroups
+
+★ 实测输出（★ limited 扫描）：
+  ws1: panel_main_group_dps=null  ratio_vs_core=null
+       reason=limited scan: group 1 not in scannedGroups [11] (not scanned, not absent)
+  ws2: panel_main_group_dps=1507355.7407086  ratio_vs_core=1   reason=(无)
+
+★ ★ 清单之外补出的两个漏点（★ 本轮踩到）：
+  R6  make_fixture 里的两行 write_text（pob2_output / all_skill_dps）
+      ★ 换 4.2 方案 A 时被整块替换掉 -> transform 的效果全丢 -> 17 条 FAIL
+  R7  agent_api._variant_rows 的**兜底读点**（批量路径没有 verify_all.json -> 闸门不过 -> 走它）
+      ★ 它直接 return 整个对象 -> 上层 for x in v_rows 迭代出**键名字符串** -> AttributeError
+      ★ ★ 清单只列了 pob2_bridge / pipeline_formal，★ 漏了 agent_api 这个兜底
+      ★ 教训：★ 「读产物」的点不止「正式入口」，★ 还有「闸门不过时的兜底路径」★ ★

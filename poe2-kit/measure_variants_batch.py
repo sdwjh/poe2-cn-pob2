@@ -342,8 +342,11 @@ def write_products(scan_dir, res, trust_ids):
     scdir = Path(scan_dir)
     scdir.mkdir(parents=True, exist_ok=True)
     base_rows = _rows_to_list((res.get("base") or {}).get("rows"))
-    (scdir / "all_skill_dps.json").write_text(json.dumps(base_rows, ensure_ascii=False, indent=1),
-                                              encoding="utf-8")
+    _bg = sorted(set(r.get("group") for r in base_rows if r.get("group") is not None))
+    (scdir / "all_skill_dps.json").write_text(
+        json.dumps({"rows": base_rows, "mode": "full",
+                    "scannedGroups": _bg, "totalGroups": _bg},
+                   ensure_ascii=False, indent=1), encoding="utf-8")
     n = 0
     for vr in (res.get("variants") or []):
         vid = vr.get("id")
@@ -373,8 +376,11 @@ def write_products(scan_dir, res, trust_ids):
             (vd / "pob2_output.json").write_text(json.dumps(_po, ensure_ascii=False, indent=1),
                                                 encoding="utf-8")
         rows = _rows_to_list(vr.get("rows"))
-        (vd / "all_skill_dps.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1),
-                                               encoding="utf-8")
+        _vg = sorted(set(r.get("group") for r in rows if r.get("group") is not None))
+        (vd / "all_skill_dps.json").write_text(
+            json.dumps({"rows": rows, "mode": "limited",
+                        "scannedGroups": _vg, "totalGroups": None},
+                       ensure_ascii=False, indent=1), encoding="utf-8")
         n += 1
     return n
 
@@ -425,8 +431,11 @@ def main():
         return 1
     scdir.mkdir(parents=True, exist_ok=True)
     base_rows = _rows_to_list((res.get("base") or {}).get("rows"))
-    (scdir / "all_skill_dps.json").write_text(json.dumps(base_rows, ensure_ascii=False, indent=1),
-                                              encoding="utf-8")
+    _bg = sorted(set(r.get("group") for r in base_rows if r.get("group") is not None))
+    (scdir / "all_skill_dps.json").write_text(
+        json.dumps({"rows": base_rows, "mode": "full",
+                    "scannedGroups": _bg, "totalGroups": _bg},
+                   ensure_ascii=False, indent=1), encoding="utf-8")
     # ★★ 自检：批量路径是**优化**，不是权威。
     #   某个变体算出来的数值与基线完全一样 -> 说明编辑没生效（槽位/物品不匹配）
     #   -> 这个变体回退到原路径（宁可慢，也不能给错数）。

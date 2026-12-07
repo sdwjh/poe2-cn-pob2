@@ -54,6 +54,10 @@ def copy_artifacts(dst):
     for f in ("pob2_output.json", "all_skill_dps.json", "verify_all.json",
               "char_data_alignment.json"):
         shutil.copy(DATA / f, dst / f)
+    # ★ 补齐扫描行集（★ limited 扫描只有部分组 -> fixture 要改的组得先有行）
+    _dps = json.loads((dst / "all_skill_dps.json").read_text(encoding="utf-8-sig"))
+    (dst / "all_skill_dps.json").write_text(
+        json.dumps(_ensure_groups(_dps), ensure_ascii=False), encoding="utf-8")
     return dst
 
     # ★ 补齐扫描行集（★ 真实产物可能是「限定组扫描」只有 1~2 行 ->
@@ -166,10 +170,16 @@ for g in po["groupFacts"]:
         g["group"] = 99
 po["panels"]["ws2"]["mainSocketGroup"] = 99
 (tmp / "pob2_output.json").write_text(json.dumps(po, ensure_ascii=False), encoding="utf-8")
-rows = json.loads((tmp / "all_skill_dps.json").read_text(encoding="utf-8"))
+_obj = json.loads((tmp / "all_skill_dps.json").read_text(encoding="utf-8"))
+# ★ 对象形态下 rows 在 obj["rows"] 里（★ 直接迭代 obj 会迭代出**键名字符串**）
+rows = (_obj.get("rows") or []) if isinstance(_obj, dict) else _obj
 for r in rows:
     if r.get("group") == 11:
         r["group"] = 99
+# ★ 写回时**保住 mode/scannedGroups**（★ 否则结构层读到 unknown -> 拿不到 reason）
+if isinstance(_obj, dict):
+    _obj["rows"] = rows
+    rows = _obj
 (tmp / "all_skill_dps.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
 out = tmp / "bs.json"
 rr = build(tmp, out)
@@ -231,10 +241,16 @@ for g in po["groupFacts"]:
         g["group"] = 99
 po["panels"]["ws2"]["mainSocketGroup"] = 99
 (tmp / "pob2_output.json").write_text(json.dumps(po, ensure_ascii=False), encoding="utf-8")
-rows = json.loads((tmp / "all_skill_dps.json").read_text(encoding="utf-8"))
+_obj = json.loads((tmp / "all_skill_dps.json").read_text(encoding="utf-8"))
+# ★ 对象形态下 rows 在 obj["rows"] 里（★ 直接迭代 obj 会迭代出**键名字符串**）
+rows = (_obj.get("rows") or []) if isinstance(_obj, dict) else _obj
 for r in rows:
     if r.get("group") == 11:
         r["group"] = 99
+# ★ 写回时**保住 mode/scannedGroups**（★ 否则结构层读到 unknown -> 拿不到 reason）
+if isinstance(_obj, dict):
+    _obj["rows"] = rows
+    rows = _obj
 (tmp / "all_skill_dps.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
 rr = build(tmp, out)
 check("T6g build(99) 成功", rr.returncode == 0, (rr.stdout + rr.stderr)[-200:])
@@ -272,10 +288,16 @@ for i, n in enumerate(po["allocModeFacts"]["ws1"]):
     n["dn"] = "Damage Node %d" % i
     n["name"] = "Damage Node %d" % i
 (tmp / "pob2_output.json").write_text(json.dumps(po, ensure_ascii=False), encoding="utf-8")
-rows = json.loads((tmp / "all_skill_dps.json").read_text(encoding="utf-8"))
+_obj = json.loads((tmp / "all_skill_dps.json").read_text(encoding="utf-8"))
+# ★ 对象形态下 rows 在 obj["rows"] 里（★ 直接迭代 obj 会迭代出**键名字符串**）
+rows = (_obj.get("rows") or []) if isinstance(_obj, dict) else _obj
 for r in rows:
     if r.get("group") == 1 and r.get("weaponSet") == 1:
         r["dps"] = 1158189.0
+# ★ 写回时**保住 mode/scannedGroups**（★ 否则结构层读到 unknown -> 拿不到 reason）
+if isinstance(_obj, dict):
+    _obj["rows"] = rows
+    rows = _obj
 (tmp / "all_skill_dps.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
 out = tmp / "bs.json"
 rr = build(tmp, out)

@@ -167,7 +167,9 @@ def main():
     print("=== 步骤 7：1/2 套武器绑定的技能分开算 ===")
     # ★ 必须传绝对路径：scan_all_dps 的默认 "char_data.json" 是相对 CWD 的
     _proc.run([sys.executable, str(HERE / "scan_all_dps.py"), str(DATA / "char_data.json")], check=True)
-    all_dps = jload(DATA / "all_skill_dps.json", []) or []
+    _dps_obj = jload(DATA / "all_skill_dps.json", []) or []
+    # ★ 新格式是对象 {rows, mode, ...}；★ 旧格式是数组 -> 兼容两者
+    all_dps = (_dps_obj.get("rows") or []) if isinstance(_dps_obj, dict) else _dps_obj
     for r in all_dps[:8]:
         print("  %-22s DPS %10.0f  组 %s  武器组 %s" %
               (r.get("skill"), r.get("dps", 0), r.get("group"), r.get("weaponSet")))

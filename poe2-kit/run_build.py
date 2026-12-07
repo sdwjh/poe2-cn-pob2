@@ -93,7 +93,10 @@ def main():
                 "avgHit": m2.get("AverageDamage"), "speed": m2.get("Speed"),
                 "crit": m2.get("CritChance")}]
         (out_dir / "all_skill_dps.json").write_text(
-            json.dumps(row, ensure_ascii=False, indent=1), encoding="utf-8")
+            json.dumps({"rows": row, "mode": "limited",
+                        "scannedGroups": [j2.get("mainSocketGroup")],
+                        "totalGroups": None},
+                       ensure_ascii=False, indent=1), encoding="utf-8")
     m = j.get("main") or {}
     p = j.get("player") or {}
     m2 = (j["panels"]["ws2"] or {}).get("main") or {}
