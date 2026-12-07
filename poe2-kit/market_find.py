@@ -66,6 +66,8 @@ def main():
     ap.add_argument("--stat", default=None,
                     help="CN affix text to filter by (omit = no filter, measure all fetched)")
     ap.add_argument("--slot", default=None)
+    ap.add_argument("--name", default=None,
+                    help="exact CN item name (GGGs name filter is a STRING; CN accepts CN names only)")
     ap.add_argument("--jewel-x", type=int, default=None,
                     help="replace the jewel at this x index (char_data jewels[].x)")
     ap.add_argument("--rarity", default=None)
@@ -87,7 +89,8 @@ def main():
             return 1
         _stats_and = [{"id": ids[0], "value": {"min": 1}}]
         print("stat id: %s" % ids[0])
-    r = mp.search(league, a.category, a.rarity, "any", _stats_and)
+    # ★ name 过滤：国服用**中文名**（★ 英文名 -> 400 Unknown item name）
+    r = mp.search(league, a.category, a.rarity, "any", _stats_and, name=a.name)
     if not r.get("ok"):
         print("search failed: %s" % r.get("error"))
         return 1
@@ -97,7 +100,7 @@ def main():
     print("total=%s -> fetch %d" % (r.get("total"), len(ids2)))
     fetched = mp.fetch_items(r.get("queryId"), ids2)
     # ★ 记下这次搜索用的 query 对象（★ 生成官网深链要用它：PoB2/国服形态）
-    _qobj = mp.mk_query(a.category, a.rarity, "any", _stats_and)["query"]
+    _qobj = mp.mk_query(a.category, a.rarity, "any", _stats_and, name=a.name)["query"]
     base = _load(dd / "char_data.json", {})
     cands = []
     for _id, it in fetched.items():
