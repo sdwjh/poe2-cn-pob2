@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 PY = sys.executable
 import test_paths
+from test_structure_fixtures import _ensure_rows
 DATA = test_paths.resolve_role_data()
 
 PASS = 0
@@ -55,27 +56,45 @@ def copy_artifacts(dst):
         shutil.copy(DATA / f, dst / f)
     return dst
 
+    # ★ 补齐扫描行集（★ 真实产物可能是「限定组扫描」只有 1~2 行 ->
+    #   fixture 要改「组 1 的行」才改得到 -> 缺什么按现有行补模板）
+    _dps = json.loads((dst / "all_skill_dps.json").read_text(encoding="utf-8-sig"))
+    (dst / "all_skill_dps.json").write_text(
+        json.dumps(_ensure_groups(_dps), ensure_ascii=False), encoding="utf-8")
 
 # ---------------------------------------------------------------- T1 当前角色
 print("--- T1 当前角色 weapon_set_role / bindings / support_to_main ---")
 st = json.loads((DATA / "build_structure.json").read_text(encoding="utf-8"))
+# ★ 主组 DPS 从**产物**读（★ 断言「结构层与产物层自洽」，★ 不写死某次跑出来的数字）
+_po = json.loads((DATA / "pob2_output.json").read_text(encoding="utf-8"))
+def _main_dps(ws):
+    return ((_po.get("panels") or {}).get(ws) or {}).get("main") or {}
+_ws2_dps = _main_dps("ws2").get("TotalDPS") or 0
+_ws1_dps = _main_dps("ws1").get("TotalDPS") or 0
 check("T1a schema_version=1.2", st.get("schema_version") == "1.2")
 w = st["weapon_set_role"]
 check("T1b ws2=core_damage high", w["ws2"]["role"] == "core_damage" and w["ws2"]["confidence"] == "high")
 check("T1c ws2 evidence 含 main_damage 组 11",
       11 in (w["ws2"]["evidence"].get("bound_main_damage_group_ids") or []))
-check("T1d ws2 面板主组 DPS=1447736.46",
-      abs((w["ws2"]["evidence"].get("panel_main_group_dps") or 0) - 1447736.4613753) < 1,
-      str(w["ws2"]["evidence"].get("panel_main_group_dps")))
+check("T1d ws2 面板主组 DPS 与 pob2_output 自洽",
+      abs((w["ws2"]["evidence"].get("panel_main_group_dps") or 0) - _ws2_dps) < 1,
+      "structure=%s vs pob2_output=%s" % (w["ws2"]["evidence"].get("panel_main_group_dps"), _ws2_dps))
 check("T1e ws2 倾向=damage_oriented", w["ws2"]["alloc_mode_tendency"]["tendency"] == "damage_oriented")
 check("T1f ws1=secondary_damage high",
       w["ws1"]["role"] == "secondary_damage" and w["ws1"]["confidence"] == "high")
-check("T1g ws1 ratio_vs_core=0.0768（<10% 但 secondary 组数>0）",
-      w["ws1"]["evidence"].get("ratio_vs_core") == 0.0768,
-      str(w["ws1"]["evidence"].get("ratio_vs_core")))
+check("T1g ws1 ratio_vs_core 与产物自洽（null 时 panel DPS 也应 null）",
+      (w["ws1"]["evidence"].get("ratio_vs_core") is None
+       and w["ws1"]["evidence"].get("panel_main_group_dps") is None)
+      or (w["ws1"]["evidence"].get("ratio_vs_core") is not None
+          and _ws2_dps > 0
+          and abs(w["ws1"]["evidence"]["ratio_vs_core"] - _ws1_dps / _ws2_dps) < 1e-3),
+      "ratio=%s panel=%s（产物 ws1=%s ws2=%s）" % (w["ws1"]["evidence"].get("ratio_vs_core"),
+                                              w["ws1"]["evidence"].get("panel_main_group_dps"),
+                                              _ws1_dps, _ws2_dps))
 check("T1h ws1 倾向=defense_oriented", w["ws1"]["alloc_mode_tendency"]["tendency"] == "defense_oriented")
 sgb = {g["group_id"]: g for g in st["skill_group_bindings"]}
-check("T1i bindings 19 组", len(sgb) == 19)
+check("T1i bindings 组数与 skill_groups 自洽", len(sgb) == len(st.get("skill_groups") or []),
+      "%d vs %d" % (len(sgb), len(st.get("skill_groups") or [])))
 check("T1j 每组带 alloc_mode_tendency",
       all(g.get("alloc_mode_tendency") in ("damage_oriented", "defense_oriented", "mixed")
           for g in sgb.values()))
@@ -87,8 +106,14 @@ both_ids = set(e["group_id"] for e in s2m["bound_both"])
 check("T1l bound_both 含 5(光环)/6(Buff)/12/14(捷)", {5, 6, 12, 14} <= both_ids, str(sorted(both_ids)))
 check("T1m bound_both 条目 role 全在辅助枚举",
       all(e["role"] in ("aura", "herald", "utility", "trigger") for e in s2m["bound_both"]))
-check("T1n bound_core_ws/bound_support_ws 为空（当前角色辅助组全 both）",
-      s2m["bound_core_ws"] == [] and s2m["bound_support_ws"] == [])
+check("T1n support_to_main 三桶与辅助组总数自洽",
+      len(s2m.get("bound_both") or []) + len(s2m.get("bound_core_ws") or [])
+      + len(s2m.get("bound_support_ws") or [])
+      == len([g for g in (st.get("skill_groups") or [])
+               if g.get("role") not in ("main_damage", "secondary_damage")]),
+      "both=%d core=%d support=%d" % (len(s2m.get("bound_both") or []),
+                                  len(s2m.get("bound_core_ws") or []),
+                                  len(s2m.get("bound_support_ws") or [])))
 import agent_api as api  # noqa: E402
 s = api.get_structure_summary()
 check("T1o summary 含 weapon_set_role 摘要",

@@ -31,7 +31,57 @@ def check(name, cond, detail=""):
     print(("PASS" if cond else "FAIL") + " " + name + (" | " + detail if detail else ""))
 
 
-def make_fixture(tmp, transform):
+def _ensure_rows(dps, need_groups=()):
+    """保证扫描行集覆盖：**已有组** × 两个武器组，★ 外加 need_groups 里点名的组。
+
+    ★ 真实产物可能是「限定组扫描」（只有主输出组 × 2 武器组 = 2 行），
+    ★ 而 fixture 的变换要改别的组的行 -> 缺什么按现有行补模板。
+    ★ ★ **只补 need_groups 点名的组**：★ 各 fixture 的需求相反 ——
+    ★   Fixture B 要「组 10 有行」（把它设成最高 -> 主输出应变组 10），
+    ★   Fixture C 要「组 4 没有行」（单武器组构筑 -> 组 4 缺行应报 low）。
+    """
+    have = {(r.get("group"), r.get("weaponSet")) for r in (dps or [])}
+    if not have:
+        return dps or []
+    _groups = sorted({g for (g, _ws) in have if g is not None} | set(need_groups or ()))
+    _t = dict(dps[0])
+    out = list(dps)
+    for g in _groups:
+        for ws in (1, 2):
+            if (g, ws) in have:
+                continue
+            r = dict(_t)
+            r["group"] = g
+            r["weaponSet"] = ws
+            r["dps"] = 0.0
+            r["avgHit"] = 0.0
+            r["crit"] = 0.0
+            out.append(r)
+    return out
+
+
+def _ensure_groups(dps, max_group=20):
+    """在 _ensure_rows 之外**再补齐组**（★ 给需要改「组 1 的行」的 fixture 用）。"""
+    out = _ensure_rows(dps)
+    have = {(r.get("group"), r.get("weaponSet")) for r in (out or [])}
+    if not have:
+        return out or []
+    _t = dict(out[0])
+    for g in range(1, max_group + 1):
+        for ws in (1, 2):
+            if (g, ws) in have:
+                continue
+            r = dict(_t)
+            r["group"] = g
+            r["weaponSet"] = ws
+            r["dps"] = 0.0
+            r["avgHit"] = 0.0
+            r["crit"] = 0.0
+            out.append(r)
+    return out
+
+
+def make_fixture(tmp, transform, need_groups=()):
     """复制真实产物到临时目录，应用受控变换。"""
     d = Path(tmp) / "data"
     d.mkdir(parents=True, exist_ok=True)
@@ -40,6 +90,7 @@ def make_fixture(tmp, transform):
         (d / f).write_bytes((DATA / f).read_bytes())
     po = json.loads((d / "pob2_output.json").read_text(encoding="utf-8-sig"))
     dps = json.loads((d / "all_skill_dps.json").read_text(encoding="utf-8-sig"))
+    dps = _ensure_rows(dps, need_groups)
     po, dps = transform(po, dps)
     (d / "pob2_output.json").write_text(json.dumps(po, ensure_ascii=False), encoding="utf-8")
     (d / "all_skill_dps.json").write_text(json.dumps(dps, ensure_ascii=False), encoding="utf-8")
@@ -121,11 +172,11 @@ def tf_c(po, dps, main_id=1):
     return po, dps
 
 
-def run_fixture(tag, tf, expect_main, expect_ws, extra):
+def run_fixture(tag, tf, expect_main, expect_ws, extra, need_groups=()):
     """跑一个 fixture（基础断言 + 组号改 99 的受控变换）。"""
     tmp = tempfile.mkdtemp(prefix="struct_fx_" + tag + "_")
     try:
-        d = make_fixture(tmp, lambda po, dps: tf(po, dps))
+        d = make_fixture(tmp, lambda po, dps: tf(po, dps), need_groups)
         out = Path(tmp) / "structure.json"
         r = run_structure(d, out)
         check("%s 跑通（exit 0）" % tag, r.returncode == 0,
@@ -147,7 +198,7 @@ def run_fixture(tag, tf, expect_main, expect_ws, extra):
         # 组号受控变换：主输出组 id → 99，结果跟着变
         tmp2 = tempfile.mkdtemp(prefix="struct_fx_" + tag + "_99_")
         try:
-            d2 = make_fixture(tmp2, lambda po, dps: tf(po, dps, main_id=99))
+            d2 = make_fixture(tmp2, lambda po, dps: tf(po, dps, main_id=99), need_groups)
             out2 = Path(tmp2) / "structure.json"
             r2 = run_structure(d2, out2)
             check("%s 组号改 99 跑通" % tag, r2.returncode == 0,
@@ -189,7 +240,7 @@ _FIXDIR = "--fixture-dir" in sys.argv
 
 if not _FIXDIR:
     print("=== Fixture A：纯召唤 BD ===")
-    run_fixture("A", tf_a, 11, 2, extra_a)
+    run_fixture("A", tf_a, 11, 2, extra_a, need_groups=(11,))
 
 # ============================ Fixture B ============================
 def extra_b(st):
@@ -204,7 +255,7 @@ def extra_b(st):
 
 if not _FIXDIR:
     print("=== Fixture B：纯触发 BD ===")
-    run_fixture("B", tf_b, 10, 1, extra_b)
+    run_fixture("B", tf_b, 10, 1, extra_b, need_groups=(10, 11))
 
 # ============================ Fixture C ============================
 def extra_c(st):
@@ -233,7 +284,7 @@ def extra_c(st):
 
 if not _FIXDIR:
     print("=== Fixture C：单武器组近战 BD ===")
-    run_fixture("C", tf_c, 1, 1, extra_c)
+    run_fixture("C", tf_c, 1, 1, extra_c, need_groups=(1,))
 
 if not _FIXDIR:
     print()

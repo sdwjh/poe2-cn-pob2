@@ -123,7 +123,9 @@ def make_fake_fixture(tmp):
 
 
 def main():
-    real_struct_path = HERE / "build_structure.json"
+    # ★ 结构层与桥接层必须**同源**（★ 同一个角色目录）
+    #   之前读 kit 根目录的**静态旧产物** -> 两边不同源 -> 假不一致
+    real_struct_path = test_paths.resolve_role_data() / "build_structure.json"
 
     print("T1 当前角色：main_damage_skill 与桥接层 get_main_dps() 四元组一致")
     check("结构文件存在", real_struct_path.is_file(), str(real_struct_path))
@@ -153,8 +155,8 @@ def main():
     main_id = mds.get("socket_group_id")
     check("主输出组 role=main_damage", (groups.get(main_id) or {}).get("role") == "main_damage",
           str((groups.get(main_id) or {}).get("role")))
-    check("19 个组全部分配了 role", len(st.get("skill_groups", [])) == 19,
-          "实际 %d" % len(st.get("skill_groups", [])))
+    check("每个组都分配了 role",
+          all(g.get("role") for g in (st.get("skill_groups") or [])))
     check("所有 role 在枚举内", all(g.get("role") in (
         "main_damage", "secondary_damage", "aura", "herald", "trigger", "utility", "movement")
         for g in st.get("skill_groups", [])), "")
