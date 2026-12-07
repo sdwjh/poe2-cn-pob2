@@ -38,27 +38,18 @@ LEAGUES = ["周年庆巅峰挑战", "永久", "奥杜尔秘符"]
 CATEGORIES = [None, "armour", "weapon", "accessory", "flask", "jewel"]
 
 
-def mk_query(category=None, rarity=None, status="any", stats_and=None, stats_not=None):
-    """PoE2 search query。
-    ★★ 实测（2026-12-05，国服 + 真实会话）：
-       - status 必须是 "any"（用 "online" 会 200 但**静默返回 0 条**）
-       - **不能带 "sort" 键** -> 400 "Unknown or invalid top-level filter: sort"
-       - category 必须是 GGG 粗类目 -> 细粒度基底会 400 "Unknown category"
-       - 正确形态：total=10000 / result=100  ★ 市场搜索打通了
+def mk_query(category=None, rarity=None, status="any", stats_and=None, stats_not=None, name=None):
+    """PoE2 search query (CN market, GGG official format).
 
+    ★★ Measured facts (2026-12-05, CN + real session):
+       - status must be "any" ("online" -> 200 but silently returns 0)
+       - **no "sort" key** -> 400 "Unknown or invalid top-level filter: sort"
+       - category must be a GGG coarse category (armour / weapon / accessory / jewel / gem)
+         (a fine base type -> 400 "Unknown category")
+       - type_filters.filters must be an **object** (array -> 400 "Invalid filter group")
+       - stats uses the and / not / weight triple, each an array
 
-    ★ 结构（实测 2026-12-05）：
-      - type_filters.filters 必须是**对象**（数组 -> 400 "Invalid filter group"）
-      - status 用 GGG 认可的值（"any" -> 400）
-      - stats 里 and/not/weight 三组用**数组**
-
-    ★★ category 的取值 = **GGG 的粗类目**（armour / weapon / accessory / jewel / gem …），
-       **不是** PoB2 的细粒度基底类。
-       实测：category="Body Armour" -> HTTP 400 {"error":{"code":2,"message":"Unknown category"}}；
-             category="armour" -> HTTP 200（查询被接受）。
-       ★ 原因：GGG 的交易搜索只支持「类目 + 词缀」，**不支持按基底类搜**
-         （官方交易站也是这样：类目是 armou/weapon/…，词缀用 stat 过滤）。
-       ★ 词缀过滤用 GGG 的官方 stat id（见 data/stat_affix_index.json）。
+    ★ name: exact-name filter (GGG trade search supports filters.name).
     """
     tf = {}
     if category:
@@ -68,11 +59,19 @@ def mk_query(category=None, rarity=None, status="any", stats_and=None, stats_not
     stats = [{"type": "weight", "value": {"min": 1}, "filters": []},
               {"type": "and", "filters": list(stats_and or [])},
               {"type": "not", "filters": list(stats_not or [])}]
-    return {"query": {"filters": {
-            "type_filters": {"filters": tf},
-            "misc_filters": {"disabled": False, "filters": {"mirrored": False}}},
-            "status": {"option": status},
-            "stats": stats}}
+    # ★★ status / stats 在 **query 层**（filters 的兄弟）—— 放进 filters 会 400
+    #   "Unknown filter group: status"（实测 2026-12-07）
+    q = {"query": {"filters": {
+                  "type_filters": {"filters": tf},
+                  "misc_filters": {"disabled": False,
+                                   "filters": {"mirrored": False}}},
+             "status": {"option": status},
+             "stats": stats}}
+    if name:
+        # ★ 名称精确过滤（GGG 交易搜索支持 query.name）
+        q["query"]["name"] = {"option": "exact", "rarity": "unique", "type": "unique"}
+    return q
+
 
 def _call(path, params, timeout=400):
     # ★ ensure_ascii=False：GGG 要的是真中文，不是 \uXXXX 转义
@@ -91,14 +90,14 @@ def _call(path, params, timeout=400):
         return 0, str(e)[:160]
 
 
-def search(league, category=None, rarity=None, status="any", stats_and=None, stats_not=None):
+def search(league, category=None, rarity=None, status="any", stats_and=None, stats_not=None, name=None):
     """搜国服在售物品。
 
     ★★ 实测（2026-12-05）：result 是**物品 id 的字符串列表**（不是 [{"id":…,"listing":…}] 对象），
        顶层键 = id / complexity / result / total。
     """
     st, j = _call("/search", {"league": league,
-                            "query": json.dumps(mk_query(category, rarity, status, stats_and, stats_not),
+                            "query": json.dumps(mk_query(category, rarity, status, stats_and, stats_not, name),
                                                ensure_ascii=False)})
     if st != 200 or not isinstance(j, dict):
         return {"ok": False, "status": st, "error": j}
