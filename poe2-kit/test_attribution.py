@@ -15,6 +15,7 @@ import json, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+import test_paths
 sys.path.insert(0, str(HERE))
 import marginal_scan as ms  # noqa: E402
 
@@ -113,7 +114,7 @@ def real_tests():
     bound_by_group = {g["id"]: g.get("bound_weapon_set") for g in st["skill_groups"]}
     main_id = st["main_damage_skill"]["socket_group_id"]
     recs = []
-    p = HERE / "data" / "scan" / "records_full.jsonl"
+    p = test_paths.resolve_role_data() / "scan" / "records_full.jsonl"
     if not p.exists():
         check("records_full.jsonl 存在", False, "先跑 marginal_scan.py --tag full")
         return

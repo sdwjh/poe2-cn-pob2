@@ -19,7 +19,8 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DATA = HERE / "data"
+import test_paths
+DATA = test_paths.resolve_role_data()
 PY = sys.executable
 PASS = []
 FAIL = []

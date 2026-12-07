@@ -14,9 +14,10 @@ import json, shutil, sys, tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import test_paths
 from pob2_bridge import Bridge
 
-REAL = Path(__file__).resolve().parent / "data"
+# ★ 角色产物目录（★ 支持多角色布局；见 test_paths.py）
 FILES = ["pob2_output.json", "all_skill_dps.json", "verify_all.json", "char_data_alignment.json"]
 PASS = 0
 

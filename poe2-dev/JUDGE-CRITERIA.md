@@ -198,3 +198,29 @@
 ```
 
 ★ **每条实现完的验收方式**：★ 故意造一次违反（★ 例如把联赛改回「永久」、把一条 Δ 改成 0、删掉一列），★ 确认它**红且能定位到条目**。
+---
+
+## 9. 「治」的效果与暴露的真问题（2026-12-07）
+
+```
+① 自检的真 bug（★ 不是 PoB2 缺陷）
+   症状：regress 显示「2 个槽位换回自己 Δ≠0: Jewel 32763, Ring 2」
+   ★ 当时用「len(_bad) <= 4」的宽容额度放过 -> ★ 额度把 bug 藏成盲区
+   根因：measure_swap.lua 的 selfCheck **按名字**在 itemsTab.items 里找当前装备，
+         ★ itemsTab.items 以 **item.id** 为键（ItemsTab.lua:1280）
+         ★ 角色有两枚同名 Unset Ring + 两颗同名 Time-Lost Emerald -> 拿错了那一件
+   ★ 修：out.current 带 id，selfCheck 按 id 取；regress 改**零容忍**
+   ★ 结果：23 个槽位全 0
+
+② 测试层从「假红」变「真红」（JX-2）
+   之前：全部 FileNotFoundError（★ 硬编码 kit/data 平面布局）-> ★ 等于没有守门人
+   ★ 修：新增 test_paths.py（--data-dir / POE2_DATA_DIR / 自动选角色目录）
+   ★ 结果：暴露 4 个**之前被掩盖**的真问题：
+     a) 四元组「每次命中」377165.6 vs 392697.6（★ 读的是另一个角色的产物）
+     b) ws2 面板主组 DPS 1447736 vs 1507355（★ 同上）
+     c) marginal_scan 没有 deviation_flags（★ API 漂移）
+     d) records_full.jsonl 不存在（★ 我们根本没产出它）
+
+★ ★ 下一轮该治的：★ 单测不该依赖真实产物（★ 用 fixture）；
+   ★ 依赖真实产物的部分交给 regress（★ 逐角色跑，★ 判据逐条判）
+```
