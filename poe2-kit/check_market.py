@@ -22,12 +22,16 @@ HERE = Path(__file__).resolve().parent
 # ★ 市场产物文件名（★ 数据层产物，不是角色产物）
 ARTIFACTS = ("market_swap.json", "market_gap.json", "market_find_ring.json",
              "market_find_jewel.json", "mf_ring.json", "mf_jewel.json",
-             "mf_body.json", "mf_weapon.json", "market_jewel.json")
+             "mf_body.json", "mf_weapon.json", "market_jewel.json",
+             # ★ 按名精确搜的产物（★ 名字由 --name 决定，★ 这里列出已知的）
+             "mf_kalandra.json", "mf_heart.json", "mf_calamity.json")
 
 # ★ 币种折算表（★ 只列确知比例的；机会币等不猜比例 -> 不折算 -> J5-4 判它「不折算」并要求标注）
-KNOWN_CURRENCY = {"exalted": 1.0, "regal": 0.05, "chaos": 0.0012,
-                  "alch": 0.0003, "fusing": 0.0001}
-UNCONVERTED_CURRENCY = {"chance", "mirror", "vaal", "awakened-sextant"}
+KNOWN_CURRENCY = {"exalted": 1.0, "regal": 0.05, "chaos": 0.0012}
+# ★ alch/fusing/annul **不折算**：★ PoE2 货币间没有固定汇率（价格浮动），
+#   ★ 跨币种折算属「推算」-> ★ 违反「只提供数据，不做推算」-> ★ 只标「未折算」
+UNCONVERTED_CURRENCY = {"chance", "mirror", "vaal", "awakened-sextant",
+                      "alch", "fusing", "annul"}
 
 # ★ PoB2 官方的交易搜索深链形态（TradeQuery.lua:1398）
 #   https://poe.game.qq.com/trade2/search/<league>/<B64GzipEncode(query)>
