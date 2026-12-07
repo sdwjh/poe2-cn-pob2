@@ -348,6 +348,21 @@ def panel_delta(base_panel, var_panel):
 DPS_ROLES = ("main_damage", "secondary_damage", "trigger")
 
 
+def deviation_flags(panel, structure=None):
+    """面板里命中了哪几个【已知偏差】字段（★ 归属 PoB2，★ 不追、勿修）。
+
+    ★ 判定源 = **结构层的 known_deviations.items[].key**（★ 由 get_known_deviations() 产出，
+      ★ 桥接层/结构层的唯一口径）；★ 这里只做「命中了哪些字段」的判定，
+    ★ ★ **不重新定义偏差、不给修正值、不改任何数字**。
+    ★ 当前角色若无实测偏差（count=0）-> 返回空列表。
+    """
+    _p = panel or {}
+    _st = structure or {}
+    _items = ((_st.get("known_deviations") or {}).get("items") or [])
+    _keys = [x.get("key") for x in _items if x.get("key")]
+    return [k for k in _keys if k in _p]
+
+
 def attribute_records(structure, v, base_rows, var_rows, base_panels, var_panels, main_delta):
     """一条变体记录的结构归因（可能拆成多条，每个受影响组一条）。
 
@@ -622,7 +637,7 @@ def main():
                 notes.append("allocatedNodes 变化: %s -> %s" % (
                     b_state.get("allocatedNodes"), v_state.get("allocatedNodes")))
             jewel_check = {"ok": ok, "notes": notes}
-        dev = sorted(set(deviation_flags(v_p1["panel"]) + deviation_flags(v_p2["panel"])))
+        dev = sorted(set(deviation_flags(v_p1["panel"], structure) + deviation_flags(v_p2["panel"], structure)))
         main_delta = round((v_tw["dps"] - b_tw["dps"]), 1) if v_tw else None
         # 结构归因：一条变体可能拆成多条记录（每个受影响组一条；珠宝改树一条 tree_effect）
         attrs = attribute_records(structure, v, b_rows["rows"], v_rows["rows"],
