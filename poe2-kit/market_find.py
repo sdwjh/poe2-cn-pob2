@@ -53,6 +53,12 @@ SLOT_TYPE_TO_INV = {
 }
 
 
+def _now():
+    """抓取时间戳（市场在售列表会变 -> 报告必须标注什么时候抓的）。"""
+    import datetime
+    return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default=None)
@@ -90,6 +96,8 @@ def main():
     ids2 = [x["id"] for x in (r.get("result") or [])][:_n]
     print("total=%s -> fetch %d" % (r.get("total"), len(ids2)))
     fetched = mp.fetch_items(r.get("queryId"), ids2)
+    # ★ 记下这次搜索用的 query 对象（★ 生成官网深链要用它：PoB2/国服形态）
+    _qobj = mp.mk_query(a.category, a.rarity, "any", _stats_and)["query"]
     base = _load(dd / "char_data.json", {})
     cands = []
     for _id, it in fetched.items():
@@ -137,6 +145,17 @@ def main():
                         if k in cdi:
                             e[k] = copy.deepcopy(cdi[k])
                     break
+        # ★ replaced: 替换**真的发生**了吗（基底类型不匹配 -> 槽位找不到 -> 没换 -> Δ 恒 0）
+        _replaced = False
+        for e in c.get("equipment") or []:
+            if (e.get("inventoryId") or "") == _inv and e.get("name") == cdi.get("name"):
+                _replaced = True
+                break
+        if not _replaced:
+            for _j in c.get("jewels") or []:
+                if _j.get("x") == a.jewel_x and _j.get("name") == cdi.get("name"):
+                    _replaced = True
+                    break
         cands.append({"id": "mkt_%s" % _id[:10],
                       "name": cdi.get("name"), "base": cdi.get("typeLine"),
                       "char_data": c, "slotType": _st, "inv": _inv,
@@ -144,6 +163,9 @@ def main():
                       "stash": (it.get("stash") or {}).get("name"),
                       "ilvl": it.get("ilvl"), "rarity": it.get("rarity"),
                       "mods": [m.get("description") for m in (it.get("explicitMods") or [])],
+                      # ★ 官网深链（PoB2/国服权威形态 + 按卖家收窄 -> 点开就落在那件上）
+                      "url": mp.seller_url(league, _qobj, it.get("account")) if it.get("account") else mp.canonical_url(league, _qobj),
+                      "replaced": _replaced,
                       "text": mc.ggg_item_text(it)})
     print("candidates: %d" % len(cands))
     if not cands:
@@ -177,13 +199,28 @@ def main():
         _rows.append({"name": _c.get("name"), "base": _c.get("base"),
                       "rarity": _c.get("rarity"), "ilvl": _c.get("ilvl"),
                       "mods": _c.get("mods"), "slot": _c.get("inv"),
+                      # ★ accepted：替换**真的生效**了吗（★ 区分「真 0」与「没生效」）
+                      "accepted": bool(_c.get("replaced")),
+                      "acceptedReason": ("" if _c.get("replaced") else
+                                        "基底类型与槽位不匹配 -> PoB2 未接受 -> Δ 不代表效果"),
+                      "url": _c.get("url"),
+                      "dps": _rs[0]["dps"], "ehp": _rs[0].get("ehp"),
+                      "rarity": _c.get("rarity"), "ilvl": _c.get("ilvl"),
+                      "mods": _c.get("mods"), "slot": _c.get("inv"),
                       "dps": _rs[0]["dps"], "ehp": _rs[0].get("ehp"),
                       "dpsDelta": (_rs[0]["dps"] - _bdps) if _bdps is not None else None,
                       "ehpDelta": ((_rs[0].get("ehp") or 0) - (_behp or 0)) if _behp is not None else None,
                       "price": _c.get("price"), "seller": _c.get("seller"),
                       "stash": _c.get("stash"), "text": _c.get("text")})
     _rows.sort(key=lambda x: -(x.get("dpsDelta") or 0))
+    # ★ 全 0 时必须说明原因（★ 区分「真 0」与「没生效」——判据 J5-3）
+    _zero_reason = ""
+    if _rows and all(abs(x.get("dpsDelta") or 0) < 1e-9 for x in _rows):
+        _n_rej = sum(1 for x in _rows if not x.get("accepted"))
+        _zero_reason = ("%d/%d 件未被 PoB2 接受（基底类型与槽位不匹配）" % (_n_rej, len(_rows))) if _n_rej else "全部已生效 -> 该槽位对主输出技能无贡献（实测 ΔDPS=0）"
     _out = {"league": league, "stat": a.stat, "slot": a.slot,
+            "source": "GGG 官方 trade2（国服）", "fetchedAt": _now(),
+            "zeroReason": _zero_reason,
             "baseDps": _bdps, "baseEhp": _behp, "rows": _rows}
     if a.out:
         Path(a.out).write_text(json.dumps(_out, ensure_ascii=False, indent=1), encoding="utf-8")

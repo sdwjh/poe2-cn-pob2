@@ -494,3 +494,36 @@ PoB2 内部确认换装生效：Jewel 2491 的词缀从基线的 "+3 to Level of
 ```
 
 ★ 这三条都不是「猜错」，是**没先确认接口的真实语义**就动手。
+---
+
+### 权威深链与 query 形态（2026-12-07 实测）
+
+```
+★ 形态（PoB2 TradeQuery.lua:1398 / CompareBuySimilar.lua）：
+  https://poe.game.qq.com/trade2/search/<league>/<B64GzipEncode(query)>
+  ★ 不是 /trade/search/poe2/...?q=（★ 之前猜错的地方就在这里）
+
+★ query 结构（PoB2 TradeQueryGenerator.lua:971-996）：
+  { filters: { type_filters: {filters:{category,rarity}},
+              misc_filters: {disabled:false, filters:{mirrored:false}},
+              trade_filters: {filters:{account:{input:<卖家>}}} },   ← 按卖家收窄
+    status: {option:"any"},        ← 在 query 层，不在 filters 里
+    stats:  [weight, and, not],    ← 也在 query 层
+    name:   "<中文物品名>",          ← 字符串！不是 {option,rarity,type} 对象
+    type:   "<基底名>" }
+
+★ 国服 body 形态 = {"query": <对象>}（★ 不是国际服的 {"query": "<json 字符串>"}）
+
+★ ★ query_id 编码（★ 字节级可复现）：
+  server gzip 头 = 1f8b 08 00 00000000 00 03   ← OS=0x03 (Unix)
+  zlib.compressobj(6, DEFLATED, 31) 头 = ... 00 0a   ← OS=0x0a (Windows)
+  deflate 流长度相同 → ★ 只差 gzip 头第 10 字节 → 改 OS 即一致
+  ★ 实测：本地算的 query_id 与 API 返回的**字节级相同**（True）
+
+★ ★ name 精确过滤在国服可用（★ 用中文名）：
+  name="卡兰德之触" → total=0（形态被接受，只是这件当前没在售）
+  name="Kalandra's Touch" → 400 "Unknown item name"（★ 国服只认中文名）
+
+★ PoB2 自带「买相似物品」(CompareBuySimilar.lua) + 按卖家收窄的精确深链
+  → ★ 市场层不需要自己拼链接，★ 用 PoB2 的形态即可
+```

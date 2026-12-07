@@ -69,7 +69,9 @@ def mk_query(category=None, rarity=None, status="any", stats_and=None, stats_not
              "stats": stats}}
     if name:
         # ★ 名称精确过滤（GGG 交易搜索支持 query.name）
-        q["query"]["name"] = {"option": "exact", "rarity": "unique", "type": "unique"}
+        # ★ name 是**字符串**（PoB2 CompareBuySimilar.lua:76 `queryTable.name = tradeName`）
+        #   实测：英文名 -> 400 "Unknown item name"；★ 国服只认中文名
+        q["query"]["name"] = str(name)
     return q
 
 
@@ -124,6 +126,52 @@ def role_league(data_dir=None):
         return None
     _n = ((_cd.get("character") or {}).get("leagueName") or "").strip()
     return _n or None
+
+
+def b64gzip_cn(s):
+    """★ 国服官网的 query_id 编码（**与官网字节级一致**）。
+
+    ★ 形态（实测 2026-12-07）：
+      server gzip 头 = 1f8b 08 00 00000000 00 03   ← OS=0x03 (Unix)
+      zlib.compressobj(6, DEFLATED, 31) 头 = ...00 0a   ← OS=0x0a (Windows)
+      deflate 流长度相同（173）-> ★ 只差 gzip 头第 10 字节（OS）
+      => 把它改成 0x03 即字节级一致
+    ★ PoB2 的等价实现：TradeHelpers.B64GzipEncode = Deflate(str, true)（true=gzip 头）+ urlsafe base64
+    """
+    import base64
+    import zlib
+    _c = zlib.compressobj(6, zlib.DEFLATED, 31)
+    _b = _c.compress(s.encode("utf-8")) + _c.flush()
+    _b = _b[:9] + b"\x03" + _b[10:]          # ★ OS 字节 -> Unix
+    return base64.urlsafe_b64encode(_b).decode("ascii").rstrip("=")
+
+
+def canonical_url(league, query):
+    """★ 官网交易搜索链接（PoB2/国服权威形态）。
+
+    ★ 形态（PoB2 TradeQuery.lua:1398）：
+      https://poe.game.qq.com/trade2/search/<league>/<B64GzipEncode(query)>
+    ★ query 是 **query 对象本身**（filters/status/stats/name/type），★ 不是 {"query":...} 包裹
+    ★ 联赛段用 API 的 league id（国服 = 中文）
+    """
+    import urllib.parse
+    import json as _json
+    _s = _json.dumps(query, separators=(",", ":"), ensure_ascii=False)
+    return "https://poe.game.qq.com/trade2/search/%s/%s" % (
+        urllib.parse.quote(str(league or "")), b64gzip_cn(_s))
+
+
+def seller_url(league, query, account):
+    """★ 按**卖家**收窄的精确链接（上游 seller_url 的同源实现）。
+
+    ★ PoB2 官方（TradeQuery.lua:1394）：
+      exactQuery.query.filters.trade_filters.filters.account = { input = itemResult.trader }
+      -> 卖家通常只有一件匹配该词缀的装备 -> ★ 点开就落在那件上
+    """
+    import copy
+    q = copy.deepcopy(query)
+    q.setdefault("filters", {}).setdefault("trade_filters", {}).setdefault("filters", {})["account"] = {"input": account}
+    return canonical_url(league, q)
 
 
 def search_url_for_query(league, query_id):

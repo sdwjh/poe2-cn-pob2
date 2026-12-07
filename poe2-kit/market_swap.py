@@ -75,6 +75,8 @@ def main():
     print("在售 total=%s" % r.get("total"), flush=True)
     ids = [x["id"] for x in (r.get("result") or [])][:a.limit]
     fetched = mp.fetch_items(r.get("queryId"), ids)
+    # ★ 记下这次搜索的 query 对象（★ PoB2/国服深链要用它）
+    _qobj = mp.mk_query(a.category, a.rarity, "any", None)["query"]
     cands = []
     untranslated = 0
     for _id, it in fetched.items():
@@ -94,12 +96,10 @@ def main():
                       # ★ 交易体验层：卖家 / 仓库（定位信息；不是过滤维度）
                       "seller": it.get("account"), "stash": (it.get("stash") or {}).get("name"),
                       # ★ 搜索链接（玩家点开自己去挑；市场是快照，价格自己判断）
-                      # ★ 按**该卖家**收窄的链接（上游 seller_url 的做法：
-                      #   卖家通常只有一件匹配该词缀的装备 -> 玩家点开就落在那件上）
-                      # ★ 搜索链接：用**这次搜索 API 返回的 query_id**（官网发的，一定打得开）
-                      #   页面就是「按这个类目/词缀筛好的在售列表」-> 玩家自己挑
-                      "url": mp.search_url_for_query(league, r.get("queryId")),
-                      "urlCat": mp.search_url_for_query(league, r.get("queryId")),
+                      # ★ 官网深链（PoB2/国服权威形态 + 按卖家收窄 -> 点开落在那件上）
+                      #   ★ 形态：https://poe.game.qq.com/trade2/search/<league>/<B64Gzip(query)>
+                      "url": mp.seller_url(league, _qobj, it.get("account")) if it.get("account") else mp.canonical_url(league, _qobj),
+                      "urlCat": mp.canonical_url(league, _qobj),
                       "indexed": it.get("indexed"), "untranslated": has_cn})
     # ★ 一口价筛选 + 同卖家去重（上游 README 承诺的交易体验层）
     _priced = _dropped = _negotiable = 0
