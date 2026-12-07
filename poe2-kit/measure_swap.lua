@@ -67,7 +67,7 @@ for name, slot in pairs(build.itemsTab.slots or {}) do
 	if id and id ~= 0 then
 		local it = build.itemsTab.items[id]
 		if it then
-			out.current[name] = { name = it.name, baseName = it.baseName, rarity = it.rarity }
+			out.current[name] = { name = it.name, baseName = it.baseName, rarity = it.rarity, id = id }
 		end
 	end
 end
@@ -78,12 +78,17 @@ local plan = json.decode(readAll((arg and arg[5]) or "")) or { cands = {} }
 out.selfCheck = {}
 out.badSlots = {}
 for _sn, _cur in pairs(out.current or {}) do
-	local _id = nil
-	for _k, _v in pairs(build.itemsTab.items or {}) do
-		if _v.name == _cur.name then _id = _k; break end
+	-- ★★ 必须取**这一格自己的那件**（itemsTab.items 以 item.id 为键）★★
+	--   ★ 按名字找会拿到**同名**的另一件（两枚 Unset Ring / 两颗 Time-Lost Emerald）
+	--     -> 自检变成「把这格换成别格的那件」-> Δ≠0（★ 自检自身的 bug，不是 PoB2 的）
+	local _it = _cur.id and build.itemsTab.items[_cur.id] or nil
+	if not _it then
+		-- 回退：没有 id 时才按名字找（★ 仍可能拿错，但只影响单格）
+		for _k, _v in pairs(build.itemsTab.items or {}) do
+			if _v.name == _cur.name then _it = _v; break end
+		end
 	end
-	if _id then
-		local _it = build.itemsTab.items[_id]
+	if _it then
 		local _ok, _o = pcall(calcFunc, { repSlotName = _sn, repItem = _it,
 			mainSocketGroup = build.mainSocketGroup }, true)
 		if _ok and _o then

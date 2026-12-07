@@ -130,12 +130,20 @@ def run_one(sample_dir, with_report=True):
         try:
             _s2 = json.loads(_sw.read_text(encoding="utf-8"))
             _sc = _s2.get("selfCheck") or {}
+            _sc = _s2.get("selfCheck") or {}
             _bad = [k for k, v in _sc.items()
                     if abs(v.get("dTotalDPS") or 0) > 0.01 or abs(v.get("dTotalEHP") or 0) > 0.01]
-            check("换装自检(除已知异常槽)", len(_bad) <= 4,
-                  "%d 个槽位换回自己 Δ≠0: %s" % (len(_bad), ", ".join(_bad[:4])))
+            # ★ 零容忍：★ 任何槽位「换回自己 Δ≠0」都是**测量通路坏了**（★ 归我们，不归 PoB2）
+            #   ★ 不用「宽容额度」——★ 额度会把 bug 藏成盲区
+            #   ★ 历史：曾有 2 格非零（Jewel 32763 / Ring 2），★ 根因是自检**按名字**找装备、
+            #     拿错了同名的那件（两枚 Unset Ring / 两颗 Time-Lost Emerald）-> 已修（按 item.id 取）
+            _KNOWN_SELFCHECK_BAD = ()   # ★ 具名白名单（★ 当前为空：没有已知例外）
+            _unknown = [k for k in _bad if k not in _KNOWN_SELFCHECK_BAD]
+            check("换装自检(换回自己 Δ=0)", not _unknown,
+                  ("%d 个槽位换回自己 Δ≠0: %s" % (len(_unknown), ", ".join(_unknown[:6])))
+                  if _unknown else "%d 个槽位全 0" % len(_sc))
         except Exception as _e:
-            check("换装自检(除已知异常槽)", False, str(_e)[:80])
+            check("换装自检(换回自己 Δ=0)", False, str(_e)[:80])
 
     # 2b) 事实层：fact_card + advice（PoB2 原生数据 -> 可复现的行动清单）
     r = _run([PY, HERE / "make_fact_card.py", "--data-dir", str(wdir)])
