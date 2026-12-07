@@ -20,6 +20,7 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+import test_paths
 sys.path.insert(0, str(HERE))
 from pob2_bridge import Bridge  # noqa: E402
 
@@ -130,7 +131,7 @@ def main():
         return 1
     st = load_structure(real_struct_path)
     mds = st.get("main_damage_skill") or {}
-    b = Bridge(HERE / "data")
+    b = Bridge(test_paths.resolve_role_data())
     dm = b.get_main_dps()
     check("桥接层 get_main_dps 可用", dm.get("ok"), str(dm.get("reason")))
     check("组号一致", mds.get("socket_group_id") == dm.get("group"),

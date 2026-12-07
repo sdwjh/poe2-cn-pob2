@@ -10,10 +10,11 @@ import json, shutil, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+import test_paths
 sys.path.insert(0, str(HERE))
 import marginal_scan as ms
 
-DATA = ms.DATA
+DATA = test_paths.resolve_role_data()
 PASS = []
 FAIL = []
 

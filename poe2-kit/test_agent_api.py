@@ -27,7 +27,9 @@ OFFLINE = "--offline" in sys.argv or (os.environ.get("POE2_TESTS_OFFLINE") or ""
 sys.path.insert(0, str(HERE))
 import agent_api as api  # noqa: E402
 
-DATA = api.DATA
+# ★ 角色产物目录（★ 支持多角色布局）
+import test_paths
+DATA = test_paths.resolve_role_data()
 PY = sys.executable
 PASS = FAIL = 0
 

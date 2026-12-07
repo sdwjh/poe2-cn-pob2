@@ -16,7 +16,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 PY = sys.executable
-DATA = HERE / "data"
+import test_paths
+DATA = test_paths.resolve_role_data()
 
 PASS = 0
 FAIL = 0

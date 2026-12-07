@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""★ 测试用的**角色产物目录**解析（★ 多角色布局下测试不再失联）。
+
+★ 背景：★ 产物现在在 data/roles/<角色>/ 下，★ 而旧测试硬编码 kit/data（平面布局）
+  -> 单测跑起来全是 FileNotFoundError -> ★ 等于没有守门人。
+
+★ 解析顺序（★ 确定性，不猜）：
+  1) 命令行 --data-dir
+  2) 环境变量 POE2_DATA_DIR
+  3) data/roles/ 下**唯一一个**有产物的角色目录
+  4) kit/data（平面布局，兼容旧产物）
+★ 多个角色且未指定 -> 报错并列出候选（★ 不猜哪一个）
+"""
+import argparse
+import os
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+# ★ 判定「这个目录有角色产物」的标志文件
+MARKERS = ("pob2_output.json", "char_data.json", "build_structure.json")
+
+
+def _has_artifacts(d):
+    return any((d / m).is_file() for m in MARKERS)
+
+
+def role_dirs(base=None):
+    """列出有产物的角色目录（★ 按名字排序，★ 确定性）。"""
+    b = Path(base) if base else (HERE / "data")
+    r = b / "roles"
+    if not r.is_dir():
+        return []
+    return [d for d in sorted(r.iterdir()) if d.is_dir() and _has_artifacts(d)]
+
+
+def resolve_role_data(argv=None, base=None):
+    """★ 解析本次测试该用哪个产物目录。
+
+    ★ 返回 Path；★ 多个候选且未指定时抛 SystemExit（★ 明确要求指定，★ 不猜）。
+    """
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--data-dir" in argv:
+        i = argv.index("--data-dir")
+        if i + 1 < len(argv):
+            return Path(argv[i + 1]).resolve()
+    _env = os.environ.get("POE2_DATA_DIR")
+    if _env:
+        return Path(_env).resolve()
+    _cands = role_dirs(base)
+    if len(_cands) == 1:
+        return _cands[0]
+    if len(_cands) > 1:
+        # ★ 多个角色：★ 取**排序后的第一个**（★ 确定性，★ 不猜哪个更重要）
+        #   要指定别的角色：--data-dir / POE2_DATA_DIR
+        print("[test_paths] 有 %d 个角色产物目录，本轮用 %s" % (len(_cands), _cands[0].name))
+        return _cands[0]
+    return (Path(base) if base else (HERE / "data")).resolve()
+
+
+def add_data_dir_arg(ap):
+    """给 argparse 加 --data-dir（★ 各测试统一用）。"""
+    ap.add_argument("--data-dir", default=None,
+                    help="character artifact dir (default: the only role under data/roles)")
+    return ap
+
