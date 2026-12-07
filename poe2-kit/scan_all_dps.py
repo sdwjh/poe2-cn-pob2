@@ -75,9 +75,14 @@ def main():
     print("-" * 84)
     print("★ 最高 DPS 技能 = %s（%.0f）" % (rows[0][6], rows[0][0]))
     print("★ 其余为辅助/光环/升华技能（DPS 低或为 0）")
+    _rows = [{"skill": v[6], "dps": v[0], "group": v[1], "weaponSet": v[2],
+              "avgHit": v[3], "speed": v[4], "crit": v[5]} for v in rows]
+    _sg = sorted(set(int(v[1]) for v in rows if v[1] is not None))
+    # ★ mode=limited（消融过滤）vs full（全扫）；★ scannedGroups=实际扫到的组
+    _mode = "limited" if _flt else "full"
     (out_dir / "all_skill_dps.json").write_text(
-        json.dumps([{"skill": v[6], "dps": v[0], "group": v[1], "weaponSet": v[2],
-                     "avgHit": v[3], "speed": v[4], "crit": v[5]} for v in rows],
+        json.dumps({"rows": _rows, "mode": _mode,
+                    "scannedGroups": _sg, "totalGroups": _sg},
                    ensure_ascii=False, indent=1), encoding="utf-8")
     return 0
 

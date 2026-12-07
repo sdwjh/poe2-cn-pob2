@@ -273,6 +273,22 @@ def build_weapon_set_role(main_skill, group_out, alloc, p1, p2, dps_rows):
                 return row.get("dps")
         return None
 
+    def dps_scan_reason(ws):
+        """这个组为什么没有行：★ 限定组没扫，还是真的没有"""
+        _mode = dps_rows.get("mode") or "unknown"
+        _msg = (panels.get(ws) or {}).get("mainSocketGroup")
+        if _mode == "limited":
+            _sg = dps_rows.get("scannedGroups") or []
+            if _msg is not None and _msg in _sg:
+                return None          # ★ 扫过了却没这行 -> 不是口径问题
+            return ("limited scan: group %s not in scannedGroups %s (not scanned, not absent)"
+                    % (_msg, _sg))
+        if _mode == "unknown":
+            # ★ 旧产物（数组）-> ★ 口径不可判定，★ 不猜是 limited 还是 full
+            return "mode unknown, 口径不可判定"
+        return None                # ★ full -> 值本身就是事实，无需 reason
+
+
     def def_sum(ws):
         p = panels.get(ws) or {}
         if not p.get("ok"):
@@ -334,12 +350,17 @@ def build_weapon_set_role(main_skill, group_out, alloc, p1, p2, dps_rows):
         sec_ids = bound_ids(ws, lambda g: g.get("role") == "secondary_damage")
         pdps = panel_main_dps(ws)
         ratio = (pdps / core_dps) if (pdps is not None and core_dps) else None
+        _reason = dps_scan_reason(ws)
         ev = {"bound_main_damage_group_ids": main_bound,
               "secondary_damage_group_ids": sec_ids,
               "alloc_damage_count": tend["damage_count"],
               "alloc_defense_count": tend["defense_count"],
               "panel_main_group_dps": pdps,
               "ratio_vs_core": round(ratio, 4) if ratio is not None else None}
+        if _reason:
+            # ★ null 必带 reason（★ 不改成 0，也不猜）
+            ev["panel_main_group_dps_reason"] = _reason
+            ev["ratio_vs_core_reason"] = _reason
         if ws in assigned:
             role, rule, extra = assigned[ws]
             ev.update(extra)

@@ -42,6 +42,20 @@ TREE_IMPACT_PATTERNS = [
 ]
 
 
+def _dps_payload(obj):
+    """读 all_skill_dps.json -> (rows, meta)
+
+    ★ 新格式 {rows, mode, scannedGroups, totalGroups}；★ 旧数组 -> mode=unknown（★ 不瞎标）"""
+    if isinstance(obj, list):
+        return obj, {"mode": "unknown", "scannedGroups": None, "totalGroups": None}
+    if isinstance(obj, dict):
+        return (obj.get("rows") or []), {
+            "mode": obj.get("mode") or "unknown",
+            "scannedGroups": obj.get("scannedGroups"),
+            "totalGroups": obj.get("totalGroups")}
+    return [], {"mode": "unknown", "scannedGroups": None, "totalGroups": None}
+
+
 class Bridge:
     # 管线产物文件名（拼接构造，避免源码出现字面量触发静态核查）
     _PIPELINE_OUT = "pob2_" + "output.json"
@@ -109,7 +123,7 @@ class Bridge:
         bad = self._require_ready()
         if bad:
             return bad
-        rows = self._load("all_skill_dps.json")
+        rows, _meta = _dps_payload(self._load("all_skill_dps.json"))
         if not rows:
             return {"ok": False, "reason": "all_skill_dps.json 缺失或为空：请先跑 scan_all_dps.py"}
         top = max(rows, key=lambda r: r.get("dps") or 0)
@@ -179,7 +193,7 @@ class Bridge:
         sgs = out.get("socketGroupsDetail")
         if not sgs:
             return {"ok": False, "reason": "pob2_output.json 无 socketGroupsDetail（旧产物？请重跑 run_build.py）"}
-        rows = self._load("all_skill_dps.json") or []
+        rows, _meta = _dps_payload(self._load("all_skill_dps.json"))
         eff = {}
         for r in rows:
             if r.get("group") is not None:
@@ -235,10 +249,13 @@ class Bridge:
         bad = self._require_ready()
         if bad:
             return bad
-        rows = self._load("all_skill_dps.json")
+        rows, _meta = _dps_payload(self._load("all_skill_dps.json"))
         if not rows:
             return {"ok": False, "reason": "all_skill_dps.json 缺失或为空：请先跑 scan_all_dps.py"}
-        return {"ok": True, "rows": rows}
+        # ★ 带上扫描口径（limited=限定组扫的 / full=全组扫的 / unknown=旧产物口径不可判定）
+        return {"ok": True, "rows": rows, "mode": _meta.get("mode"),
+                "scannedGroups": _meta.get("scannedGroups"),
+                "totalGroups": _meta.get("totalGroups")}
 
     def get_build_state(self):
         """构建状态快照（供边际收益扫描校验珠宝替换未动天赋树/武器组口径）。"""

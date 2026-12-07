@@ -34,18 +34,28 @@ def check(name, cond, detail=""):
 def _ensure_rows(dps, need_groups=()):
     """保证扫描行集覆盖：**已有组** × 两个武器组，★ 外加 need_groups 里点名的组。
 
-    ★ 真实产物可能是「限定组扫描」（只有主输出组 × 2 武器组 = 2 行），
-    ★ 而 fixture 的变换要改别的组的行 -> 缺什么按现有行补模板。
-    ★ ★ **只补 need_groups 点名的组**：★ 各 fixture 的需求相反 ——
-    ★   Fixture B 要「组 10 有行」（把它设成最高 -> 主输出应变组 10），
-    ★   Fixture C 要「组 4 没有行」（单武器组构筑 -> 组 4 缺行应报 low）。
+    ★ 产物有两种形态（★ 绝不能直接迭代对象 —— 那会迭代出**键名字符串**）：
+      ★ 新格式 {rows, mode, scannedGroups, totalGroups}
+      ★ 旧格式 纯数组（★ mode=unknown）
+    ★ 按 mode 决定补不补：
+      full    -> 全组都扫过，★ 不用补
+      limited -> 只扫了部分组，★ 按 need_groups 补
+      unknown -> ★ 保守补（旧逻辑）
+    ★ ★ 只补 need_groups 点名的组：★ 各 fixture 的需求相反 ——
+      Fixture B 要「组 10 有行」（把它设成最高 -> 主输出应变组 10），
+      Fixture C 要「组 4 没有行」（单武器组构筑 -> 组 4 缺行应报 low）。
     """
-    have = {(r.get("group"), r.get("weaponSet")) for r in (dps or [])}
+    _is_obj = isinstance(dps, dict)
+    _rows = (dps.get("rows") or []) if _is_obj else (dps or [])
+    _mode = (dps.get("mode") or "unknown") if _is_obj else "unknown"
+    if _mode == "full":
+        return dps                      # ★ 全组已有，★ 不补
+    have = {(r.get("group"), r.get("weaponSet")) for r in _rows}   # ★ 只迭代 rows
     if not have:
-        return dps or []
+        return dps
     _groups = sorted({g for (g, _ws) in have if g is not None} | set(need_groups or ()))
-    _t = dict(dps[0])
-    out = list(dps)
+    _t = dict(_rows[0])
+    out = list(_rows)
     for g in _groups:
         for ws in (1, 2):
             if (g, ws) in have:
@@ -57,16 +67,22 @@ def _ensure_rows(dps, need_groups=()):
             r["avgHit"] = 0.0
             r["crit"] = 0.0
             out.append(r)
+    if _is_obj:
+        _o = dict(dps)
+        _o["rows"] = out
+        return _o
     return out
 
 
 def _ensure_groups(dps, max_group=20):
-    """在 _ensure_rows 之外**再补齐组**（★ 给需要改「组 1 的行」的 fixture 用）。"""
-    out = _ensure_rows(dps)
-    have = {(r.get("group"), r.get("weaponSet")) for r in (out or [])}
+    """补齐**全部组**的行（★ 给需要改「组 1 的行」的 fixture 用）。"""
+    _is_obj = isinstance(dps, dict)
+    _rows = (dps.get("rows") or []) if _is_obj else (dps or [])
+    have = {(r.get("group"), r.get("weaponSet")) for r in _rows}
     if not have:
-        return out or []
-    _t = dict(out[0])
+        return dps
+    _t = dict(_rows[0])
+    out = list(_rows)
     for g in range(1, max_group + 1):
         for ws in (1, 2):
             if (g, ws) in have:
@@ -78,6 +94,10 @@ def _ensure_groups(dps, max_group=20):
             r["avgHit"] = 0.0
             r["crit"] = 0.0
             out.append(r)
+    if _is_obj:
+        _o = dict(dps)
+        _o["rows"] = out
+        return _o
     return out
 
 
@@ -91,7 +111,18 @@ def make_fixture(tmp, transform, need_groups=()):
     po = json.loads((d / "pob2_output.json").read_text(encoding="utf-8-sig"))
     dps = json.loads((d / "all_skill_dps.json").read_text(encoding="utf-8-sig"))
     dps = _ensure_rows(dps, need_groups)
-    po, dps = transform(po, dps)
+    # ★ 方案 A：★ transform 只看**数组**（★ tf_a/tf_b/tf_c 不改）
+    _is_obj = isinstance(dps, dict)
+    _rows = (dps.get("rows") or []) if _is_obj else (dps or [])
+    po, _rows = transform(po, _rows)
+    # ★ 写回时保住对象的 mode/scannedGroups（★ 否则结构层读到 unknown -> 拿不到 reason）
+    if _is_obj:
+        _o = dict(dps)
+        _o["rows"] = _rows
+        dps = _o
+    else:
+        dps = _rows
+    # ★★★ 写回两份产物（★ R6：★ 清单 4.2 漏了这两行 -> transform 的效果全丢）
     (d / "pob2_output.json").write_text(json.dumps(po, ensure_ascii=False), encoding="utf-8")
     (d / "all_skill_dps.json").write_text(json.dumps(dps, ensure_ascii=False), encoding="utf-8")
     return d
