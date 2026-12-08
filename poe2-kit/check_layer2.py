@@ -1,0 +1,359 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""层 2 三条核心判据（J2-1 / J2-2 / J2-3）。
+
+只读产物 + 断言，**不做任何计算/转换**（★ 不碰 PoB2、不碰国服 API）。
+失败时按 §0 固定四段输出：期望 / 实际 / 位置 / 建议动作。
+
+判据来源：poe2-dev/JUDGE-CRITERIA.md（第 2 节）。
+
+用法:
+    python poe2-kit/check_layer2.py --data-dir <角色产物目录>
+    python poe2-kit/check_layer2.py --data-dir <dir> --json
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+# ★ 「提升建议批次」在报告里的小节标题（★ 批次 = 这一节列出的归因记录）
+BATCH_HEADING = "## 边际收益 Top 10（带归因）"
+
+# ★ 官方交易深链形态（★ PoB2 官方的交易搜索深链，★ 见 TradeQuery.lua:1398）
+CANONICAL_URL = re.compile(r"^https://poe\.game\.qq\.com/trade2/search/[^/]+/[A-Za-z0-9_\-]+$")
+
+# ★ 市场产物文件名（★ 角色目录下的市场快照）
+MARKET_ARTIFACTS = ("market_swap.json", "market_gap.json",
+                   "market_find_ring.json", "market_find_jewel.json",
+                   "market_find_weapon.json", "market_find_body.json")
+
+# ★ 报告里「在售市场 / 可购买」小节标题（★ 用于判 accepted=null 不得出现在可购买小节）
+PURCHASABLE_HEADINGS = ("## 在售市场", "### 在售市场", "## 可购买", "### 可购买")
+
+
+class Report(object):
+    def __init__(self):
+        self.items = []
+        self.details = []
+
+    def add(self, tag, label, ok, total, detail=None):
+        self.items.append({"tag": tag, "label": label, "ok": int(ok),
+                           "total": int(total),
+                           "pct": (100.0 * ok / total) if total else 0.0,
+                           "pass": bool(total) and int(ok) == int(total)})
+        if detail:
+            self.details.append(detail)
+
+    def allpass(self):
+        return all(i["pass"] for i in self.items)
+
+
+def _load(p):
+    try:
+        return json.loads(Path(p).read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def _rows_of(art):
+    """产物里的行数组（★ 不同模块字段名不同）。"""
+    if not isinstance(art, dict):
+        return []
+    for k in ("marketRows", "rows"):
+        v = art.get(k)
+        if isinstance(v, list):
+            return v
+    return []
+
+
+def _dps_rows(obj):
+    """★ 扫描产物 -> 行数组（★ 兼容新对象格式 {rows,...} 与旧数组格式）。"""
+    if isinstance(obj, list):
+        return obj
+    if isinstance(obj, dict):
+        return obj.get("rows") or []
+    return []
+
+
+def parse_batch(report_text):
+    """★ 解析报告里的「提升建议批次」小节 -> 行列表。
+
+    每行格式（★ run_e2e.build_report 产出）：
+      - <id> | <original> -> <replacement> | affectedRole=.. group=.. ws=.. | <effectKind> | Δ=<..> | conf=<..>
+    """
+    out = []
+    lines = (report_text or "").replace("\r\n", "\n").split("\n")
+    inside = False
+    for i, line in enumerate(lines):
+        if line.strip().startswith(BATCH_HEADING):
+            inside = True
+            continue
+        if inside and line.startswith("## "):
+            break
+        if not inside or not line.strip().startswith("- "):
+            continue
+        parts = [x.strip() for x in line.strip()[2:].split(" | ")]
+        if len(parts) < 4:
+            continue
+        out.append({"id": parts[0], "effectKind": parts[3], "line": i + 1,
+                    "raw": line.strip()})
+    return out
+
+
+def violations_j2_1(batch, source):
+    """★ J2-1：★ null 变体（no_effect）不得进入「提升建议批次」。
+
+    判定：★ 批次里出现 effectKind == "no_effect" 的行 -> 违规（★ 点名该变体 id）。
+    返回：★ 违规列表（★ 每条含四段定位信息）。
+    """
+    out = []
+    for r in batch or []:
+        if (r.get("effectKind") or "") != "no_effect":
+            continue
+        out.append({
+            "id": r.get("id"),
+            "text": ("[J2-1] 变体 %s 是 no_effect 却进了提升建议批次\n"
+                     "  期望: 批次里不含 no_effect 变体（★ null 变体不得进提升建议）\n"
+                     "  实际: effectKind=no_effect（★ 该变体无任何实测收益，★ Δ 为 null）\n"
+                     "  位置: %s -> %s 第 %s 行\n"
+                     "  建议: 在批次组装处过滤 effectKind=no_effect 的记录"
+                     "        （★ run_e2e.build_report 的「边际收益 Top 10」批次）")
+                    % (r.get("id"), source, BATCH_HEADING, r.get("line")),
+        })
+    return out
+
+
+def _ws_deltas(records_id, scan_dir, group):
+    """★ 变体 vs 基线在**指定组**上的 ws1 / ws2 Δ（★ 从扫描产物行比对）。
+
+    返回 (d1, d2)：★ 任一缺失 -> None（★ 口径不可判定就不判，★ 不猜）。
+    """
+    base = _dps_rows(_load(Path(scan_dir) / "all_skill_dps.json"))
+    var = _dps_rows(_load(Path(scan_dir) / str(records_id) / "all_skill_dps.json"))
+    if not base or not var:
+        return None, None
+
+    def pick(rows, ws):
+        for r in rows:
+            if r.get("group") == group and r.get("weaponSet") == ws:
+                return r.get("dps")
+        return None
+
+    out = []
+    for ws in (1, 2):
+        b, v = pick(base, ws), pick(var, ws)
+        if b is None or v is None:
+            return None, None
+        out.append(round((v or 0) - (b or 0), 1))
+    return out[0], out[1]
+
+
+def violations_j2_2(records, scan_dir, source):
+    """★ J2-2：★ 同一变体的 Δ 必须是**同一口径**（★ ws1 或 ws2），
+
+    ★ 或显式标注分口径（deltaByWeaponSet）；★ 不得把 ws1 与 ws2 的 Δ 混着比。
+
+    判定：★ dps_change 记录若无 deltaByWeaponSet 标注，★ 且该变体在 ws1/ws2 上的
+    ★ 实测 Δ 不相等 -> 口径混用且未标注 -> 违规（★ 点名变体 id 并给出 ws1/ws2 数值）。
+    """
+    out = []
+    for r in records or []:
+        if (r.get("effectKind") or "") != "dps_change":
+            continue
+        if r.get("deltaByWeaponSet"):
+            continue                      # ★ 已显式标注分口径 -> 通过
+        gid = r.get("affectedGroupId")
+        if gid is None:
+            continue                      # ★ 不绑定单一组 -> 口径不可判定 -> 不猜
+        d1, d2 = _ws_deltas(r.get("id"), scan_dir, gid)
+        if d1 is None or d2 is None:
+            continue                      # ★ 算不出分口径 -> 不判
+        if abs((d1 or 0) - (d2 or 0)) <= 1e-6:
+            continue                      # ★ 两套武器组 Δ 相同 -> 口径一致
+        _msg = ("[J2-2] 变体 %s 混用了 ws1 与 ws2 的 Δ 且无口径标注（ws1=%s, ws2=%s）\n"
+                "  期望: Δ 口径单一（ws1 或 ws2），或显式标注 deltaByWeaponSet\n"
+                "  实际: affectedDeltaDps=%s affectedWeaponSet=%s 无 deltaByWeaponSet，实测 ws1=%s ws2=%s\n"
+                "  位置: %s -> 记录 id=%s\n"
+                "  建议: 在归因记录写回 deltaByWeaponSet（按 组/武器组 分口径），不要改归因语义本身")
+        _msg = _msg % (r.get("id"), d1, d2, r.get("affectedDeltaDps"),
+                       r.get("affectedWeaponSet"), d1, d2, source, r.get("id"))
+        out.append({"id": r.get("id"), "text": _msg})
+    return out
+
+
+def _purchasable_ids(report_text):
+    """★ 报告里「在售市场 / 可购买」小节提到的条目 id（★ 用于判 accepted=null 不得进可购买小节）。"""
+    ids = set()
+    lines = (report_text or "").replace("\r\n", "\n").split("\n")
+    inside = False
+    for line in lines:
+        if line.startswith("#"):
+            inside = any(line.startswith(h) for h in PURCHASABLE_HEADINGS)
+            continue
+        if not inside or not line.strip().startswith("- "):
+            continue
+        first = line.strip()[2:].split(" | ")[0].strip()
+        if first:
+            ids.add(first)
+    return ids
+
+
+def violations_j2_3(arts, report_text, source):
+    """★ J2-3：★ 市场建议必须带 accepted（true/false/null）；
+
+    ★ accepted=true 必须有**官方深链**；★ accepted=null 不得出现在可购买小节。
+
+    arts：★ [(产物名, 产物对象, 行数组)]；★ report_text：★ 报告全文。
+    """
+    out = []
+    _purch = _purchasable_ids(report_text)
+    for name, art, rows in arts or []:
+        for i, r in enumerate(rows or []):
+            if not isinstance(r, dict):
+                continue
+            acc = r.get("accepted", "__MISSING__")
+            url = r.get("url")
+            rid = r.get("id") or r.get("name") or ("rows[%d]" % i)
+            if acc == "__MISSING__":
+                _m = ("[J2-3] 市场条目 %s 缺 accepted 字段\n"
+                      "  期望: accepted ∈ {true, false, null}\n"
+                      "  实际: 字段不存在\n"
+                      "  位置: %s -> rows[%d]\n"
+                      "  建议: 在测量层回写 accepted（★ 区分「真 0」与「没生效」）")
+                out.append({"id": rid, "text": _m % (rid, name, i)})
+                continue
+            if acc not in (True, False, None):
+                _m = ("[J2-3] 市场条目 %s 的 accepted 取值非法\n"
+                      "  期望: accepted ∈ {true, false, null}\n"
+                      "  实际: accepted=%r\n"
+                      "  位置: %s -> rows[%d]\n"
+                      "  建议: accepted 只能是布尔或 null（★ null = 尚未判定）")
+                out.append({"id": rid, "text": _m % (rid, acc, name, i)})
+                continue
+            if acc is True and not (url and CANONICAL_URL.match(str(url))):
+                _m = ("[J2-3] 市场条目 %s accepted=true 但没有官方深链\n"
+                      "  期望: accepted=true 必须带官方深链（poe.game.qq.com/trade2/search/...）\n"
+                      "  实际: url=%r\n"
+                      "  位置: %s -> rows[%d]\n"
+                      "  建议: 用官方交易搜索深链（★ TradeQuery.lua 的 B64GzipEncode 形态）")
+                out.append({"id": rid, "text": _m % (rid, url, name, i)})
+                continue
+            if acc is None and rid in _purch:
+                _m = ("[J2-3] 市场条目 %s accepted=null 却出现在可购买小节\n"
+                      "  期望: accepted=null 不得出现在可购买/在售小节\n"
+                      "  实际: accepted=null 且出现在报告的在售市场小节\n"
+                      "  位置: %s -> rows[%d]\n"
+                      "  建议: accepted=null 的条目移出可购买小节（★ 或先判定再列入）")
+                out.append({"id": rid, "text": _m % (rid, name, i)})
+    return out
+
+
+def check(data_dir, rep):
+    dd = Path(data_dir)
+
+    # ---------- J2-1 提升建议批次不含 null 变体 ----------
+    rp = dd / "bd_report.md"
+    if not rp.is_file():
+        rep.add("J2-1", "提升建议批次不含 no_effect 变体", 0, 0,
+                "[J2-1] 报告缺失，无法判定提升建议批次\n"
+                "  期望: 有 bd_report.md（★ 批次在报告里）\n"
+                "  实际: %s 不存在\n"
+                "  位置: %s\n"
+                "  建议: 先跑 run_e2e.py 生成报告" % (rp, dd))
+    else:
+        _batch = parse_batch(rp.read_text(encoding="utf-8"))
+        _txt = rp.read_text(encoding="utf-8")
+        if not _batch:
+            rep.add("J2-1", "提升建议批次不含 no_effect 变体", 0, 0,
+                    "[J2-1] 报告里没有提升建议批次小节\n"
+                    "  期望: 报告含「%s」小节\n"
+                    "  实际: 小节缺失或为空\n"
+                    "  位置: %s\n"
+                    "  建议: 跑扫描层产出 records_full.jsonl 后再生成报告"
+                    % (BATCH_HEADING, rp))
+        else:
+            _v1 = violations_j2_1(_batch, rp)
+            for _x in _v1:
+                rep.details.append(_x["text"])
+            rep.add("J2-1", "提升建议批次不含 no_effect 变体",
+                    len(_batch) - len(_v1), len(_batch))
+
+    # ---------- J2-2 同一变体的 Δ 口径一致 ----------
+    _recs_p = dd / "scan" / "records_full.jsonl"
+    _recs = []
+    if _recs_p.is_file():
+        for _l in _recs_p.read_text(encoding="utf-8").splitlines():
+            if _l.strip():
+                try:
+                    _recs.append(json.loads(_l))
+                except Exception:
+                    pass
+    if not _recs:
+        rep.add("J2-2", "同一变体的 Δ 口径一致", 0, 0,
+                "[J2-2] 归因记录缺失，无法判定 Δ 口径\n"
+                "  期望: 有 records_full.jsonl（★ 归因记录）\n"
+                "  实际: %s 不存在或为空\n"
+                "  位置: %s\n"
+                "  建议: 先跑 marginal_scan.py 产出全量归因记录" % (_recs_p, _recs_p))
+    else:
+        _v2 = violations_j2_2(_recs, dd / "scan", _recs_p)
+        for _x in _v2:
+            rep.details.append(_x["text"])
+        _cand2 = [r for r in _recs
+                  if (r.get("effectKind") or "") == "dps_change"
+                  and r.get("affectedGroupId") is not None]
+        rep.add("J2-2", "同一变体的 Δ 口径一致",
+                max(0, len(_cand2) - len(_v2)), len(_cand2))
+
+    # ---------- J2-3 市场建议的 accepted 与深链 ----------
+    _arts = []
+    for _an in MARKET_ARTIFACTS:
+        _ap = dd / _an
+        if not _ap.is_file():
+            continue
+        _a = _load(_ap)
+        if _a is None:
+            continue
+        _arts.append((_an, _a, _rows_of(_a)))
+    if not _arts:
+        rep.add('J2-3', '市场建议带 accepted 且 accepted=true 有深链', 0, 0,
+                '[J2-3] 无市场产物，无法判定 accepted\n'
+                '  期望: 至少 1 个市场产物\n'
+                '  实际: 0 个（%s）\n'
+                '  位置: %s\n'
+                '  建议: 先跑 market_find/market_swap 出市场快照',
+                ', '.join(MARKET_ARTIFACTS), dd)
+    else:
+        _v3 = violations_j2_3(_arts, _txt, dd)
+        for _x in _v3:
+            rep.details.append(_x['text'])
+        _n3 = sum(len(_rows) for _n, _a, _rows in _arts)
+        rep.add('J2-3', '市场建议带 accepted 且 accepted=true 有深链',
+                max(0, _n3 - len(_v3)), _n3)
+
+    return rep
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data-dir", required=True)
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args()
+    rep = Report()
+    check(a.data_dir, rep)
+    if a.json:
+        print(json.dumps({"items": rep.items, "details": rep.details},
+                         ensure_ascii=False, indent=1))
+    else:
+        for i in rep.items:
+            print("[%s] %s: %d/%d = %.1f%%" % (i["tag"], i["label"], i["ok"], i["total"], i["pct"]))
+        for d in rep.details:
+            print(d)
+    return 0 if rep.allpass() else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

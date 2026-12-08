@@ -219,6 +219,25 @@ def run_one(sample_dir, with_report=True):
                                      ", ".join(i["tag"] for i in _mbad))) if _mbad
               else "%d 项全绿" % len(_mitems))
         res["market_items"] = _mitems
+    # 7) 层 2 三条核心判据（J2-1/J2-2/J2-3，★ 见 poe2-dev/JUDGE-CRITERIA.md 第 2 节）
+    #    ★ 无报告/无归因记录 -> **跳过**（★ 核心回归不跑全量扫描，★ 不该因此判红）
+    _cl = _run([PY, HERE / "check_layer2.py", "--data-dir", str(wdir), "--json"], timeout=300)
+    try:
+        _lj = json.loads(_cl.stdout or "{}")
+    except Exception:
+        _lj = {}
+    _litems = _lj.get("items") or []
+    if not _litems:
+        res["checks"].append({"name": "层2判据", "ok": True, "skipped": True,
+                              "detail": "无判据结果 -> 跳过（★ 核心回归不跑全量扫描）"})
+    else:
+        _lbad = [i for i in _litems if not i.get("pass")]
+        check("层2判据全绿", not _lbad,
+              ("%d/%d 项过；红: %s" % (len(_litems) - len(_lbad), len(_litems),
+                                      ", ".join(i["tag"] for i in _lbad))) if _lbad
+              else "%d 项全绿" % len(_litems))
+        res["layer2_items"] = _litems
+
     return res
 
 
@@ -264,6 +283,11 @@ def main():
             print("      %-5s %-26s %d/%d = %.1f%%" % ("OK" if _mi.get("pass") else "FAIL",
                                                _mi.get("tag", ""), _mi.get("ok", 0),
                                                _mi.get("total", 0), _mi.get("pct", 0)))
+        # ★ 层 2 判据明细（J2-*）
+        for _li in (r.get("layer2_items") or []):
+            print("      %-5s %-26s %d/%d = %.1f%%" % ("OK" if _li.get("pass") else "FAIL",
+                                               _li.get("tag", ""), _li.get("ok", 0),
+                                               _li.get("total", 0), _li.get("pct", 0)))
     allok = all(r["ok"] for r in results)
     nskip = sum(1 for r in results if r.get("skipped"))
     if as_json:

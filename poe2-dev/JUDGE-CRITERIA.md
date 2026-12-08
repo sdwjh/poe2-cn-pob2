@@ -358,3 +358,64 @@
   section(q) 返回 **str**，★ 而 get_structure_summary() 返回 **dict**，
   ★ 两者曾共用变量名 s；★ 当前靠「循环在前、赋值在后」侥幸不冲突，
   ★ 已改为 sec（文本段）与 s（dict）分开，★ 免得后人挪动一行就炸。
+### 层 2 三条核心判据的完整定义（J2-1 / J2-2 / J2-3，★ 2026-12-08 落地）
+
+```
+★ 落地入口：★ poe2-kit/check_layer2.py（★ 只读产物 + 断言，★ 不做任何计算/转换）；
+   ★ poe2-kit/test_layer2_criteria.py（★ 合成 fixture 的测试用例，★ 不依赖网络）；
+   ★ poe2-kit/regress.py 自动跑（★ 无报告/无归因记录 -> 跳过，★ 不判红）。
+
+──────── J2-1　null 变体进批 ────────
+  id        : J2-1
+  层        : 2
+  级别      : HARD
+  检查对象  : 报告的「边际收益 Top 10（带归因）」小节（★ 即「提升建议批次」）
+  判据      : 批次里每行的 effectKind != "no_effect"
+             （★ no_effect = 该变体既无 DPS 变化也无面板变化，★ Δ 为 null）
+  来源      : 真缺
+  落地      : run_e2e.build_report 组批次时过滤 effectKind=no_effect 的记录
+  失败定位  :
+    [J2-1] 变体 <id> 是 no_effect 却进了提升建议批次
+      期望: 批次里不含 no_effect 变体（★ null 变体不得进提升建议）
+      实际: effectKind=no_effect（★ 该变体无任何实测收益，★ Δ 为 null）
+      位置: <角色目录>/bd_report.md -> ## 边际收益 Top 10（带归因） 第 N 行
+      建议: 在批次组装处过滤 effectKind=no_effect 的记录（★ run_e2e.build_report）
+
+──────── J2-2　同口径 ────────
+  id        : J2-2
+  层        : 2
+  级别      : HARD
+  检查对象  : 归因记录（★ <角色目录>/scan/records_full.jsonl）的 dps_change 记录
+  判据      : 若记录带 deltaByWeaponSet（★ 已显式分口径）-> 通过；
+             否则若该变体在 ws1 / ws2 的实测 Δ 不相等
+             （★ 从变体产物 vs 基线产物的扫描行按 (组, 武器组) 比对得出）
+             -> 违规（★ 混用了两套武器组的 Δ 且没标口径）
+  来源      : 真缺
+  落地      : 判据层检查（★ **不改** marginal_scan.panel_delta / 归因语义本身）
+  失败定位  :
+    [J2-2] 变体 <id> 混用了 ws1 与 ws2 的 Δ 且无口径标注（ws1=<d1>, ws2=<d2>）
+      期望: Δ 口径单一（ws1 或 ws2），或显式标注 deltaByWeaponSet
+      实际: affectedDeltaDps=<d> affectedWeaponSet=<ws> 无 deltaByWeaponSet，实测 ws1=<d1> ws2=<d2>
+      位置: <角色目录>/scan/records_full.jsonl -> 记录 id=<id>
+      建议: 在归因记录写回 deltaByWeaponSet（★ 按 组/武器组 分口径），★ 不要改归因语义本身
+
+──────── J2-3　accepted ────────
+  id        : J2-3
+  层        : 2
+  级别      : HARD
+  检查对象  : 市场产物行（★ market_swap / market_gap / market_find_*）
+  判据      : 每行必须有 accepted 字段，★ 取值 ∈ {true, false, null}；
+             accepted=true -> 必须有**官方深链**（★ poe.game.qq.com/trade2/search/...）；
+             accepted=null -> 不得出现在报告的「在售市场 / 可购买」小节
+  来源      : 真缺
+  失败定位  :
+    [J2-3] 市场条目 <id> accepted=true 但没有官方深链
+      期望: accepted=true 必须带官方深链（poe.game.qq.com/trade2/search/...）
+      实际: url=<u>
+      位置: <角色目录>/market_<x>.json -> rows[i]
+      建议: 用官方交易搜索深链（★ TradeQuery.lua 的 B64GzipEncode 形态）
+
+★ 与表里旧 J2-1/J2-2/J2-3 的关系（★ **扩写，★ 不是重新定义**）：
+  旧 J2-1（★ 批内要有 null 变体自检）、旧 J2-2（★ 基线行与变体行 group/weaponSet 相同）、
+  旧 J2-3（★ 产物带 accepted，★ accepted=false 要有 reason）→ ★ 保留为 J2-15/J2-16/J2-17，
+  ★ 本节这三条是「层 2 能不能出结论」的三道闸（★ null 变体 / 口径混用 / 无深链的 accepted）。
