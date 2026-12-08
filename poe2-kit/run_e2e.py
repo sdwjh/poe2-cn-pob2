@@ -413,6 +413,10 @@ def build_report(res, cand, par, summary):
         for kind, roles in cand["groups"].items():
             for role, recs in roles.items():
                 for r in recs:
+                    # ★ J2-1：★ null 变体（no_effect）不进「提升建议批次」
+                    #   （★ 无任何实测收益的变体占位会挤掉真正有变化的变体）
+                    if (r.get("effectKind") or "") == "no_effect":
+                        continue
                     rows.append(r)
         rows.sort(key=lambda r: -(r.get("affectedDeltaDps") or 0))
         for r in rows[:10]:

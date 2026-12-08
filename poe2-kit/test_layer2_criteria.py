@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""层 2 三条核心判据的测试用例（J2-1 / J2-2 / J2-3）。
+
+★ 全部用**合成 fixture**（★ 不依赖网络、★ 不依赖真实产物目录），
+★ 每条判据两个用例：★ 正常记录 -> 无违规；★ 故意违规 -> 判据点名（★ 含具体 id/字段）。
+"""
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import check_layer2 as cl2  # noqa: E402
+
+PASS = FAIL = 0
+
+
+def check(name, cond, detail=""):
+    global PASS, FAIL
+    if cond:
+        PASS += 1
+        print("PASS %s" % name)
+    else:
+        FAIL += 1
+        print("FAIL %s %s" % (name, detail))
+
+
+def _batch_line(vid, kind, delta="None", role="main_damage", group="11", ws="both"):
+    """★ 报告里批次小节的一行（★ 格式与 run_e2e.build_report 一致）。"""
+    return ("- %s | X -> Y | affectedRole=%s group=%s ws=%s | %s | Δ=%s | conf=high"
+            % (vid, role, group, ws, kind, delta))
+
+
+def _report(rows):
+    """★ 造一份含批次小节的报告文本。"""
+    lines = ["# 报告", "", cl2.BATCH_HEADING, ""]
+    lines.extend(rows)
+    lines.extend(["", "## 下一节", ""])
+    return "\n".join(lines)
+
+
+# ==================== J2-1 null 变体进批 ====================
+# 正常批次：全是 dps_change -> 无违规
+_ok_rows = [_batch_line("amulet_beacon", "dps_change", "1022548.6"),
+             _batch_line("belt_ingenuity", "dps_change", "362027.9")]
+_vs = cl2.violations_j2_1(cl2.parse_batch(_report(_ok_rows)), "synthetic")
+check("J2-1 正常批次无 no_effect -> 无违规", not _vs, str(_vs)[:150])
+
+# 故意违规：塞一条 no_effect -> 判据必须点名它
+_bad_rows = [_batch_line("amulet_beacon", "dps_change", "1022548.6"),
+              _batch_line("sup_g11_verglas_1", "no_effect"),
+              _batch_line("ctrl_g1_embitter_1", "no_effect")]
+_vs = cl2.violations_j2_1(cl2.parse_batch(_report(_bad_rows)), "synthetic")
+check("J2-1 故意违规 -> 判据点名（2 条）", len(_vs) == 2, str(_vs)[:200])
+check("J2-1 点名的变体 id 正确",
+      sorted(v["id"] for v in _vs) == ["ctrl_g1_embitter_1", "sup_g11_verglas_1"],
+      str([v["id"] for v in _vs]))
+check("J2-1 失败信息含四段（期望/实际/位置/建议）",
+      all(k in _vs[0]["text"] for k in ("期望:", "实际:", "位置:", "建议:")) if _vs else False,
+      (_vs[0]["text"][:120] if _vs else "无违规"))
+
+# ==================== J2-2 同一变体的 Δ 口径一致 ====================
+# 正常：已标注 deltaByWeaponSet -> 无违规
+_rec_ok = [{"id": "amulet_beacon", "effectKind": "dps_change", "affectedGroupId": 11,
+            "affectedWeaponSet": "both", "affectedDeltaDps": 100.0,
+            "deltaByWeaponSet": {"1": 50.0, "2": 50.0}}]
+_vs2 = cl2.violations_j2_2(_rec_ok, "/nonexistent", "synthetic")
+check("J2-2 已标注分口径 -> 无违规", not _vs2, str(_vs2)[:150])
+
+# 正常：算不出分口径（口径不可判定）-> 不判（★ 不猜）
+_rec_na = [{"id": "j_rm_tle5", "effectKind": "dps_change", "affectedGroupId": None,
+            "affectedWeaponSet": None, "affectedDeltaDps": -691336.2}]
+_vs2b = cl2.violations_j2_2(_rec_na, "/nonexistent", "synthetic")
+check("J2-2 口径不可判定 -> 不判（不猜）", not _vs2b, str(_vs2b)[:150])
+
+# 故意违规：ws1/ws2 的 Δ 不同、且没有 deltaByWeaponSet 标注 -> 判据点名
+#   ★ 造一个扫描目录：★ 基线与变体在组 11 的 ws1/ws2 DPS 不同
+_tmp = tempfile.mkdtemp(prefix="j22_")
+_sd = Path(_tmp) / "scan"
+(_sd / "v_mix").mkdir(parents=True, exist_ok=True)
+def _w(path, rows):
+    path.write_text(json.dumps({"rows": rows, "mode": "full",
+                                "scannedGroups": [11], "totalGroups": [11]},
+                               ensure_ascii=False), encoding="utf-8")
+_w(_sd / "all_skill_dps.json",
+   [{"group": 11, "weaponSet": 1, "dps": 1000.0}, {"group": 11, "weaponSet": 2, "dps": 2000.0}])
+_w(_sd / "v_mix" / "all_skill_dps.json",
+   [{"group": 11, "weaponSet": 1, "dps": 1500.0}, {"group": 11, "weaponSet": 2, "dps": 2000.0}])
+_rec_bad = [{"id": "v_mix", "effectKind": "dps_change", "affectedGroupId": 11,
+             "affectedWeaponSet": "both", "affectedDeltaDps": 500.0}]
+_vs2c = cl2.violations_j2_2(_rec_bad, _sd, "synthetic")
+check("J2-2 故意违规（混用 ws1/ws2 无标注）-> 判据点名", len(_vs2c) == 1, str(_vs2c)[:200])
+check("J2-2 点名的变体 id 正确",
+      _vs2c and _vs2c[0]["id"] == "v_mix", str(_vs2c)[:120])
+check("J2-2 失败信息含 ws1/ws2 数值与四段",
+      bool(_vs2c) and "ws1=500.0" in _vs2c[0]["text"] and "ws2=0.0" in _vs2c[0]["text"]
+      and all(k in _vs2c[0]["text"] for k in ("期望:", "实际:", "位置:", "建议:")),
+      (_vs2c[0]["text"][:200] if _vs2c else "无违规"))
+
+# ==================== J2-3 市场建议的 accepted 与深链 ====================
+_GOOD_URL = "https://poe.game.qq.com/trade2/search/%E5%91%A8%E5%B9%B4/abc-_-123"
+_mkt_ok = [("market_swap.json", {}, [{"id": "m1", "accepted": True, "url": _GOOD_URL},
+                                      {"id": "m2", "accepted": False, "url": _GOOD_URL}])]
+_vs3 = cl2.violations_j2_3(_mkt_ok, "", "synthetic")
+check("J2-3 正常市场记录 -> 无违规", not _vs3, str(_vs3)[:150])
+
+# 故意违规 A：accepted=true 但没有官方深链
+_mkt_bad1 = [("market_swap.json", {}, [{"id": "m3", "accepted": True, "url": None}])]
+_vs3a = cl2.violations_j2_3(_mkt_bad1, "", "synthetic")
+check("J2-3 故意违规（accepted=true 无深链）-> 判据点名", len(_vs3a) == 1, str(_vs3a)[:200])
+check("J2-3 点名的条目 id 正确",
+      _vs3a and _vs3a[0]["id"] == "m3", str(_vs3a)[:120])
+
+# 故意违规 B：accepted=null 出现在可购买小节
+_mkt_bad2 = [("market_find_ring.json", {}, [{"id": "m4", "accepted": None, "url": _GOOD_URL}])]
+_rep_bad = "## 在售市场\n\n- m4 | 某某戒指 | 价格 1 exalted\n"
+_vs3b = cl2.violations_j2_3(_mkt_bad2, _rep_bad, "synthetic")
+check("J2-3 故意违规（accepted=null 出现在可购买小节）-> 判据点名",
+      len(_vs3b) == 1, str(_vs3b)[:200])
+check("J2-3 失败信息含四段",
+      bool(_vs3b) and all(k in _vs3b[0]["text"] for k in ("期望:", "实际:", "位置:", "建议:")),
+      (_vs3b[0]["text"][:200] if _vs3b else "无违规"))
+print()
+print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
+sys.exit(1 if FAIL else 0)
