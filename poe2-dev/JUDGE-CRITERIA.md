@@ -331,3 +331,30 @@
 
 验证：test_agent_qa.py PASS 27 / FAIL 0；test_agent_api.py PASS 39 / FAIL 0；
       regress 跨角色全部通过；旧值 grep 只剩注释里一处（非断言）
+### 编辑纪律案例（R6）：多行替换吃掉周边行
+
+```
+★ 现象（★ 编辑过程中的中间态，★ 不是产品 bug）：
+  用 splice(i, 2, ...) 替换「s = api.get_structure_summary()」这两行时，
+  ★ 连带吃掉了下一行 q = s["main_output"]["dps_quadruple"]
+  -> q 变成循环里残留的**字符串**（循环变量 q 的最后一次取值）
+  -> AttributeError: 'str' object has no attribute 'get'
+
+★ 为什么会被吃掉（★ R6）：★ 多行替换的「行数」按**改前**的文件算，
+  ★ 一旦前面已有改动，★ 锚点行号就会漂移，★ 替换区间多吞/少吞都是静默的。
+
+★ 纪律（★ 每次多行替换都照这三条做）：
+  1. ★ 替换前先打印**被替换块的起止行**（★ 起止各带 2 行上下文）★ 核对，
+     ★ 确认区间只含目标行；
+  2. ★ 逐行 replace（★ 而不是 splice 一把替换多行）；
+  3. ★ 改完立刻 py_compile + 再打印改后上下文（★ 确认周边行没少）。
+
+★ 同源的另一个坑（★ 同轮发现）：
+  agent_api 没有 get_main_dps（★ hasattr = False），★ 主输出四元组只能从
+  桥接层 Bridge(DATA).get_main_dps() 取；★ 且它与结构层是**不同源**（★ 一个读
+  pob2_output.json，★ 一个读 build_structure.json），★ 所以那一断言才是真自洽。
+
+★ 变量名跨类型复用也是隐患（★ 同轮发现）：
+  section(q) 返回 **str**，★ 而 get_structure_summary() 返回 **dict**，
+  ★ 两者曾共用变量名 s；★ 当前靠「循环在前、赋值在后」侥幸不冲突，
+  ★ 已改为 sec（文本段）与 s（dict）分开，★ 免得后人挪动一行就炸。
