@@ -419,3 +419,56 @@
   旧 J2-1（★ 批内要有 null 变体自检）、旧 J2-2（★ 基线行与变体行 group/weaponSet 相同）、
   旧 J2-3（★ 产物带 accepted，★ accepted=false 要有 reason）→ ★ 保留为 J2-15/J2-16/J2-17，
   ★ 本节这三条是「层 2 能不能出结论」的三道闸（★ null 变体 / 口径混用 / 无深链的 accepted）。
+### 层 3 三条判据的完整定义（J3-6 / J3-8 / J3-9，★ 2026-12-08 落地）
+
+```
+★ 落地入口：★ poe2-kit/check_layer3.py（★ 只读产物 + 断言）；
+   ★ poe2-kit/test_layer3_criteria.py（★ 合成 fixture 测试用例）；
+   ★ poe2-kit/regress.py 自动跑；★ 报告侧由 run_e2e.py 的 _render_layer3 产出三节。
+★ ★ 判据在**判据层**检查报告表达，★ 不改 marginal_scan / build_structure 的判定语义。
+
+──────── J3-6　触发链表达 ────────
+  id        : J3-6
+  层        : 3
+  级别      : HARD
+  检查对象  : 报告的「触发链（谁触发谁 + 机制依据）」小节
+  判据      : 每个触发链节点：★ (1) 组号存在于结构层 skill_groups；
+             ★ (2) 机制依据非空（★ Triggers 类型 / trigger 标签）
+  来源      : 真缺（★ 本层最难）
+  失败定位  :
+    [J3-6] 触发链节点 <group_id>（<skill>）没有机制依据
+      期望: Triggers/trigger 标签（★ skill_types 或 tags 里的触发标记）
+      实际: 机制依据=<空>
+      位置: 报告 -> ## 触发链
+      建议: 用结构层 evidence.matchedSkillTypes / evidence.gemTags 里的触发标记作依据
+
+──────── J3-8　伤害结构 ────────
+  id        : J3-8
+  层        : 3
+  级别      : HARD
+  检查对象  : 报告的「伤害结构（主输出 / 次要伤害 / 触发）」小节
+  判据      : 结构层 role ∈ {main_damage, secondary_damage, trigger} 的组**全部**列出；
+             ★ 每行带 DPS 口径（★ 四元组口径，★ 或显式「未扫描」）
+  来源      : 真缺
+  失败定位  :
+    [J3-8] 伤害组 <group_id>（<skill>, role=<role>）没出现在伤害结构小节
+      期望: 每个伤害类组都要列出并带口径
+      实际: 伤害结构里缺这一组
+      位置: 报告 -> ## 伤害结构（★ 结构层 skill_groups）
+      建议: 把该组补进伤害结构小节（★ DPS 未扫描就显式标「未扫描」）
+
+──────── J3-9　防御画像 ────────
+  id        : J3-9
+  层        : 3
+  级别      : HARD
+  检查对象  : 报告的「防御画像（ws1 / ws2 分列）」小节
+  判据      : ws1 与 ws2 各一份；★ 每份覆盖 life/armour/evasion/energyShield/
+             ★ 四抗(Fire/Cold/Lightning/Chaos)/spirit 共 9 个字段；
+             ★ 已知偏差字段必须标注「含 PoB2 已知偏差」
+  来源      : 上游已有（缺口计算）+ 真缺（画像）
+  失败定位  :
+    [J3-9] 防御画像缺 <ws> 的 <field>
+      期望: life/armour/evasion/ES/四抗/spirit 每套武器组都齐
+      实际: <ws> 里没有 <field>
+      位置: 报告 -> ## 防御画像 -> <ws>
+      建议: 补该字段（★ 面板实测值，★ 没测到就显式标注）

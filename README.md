@@ -332,6 +332,8 @@ python pareto_scan.py --data-dir data           # -> data/scan/pareto.json
    闸门 G3/G2-B 据声明放行并列入 `verify_all.json` 的 `declared_not_modeled`（供核对，不在 allPass 判定路径）。
    防放水：每条声明必须带 PoB2 源码文件 + 行号依据，查不清依据的不得进清单、留在 G3 红里。
    详见 [POB2-NOT-MODELED.md](poe2-kit/POB2-NOT-MODELED.md)。
+7. **T10 网络 smoke 用的是一个公开的 WeGame 分享码**（`poe2-kit/test_agent_api.py` 里的 `SHARE`），
+   不是登录凭据；如需测试自己的角色，替换该 `SHARE` 值即可。
 
 ---
 
