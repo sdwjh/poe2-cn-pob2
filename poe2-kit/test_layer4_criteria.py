@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""层 4 判据的测试用例（J4-2 / J4-3 / J4-4 / J4-5）。
+
+★ 全部用**合成 fixture**（★ 不依赖网络、★ 不依赖真实产物目录）。
+"""
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import check_layer4 as cl4  # noqa: E402
+
+PASS = FAIL = 0
+
+
+def check(name, cond, detail=""):
+    global PASS, FAIL
+    if cond:
+        PASS += 1
+        print("PASS %s" % name)
+    else:
+        FAIL += 1
+        print("FAIL %s %s" % (name, detail))
+
+
+# ==================== J4-2 市场三小节 ====================
+_REPORT_OK = ("## 在售市场（国服官方交易站 + 换装实测）\n\n"
+              "| 物品 | 槽位 | ΔDPS | 去哪找 |\n"
+              "|---|---|---|---|\n"
+              "| 脆弱的诗文 | Amulet | 16419.0 | [点开看这件](https://poe.game.qq.com/x) |\n\n"
+              "### 在售珠宝（词缀是卖家那颗的实际值）\n\n"
+              "- 当前无在售珠宝（★ 未跑珠宝市场扫描）\n\n"
+              "### 按构筑缺口去市集找装备（缺口来自 PoB2 实测）\n\n"
+              "- 缺口计划 4 条\n"
+              "- `冰霜抗性`（and）-> Cold 抗性差 27.0\n")
+_ARTS_OK = [("market_swap.json", {"league": "周年庆"},
+             [{"id": "m1", "accepted": True, "url": "https://poe.game.qq.com/trade2/search/x/abc"}])]
+_v2 = cl4.violations_j4_2(_REPORT_OK, _ARTS_OK)
+check("J4-2 正常报告 -> 无违规", not _v2, str(_v2)[:200])
+
+# 故意违规 A：缺「在售珠宝」小节
+_REPORT_NO_JEWEL = _REPORT_OK.replace("### 在售珠宝（词缀是卖家那颗的实际值）\n\n"
+                                    "- 当前无在售珠宝（★ 未跑珠宝市场扫描）\n\n", "")
+_v2a = cl4.violations_j4_2(_REPORT_NO_JEWEL, _ARTS_OK)
+check("J4-2 故意违规（缺在售珠宝小节）-> 判据点名", len(_v2a) == 1, str(_v2a)[:200])
+check("J4-2 点名的小节名正确",
+      bool(_v2a) and "在售珠宝" in _v2a[0]["text"], str(_v2a)[:150])
+check("J4-2 失败信息含四段与 expected 描述",
+      bool(_v2a) and "expected >=1 record" in _v2a[0]["text"]
+      and all(k in _v2a[0]["text"] for k in ("期望:", "实际:", "位置:", "建议:")),
+      (_v2a[0]["text"][:200] if _v2a else "无违规"))
+
+# 故意违规 B：市场记录缺 accepted
+_ARTS_BAD = [("market_swap.json", {"league": "周年庆"},
+              [{"id": "m2", "url": "https://poe.game.qq.com/trade2/search/x/abc"}])]
+_v2b = cl4.violations_j4_2(_REPORT_OK, _ARTS_BAD)
+check("J4-2 故意违规（记录缺 accepted）-> 判据点名", len(_v2b) == 1, str(_v2b)[:200])
+
+# 故意违规 C：市场记录缺 league（行与产物都没有）
+_ARTS_BAD2 = [("market_swap.json", {},
+               [{"id": "m3", "accepted": True, "url": "https://poe.game.qq.com/trade2/search/x/abc"}])]
+_v2c = cl4.violations_j4_2(_REPORT_OK, _ARTS_BAD2)
+check("J4-2 故意违规（记录缺 league）-> 判据点名", len(_v2c) == 1, str(_v2c)[:200])
+
+
+# ==================== J4-3 模型只提问不给数 ====================
+_LOG_OK = ("## Q1 主输出是什么\n\n"
+           "**引用字段**：\n"
+           "- `main_output.dps_quadruple = {group: 11, weaponSet: 2, avgHit: 377165.6, crit: 64.6}`\n"
+           "- `main_dps.dps = 1447736.4613753`\n\n"
+           "**回答文本**：\n"
+           "> 你的主输出技能是 Twister，位于技能组 11、武器组 2。四元组：每次命中 377,165.6、"
+           "暴击率 64.6%、DPS 1,447,736.46。\n\n")
+_v3 = cl4.violations_j4_3(_LOG_OK)
+check("J4-3 回答数字都有工具来源 -> 无违规", not _v3, str(_v3)[:200])
+
+# 故意违规 D：Agent 说了个工具没返回过的数
+_LOG_BAD = _LOG_OK.replace("暴击率 64.6%、", "暴击率 71.3%、")
+_v3a = cl4.violations_j4_3(_LOG_BAD)
+check("J4-3 故意违规（数字无工具来源）-> 判据点名", len(_v3a) == 1, str(_v3a)[:200])
+check("J4-3 点名的数字正确",
+      bool(_v3a) and "71.3" in _v3a[0]["text"], str(_v3a)[:150])
+check("J4-3 失败信息含四段与工具来源清单",
+      bool(_v3a) and "get_structure_summary" in _v3a[0]["text"]
+      and all(k in _v3a[0]["text"] for k in ("期望:", "实际:", "位置:", "建议:")),
+      (_v3a[0]["text"][:200] if _v3a else "无违规"))
+
+
+# ==================== J4-4 报告结构完整性 ====================
+_FULL = []
+for _sec in cl4.REQUIRED_SECTIONS:
+    _FULL.append("## %s" % _sec)
+    _FULL.append("")
+    _FULL.append("- （示例内容）")
+    _FULL.append("")
+_REPORT_FULL = "\n".join(_FULL)
+_v4 = cl4.violations_j4_4(_REPORT_FULL)
+check("J4-4 完整报告 -> 无违规", not _v4, str(_v4)[:200])
+
+# 故意违规 E：缺「Pareto 前沿」小节
+_REPORT_NO_PARETO = _REPORT_FULL.replace("## Pareto 前沿\n\n- （示例内容）\n\n", "")
+_v4a = cl4.violations_j4_4(_REPORT_NO_PARETO)
+check("J4-4 故意违规（缺小节）-> 判据点名", len(_v4a) == 1, str(_v4a)[:200])
+check("J4-4 点名的小节正确",
+      bool(_v4a) and "Pareto" in _v4a[0]["text"], str(_v4a)[:150])
+check("J4-4 失败信息含四段与 REQUIRED_SECTIONS",
+      bool(_v4a) and "REQUIRED_SECTIONS" in _v4a[0]["text"]
+      and all(k in _v4a[0]["text"] for k in ("期望:", "实际:", "位置:", "建议:")),
+      (_v4a[0]["text"][:200] if _v4a else "无违规"))
+
+# ==================== J4-5 交叉引用一致性 ====================
+_ST5 = {"skill_groups": [{"id": 11, "active_skill": "Twister"},
+                          {"id": 4, "active_skill": "Spear Throw"}]}
+_REPORT_GRP = ("## 伤害结构（主输出 / 次要伤害 / 触发）\n\n"
+               "- 组 11 | Twister | role=main_damage | DPS=1507355.74 | 口径=组 11\n"
+               "- 组 4 | Spear Throw | role=secondary_damage | DPS=未扫描 | 口径=未扫描")
+_v5 = cl4.violations_j4_5(_REPORT_GRP, _ST5)
+check("J4-5 组号技能名一致 -> 无违规", not _v5, str(_v5)[:200])
+
+# 故意违规 F：报告说组 11 是别的技能
+_REPORT_BAD_GRP = _REPORT_GRP.replace("组 11 | Twister", "组 11 | 别的技能")
+_v5a = cl4.violations_j4_5(_REPORT_BAD_GRP, _ST5)
+check("J4-5 故意违规（组名与结构层不一致）-> 判据点名", len(_v5a) == 1, str(_v5a)[:200])
+check("J4-5 点名的组号正确且含两侧技能名",
+      bool(_v5a) and "11" in _v5a[0]["text"] and "别的技能" in _v5a[0]["text"]
+      and "Twister" in _v5a[0]["text"], str(_v5a)[:200])
+
+print()
+print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
+sys.exit(1 if FAIL else 0)

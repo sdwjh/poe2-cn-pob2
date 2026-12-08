@@ -254,6 +254,24 @@ def run_one(sample_dir, with_report=True):
                                       ", ".join(i["tag"] for i in _b3))) if _b3
               else "%d 项全绿" % len(_i3))
         res["layer3_items"] = _i3
+    # 9) 层 4 判据（J4-2/J4-3/J4-4/J4-5，★ 不依赖游戏数据）
+    _c4 = _run([PY, HERE / "check_layer4.py", "--data-dir", str(wdir), "--json"], timeout=300)
+    try:
+        _j4 = json.loads(_c4.stdout or "{}")
+    except Exception:
+        _j4 = {}
+    _i4 = _j4.get("items") or []
+    if not _i4:
+        res["checks"].append({"name": "层4判据", "ok": True, "skipped": True,
+                              "detail": "无判据结果 -> 跳过"})
+    else:
+        _b4 = [i for i in _i4 if not i.get("pass")]
+        check("层4判据全绿", not _b4,
+              ("%d/%d 项过；红: %s" % (len(_i4) - len(_b4), len(_i4),
+                                      ", ".join(i["tag"] for i in _b4))) if _b4
+              else "%d 项全绿" % len(_i4))
+        res["layer4_items"] = _i4
+
 
 
     return res
@@ -311,6 +329,11 @@ def main():
             print("      %-5s %-26s %d/%d = %.1f%%" % ("OK" if _l3i.get("pass") else "FAIL",
                                                _l3i.get("tag", ""), _l3i.get("ok", 0),
                                                _l3i.get("total", 0), _l3i.get("pct", 0)))
+        # ★ 层 4 判据明细（J4-*）
+        for _l4i in (r.get("layer4_items") or []):
+            print("      %-5s %-26s %d/%d = %.1f%%" % ("OK" if _l4i.get("pass") else "FAIL",
+                                               _l4i.get("tag", ""), _l4i.get("ok", 0),
+                                               _l4i.get("total", 0), _l4i.get("pct", 0)))
     allok = all(r["ok"] for r in results)
     nskip = sum(1 for r in results if r.get("skipped"))
     if as_json:

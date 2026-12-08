@@ -1,149 +1,179 @@
-# VERSION-UPGRADE.md —— 新版本数据对齐 checklist
+# VERSION-UPGRADE.md —— 游戏版本更新后重新对齐数据层（最终版）
 
-**这份 checklist 的用途**：PoE2 新版本上线后按顺序执行，红哪修哪；
-不是一次性的，每次版本更新都从 Step 1 开始。每步四段式：做什么 / 命令 / 预期 / 红了怎么办。
-执行环境：仓库根目录（命令里的 `poe2-kit/` 相对它），PoB2 引擎与原始样本已按 README「前置条件」备齐。
+> **本 checklist 用于游戏版本更新后重新对齐数据层；执行顺序严格按 Step 0→8，任一步红则停在该步修复，不跳步。**
+>
+> ★ 每步四段式：**做什么 / 命令 / 预期结果 / 红了怎么办**。
+> ★ 执行环境：仓库根目录（命令里的 `poe2-kit/` 相对它），PoB2 引擎与原始样本已按 README「前置条件」备齐。
+> ★ 这份清单**每次版本更新都要从头走一遍**，不是一次性的。
+>
+> ★ **12 号版本更新前的现状快照（★ 2026-12-08）**：
+> - 三条已知偏差：生命 +218 / 火抗 +11 / 敏捷 −10（★ 归属 PoB2，不追、勿修）
+> - `POB2-NOT-MODELED.md` 6 条声明（★ 每条带 PoB2 源码文件+行号依据）
+> - 判据清单：JUDGE-CRITERIA.md（★ 层 1~5，★ 落地在 check_market.py / check_layer2.py / check_layer3.py / check_layer4.py）
+> - 本清单写的是「版本变了怎么查」，★ **不预判新版会怎样**（★ 不猜）
 
 ---
 
-## Step 1 数据层：新 share_code 跑管线
+## Step 0　准备：备份 + 环境确认
 
-**做什么**：用新版本角色（新 share_code）走完整转换器，验证国服数据仍能 100% 翻译进 char_data.json。
+**做什么**：
+1. ★ 给当前绿状态打一个 tag / 分支（★ 回滚的锚点，★ **先备份再动手**）；
+2. 确认 PoB2 引擎路径可用（★ 无头宿主要 patched 版 `lua51.dll`）；
+3. 确认有**新版本**角色的 share_code（★ 公开分享码，★ 任何人复制自己角色即可获得）。
 
 **命令**：
 
 ```bash
-python poe2-kit/pipeline_formal.py <新 share_code>
+# 1) 备份当前工作区（★ 版本号用实际版本，★ 如 pre-2026-12-12）
+git tag pre-<版本号>            # 或：git branch backup-pre-<版本号>
+git status                      # ★ 必须是干净的（★ 不干净就先提交或 stash）
+
+# 2) 确认 PoB2 引擎
+python poe2-kit/upgrade_check.py     # ★ 一条命令列"升级后哪些结论需要复查"
+
+# 3) 确认 share_code 可用（★ 拿新版本的）
+python poe2-kit/pipeline_formal.py --help
 ```
 
-**预期**：转换器 `--strict` exit=0；`data/char_data_alignment.json` 的 `lexiconUnresolved` 为空；
-四道闸门（G1 词典完整 / G2 数据完整 / G3 数值一致 / G4 物品原值）全绿。
+**预期**：`upgrade_check.py` exit 0；★ git 有一个 `pre-<版本号>` 锚点；★ 引擎与样本就绪。
 
 **红了怎么办**：
-- **G1 红**（词典不完整）：新版 GGG 数据新增了技能/装备/词缀 → 用 `build_lexicon.py` + `fill_lexicon.py`
-  从新版 GGG 数据重建词典（这两个是开发脚本，在开发工作树 `poe2/` 下，公开仓库不含），
-  再跑 `python poe2-kit/verify_lexicon.py` 确认回到 100%。新条目必须有 GGG 原版来源（文件+行号），词典宁可缺不可错。
-- **G2/G3/G4 红**：先查根因再修，不要直接加声明 ——
-  逐条看红项是「新词缀/新装备类型不在词典」（回 G1 补词典，带来源）还是「转换器漏翻」
-  （查 `wegame_to_char_data.py` 对应解析分支，补规则后重跑）；
-  只有确认是 PoB2 本体不建模的机制，才允许进 POB2-NOT-MODELED.md 声明（且必须带源码文件+行号依据）。
+- ★ `git status` 不干净 → ★ 先处理干净（★ 别在半改状态上做版本对齐）；
+- ★ `upgrade_check.py` 红 → ★ **先修它**（★ 它检查的就是引擎路径/规则文档行号/词典/未建模清单版本号），★ 修好再进 Step 1；
+- ★ 没有新版本角色的 share_code → ★ 先用**旧版本**角色把 Step 1 之外能做的部分跑完，★ 等拿到新码再回 Step 1（★ 不要用旧码冒充新版数据）。
 
 ---
 
-## Step 1.5 词典层：重建（可重跑，不手工维护）
+## Step 1　数据层：新 share_code 跑转换器
 
-```bash
-python poe2-kit/build_lexicon.py        # 重建 data/lexicon.json
-```
-
-★ 词典**不是手工维护的**，是**从 GGG 侧数据重建**的：
-  - 源文件：`data/{base_cn_en_full,unique_cn_en,unique_bulk,rune_cn_en,rune_bulk,
-    support_gem_bulk,skill_bulk,jewel_legendary_cn_en}.json`（+ `stat_templates.json`）
-  - 每个英文名必须在 **PoB2 原版库**（`Data/{Bases,ModRunes,Gems,Uniques}`）里存在才进词典
-    —— 这是「不能猜」的可执行形式
-  - 词缀走 **GGG stat id 锚定**（`stat_templates.json`，7600 条），不做文本翻译
-
-★ 版本更新后**先重建词典**，再跑转换 —— 新增的装备/技能/词缀会自动进来，
-  不用逐条手工补。重建后对比条目数应与上一版一致（不一致说明源文件变了，要看 diff）。
-
----
-
-## Step 2 测试层：跑全量，红项按层归类
-
-**做什么**：跑全量断言，把红项按层归类，判断是「数据变了」还是「代码坏了」。
+**做什么**：用**新版本**角色走完整转换器，验证国服数据仍能 100% 翻译进 `char_data.json`。
 
 **命令**：
 
 ```bash
-python poe2-kit/run_all_tests.py
+python poe2-kit/pipeline_formal.py <新 share_code>     # ★ 加 --strict 看严格模式
+# ★ 词典层若要重建（★ 词典**不是手工维护的**，★ 是从 GGG 侧数据重建的）：
+python poe2-kit/build_lexicon.py        # 重建 data/lexicon.json（★ 开发脚本，★ 公开仓库不含）
+python poe2-kit/fill_lexicon.py         # ★ 补齐（★ 同上）
+python poe2-kit/verify_lexicon.py       # ★ 确认回到 100%
 ```
 
-**预期**：302 项断言全过（bridge 28 / scan 14 / structure 137 / attribution 18 / agent_api 77 / agent_qa 28），
-`--share` 网络用例自动跳过计入 skipped。
+**预期**：
+- `--strict` exit=0；
+- `data/char_data_alignment.json` 的 `lexiconUnresolved` 为空；
+- 四道闸门全绿（G1 词典完整 / G2 数据完整 / G3 数值一致 / G4 物品原值）；
+- `verify_lexicon.py` 报 100%。
 
-**红了怎么办**：按层归类红项（bridge / scan / structure / attribution / agent_api / agent_qa / light）：
-- **数据变了**（如词典缺条目、物品原值变了）→ 回到 Step 1 修数据层，不要在测试层修。
-- **代码坏了**（如腾讯 API 返回结构变了、PoB2 输出字段变了）→ 查对应层的测试断言和实现，
-  从断言失败信息定位到实现代码修复；**不要为了「让测试绿」而改测试断言**。
+**红了怎么办**：
+- ★ **G1 红**（词典不完整）→ ★ 新版 GGG 数据新增了技能/装备/词缀 → 用 `build_lexicon.py` + `fill_lexicon.py` **重建**（★ 不要手工补条目），★ 再跑 `verify_lexicon.py` 确认 100%。★ 新条目必须有 GGG 原版来源（★ 文件+行号），★ 词典**宁可缺不可错**；
+- ★ **G2/G3/G4 红** → ★ 先查根因再修，★ 不要直接加声明 —— 逐条看红项是「新词缀/新装备类型不在词典」（★ 回 G1 补词典，★ 带来源）还是「转换器漏翻」（★ 查 `wegame_to_char_data.py` 对应解析分支，★ 补规则后重跑）；★ 只有确认是 **PoB2 本体不建模**的机制，★ 才允许进 `POB2-NOT-MODELED.md` 声明（★ 且必须带源码文件+行号依据）。
 
 ---
 
-## Step 3 PoB2 适配层：逐条过补丁和 P1–P12
+## Step 2　测试层：跑全量，红项按层归类
 
-**做什么**：对照新版 PoB2 源码，逐条过适配层补丁，判断每条的去留。
+**做什么**：跑全量断言，★ 把红项**按层归类**，★ 判断是「数据变了」还是「代码坏了」。
 
-**命令**（人工对照，无自动脚本）：
+**命令**：
 
 ```bash
-# 补丁清单：poe2-kit/pob2_adapter.lua（A1-A13 编号注释）
+python poe2-kit/run_all_tests.py        # ★ 全量（--share 网络用例自动跳过，★ 计入 skipped）
+python poe2-kit/regress.py --sample poe2-cn-wegame    # ★ 跨角色端到端回归
+```
+
+**预期**：全量断言全过；★ 判据层全绿：
+```
+  市场判据（J5-0~J5-7）    8 项全绿
+  层2判据（J2-1/J2-2/J2-3） 3 项全绿
+  层3判据（J3-6/J3-8/J3-9） 3 项全绿
+  层4判据（J4-2~J4-5）      4 项全绿
+```
+
+**红了怎么办**（★ **按层归类**，★ 不要在测试层修数据）：
+| 层 | 典型红项 | 归属 |
+|---|---|---|
+| bridge | 面板字段缺失/口径变了 | ★ 代码坏了（★ 查 PoB2 输出结构变化）|
+| scan | 扫描行数/口径变了 | ★ 数据变了（★ 回 Step 1）|
+| structure | 角色判定变了 | ★ 数据变了（★ 回 Step 1；★ 别改判定语义）|
+| attribution | 归因记录字段变了 | ★ 代码坏了（★ 查 marginal_scan）|
+| agent_api / agent_qa | API 契约/验收断言 | ★ 代码坏了（★ 改实现，★ **不要改断言凑绿**）|
+| layer2 / layer3 / layer4 | 判据红 | ★ 先看判据点名的字段（★ 期望/实际/位置/建议动作），★ 判断是产物变了还是判据要更新 |
+| light | 离线用例红 | ★ 用例依赖旧数据 → 改成不依赖具体数据的通用断言（★ **不要删用例**）|
+
+★ **区分「数据变了」还是「代码坏了」**：★ 数据变了 → 回 Step 1；★ 代码坏了 → 从断言失败信息定位到实现修，★ **不要为了「让测试绿」而改测试断言**。
+
+---
+
+## Step 3　PoB2 适配层：逐条过补丁与缺陷清单
+
+**做什么**：对照新版 PoB2 源码，★ 逐条过适配层补丁与缺陷清单，★ 判断每条的去留。
+
+**命令**（★ 人工对照源码，★ 无自动脚本）：
+
+```bash
+# 补丁清单：poe2-kit/pob2_adapter.lua（A1-A13 编号注释；★ A13 已停用）
 # 缺陷清单：开发工作树 HANDOFF.md §13/§33 的 P1-P12
-# 新版源码：poe2-engine/Poe2Game/（Step 1 前已按 README 更新引擎）
+# 新版源码：poe2-engine/Poe2Game/（★ Step 0 前已按 README 更新引擎）
 ```
 
-逐条过 `pob2_adapter.lua` 的补丁函数 A1–A13（A4 是时序缺陷描述，非补丁函数）。
-当前状态：A1/A2/A9/A10 生效（apply 调用）；A3 生效（探针层 load_probe.lua 调用）；
-A5/A6 被调用但标注「当前未生效」；A7/A11 已停用（apply 中注释）；A8/A12/A13 定义但未被调用。
-每条判断三件事：**还需要吗**（新版 PoB2 是否已修该缺陷）/ **有冲突吗**（补丁锚定的源码位置变了）/
-**有新缺陷要加吗**（新版 PoB2 暴露的新问题）。
+**当前状态（★ 2026-12-08 快照）**：A1/A2/A9/A10 生效（apply 调用）；★ A3 生效（探针层调用）；
+★ A5/A6 被调用但标注「当前未生效」；★ A7/A11 已停用；★ A8/A12/A13 定义但未被调用。
 
-**预期**：全部补丁在新版源码上仍成立（或按新版调整锚点后成立）；P1–P12 逐条有结论。
+**每条判断三件事**：
+1. ★ **还需要吗**（★ 新版 PoB2 是否已修该缺陷）→ ★ 已修就撤掉对应补丁；
+2. ★ **有冲突吗**（★ 补丁锚定的源码位置变了）→ ★ 重新锚定，★ 或该条已失效；
+3. ★ **有新缺陷要加吗**（★ 新版引入的新问题）→ ★ 补新条，★ 带源码依据。
 
-**红了怎么办**：
-- 新版 PoB2 已修某缺陷 → 移除对应补丁，跑 `python poe2-kit/run_all_tests.py` 确认基线不变（302 全过）。
-- 补丁锚点位置变了 → 按新版源码调整补丁锚点（只动适配层，不动转换层），跑全量确认。
-- 新版有新缺陷 → 按「先查根因（源码文件+行号）、再写补丁、再跑全量」流程处理，补丁注释里写清缺陷编号。
+**预期**：每条都有明确结论（★ 保留/撤掉/改锚定/新增）；★ 改完后跑 Step 2 的全量确认无回归。
+
+**红了怎么办**：★ 补丁与新版冲突 → ★ 以新版源码为准，★ 重写补丁锚点；★ 若新版已修 → ★ **撤掉**该补丁（★ 别留着打补丁打补丁）。
 
 ---
 
-## Step 4 三条已知偏差：重跑对比
+## Step 4　三条已知偏差：是否变化或消失
 
-**做什么**：重跑面板对比，确认三条已知偏差（生命 +218 / 火抗 +11 / 敏捷 −10）的状态。
+**做什么**：重跑面板对比，★ 确认三条已知偏差（★ 生命 +218 / 火抗 +11 / 敏捷 −10）的状态。
 
 **命令**：
 
 ```bash
-python poe2-kit/verify_panel.py    # 对比腾讯 GetRoleKeyData 面板与 PoB2 面板
+python poe2-kit/verify_panel.py     # ★ 对比腾讯 GetRoleKeyData 面板与 PoB2 面板
 ```
 
-**预期**：偏差仍为 +218 / +11 / −10 三条（PoB2 新版若修了 Virtuous Barrier 的 Mote 计数，生命偏差可能消失；
-TreeData 换版则敏捷偏差可能变化 —— 变化本身不是失败，是「需要重新定位根因」的信号）。
+**预期**：偏差仍为 +218 / +11 / −10 三条。
+★ **变化本身不是失败**，★ 是「需要重新定位根因」的信号（★ 如 PoB2 新版修了 Virtuous Barrier 的 Mote 计数 → 生命偏差可能消失；★ TreeData 换版 → 敏捷偏差可能变化）。
 
 **红了怎么办**：
-- **偏差消失** → 从 `pob2_bridge.py` 的 `get_known_deviations()` 与 `poe2-dev/DEVIATIONS.md` 移除对应条目，
-  同步 `explain_deviation` 的已知键，跑全量确认基线不变。
-- **偏差数值变了** → 重新定位根因（对照新版 TreeData / Virtuous Barrier 实现），更新偏差表与
-  `explain_deviation` 说明；**不要给 explain_deviation 加修正参数**（偏差归属 PoB2，无修正入口）。
+- ★ **偏差消失** → 从 `pob2_bridge.py` 的 `get_known_deviations()` 与 `poe2-dev/DEVIATIONS.md` 移除对应条目，★ 同步 `explain_deviation` 的已知键，★ 跑全量确认基线不变；
+- ★ **偏差数值变了** → 重新定位根因（★ 对照新版 TreeData / Virtuous Barrier 实现），★ 更新偏差表与 `explain_deviation` 说明；★ **不要给 `explain_deviation` 加修正参数**（★ 偏差归属 PoB2，★ 无修正入口）。
 
 ---
 
-## Step 5 pob2_not_modeled 声明：检查是否仍成立
+## Step 5　pob2_not_modeled 声明：是否仍成立
 
 **做什么**：检查 `poe2-kit/POB2-NOT-MODELED.md` 的 6 条声明在新版 PoB2 是否仍成立。
 
-**命令**（人工对照新版源码）：
+**命令**（★ 人工对照新版源码）：
 
 ```bash
-# 声明清单：poe2-kit/POB2-NOT-MODELED.md 的 JSON 块（每条带 evidence 文件+行号）
+# 声明清单：poe2-kit/POB2-NOT-MODELED.md 的 JSON 块（★ 每条带 evidence 文件+行号）
 # 逐条到新版 poe2-engine/Poe2Game/ 对应文件核对行号与 stat id
 ```
 
-**预期**：6 条全部仍成立（新版 PoB2 未补其中任何一条的建模），且每条的依据（源码文件+行号）
-在新版源码里仍指向同一处。
+**预期**：6 条全部仍成立，★ 且每条的依据（★ 源码文件+行号）在新版源码里仍指向同一处。
 
 **红了怎么办**：
-- **新版补了建模**（如 TradeSiteStats.lua 新增了 reduced Attack Speed 的 stat id）→ 把该条从清单移出，
-  跑 `python poe2-kit/run_all_tests.py` 确认 G3 仍绿、基线不变。
-- **依据行号漂移但机制未变** → 更新该条 evidence 的文件+行号（仍指向新版源码对应处），重跑闸门确认。
-- **没补** → 保留，不动。
+- ★ **新版补了建模**（★ 如 `TradeSiteStats.lua` 新增了 reduced Attack Speed 的 stat id）→ 把该条移出清单，★ 跑 `run_all_tests.py` 确认 G3 仍绿、★ 基线不变；
+- ★ **依据行号漂移但机制未变** → 更新该条 evidence 的文件+行号（★ 仍指向新版源码对应处），★ 重跑闸门确认；
+- ★ **没补** → 保留，★ 不动。
 
 ---
 
-## Step 6 端到端回归：四个真实角色各跑一遍
+## Step 6　端到端回归：真实角色各跑一遍
 
-**做什么**：用四个真实角色产物跑端到端，确认定位→扫描→报告链路在新数据上仍成立。
+**做什么**：用真实角色产物跑端到端，★ 确认定位→扫描→报告链路在新数据上仍成立。
 
-角色：旧角色（组 11 旋龙直伤）、char3（Spirit Walker 召唤单武器组）、char4（萨满图腾双武器组）、
-如有新样本再补一个。
+角色：★ 旧角色（组 11 旋龙直伤）、★ char3（Spirit Walker 召唤单武器组）、★ char4（萨满图腾双武器组）。
 
 **命令**：
 
@@ -152,41 +182,73 @@ python poe2-kit/run_e2e.py --data-dir <各角色产物目录> --goal "<对应目
 # 例：--goal "提升旋龙伤害" / "提升Mace Strike伤害" / "提升Flame Wall伤害"
 ```
 
-**预期**：闸门全绿、`--goal` 能定位并出 bd_report.md（Top N 按目标变化排序）、
-结构层判定与之前一致（或差异有解释 —— 解释写进版本更新说明，不能默认吞掉）。
+**预期**：★ 闸门全绿；★ `--goal` 能定位并出 `bd_report.md`（★ Top N 按目标变化排序）；
+★ 结构层判定与之前一致（★ 或差异有解释 —— ★ **解释写进版本更新说明**，★ 不能默认吞掉）；
+★ 判据层（层2/层3/层4）仍全绿。
 
-**红了怎么办**：按 Step 1–3 的流程处理（数据层 → 测试层 → 适配层），不要跳过中间步骤直接改产物；
-单武器组角色出现「面板口径失效」时先查是否新版 PoB2 改了 weaponSet 解析（CalcSetup.lua），
-不要放宽桥接层口径。
+**红了怎么办**：★ 按 Step 1→3 的流程处理（★ 数据层 → 测试层 → 适配层），★ **不要跳过中间步骤直接改产物**；
+★ 单武器组角色出现「面板口径失效」时先查是否新版 PoB2 改了 weaponSet 解析（★ CalcSetup.lua），★ **不要放宽桥接层口径**。
 
 ---
 
-## Step 7 CI 检查
+## Step 7　CI 检查：离线子集
 
-**做什么**：跑 `python poe2-kit/upgrade_check.py` —— 一条命令列出"升级后哪些结论需要复查"，
-并逐项检查当前状态（引擎文件位置 / 规则文档行号 / 护栏 / 词典完整性 / 未建模清单声明的版本号）。
-全过 exit 0，有项失败 exit 1（CI 可用）。
-
-**做什么**：确认 GitHub Actions 的 test workflow 仍绿（跑 test_light.py 40 项离线断言）。
+**做什么**：跑 CI 跑的离线子集，★ 确认它仍全绿（★ CI 绿 ≠ 全量绿，★ 但 CI 红了必须先查清）。
 
 **命令**：
 
 ```bash
-# 本地等价：python poe2-kit/test_light.py
-# 远端：GitHub Actions -> Actions 页签看 test workflow
+python poe2-kit/test_light.py       # ★ 本地等价；★ 远端看 GitHub Actions 的 test workflow
 ```
 
-**预期**：40 项全过。数据层变化可能影响 L1 词典完整性（新版 GGG 数据新增技能/装备时）
-和 L2 定位逻辑（词典结构变了时）。
+**预期**：★ 离线断言全过（★ 项数以本仓库 `test_light.py` 当前为准；★ 历史快照是 37~40 项，★ 以脚本实际输出为准）。
 
-**红了怎么办**：先确认 test_light.py 的用例是依赖旧数据还是真的代码坏了：
-- 依赖旧数据（如硬编码了条目数）→ 改成不依赖具体数据的通用断言（如「词典六域齐」而非「词典 3474 条」）。
-- 代码坏了 → 回 Step 2 按层定位修实现。
-**不要为了绿而删用例。**
+**红了怎么办**：★ 先确认用例是**依赖旧数据**还是**代码坏了**：
+- ★ 依赖旧数据（★ 如硬编码了条目数）→ 改成不依赖具体数据的通用断言（★ 如「词典六域齐」而非「词典 3474 条」）；
+- ★ 代码坏了 → 回 Step 2 按层定位修实现。
+★ **不要为了绿而删用例。**
+
+---
+
+## Step 8　新版本特有检查
+
+**做什么**：检查「只有新版本才会出现」的三类问题。
+
+**命令**（★ 人工 + 脚本对照）：
+
+```bash
+# 1) 新技能/新装备/新词缀：★ WeGame 数据里有、★ 但词典里没有
+python poe2-kit/verify_lexicon.py          # ★ 确认 100%（★ 有缺口就是这一类）
+python poe2-kit/pipeline_formal.py <新 share_code>   # ★ 看 lexiconUnresolved
+
+# 2) 天赋树结构是否换版（★ TreeData 0_5 -> 0_6？）
+#    ★ 在新版 poe2-engine/Poe2Game/ 的 Data/ 里找 TreeData 的当前版本号
+grep -rn "TreeData" poe2-engine/Poe2Game/Data/ | head -20
+
+# 3) PoB2 的 Data/ 目录结构是否变了（★ 文件改名/移动会让读路径的代码失效）
+dir poe2-engine/Poe2Game/Data/
+```
+
+**预期**：
+- ★ 词典 100%（★ 无「WeGame 有、词典没有」的条目）；
+- ★ TreeData 版本号与代码里引用的（★ 如 0_5）一致，★ 或已同步更新引用处；
+- ★ Data/ 目录结构与代码里的读路径一致。
+
+**红了怎么办**：
+- ★ **新技能/装备/词缀缺词典** → 回 Step 1 用 `build_lexicon.py` + `fill_lexicon.py` 重建，★ 带 GGG 原版来源；
+- ★ **TreeData 换版** → 更新代码里引用它的**版本号与路径**（★ 适配层 / 规则文档 / 偏差归因），★ 并重跑 Step 4 的偏差对比；
+- ★ **Data/ 目录结构变了** → 更新所有读路径（★ 桥接层 / 扫描层 / 判据模块），★ 跑 Step 2 全量确认。
 
 ---
 
 ## 回滚原则
 
-如果某步修完导致全量测试大面积红：先 `git revert` 回上一个绿 commit，再逐项排查，
-**不要在红的状态下继续往下走**。回滚后从失败的那一步重新开始，并在 HANDOFF 记下失败现象与已排除项。
+★ **如果某步修完导致全量测试大面积红，先 `git revert` 回 `pre-<版本号>` tag，再逐项排查。**
+
+```bash
+git revert <出问题的那次提交>          # 或：git reset --hard pre-<版本号>
+git status                            # ★ 回到干净状态
+```
+
+★ 回滚后**从失败的那一步重新开始**，★ 并在版本更新说明里记下：★ 失败现象、★ 已排除项、★ 下一步要查什么。
+★ **不要在红的状态下继续往下走**（★ 红着往下走会把「数据变了」和「代码坏了」搅在一起，★ 后面更难查）。

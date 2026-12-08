@@ -1,0 +1,428 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""层 4 判据（J4-2 / J4-3 / J4-4 / J4-5）。
+
+★ 这四条**不依赖游戏数据**（★ 12 号版本更新前后都成立）。
+只读产物 + 断言，**不做任何计算/转换**。
+失败时按 §0 固定四段输出：期望 / 实际 / 位置 / 建议动作。
+
+判据来源：poe2-dev/JUDGE-CRITERIA.md（第 4 节）。
+
+用法:
+    python poe2-kit/check_layer4.py --data-dir <角色产物目录>
+    python poe2-kit/check_layer4.py --data-dir <dir> --json
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+# ★ 市场三小节（★ J4-2：★ 必须在报告里，★ 且非空或显式标注「当前无」）
+MARKET_SECTIONS = ("在售市场", "在售珠宝", "按构筑缺口去市集找装备")
+
+# ★ 市场产物（★ 逐行查 accepted / url / league）
+MARKET_ARTIFACTS = ("market_swap.json", "market_gap.json", "market_find_ring.json",
+                   "market_find_jewel.json", "market_find_weapon.json",
+                   "market_jewel.json")
+
+# ★ 报告必需小节（★ J4-4：★ 结算结果要能被玩家看懂）
+REQUIRED_SECTIONS = (
+    "## 闸门状态", "## 主输出四元组", "## 技能组 role 分布", "## archetype",
+    "## 机制依赖", "## unresolved 项", "## 边际收益 Top", "## Pareto 前沿",
+    "## 三条已知偏差", "## 触发链", "## 伤害结构", "## 防御画像",
+    "## 在售市场", "## 在售珠宝", "## 按构筑缺口去市集找装备",
+)
+
+
+class Report(object):
+    def __init__(self):
+        self.items = []
+        self.details = []
+
+    def add(self, tag, label, ok, total, detail=None):
+        self.items.append({"tag": tag, "label": label, "ok": int(ok),
+                           "total": int(total),
+                           "pct": (100.0 * ok / total) if total else 0.0,
+                           "pass": bool(total) and int(ok) == int(total)})
+        if detail:
+            self.details.append(detail)
+
+    def allpass(self):
+        return all(i["pass"] for i in self.items)
+
+
+def _load(p):
+    try:
+        return json.loads(Path(p).read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def _rows_of(art):
+    if not isinstance(art, dict):
+        return []
+    for k in ("marketRows", "rows"):
+        v = art.get(k)
+        if isinstance(v, list):
+            return v
+    return []
+
+
+def _section_body(text, keyword):
+    """★ 取报告里含 keyword 的小节正文（★ 到下一个同级或更高级标题为止）。"""
+    lines = (text or "").replace("\r\n", "\n").split("\n")
+    out = []
+    inside = False
+    lvl = 0
+    for line in lines:
+        if line.startswith("#"):
+            _n = len(line) - len(line.lstrip("#"))
+            if inside and _n <= lvl:
+                break
+            if keyword in line:
+                inside = True
+                lvl = _n
+                out.append(line)
+                continue
+            if inside:
+                out.append(line)
+                continue
+        if inside:
+            out.append(line)
+    return "\n".join(out)
+
+
+def violations_j4_2(report_text, arts):
+    """★ J4-2：★ 市场三小节必须在报告里；★ 每小节非空（★ 或显式标注「当前无」）；
+
+    ★ 每条市场记录带 accepted / url / league。
+
+    arts：★ [(产物名, 产物对象, 行数组)]。
+    """
+    out = []
+    for sec in MARKET_SECTIONS:
+        body = _section_body(report_text, sec)
+        _lines = [x.strip() for x in body.split("\n") if x.strip()]
+        _has_rec = any((x.startswith("|") or x.startswith("- ")) and not set(x) <= set("|- ") for x in _lines)
+        _has_note = any(("当前无" in x) or ("未跑" in x) or ("不视为失败" in x) for x in _lines)
+        if not body.strip():
+            _m = ("[J4-2] 必需小节「%s」缺失或为空"
+                  "（★ expected >=1 record with accepted/url/league）\n"
+                  "  期望: 报告含「%s」小节，★ 且有记录或显式标注「当前无」\n"
+                  "  实际: 报告里没有这一小节\n"
+                  "  位置: 报告 -> %s\n"
+                  "  建议: 补该小节（★ 没有数据就写「当前无在售…」，★ 不要静默缺失）")
+            out.append({"id": sec, "text": _m % (sec, sec, sec)})
+            continue
+        if not (_has_rec or _has_note):
+            _m = ("[J4-2] 必需小节「%s」存在但没有记录也没标注「当前无」\n"
+                  "  期望: >=1 record with accepted/url/league，★ 或显式标注「当前无」\n"
+                  "  实际: 小节里既没有记录行也没有「当前无」说明\n"
+                  "  位置: 报告 -> %s\n"
+                  "  建议: 补记录行，★ 或写明「当前无在售…」")
+            out.append({"id": sec, "text": _m % (sec, sec)})
+    # 逐行字段：accepted / url / league
+    for name, art, rows in arts or []:
+        _lg = art.get("league") if isinstance(art, dict) else None
+        for i, r in enumerate(rows or []):
+            if not isinstance(r, dict):
+                continue
+            _rid = r.get("id") or r.get("name") or ("rows[%d]" % i)
+            if "accepted" not in r:
+                _m = ("[J4-2] 市场记录 %s 缺 accepted 字段\n"
+                      "  期望: accepted ∈ {true, false, null}\n"
+                      "  实际: 字段不存在\n"
+                      "  位置: %s -> rows[%d]\n"
+                      "  建议: 在测量层回写 accepted（★ 区分「真 0」与「没生效」）")
+                out.append({"id": _rid, "text": _m % (_rid, name, i)})
+                continue
+            if not (r.get("url") or "").strip():
+                _m = ("[J4-2] 市场记录 %s 缺 url（★ accepted=%r 时必须有官方深链）\n"
+                      "  期望: url 非空（★ accepted=true 必须是官方深链）\n"
+                      "  实际: url=%r\n"
+                      "  位置: %s -> rows[%d]\n"
+                      "  建议: 用官方交易搜索深链（★ TradeQuery.lua 的 B64GzipEncode 形态）")
+                out.append({"id": _rid, "text": _m % (_rid, r.get("accepted"), r.get("url"), name, i)})
+                continue
+            if not ((r.get("league") or "").strip() or (_lg or "").strip()):
+                _m = ("[J4-2] 市场记录 %s 缺 league\n"
+                      "  期望: league ∈ {行上的字段，★ 或产物顶层的 league}\n"
+                      "  实际: 行与产物都没有 league\n"
+                      "  位置: %s -> rows[%d]\n"
+                      "  建议: 写入当前赛季（★ character.leagueName）")
+                out.append({"id": _rid, "text": _m % (_rid, name, i)})
+    return out
+
+def _log_blocks(text, marker):
+    """★ 取日志里所有「**marker**」块的正文（★ 到下一个 **xxx** 标记为止）。"""
+    out = []
+    cur = None
+    for line in (text or "").replace("\r\n", "\n").split("\n"):
+        if line.startswith("**"):
+            if cur is not None:
+                out.append("\n".join(cur))
+                cur = None
+            if marker in line:
+                cur = []
+            continue
+        if cur is not None:
+            cur.append(line)
+    if cur is not None:
+        out.append("\n".join(cur))
+    return "\n".join(out)
+
+
+def _nums(text):
+    """★ 抽出文本里的数字（★ 去千分位逗号）；★ 带 k/w 后缀的标记出来（★ 「+238k」这种缩写）。"""
+    out = []
+    for m in re.finditer(r"([-+]?\d[\d,]*(?:\.\d+)?)\s*([kKwW]?)", text or ""):
+        try:
+            out.append((float(m.group(1).replace(",", "")), m.group(2).lower()))
+        except ValueError:
+            pass
+    return out
+
+
+def _tool_value_set(text):
+    """★ 工具返回值的数值集合（★ 来自日志的「引用字段」块）+ 常见书写变体。"""
+    vs = set()
+    for v, _sfx in _nums(_log_blocks(text, "引用字段")):
+        for c in (v, abs(v)):
+            vs.add(c)
+            vs.add(round(c, 2))
+            vs.add(round(c, 1))
+            vs.add(round(c))
+            vs.add(abs(round(c, 2)))
+            vs.add(abs(round(c, 1)))
+            vs.add(abs(round(c)))
+            vs.add(int(c))
+            vs.add(int(round(c)))
+    return vs
+
+
+def _has_source(n, sfx, vals):
+    """★ 这个数字能不能落到工具返回值上。
+
+    ★ 无后缀：★ 精确值 / 取整值 / 绝对值（★ 同一工具值的不同写法）；
+    ★ 带 k/w 后缀：★ 说明回答里写的是缩写（★ 如「+238k」），★ 那就找
+    ★   「除以 1000（或 1e6）后截断/进位等于它」的工具值。
+    """
+    if n in vals or (-n) in vals:
+        return True
+    if sfx:
+        _m = 1000.0 if sfx == "k" else 1000000.0
+        for v in vals:
+            if abs(v) < 1e-9:
+                continue
+            _q = abs(v) / _m
+            if int(_q) == int(abs(n)) or round(_q) == int(abs(n)):
+                return True
+        return False
+    return False
+
+
+def _derivable(n, vals):
+    """★ n 能否由**两个同号**的工具值相加得到（★ 如「换后主输出 = 基线 + Δ」）。
+
+    ★ ★ 只允许**同号相加**：★ 否则「-1.3 + 70.0 = 71.3」这种也会被放行，
+    ★ ★ 判据就等于没有（★ 工具值一多，★ 任何数都能凑出来）。
+    """
+    _v = sorted(vals)
+    for a in _v:
+        for b in _v:
+            if a * b < 0:
+                continue
+            if abs((a + b) - n) < 1e-6:
+                return True
+    return False
+
+
+def violations_j4_3(log_text):
+    """★ J4-3：★ Agent 的回答文本里**不得出现凭空给的数字**。
+
+    判定方向（★ 别搞反）：★ 先把工具返回值（★ 日志「引用字段」块）收成数值集合，
+    ★ 再看回答文本里出现的数字是否都能落到这个集合里（或由两个同号工具值相加得到）。
+    ★ ★ 不是「回答里每个数字都必须逐字出现在工具字段里」（★ 那会误伤组号/武器组号拼串）。
+    """
+    out = []
+    vals = _tool_value_set(log_text)
+    ans = _log_blocks(log_text, "回答文本")
+    for n, sfx in _nums(ans):
+        if _has_source(n, sfx, vals):
+            continue
+        if _derivable(n, vals):
+            continue
+        _m = ("[J4-3] agent 输出里的数字 %s 没有工具来源\n"
+              "  期望: 来自 get_structure_summary/get_improvement_candidates/get_pareto/explain_deviation\n"
+              "  实际: %s（★ 不在工具返回值集合里，★ 也不是两个工具值的和）\n"
+              "  位置: agent_qa_log.md -> 回答文本\n"
+              "  建议: 删掉这个数或改成引用工具字段（★ 模型不产出数字）")
+        out.append({"id": n, "text": _m % (n, n)})
+    return out
+
+
+def violations_j4_4(report_text):
+    """★ J4-4：★ 报告必须含 REQUIRED_SECTIONS 里的所有小节，★ 且每节非空。
+
+    判定：★ (1) 小节标题必须出现；★ (2) 小节正文非空（★ 或显式标注「当前无」）。
+    """
+    out = []
+    for sec in REQUIRED_SECTIONS:
+        body = _section_body(report_text, sec)
+        if not body.strip():
+            _m = ("[J4-4] 报告小节「%s」缺失（★ expected in REQUIRED_SECTIONS）\n"
+                  "  期望: 报告含「%s」小节且非空\n"
+                  "  实际: 报告里没有这一小节\n"
+                  "  位置: 报告 -> %s\n"
+                  "  建议: 补该小节（★ 没有数据就写「当前无…」，★ 不要静默缺失）")
+            out.append({"id": sec, "text": _m % (sec, sec, sec)})
+            continue
+        _lines = [x.strip() for x in body.split("\n") if x.strip()]
+        _has = any((x.startswith("|") or x.startswith("- ")) and not set(x) <= set("|- ")
+                   for x in _lines)
+        _note = any(("当前无" in x) or ("未跑" in x) or ("不视为失败" in x) for x in _lines)
+        if not (_has or _note):
+            _m = ("[J4-4] 报告小节「%s」存在但为空\n"
+                  "  期望: 每小节非空（★ 或显式标注「当前无」）\n"
+                  "  实际: 小节里没有任何内容行\n"
+                  "  位置: 报告 -> %s\n"
+                  "  建议: 补内容或写明「当前无…」")
+            out.append({"id": sec, "text": _m % (sec, sec)})
+    return out
+
+
+def _report_group_skill_pairs(report_text):
+    """★ 报告里「组 N | 技能名 | role=...」的行（★ 伤害结构小节）。"""
+    out = []
+    for line in (report_text or "").replace("\r\n", "\n").split("\n"):
+        if not line.strip().startswith("- "):
+            continue
+        parts = [x.strip() for x in line.strip()[2:].split(" | ")]
+        if len(parts) < 3 or not parts[0].startswith("组"):
+            continue
+        _m = re.match(r"组\s*(\d+)", parts[0])
+        if not _m:
+            continue
+        out.append({"id": int(_m.group(1)), "skill": parts[1], "raw": line.strip()})
+    return out
+
+
+def violations_j4_5(report_text, structure):
+    """★ J4-5：★ 报告里引用的组号/技能名必须与结构层一致。
+
+    判定：★ 报告说「组 N 是 <skill>」，★ 结构层说组 N 是 <other> -> 违规。
+    """
+    out = []
+    known = {}
+    for g in (structure or {}).get("skill_groups") or []:
+        known[g.get("id")] = g
+    for p in _report_group_skill_pairs(report_text):
+        g = known.get(p.get("id"))
+        if g is None:
+            continue
+        _real = g.get("active_skill")
+        if not _real or p.get("skill") == _real:
+            continue
+        _m = ("[J4-5] 报告说组 %s 是 %s，★ 但结构层说是 %s（★ expected consistent）\n"
+              "  期望: 报告里的组号与技能名和结构层一致\n"
+              "  实际: 报告=%s，★ 结构层=%s\n"
+              "  位置: 报告 -> 伤害结构小节（★ 结构层 build_structure.json skill_groups）\n"
+              "  建议: 报告的组名一律取结构层字段（★ 别手写）")
+        out.append({"id": p.get("id"),
+                    "text": _m % (p.get("id"), p.get("skill"), _real, p.get("skill"), _real)})
+    return out
+
+
+def check(data_dir, rep):
+    dd = Path(data_dir)
+    rp = dd / "bd_report.md"
+    if not rp.is_file():
+        for _t, _lb in (("J4-2", "市场三小节齐全且记录带 accepted/url/league"),):
+            _m = ("[%s] 报告缺失，无法判定\n"
+                  "  期望: 有 bd_report.md\n"
+                  "  实际: %s 不存在\n"
+                  "  位置: %s\n"
+                  "  建议: 先跑 run_e2e.py 生成报告")
+            rep.add(_t, _lb, 0, 0, _m % (_t, rp, dd))
+        return rep
+    # ---------- J4-3 模型只提问不给数 ----------
+    # ★ 日志优先取**角色目录**（★ 每个角色一份验收日志），★ 回退 kit 目录的默认日志
+    _lp = dd / "agent_qa_log.md"
+    if not _lp.is_file():
+        _lp = HERE / "agent_qa_log.md"
+    if not _lp.is_file():
+        _m = ("[J4-3] 日志缺失，无法判定\n"
+              "  期望: 有 agent_qa_log.md（★ 验收日志）\n"
+              "  实际: %s 不存在\n"
+              "  位置: %s\n"
+              "  建议: 先跑一次 Agent 验收并留日志")
+        rep.add("J4-3", "Agent 回答里的数字都有工具来源", 0, 0, _m % (_lp, _lp))
+    else:
+        _lt = _lp.read_text(encoding="utf-8")
+        _v3 = violations_j4_3(_lt)
+        for _x in _v3:
+            rep.details.append(_x["text"])
+        _n3 = len(_nums(_log_blocks(_lt, "回答文本"))) or 1
+        rep.add("J4-3", "Agent 回答里的数字都有工具来源",
+                max(0, _n3 - len(_v3)), _n3)
+
+    txt = rp.read_text(encoding="utf-8")
+
+    # ---------- J4-2 市场三小节 ----------
+    _arts = []
+    for _an in MARKET_ARTIFACTS:
+        _ap = dd / _an
+        if not _ap.is_file():
+            continue
+        _a = _load(_ap)
+        if _a is None:
+            continue
+        _arts.append((_an, _a, _rows_of(_a)))
+    _v2 = violations_j4_2(txt, _arts)
+    for _x in _v2:
+        rep.details.append(_x["text"])
+    _n2 = len(MARKET_SECTIONS) + sum(len(_rows) for _n, _a, _rows in _arts)
+    rep.add("J4-2", "市场三小节齐全且记录带 accepted/url/league",
+            max(0, _n2 - len(_v2)), _n2)
+    # ---------- J4-4 报告结构完整性 ----------
+    _v4 = violations_j4_4(txt)
+    for _x in _v4:
+        rep.details.append(_x["text"])
+    rep.add("J4-4", "报告小节齐全且非空",
+            max(0, len(REQUIRED_SECTIONS) - len(_v4)), len(REQUIRED_SECTIONS))
+
+    # ---------- J4-5 交叉引用一致性 ----------
+    _st5 = _load(dd / "build_structure.json") or {}
+    _v5 = violations_j4_5(txt, _st5)
+    for _x in _v5:
+        rep.details.append(_x["text"])
+    _n5 = len(_report_group_skill_pairs(txt)) or 1
+    rep.add("J4-5", "报告的组号/技能名与结构层一致",
+            max(0, _n5 - len(_v5)), _n5)
+
+    return rep
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data-dir", required=True)
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args()
+    rep = Report()
+    check(a.data_dir, rep)
+    if a.json:
+        print(json.dumps({"items": rep.items, "details": rep.details},
+                         ensure_ascii=False, indent=1))
+    else:
+        for i in rep.items:
+            print("[%s] %s: %d/%d = %.1f%%" % (i["tag"], i["label"], i["ok"], i["total"], i["pct"]))
+        for d in rep.details:
+            print(d)
+    return 0 if rep.allpass() else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

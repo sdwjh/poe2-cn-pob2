@@ -246,10 +246,13 @@ def _render_facts_and_swap(L, res):
 
     # --- 市场在售珠宝（确定值词缀 -> Δ 可信）---
     _mj = _load_json(d, "market_jewel.json")
-    if _mj and (_mj.get("rows") or []):
-        L.append("")
-        L.append("### 在售珠宝（词缀是**卖家那颗的实际值**，不是范围）")
-        L.append("")
+    L.append("")
+    L.append("### 在售珠宝（词缀是**卖家那颗的实际值**，不是范围）")
+    L.append("")
+    if not _mj or not (_mj.get("rows") or []):
+        # ★ J4-2：★ 小节必须存在；★ 没有数据就**显式标注当前无**，★ 不静默缺失
+        L.append("- 当前无在售珠宝（★ 未跑珠宝市场扫描，★ 或当前国服无在售记录）")
+    else:
         L.append("- 池子：在售 %s 件（映射不全跳过 %s 件）· 可换装 %s 件" % (
                  _mj.get("listingCount"), _mj.get("skippedMapping"), len(_mj.get("rows") or [])))
         L.append("- ★ 角色珠宝变体候选池里的词缀是**范围值**（如 (40-60)%），Δ 不权威；市场在售的这颗是**确定值** -> 这里的 Δ 才可信")
@@ -268,6 +271,7 @@ def _render_facts_and_swap(L, res):
     _mg = _load_json(d, "market_gap.json")
     if _mg and (_mg.get("rows") or []):
         L.append("")
+
         L.append("### 按构筑缺口去市集找装备（缺口来自 PoB2 实测）")
         L.append("")
         L.append("- 缺口计划 %d 条（抗性缺口 + 超上限浪费）" % len(_mg.get("plans") or []))
