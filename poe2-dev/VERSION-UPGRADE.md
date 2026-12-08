@@ -235,6 +235,11 @@ grep -rn "TreeData" poe2-engine/Poe2Game/Data/ | head -20
 dir poe2-engine/Poe2Game/Data/
 ```
 
+# 4) ★★ 「输入不存在的名字 -> 必须澄清」对照回归（★ 防兜底抢走语义）
+python poe2-kit/test_resolve_goal_negative.py    # ★ 输入不存在的技能/属性名必须澄清，★ 绝不默默命中
+#    ★ ★ 红了说明**新版词典新增/改名的技能名触发了兜底** -> ★ 修 resolve_goal 的兜底逻辑，
+#      ★ **不是改测试**（★ 测试是「不猜原则」的规格，★ 删用例等于把原则删了）
+
 **预期**：
 - ★ 词典 100%（★ 无「WeGame 有、词典没有」的条目）；
 - ★ TreeData 版本号与代码里引用的（★ 如 0_5）一致，★ 或已同步更新引用处；
@@ -316,3 +321,23 @@ git status                            # ★ 回到干净状态
   | T7b 组13 delta 降序 | ★ 组 13 的变体扫描记录 | ★ 限定组扫描没有组 13 记录 | ★ 同上 |
   | T13a 有变体命中已知偏差字段 | ★ 当前角色实测有已知偏差（count>0） | ★ count=0（★ panel_crosscheck 实测无偏差） | ★ 同上（★ 12 号后换有偏差的角色会恢复）|
   | bridge includeInFullDps 19 组 | ★ 组数与 pob2_output.groupFacts 一致 | ★ **测试写死了 19**，★ 产物已是 20 | ★ 改成**与产物自洽**（★ 读 groupFacts 的组数再断言，★ 不写死数字）|
+
+### resolve_goal 的兜底分支盘点（★ 2026-12-08，★ 供 12 号后复查）
+
+```
+| # | 代码位置 | 触发条件 | 当前返回 | 风险 |
+|---|---|---|---|---|
+| 0 | L784-788 | 空输入 | ok=False / clar=True | 无 |
+| 1 | L790-795 | WS_HINTS **且** CROSS_SET_HINTS 都命中 | unsupported_by_pob2（★ target=None）| ★ 措辞完整时才算；★ 只说 ws1 不触发（★ 已有对照用例）|
+| 2 | L797-800 | 结构层产物缺失 | ok=False / clar=False | 无（★ 非 ok）|
+| 3 | L819-830 | 技能名命中 | 唯一->high+target；★ 多候选->clar | 无（★ 正确路径）|
+| 4 | L862-871 | **通用 DPS/伤害目标 -> 主输出** | ok=True / **high** / target=主输出 | ★★ 已被两次修复堵住：★ 英文名不存在（_token_named）★ + 中文名不存在（_cn_named）★★ |
+| 5 | L872-881 | 面板关键词命中 | 唯一->high+panel；★ 多候选->clar | ★ 子串匹配固有（★ 如「护甲以外的」）；★ 对照用例已覆盖「不存在的面板属性」|
+| 6 | L882-889 | 全不命中 | ok=False / clar=True（★ 列全部技能组）| 无 |
+
+★ ★ 「兜底抢走语义」的三条路径与现状：
+  1) ★ L862 通用伤害兜底：★ 英文技能名不存在 -> **已修**（_token_named，★ 确定性词边界）；
+  2) ★ L862 通用伤害兜底：★ 中文技能名不存在 -> **已修**（_cn_named，★ 只在有指称词时判，★ 保守）；
+  3) ★ L872 面板关键词：★ 只在关键词**真命中**时触发，★ 不存在属性名 -> 落 L882 澄清。
+★ 对照测试：★ poe2-kit/test_resolve_goal_negative.py（★ 25 项断言，★ 覆盖 8 类输入）；
+★ ★ 断言两条都要：★ 「必须澄清」**且**「没有默默命中（target 为 None 或 confidence 不为 high）」。
