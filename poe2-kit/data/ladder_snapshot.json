@@ -1,63 +1,57 @@
 {
  "snapshot_date": "2026-12-08",
- "source": "poe2lens 2026-12-08（★ 人工维护的最小参考快照）",
- "skill": "Twister",
- "ascendancy": "Gemling Legionnaire",
- "sample_size": 9766,
- "ladder_share": "7.87%",
- "note": "★ 通用参考值：★ 同类投射物直伤 BD（★ 非精确同 BD 的完整分布）",
+ "archetype": {
+  "skill": "Twister",
+  "ascendancy": "Gemling Legionnaire",
+  "ladder_share": "7.87%",
+  "sample_size": 9766,
+  "source": "poe2lens 2026-12-08"
+ },
  "defense": {
   "ehp_median": 79000,
+  "sample_size": 500,
+  "source": "同类投射物直伤 BD 通用参考",
+  "confidence_note": "非精确同 BD，参考样本量 500",
   "resists_median": {
    "fireResist": 80,
    "coldResist": 75,
    "lightningResist": 72,
    "chaosResist": 45
-  },
-  "defense_layer_share": {
-   "evasion": 0.5,
-   "armour": 0.3,
-   "mixed": 0.2
   }
  },
- "supports": [
-  {
-   "name": "Elemental Armament II",
-   "share_pct": 92
+ "supports": {
+  "Elemental Armament II": {
+   "share": 0.92,
+   "sample_size": 500,
+   "source": "同类投射物直伤 BD 通用参考"
   },
-  {
-   "name": "Projectile Acceleration III",
-   "share_pct": 78
+  "Projectile Acceleration III": {
+   "share": 0.78,
+   "sample_size": 500,
+   "source": "同上"
   },
-  {
-   "name": "Execute III",
-   "share_pct": 41
+  "Execute III": {
+   "share": 0.41,
+   "sample_size": 500,
+   "source": "同上"
   },
-  {
-   "name": "Verglas",
-   "share_pct": 12
+  "Verglas": {
+   "share": 0.12,
+   "sample_size": 500,
+   "source": "同上"
   },
-  {
-   "name": "Garukhan's Resolve",
-   "share_pct": 3
+  "Garukhan's Resolve": {
+   "share": 0.03,
+   "sample_size": 500,
+   "source": "同上"
   }
- ],
- "keystones": [
-  "Elemental Focus",
-  "Juggernaut"
- ],
- "ascendancy_order": [
-  "Integrated Efficiency",
-  "Advanced Thaumaturgy"
- ],
- "quest_rewards": [
-  {
-   "act": 1,
-   "choice": "+30 Spirit"
-  },
-  {
-   "act": 2,
-   "choice": "+5 力量"
-  }
- ]
+ },
+ "keystones": {
+  "status": "unavailable",
+  "reason": "PoE2 天赋树节点表未本地化（PoB2 Data/ 无 TreeData、poe2db 天赋树未接入）；char_data.passives 只有节点 hash，缺 id->名字/类型映射，推不出真 Keystone"
+ },
+ "quest_rewards": {
+  "status": "unavailable",
+  "reason": "char_data.json 无 questRewards 字段"
+ }
 }
