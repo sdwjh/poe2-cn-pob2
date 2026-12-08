@@ -138,9 +138,10 @@ def main():
 
     print("=== 步骤 2+3：转换 + 分类 ===")
     # ★ --out 必须是 DATA 下的绝对路径：产物目录可能是 POE2_DATA_DIR 指向的别处，
-    #   相对路径会写到 CWD（实测踩过：产物与词典分家）。
+    _strict = "--strict" in sys.argv
     _proc.run([sys.executable, str(HERE / "wegame_to_char_data.py"),
-                    "--samples", str(sdir), "--out", str(DATA / "char_data.json")], check=True)
+               "--samples", str(sdir), "--out", str(DATA / "char_data.json")]
+              + (["--strict"] if _strict else []), check=True)
     cd = jload(DATA / "char_data.json", {}) or {}
     cls = step3_classify(sdir)
     align = jload(DATA / "char_data_alignment.json", {}) or {}

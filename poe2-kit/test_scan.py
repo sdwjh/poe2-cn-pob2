@@ -67,7 +67,10 @@ with tempfile.TemporaryDirectory() as tmp:
         "records=%s" % recs)
 
 # ---------- T2 已知偏差不触发失败判定 ----------
-dev = ms.deviation_flags({"life": 1944, "fireResist": 80, "dex": 171, "int": 196})
+# ★ deviation_flags 的偏差键来自**结构层**；★ 当前角色实测无偏差（count=0），
+#   ★ 所以这里显式给一份**合成结构层**（★ 三条已知偏差），★ 验的是函数语义而非当前角色
+_st_dev = {"known_deviations": {"items": [{"key": "life"}, {"key": "fireResist"}, {"key": "dex"}]}}
+dev = ms.deviation_flags({"life": 1944, "fireResist": 80, "dex": 171, "int": 196}, _st_dev)
 check("T2 偏差特征值全部识别", sorted(dev) == ["dex", "fireResist", "life"], str(dev))
 note = ("已知偏差，不计入替换失败: " + "/".join(sorted(dev))) if dev else ""
 check("T2 偏差标注文案", note.startswith("已知偏差，不计入替换失败"), note)

@@ -22,6 +22,9 @@ FILES = ["pob2_output.json", "all_skill_dps.json", "verify_all.json", "char_data
 PASS = 0
 
 
+# ★ 角色产物目录（★ 桥接层测试必须读角色目录，★ 不是 kit/data）
+REAL = test_paths.resolve_role_data()
+
 def fixture(mutate=None):
     """复制真实产物到临时目录；mutate(fname, obj) 可改内容。"""
     d = Path(tempfile.mkdtemp(prefix="bridge_fix_"))
@@ -43,7 +46,7 @@ def check(name, cond, detail=""):
 
 def main():
     print("T1 主输出 DPS 四元组口径")
-    b = Bridge()
+    b = Bridge(REAL)
     r = b.get_main_dps()
     check("ok", r.get("ok"), str(r)[:120])
     check("组号=11", r.get("group") == 11, str(r.get("group")))
@@ -103,7 +106,9 @@ def main():
     print("T6 口径不完整 => 拒绝，不猜测")
     def nocrit(d):
         j = json.loads((d / "all_skill_dps.json").read_text(encoding="utf-8-sig"))
-        top = max(j, key=lambda r: r.get("dps") or 0)
+        # ★ 扫描产物是新对象格式 {rows, mode, ...}（★ 旧的是数组）-> ★ 两种都吃得下
+        _rows = j.get("rows") if isinstance(j, dict) else j
+        top = max(_rows, key=lambda r: r.get("dps") or 0)
         top["crit"] = None
         (d / "all_skill_dps.json").write_text(json.dumps(j, ensure_ascii=False), encoding="utf-8")
     d = fixture(nocrit)

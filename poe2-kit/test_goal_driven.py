@@ -11,9 +11,15 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+import test_paths  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+# ★ 角色产物目录（★ agent_api 在 import 时就绑定 DATA，★ 所以必须**先**设好环境变量）
+import os  # noqa: E402
+import test_paths  # noqa: E402
+os.environ["POE2_DATA_DIR"] = str(test_paths.resolve_role_data())
+
 import agent_api as api  # noqa: E402
 
 PASS = 0
@@ -94,12 +100,13 @@ def main():
           str(ds)[:120])
 
     print("--- T8 组号受控变换（11->99，扫描目标跟着变） ---")
-    tmp = Path(tempfile.mkdtemp(prefix="goal_t8_"))
-    st = json.loads((HERE / "build_structure.json").read_text(encoding="utf-8"))
+    # ★ 结构层读**当前角色目录**（★ 不读 kit 根目录的旧静态产物）
+    st = json.loads((test_paths.resolve_role_data() / "build_structure.json").read_text(encoding="utf-8"))
     for g in st["skill_groups"]:
         if g["id"] == 11:
             g["id"] = 99
     st["main_damage_skill"]["socket_group_id"] = 99
+    tmp = Path(tempfile.mkdtemp(prefix="goal_t8_"))
     sp = tmp / "bs.json"
     sp.write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")
     r = api.resolve_goal("提升旋龙伤害", structure_path=sp)
@@ -119,20 +126,20 @@ def main():
 
     print("--- T10 run_e2e --goal ---")
     out = Path(tempfile.mkdtemp(prefix="goal_t10_")) / "bd.md"
-    rr = subprocess.run([sys.executable, str(HERE / "run_e2e.py"), "--data-dir", str(HERE / "data"),
+    rr = subprocess.run([sys.executable, str(HERE / "run_e2e.py"), "--data-dir", str(test_paths.resolve_role_data()),
                          "--goal", "提升旋龙伤害", "--scan-reuse", "--out", str(out)],
                         capture_output=True, text=True, encoding="utf-8", errors="replace")
     t = out.read_text(encoding="utf-8") if out.is_file() else ""
     check("T10a --goal 报告主体为目标", rr.returncode == 0 and "按用户目标计算" in t
           and "组 11" in t and "定向扫描 Top" in t, str(rr.stdout)[-150:])
     check("T10b 结构层判定降为附录", "附录：结构层自动判定（内部参考，不构成结论）" in t)
-    rr2 = subprocess.run([sys.executable, str(HERE / "run_e2e.py"), "--data-dir", str(HERE / "data"),
+    rr2 = subprocess.run([sys.executable, str(HERE / "run_e2e.py"), "--data-dir", str(test_paths.resolve_role_data()),
                           "--goal", "提升电球伤害", "--scan-reuse", "--out", str(out)],
                          capture_output=True, text=True, encoding="utf-8", errors="replace")
     t2 = out.read_text(encoding="utf-8") if out.is_file() else ""
     check("T10c 未找到目标->报告澄清(合法结果)", rr2.returncode == 0 and "未定位" in t2,
           str(rr2.stdout)[-120:])
-    rr3 = subprocess.run([sys.executable, str(HERE / "run_e2e.py"), "--data-dir", str(HERE / "data"),
+    rr3 = subprocess.run([sys.executable, str(HERE / "run_e2e.py"), "--data-dir", str(test_paths.resolve_role_data()),
                           "--out", str(out)],
                          capture_output=True, text=True, encoding="utf-8", errors="replace")
     t3 = out.read_text(encoding="utf-8") if out.is_file() else ""
@@ -197,7 +204,7 @@ def main():
               for sd in (rec.get("panel_side_effects") or {}).values()
               for v in (sd or {}).values()))
     out = Path(tempfile.mkdtemp(prefix="goal_t13_")) / "bd.md"
-    rr = subprocess.run([sys.executable, str(HERE / "run_e2e.py"), "--data-dir", str(HERE / "data"),
+    rr = subprocess.run([sys.executable, str(HERE / "run_e2e.py"), "--data-dir", str(test_paths.resolve_role_data()),
                          "--goal", "提升旋龙伤害", "--scan-reuse", "--out", str(out)],
                         capture_output=True, text=True, encoding="utf-8", errors="replace")
     t = out.read_text(encoding="utf-8") if out.is_file() else ""
