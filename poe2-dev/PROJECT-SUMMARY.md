@@ -1,0 +1,154 @@
+# 项目总结（PoE2 CN → PoB2）
+
+> **一句话**：★ PoE2 国服角色数据 → Path of Building 2 精确计算 → **按用户明确说出的目标**给出提升方向。
+> ★ 核心原则：**不猜 BD，你说了算**；★ 工具层**没有 LLM**，★ 全部确定性规则。
+
+---
+
+## 一、它解决什么问题
+
+| 痛点 | 本项目的做法 |
+|---|---|
+| ★ 国服数据要人肉翻译成 PoB2 | ★ 12 个 WeGame 端点 → 逐项对齐 GGG 的 id / base 名 / stat id → `char_data.json` |
+| ★ 「我这构筑到底强不强」没人算得清 | ★ headless PoB2 精确计算（两次独立进程分算 ws1/ws2）→ 面板 / DPS / 归因 |
+| ★ 通用 build 工具给的是「你的 DPS 靠什么」 | ★ **按你说出的目标**算（例：提升旋龙伤害）→ 只扫这条目标的变体 |
+| ★ 模型容易编数字 | ★ 工具层无 LLM；★ 数字只能来自 PoB2 实测；★ 判据层逐条核对「数字有没有来源」 |
+| ★ 提升建议缺市场对照 | ★ 逐件装到槽位实测 ΔDPS/ΔEHP → 对国服官方交易站在售快照 → 深链直达 |
+
+---
+
+## 二、五层架构与判据覆盖
+
+★ 每层都有**可定位**的完成判据（★ 期望 / 实际 / 位置 / 建议动作四段），★ 见 [JUDGE-CRITERIA.md](JUDGE-CRITERIA.md)。
+
+| 层 | 职责 | 判据 | 已落地成代码 |
+|---|---|---|---|
+| ★ 层 1 | 国服连接 → PoB2 数据层 | 12 条 | ★ 闸门 G1~G9（`verify_all.py`）|
+| ★ 层 2 | PoB2 计算层 | 14 条 | ★ `check_layer2.py`（J2-1/J2-2/J2-3）|
+| ★ 层 3 | BD 核心玩法 / 伤害结构 / 生存防御 | 11 条 | ★ `check_layer3.py`（J3-6/J3-8/J3-9）|
+| ★ 层 4 | 结算结果与玩家交互 | 9 条 | ★ `check_layer4.py`（J4-2/J4-3/J4-4/J4-5）|
+| ★ 层 5 | 提升方案 + 市场查找 | 10 条 | ★ `check_market.py`（J5-0~J5-7）|
+
+★ 判据合计 **56 条**；★ 其中 **17 条**已落成可执行判据模块，★ 全部接进 `regress.py` 自动跑。
+
+---
+
+## 三、数据流与关键工具
+
+```
+WeGame 分享码（公开只读）
+   │
+   ├─ pipeline_formal.py  ──→ char_data.json（★ 词典对齐 100%）
+   │                          char_data_alignment.json（★ lexiconUnresolved=[]）
+   │
+   ├─ run_build.py（两次独立进程）──→ pob2_output.json（★ panels 分 ws1/ws2）
+   │                          verify_all.json（★ G1~G9 闸门）
+   │
+   ├─ scan_all_dps.py / measure_variants_batch.py ──→ all_skill_dps.json
+   │                          scan/records_*.jsonl（★ 归因记录）
+   │
+   └─ build_structure.py ──→ build_structure.json（★ 结构层：主输出 / role / 机制依赖 / 触发链）
+          │
+          ├─ marginal_scan.py ──→ 变体实测 ΔDPS/ΔEHP（★ 边际收益扫描）
+          ├─ market_swap / market_gap / market_find ──→ 市场快照（★ 官方深链）
+          └─ agent_api.py ──→ 工具层（★ resolve_goal / scan_for_goal / compare_build_to_ladder …）
+                 │
+                 └─ run_e2e.py ──→ bd_report.md（★ 18+ 小节的玩家可读报告）
+```
+
+### 工具层 API（★ 全部确定性，不调 LLM）
+
+| 工具 | 行为 |
+|---|---|
+| `resolve_goal(goal_text)` | ★ 词典 + 关键词表定位目标；★ 唯一命中 → high；★ 多候选 → 列候选；★ **点名了不存在的名字 → 澄清（★ 绝不默默命中主输出）** |
+| `scan_for_goal(goal_text)` | ★ 复用变体构造，★ 按**该目标**的变化排序 |
+| `get_improvement_candidates()` | ★ 边际收益归因记录，★ 按 effectKind / affectedRole 分组 |
+| `get_pareto()` | ★ Pareto 前沿 + 每项归因 |
+| `explain_deviation(key)` | ★ 三条已知偏差说明（★ 归属 PoB2，★ 不追勿修）|
+| `compare_build_to_ladder()` | ★ BD 形态对照：★ 五组维度 → **只输出差异最大的前三项** + 置信度 |
+| `crosscheck_panel()` | ★ 国服 API 原值 vs PoB2 面板逐字段对照 |
+
+---
+
+## 四、质量保障
+
+| 机制 | 说明 |
+|---|---|
+| ★ **九道闸门** | G1 词典完整 · G2 数据完整 · G3 数值一致 · G4 物品原值 · G5 输出无中文 · G6 标识符落位 · G7 PoB 原生 build · G8 原版对齐互证 · G9 市场权威 |
+| ★ **334 项断言** | `run_all_tests.py`：bridge / scan / structure / attribution / agent_api / agent_qa 六层 |
+| ★ **17 条可执行判据** | ★ 每条失败都点名「哪条记录 / 哪个字段 / 期望什么 / 实际什么 / 建议动作」 |
+| ★ **反向对照测试** | ★ `test_resolve_goal_negative.py`：★ 输入不存在的名字 → 必须澄清；★ 挡住「兜底抢走语义」 |
+| ★ **BD 形态对照** | ★ 只标「主流 vs 非主流」，★ **不判断对错** |
+
+---
+
+## 五、已知边界（★ 诚实清单）
+
+1. ★ **三条已知偏差归属 PoB2，不追、不修**：★ 生命 +218 / 火抗 +11 / 敏捷 −10（★ 见 `DEVIATIONS.md`）|
+2. ★ **PoB2 未建模的 6 条机制**（★ 见 `POB2-NOT-MODELED.md`）：★ 每条带源码文件 + 行号依据，★ 查不清依据的不许进清单 |
+3. ★ **PoB2 算不了跨武器组联动增益**（★ issue #510）→ ★ 明说算不了，★ 不假装能算 |
+4. ★ **数据层随游戏版本变**：★ 词典 / stat_templates / 适配层补丁都绑定当前版本，★ **版本更新后必须重跑**（★ 见 `VERSION-UPGRADE.md`）|
+5. ★ **市场是快照**：★ 在售列表随时变，★ 报告里每条都带抓取时间与「下单前自己确认」 |
+6. ★ **仅 Windows 跑通**：★ PoB2 无头宿主用 ctypes 加载 `lua51.dll` |
+
+---
+
+## 六、12 号版本更新怎么跑
+
+★ 见 [VERSION-UPGRADE.md](VERSION-UPGRADE.md)（★ Step 0→8，★ 每步有命令 / 预期 / 红了怎么办）。
+
+★ **执行顺序严格按 Step 0→8，任一步红则停在该步修复，不跳步。**
+
+★ Step 8 的第 4 条是本轮新加的：★ 跑 `test_resolve_goal_negative.py`，
+★ 确认新版词典没有引入新的「兜底抢走语义」路径 —— ★ **红了修 resolve_goal，不是改测试**。
+
+---
+
+## 七、仓库结构
+
+```
+poe2-cn-pob2/
+├─ README.md                  ★ GitHub 落地页（★ 一句话 + 怎么跑 + 当前状态）
+├─ poe2-dev/                  ★ 开发文档（★ 判据清单 / 版本更新 checklist / 偏差 / 词典 / 公式 …）
+│   ├─ JUDGE-CRITERIA.md      ★ 56 条判据 + 每条的失败定位格式
+│   ├─ VERSION-UPGRADE.md    ★ 12 号之后照着跑的 9 步 checklist
+│   ├─ DEVIATIONS.md          ★ 三条已知偏差的根因
+│   └─ POB2-NOT-MODELED.md    ★ 6 条未建模声明（★ 带源码依据）
+├─ poe2-kit/                  ★ 工具与测试（★ 199 个跟踪文件）
+│   ├─ agent_api.py           ★ 工具层 API（★ 无 LLM）
+│   ├─ run_e2e.py             ★ 端到端 → bd_report.md
+│   ├─ build_structure.py     ★ 结构层
+│   ├─ marginal_scan.py       ★ 边际收益扫描与归因
+│   ├─ check_market.py / check_layer2.py / check_layer3.py / check_layer4.py
+│   │                          ★ 四层可执行判据
+│   ├─ test_*.py              ★ 334 项断言 + 反向对照测试
+│   └─ data/                  ★ 词典等源文件（★ 产物不进仓库）
+└─ samples/                   ★ 国服 API 原始样本
+```
+
+★ 产物不进仓库（★ `poe2-kit/data/roles/` 被 .gitignore）；★ 每个角色一份产物目录，
+★ 整条链的模块靠 `POE2_DATA_DIR` 认同同一个目录（★ **角色隔离**）。
+
+---
+
+## 八、常用命令
+
+```bash
+# 算你的角色（WeGame 分享码，免登录只读）
+python poe2-kit/run_e2e.py --share <share_code>
+
+# 按目标算
+python poe2-kit/run_e2e.py --data-dir <角色产物目录> --goal "提升旋龙伤害"
+
+# 全部测试（--share 网络用例自动跳过）
+python poe2-kit/run_all_tests.py
+
+# 跨角色端到端回归 + 判据层
+python poe2-kit/regress.py --sample poe2-cn-wegame
+
+# 单跑某层的判据
+python poe2-kit/check_layer2.py --data-dir <角色产物目录>
+
+# 市场：国服官方在售 → 逐件装上实测
+python poe2-kit/market_swap.py --data-dir <角色产物目录> --category armour --rarity UNIQUE --limit 10
+```
