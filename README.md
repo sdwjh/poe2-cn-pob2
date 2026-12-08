@@ -60,13 +60,18 @@ python poe2-kit/run_all_tests.py
 
 ## 当前状态
 
-- **302 项断言全过**（bridge 28 / scan 14 / structure 137 / attribution 18 / agent_api 77 / agent_qa 28）
-- **四道闸门全绿**：G1 词典完整 · G2 数据完整 · G3 数值一致 · G4 物品原值
+- **334 项断言全过**（bridge / scan / structure / attribution / agent_api / agent_qa 六层；★ `run_all_tests.py`）
+- **17 条可执行判据全绿**（★ 市场 J5-0~J5-7 · 层2 J2-1~J2-3 · 层3 J3-6/J3-8/J3-9 · 层4 J4-2~J4-5；★ 判据清单共 56 条）
+- **九道闸门全绿**：G1 词典完整 · G2 数据完整 · G3 数值一致 · G4 物品原值 · G5 输出无中文 · G6 标识符落位 · G7 PoB 原生 build · G8 原版对齐互证 · G9 市场权威
 - **三条已知偏差归属 PoB2，不追、不修**：生命 +218 / 火抗 +11 / 敏捷 −10
 - **上半部闭环已完成**：定位 → 扫描 → 澄清 → 边界告知，四件事闭环；用户说什么就精确算什么
-- **CI 绿（离线子集）+ 本地全量 302 项全过**
+- ★ **不猜 BD**：★ 输入了构筑里没有的名字 → **澄清**，★ 绝不默默命中主输出（★ `test_resolve_goal_negative.py` 盯着）
+- **CI 绿（离线子集）+ 本地全量 334 项全过**
 
+> ★ 完整项目总结见 **[poe2-dev/PROJECT-SUMMARY.md](poe2-dev/PROJECT-SUMMARY.md)**；
+> ★ 游戏版本更新后怎么跑见 **[poe2-dev/VERSION-UPGRADE.md](poe2-dev/VERSION-UPGRADE.md)**（★ Step 0→8）。
 ### 上半部做了什么
+
 
 | 环节 | 工具 | 行为 |
 |---|---|---|
