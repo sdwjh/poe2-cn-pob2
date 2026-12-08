@@ -5,12 +5,14 @@
   "ascendancy": "Gemling Legionnaire",
   "ladder_share": "7.87%",
   "sample_size": 9766,
-  "source": "poe2lens 2026-12-08"
+  "source": "poe2lens 2026-12-08",
+  "source_type": "same_archetype"
  },
  "defense": {
   "ehp_median": 79000,
   "sample_size": 500,
   "source": "同类投射物直伤 BD 通用参考",
+  "source_type": "generic_reference",
   "confidence_note": "非精确同 BD，参考样本量 500",
   "resists_median": {
    "fireResist": 80,
@@ -23,35 +25,42 @@
   "Elemental Armament II": {
    "share": 0.92,
    "sample_size": 500,
-   "source": "同类投射物直伤 BD 通用参考"
+   "source": "同类投射物直伤 BD 通用参考",
+   "source_type": "generic_reference"
   },
   "Projectile Acceleration III": {
    "share": 0.78,
    "sample_size": 500,
-   "source": "同上"
+   "source": "同类投射物直伤 BD 通用参考",
+   "source_type": "generic_reference"
   },
   "Execute III": {
    "share": 0.41,
    "sample_size": 500,
-   "source": "同上"
+   "source": "同类投射物直伤 BD 通用参考",
+   "source_type": "generic_reference"
   },
   "Verglas": {
    "share": 0.12,
    "sample_size": 500,
-   "source": "同上"
+   "source": "同类投射物直伤 BD 通用参考",
+   "source_type": "generic_reference"
   },
   "Garukhan's Resolve": {
    "share": 0.03,
    "sample_size": 500,
-   "source": "同上"
+   "source": "同类投射物直伤 BD 通用参考",
+   "source_type": "generic_reference"
   }
  },
  "keystones": {
   "status": "unavailable",
+  "source_type": "unknown",
   "reason": "PoE2 天赋树节点表未本地化（PoB2 Data/ 无 TreeData、poe2db 天赋树未接入）；char_data.passives 只有节点 hash，缺 id->名字/类型映射，推不出真 Keystone"
  },
  "quest_rewards": {
   "status": "unavailable",
+  "source_type": "unknown",
   "reason": "char_data.json 无 questRewards 字段"
  }
 }

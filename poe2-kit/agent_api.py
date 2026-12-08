@@ -786,13 +786,55 @@ def _ladder_read_json(p):
         return None
 
 
-def _ladder_conf(sample_size):
-    """★ 置信度：★ **按该维度自己的样本量**（★ >20 -> high；★ <=20 -> low + 不足提示）。
+def _ladder_conf(sample_size, source_type=None):
+    """★ confidence **两维判断**（★ 样本量 × 来源类型）。
 
-    ★ ★ 不用顶层 archetype 的样本量给所有维度背书（★ 支撑样本不同）。"""
-    if int(sample_size or 0) > 20:
+    ★ source_type: same_archetype / generic_reference / unknown（★ 缺失一律按 unknown）
+    ★ 样本量阈值**不变**（★ >20 / ≤20），★ 只是多了一个来源维度：
+
+    | source_type        | 样本量 | confidence |
+    |-------------------|--------|------------|
+    | same_archetype    | > 20   | high       |
+    | same_archetype    | ≤ 20   | low        |
+    | generic_reference | > 20   | medium     |
+    | generic_reference | ≤ 20   | low        |
+    | unknown           | 任意   | low        |
+
+    ★ ★ medium 是**独立语义**（★ 「有数据支撑，★ 但非精确同 BD」），★ 不是打折的 high；
+    ★ ★ source_type 缺失 -> ★ 直接降 low，★ **不默认 high**。
+    """
+    _st = (source_type or "unknown")
+    _n = int(sample_size or 0)
+    if _st == "unknown":
+        return "low", "来源不明，谨慎对照（★ 无来源标注 -> ★ 不给 high）"
+    if _n <= 20:
+        return "low", "参考样本不足，谨慎对照"
+    if _st == "same_archetype":
         return "high", ""
-    return "low", "参考样本不足，谨慎对照"
+    return "medium", "参考样本，非精确同 BD"
+
+
+def _ladder_conf_text(conf):
+    """★ 把 confidence 级别**翻译成人话**（★ 报告里不许只写 medium）。"""
+    return {"high": "high（同 BD 样本）",
+            "medium": "medium（参考样本，非精确同 BD）",
+            "low": "low（参考样本不足 / 来源不明，谨慎对照）"}.get(conf, conf or "")
+
+
+def _ladder_limit(src, n, source_type, arch_label, confidence, extra=""):
+    """★ 该维度的**来源限定**（★ 带进差异项的 note；★ Agent 看前三项就该看到）。"""
+    _st = (source_type or "unknown")
+    if _st == "generic_reference":
+        _t = "注意：参考值为%s（样本 %s），非 %s 精确中位数。" % (
+            ((src or {}).get("source") or "通用参考"), n, arch_label)
+        if extra:
+            _t += " " + extra
+        if confidence == "low":
+            _t += " 参考样本不足，谨慎对照"
+        return _t
+    if _st == "same_archetype":
+        return "参考样本不足，谨慎对照" if confidence == "low" else ""
+    return "来源不明，谨慎对照（★ 无来源标注 -> ★ 不给 high）"
 
 
 def _your_ehp(panel):
@@ -807,11 +849,11 @@ def _your_ehp(panel):
 def compare_build_to_ladder(structure_path=None):
     """BD 形态对照：★ 你的构筑 vs ladder 同类 BD 的中位数（★ 确定性规则，★ 不调 LLM）。
 
-    ★ 只返回**差异最大的前三项**（★ top_differences）；★ 完整五组对照留在 all_dimensions
-    ★ 供调试，★ **不进报告**。
-    ★ ★ 只标「主流 vs 非主流」，★ **不判断对错**（★ 非主流不等于错）。
-    ★ ★ 每个维度**独立标注来源与样本量**；★ 维度不可用时返回 {status, reason, data:null}，
-    ★   ★ **不静默消失、★ 不填假数据**，★ 且**不进 top_differences**。
+    ★ 只返回**差异最大的前三项**（★ top_differences）；★ 完整对照留在 all_dimensions 供调试。
+    ★ ★ 只标「主流 vs 非主流」，★ **不判断对错**。
+    ★ ★ confidence **两维**（★ 样本量 × 来源类型）：★ 同 BD -> high/low，★ 通用参考 -> medium/low，
+    ★   ★ 来源不明 -> low。
+    ★ ★ 每个差异项的 note **带来源限定**（★ 「非精确同 BD」之类的限定写进 note，★ 不靠翻末尾）。
     """
     sp = Path(structure_path) if structure_path else STRUCTURE
     if not sp.is_file():
@@ -828,29 +870,34 @@ def compare_build_to_ladder(structure_path=None):
     _main = st.get("main_damage_skill") or {}
     _diff = []
     _all = {}
+    _po = _ladder_read_json(Path(HERE) / "data" / "roles" / "poe2-cn-wegame" / "pob2_output.json") or {}
 
     # ---------- ① BD 身份 ----------
     _arch_src = snap.get("archetype") or {}
+    _ast = _arch_src.get("source_type") or "unknown"
     _an = int(_arch_src.get("sample_size") or 0)
-    _aconf, _anote = _ladder_conf(_an)
+    _aconf, _anote = _ladder_conf(_an, _ast)
+    _arch_label = "%s %s" % (_arch_src.get("skill") or "?", _arch_src.get("ascendancy") or "?")
     _arch = {"status": "available", "skill": _main.get("skill_name"),
              "ascendancy": _arch_src.get("ascendancy"),
              "ladder_share": _arch_src.get("ladder_share"),
              "sample_size": _an, "source": _arch_src.get("source"),
-             "confidence": _aconf}
+             "source_type": _ast, "confidence": _aconf,
+             "confidence_text": _ladder_conf_text(_aconf)}
     if _anote:
         _arch["note"] = _anote
     _all["bd_identity"] = _arch
 
     # ---------- ② 防御生存 ----------
     _def_src = snap.get("defense") or {}
+    _dst = _def_src.get("source_type") or "unknown"
     _dn = int(_def_src.get("sample_size") or 0)
-    _dconf, _dnote = _ladder_conf(_dn)
+    _dconf, _dnote = _ladder_conf(_dn, _dst)
+    _dlim = _ladder_limit(_def_src, _dn, _dst, _arch_label, _dconf,
+                           _def_src.get("confidence_note") or "")
     _def = {"status": "available", "sample_size": _dn, "source": _def_src.get("source"),
-            "confidence": _dconf}
-    if _def_src.get("confidence_note"):
-        _def["confidence_note"] = _def_src.get("confidence_note")
-    _po = _ladder_read_json(Path(HERE) / "data" / "roles" / "poe2-cn-wegame" / "pob2_output.json") or {}
+            "source_type": _dst, "confidence": _dconf,
+            "confidence_text": _ladder_conf_text(_dconf), "limit": _dlim}
     _pan = _po.get("panels") or {}
 
     def _flat_panel(_w):
@@ -876,7 +923,7 @@ def compare_build_to_ladder(structure_path=None):
             _diff.append({"dimension": "defense_ehp", "your_value": _ehp_mine,
                           "ladder_median": _lad_ehp, "difference": "%+d%%" % _pct,
                           "confidence": _dconf, "severity": _sev,
-                          "note": "EHP 与 ladder 中位数差 %+d%%，★ 生存是相对短板" % _pct + (("（%s）" % _dnote) if _dnote else "")})
+                          "note": "EHP 与 ladder 中位数差 %+d%%，★ 生存是相对短板%s" % (_pct, (" " + _dlim) if _dlim else "")})
     _your_res = {k: _p1.get(k) for k in ("fireResist", "coldResist",
                  "lightningResist", "chaosResist")} if _p1 else {}
     _lad_res = _def_src.get("resists_median") or {}
@@ -895,7 +942,7 @@ def compare_build_to_ladder(structure_path=None):
         _diff.append({"dimension": "defense_resist", "your_value": _your_res.get(_k0[0]),
                       "ladder_median": _lad_res.get(_k0[0]), "difference": "%+g" % _k0[1],
                       "confidence": _dconf, "severity": min(100.0, abs(_k0[1]) * 2),
-                      "note": "四抗里 %s 差最多（%+g），★ 抗性点一般比生命便宜" % (_k0[0], _k0[1]) + (("（%s）" % _dnote) if _dnote else "")})
+                      "note": "四抗里 %s 差最多（%+g），★ 抗性点一般比生命便宜%s" % (_k0[0], _k0[1], (" " + _dlim) if _dlim else "")})
     _all["defense"] = _def
 
     # ---------- ③ 技能连接 ----------
@@ -903,11 +950,17 @@ def compare_build_to_ladder(structure_path=None):
     _main_g = next((g for g in _groups if g.get("id") == _main.get("socket_group_id")), None) or {}
     _your_supports = list(_main_g.get("supports") or [])
     _tiers = []
+    _sup_types = set()
+    _sup_ns = []
     for _s in _your_supports:
         _e = _sup_src.get(_s) or {}
         _share = _e.get("share")
         _sn = int(_e.get("sample_size") or 0)
-        _sconf, _snote = _ladder_conf(_sn)
+        _st = _e.get("source_type") or "unknown"
+        _sup_types.add(_st)
+        _sup_ns.append(_sn)
+        _sconf, _snote = _ladder_conf(_sn, _st)
+        _slim = _ladder_limit(_e, _sn, _st, _arch_label, _sconf)
         _pct = (round(float(_share) * 100.0) if _share is not None else None)
         _tier = ("未在 ladder Top 里出现" if _share is None
                  else ("必备（>80%）" if _share > 0.8 else
@@ -915,39 +968,55 @@ def compare_build_to_ladder(structure_path=None):
                         ("少见（<20%）" if _share >= 0.05 else "极少数（<5%）"))))
         _tiers.append({"name": _s, "ladder_share_pct": _pct, "tier": _tier,
                        "sample_size": _sn, "source": _e.get("source"),
-                       "confidence": _sconf})
+                       "source_type": _st, "confidence": _sconf,
+                       "confidence_text": _ladder_conf_text(_sconf)})
         if _share is not None and _share < 0.05:
             _diff.append({"dimension": "support_non_mainstream", "your_value": _s,
                           "ladder_share": "%d%%" % _pct, "difference": "非主流",
                           "confidence": _sconf, "severity": 100.0 - float(_share) * 100.0,
-                          "note": "该辅助在 ladder Top 里出现率极低（%d%%），★ 非主流选择，建议确认是否真的生效" % _pct + (("（%s）" % _snote) if _snote else "")})
-    _sup_ns = [int((_sup_src.get(_s) or {}).get("sample_size") or 0) for _s in _your_supports]
-    _all["supports"] = {"status": "available",
-                        "sample_size": (min(_sup_ns) if _sup_ns else 0),
+                          "note": "该辅助在 ladder Top 里出现率极低（%d%%），★ 非主流选择，建议确认是否真的生效%s" % (_pct, (" " + _slim) if _slim else "")})
+    _sup_type = ("unknown" if (not _sup_types or "unknown" in _sup_types)
+                 else ("generic_reference" if "generic_reference" in _sup_types else "same_archetype"))
+    _sup_min = (min(_sup_ns) if _sup_ns else 0)
+    _all["supports"] = {"status": "available", "sample_size": _sup_min,
                         "source": "逐辅助条目自带来源（见 tiers）",
+                        "source_type": _sup_type,
+                        "confidence": _ladder_conf(_sup_min, _sup_type)[0],
+                        "confidence_text": _ladder_conf_text(_ladder_conf(_sup_min, _sup_type)[0]),
                         "your_supports": _your_supports,
                         "ladder_top": _sup_src, "tiers": _tiers}
 
-    # ---------- ④ 天赋升华（★ 不可用就标 status，★ 不进差异池）----------
+    # ---------- ④ 天赋升华：★ Ascendancy 与 Keystone **拆成两个子维度** ----------
+    #   ★ Ascendancy 不可用 = ★ **没写对照逻辑**（★ 结构层只有节点名）；
+    #   ★ Keystone 不可用 = ★ **没数据源**（★ 天赋树节点表未本地化）。
+    _all["ascendancy"] = {"status": "unavailable",
+                          "reason": "结构层 ascendancyFacts 只有节点名，没有与 ladder 主流升华顺序的对照逻辑",
+                          "data": None}
     _ks_src = snap.get("keystones") or {}
     if _ks_src.get("status") == "available":
+        _kst = _ks_src.get("source_type") or "unknown"
         _kn = int(_ks_src.get("sample_size") or 0)
-        _kconf, _knote = _ladder_conf(_kn)
+        _kconf, _knote = _ladder_conf(_kn, _kst)
+        _klim = _ladder_limit(_ks_src, _kn, _kst, _arch_label, _kconf)
         _lad_ks = list(_ks_src.get("mainstream") or [])
         _asc_nodes = ((_po.get("ascendancyFacts") or {}).get("nodes") or [])
         _your_ks = [n.get("dn") for n in _asc_nodes if n.get("type") == "Notable" and n.get("dn")]
-        _all["ascendancy"] = {"status": "available", "sample_size": _kn,
-                              "source": _ks_src.get("source"), "confidence": _kconf,
-                              "ladder_mainstream": _lad_ks, "your_nodes": _your_ks}
+        _all["keystone"] = {"status": "available", "sample_size": _kn,
+                            "source": _ks_src.get("source"), "source_type": _kst,
+                            "confidence": _kconf,
+                            "confidence_text": _ladder_conf_text(_kconf),
+                            "ladder_mainstream": _lad_ks, "your_nodes": _your_ks,
+                            "limit": _klim}
         if _lad_ks:
             _diff.append({"dimension": "keystone",
                           "your_value": ("、".join(_your_ks) or "（结构层未标注）"),
                           "ladder_median": "、".join(_lad_ks), "difference": "不一致",
                           "confidence": _kconf, "severity": 60.0,
-                          "note": "主流 Keystone 与你的选择不一致，★ 供对照（★ 不判断对错）" + (("（%s）" % _knote) if _knote else "")})
+                          "note": "主流节点与你的选择不一致，★ 供对照（★ 不判断对错）。★ 注意：你的节点取自升华 Notable（★ 非真 Keystone 列表），★ 真 Keystone 需天赋树数据接入%s" % ((" " + _klim) if _klim else "")})
     else:
-        _all["ascendancy"] = {"status": _ks_src.get("status") or "unavailable",
-                              "reason": (_ks_src.get("reason") or "快照里没有 keystones 字段"), "data": None}
+        _all["keystone"] = {"status": _ks_src.get("status") or "unavailable",
+                            "reason": (_ks_src.get("reason") or "快照里没有 keystones 字段"),
+                            "data": None}
 
     # ---------- ⑤ 任务奖励（★ 取不到你的选择就标 unavailable，★ 不假装 available）----------
     _qr_src = snap.get("quest_rewards") or {}
@@ -957,7 +1026,9 @@ def compare_build_to_ladder(structure_path=None):
         _your_q[str(_rw.get("act") or _rw.get("actIndex"))] = _rw.get("choice") or _rw.get("text")
     if _qr_src.get("status") == "available" and _your_q:
         _qn = int(_qr_src.get("sample_size") or 0)
-        _qconf, _qnote = _ladder_conf(_qn)
+        _qst = _qr_src.get("source_type") or "unknown"
+        _qconf, _qnote = _ladder_conf(_qn, _qst)
+        _qlim = _ladder_limit(_qr_src, _qn, _qst, _arch_label, _qconf)
         _lad_q = {str(q.get("act")): q.get("choice") for q in (_qr_src.get("mainstream") or [])}
         _rows = []
         for _act in sorted(set(_lad_q) | set(_your_q)):
@@ -971,9 +1042,11 @@ def compare_build_to_ladder(structure_path=None):
                 _diff.append({"dimension": "quest_choice", "your_value": str(_y),
                               "ladder_median": str(_l), "difference": "不一致",
                               "confidence": _qconf, "severity": 50.0,
-                              "note": "任务奖励选择与主流不同，★ 供对照（★ 不判断对错）" + (("（%s）" % _qnote) if _qnote else "")})
+                              "note": "任务奖励选择与主流不同，★ 供对照（★ 不判断对错）%s" % ((" " + _qlim) if _qlim else "")})
         _all["quest_rewards"] = {"status": "available", "sample_size": _qn,
-                                 "source": _qr_src.get("source"), "confidence": _qconf,
+                                 "source": _qr_src.get("source"), "source_type": _qst,
+                                 "confidence": _qconf,
+                                 "confidence_text": _ladder_conf_text(_qconf),
                                  "data": _lad_q, "your": _your_q, "rows": _rows}
     else:
         _reason = (_qr_src.get("reason") or "快照里没有 quest_rewards 字段")
@@ -982,32 +1055,42 @@ def compare_build_to_ladder(structure_path=None):
         _all["quest_rewards"] = {"status": ("unavailable" if not _your_q else _qr_src.get("status")),
                                  "reason": _reason, "data": None}
 
-    # ---------- 输出：★ 只给差异最大的前三项 ----------
+    # ---------- 输出：★ 只给差异最大的前三项（★ 排序逻辑不变）----------
     _diff.sort(key=lambda x: (-float(x.get("severity") or 0), str(x.get("dimension"))))
     _top = []
     for _d in _diff[:3]:
         _d = dict(_d)
         _d.pop("severity", None)
         _d["status"] = "available"
+        _d["confidence_text"] = _ladder_conf_text(_d.get("confidence"))
         _top.append(_d)
     _cover = []
     for _k, _label in (("bd_identity", "BD 身份"), ("defense", "防御生存"),
-                       ("supports", "技能连接"), ("ascendancy", "天赋升华"),
-                       ("quest_rewards", "任务奖励")):
+                       ("supports", "技能连接")):
         _st = (_all.get(_k) or {}).get("status")
         _cover.append("%s %s" % (_label, "✓" if _st == "available" else "✗"))
+    _a_st = (_all.get("ascendancy") or {}).get("status")
+    _k_st = (_all.get("keystone") or {}).get("status")
+    _cover.append("天赋升华（Ascendancy %s · Keystone %s）" % (
+        "✓" if _a_st == "available" else "✗", "✓" if _k_st == "available" else "✗"))
+    _q_st = (_all.get("quest_rewards") or {}).get("status")
+    _cover.append("任务奖励 %s" % ("✓" if _q_st == "available" else "✗"))
+    _src_rows = []
+    for _k3, _v3 in _all.items():
+        if (_v3 or {}).get("status") != "available":
+            continue
+        _src_rows.append("%s %s（样本 %s，%s）" % (_k3, (_v3 or {}).get("source") or "未标注",
+                                                 (_v3 or {}).get("sample_size"),
+                                                 (_v3 or {}).get("confidence_text") or _ladder_conf_text((_v3 or {}).get("confidence"))))
     return {"ok": True,
             "archetype": _arch,
             "top_differences": _top,
             "all_dimensions": _all,
             "data_source": "ladder_snapshot.json（%s）" % (snap.get("snapshot_date") or ""),
-            "sources_text": " · ".join(
-                         "%s %s（样本 %s，confidence=%s）" % (_k3, (_v3 or {}).get("source") or "未标注",
-                         (_v3 or {}).get("sample_size"), (_v3 or {}).get("confidence"))
-                         for _k3, _v3 in _all.items() if (_v3 or {}).get("status") == "available"),
             "coverage": " · ".join(_cover),
             "coverage_detail": {k: (v.get("reason") or "") for k, v in _all.items()
                                 if (v or {}).get("status") != "available"},
+            "sources_text": " · ".join(_src_rows),
             "note": "只输出差异最大的前三项；完整对照在 all_dimensions，★ 供调试用，★ 不进报告。"}
 
 
