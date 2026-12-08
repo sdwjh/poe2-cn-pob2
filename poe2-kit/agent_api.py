@@ -1098,6 +1098,43 @@ def _your_ehp(panel):
                  + 0.1 * ((panel.get("evasion") or 0) + (panel.get("armour") or 0)) + 100 * _res, 1)
 
 
+def _recommended_next(_tools, _un, _db):
+    """★ 当前会话建议（★ 确定性模板）：★ 先做什么、★ 什么做不了。
+
+    ★ 不调 LLM、★ 不判断 BD 好坏；★ blocked 从 unavailable_dimensions 的 key 派生（★ 不硬编码）；
+    ★ can_* 从 tools 清单派生（★ 不硬编码）；★ suggestion 措辞只按 blocked 是否为空、
+    ★ 样本量是否 >20 两个确定性分支决定。"""
+    _blocked = sorted(_un)
+    _can_cmp = "compare_build_to_ladder" in _tools
+    _can_var = "run_variant_measurement" in _tools
+    _can_comb = "run_combined_measurement" in _tools
+    _parts = []
+    if _can_cmp:
+        _parts.append("先调用 compare_build_to_ladder() 看差异")
+    _meas = []
+    if _can_var:
+        _meas.append("run_variant_measurement()")
+    if _can_comb:
+        _meas.append("run_combined_measurement()")
+    if _meas:
+        _parts.append("差异项 measured_variant 为 null 时，问用户替换目标后调用 %s 实测" % " 或 ".join(_meas))
+    if not (_can_cmp or _meas):
+        _parts.append("对照与实测工具当前均不可用，先恢复工具状态再谈下一步")
+    _sa = int(_db.get("same_archetype_sample") or 0)
+    _gr = int(_db.get("generic_reference_sample") or 0)
+    if _sa > 20 and _gr > 20:
+        _parts.append("样本量 >20（同 BD %s / 通用参考 %s），对照层按自身规则 confidence 可达 high（★ 通用参考来源仍按 medium 语义）" % (_sa, _gr))
+    else:
+        _parts.append("样本量 ≤20（同 BD %s / 通用参考 %s），对照层按自身规则 confidence 为 low" % (_sa, _gr))
+    if _blocked:
+        _parts.append("、".join(_blocked) + " 对照当前不可用，不要假装有结论")
+    return {"can_compare_bd": _can_cmp,
+            "can_measure_variant": _can_var,
+            "can_measure_combined": _can_comb,
+            "blocked": _blocked,
+            "suggestion": "。".join(_parts) + "。"}
+
+
 def capability_summary():
     """能力清单：★ 当前工具层**能做什么**、每个工具的**边界**、**哪些维度不可用**。
 
@@ -1219,10 +1256,11 @@ def capability_summary():
             "boundaries": ["★ 目标无法定位 -> ★ 先澄清",
                            "★ 跨武器组联动增益 PoB2 算不了 -> ★ 明说算不了"]},
         "capability_summary": {
-            "description": "能力清单（★ 能用什么、★ 每个工具的边界、★ 哪些维度不可用）",
+            "description": "能力清单（★ 能用什么、★ 每个工具的边界、★ 哪些维度不可用、★ recommended_next 当前状态建议）",
             "inputs": [],
             "boundaries": ["★ 只读不计算",
-                           "★ 不可用维度与数据边界来自实际产物（★ 12 号后自动反映）"]},
+                           "★ 不可用维度与数据边界来自实际产物（★ 12 号后自动反映）",
+                           "★ recommended_next 为确定性模板（★ 不调 LLM、★ blocked 与 can_* 派生自实际状态）"]},
     }
     # ★ 工具清单：★ key 必须是**实际存在的公开函数**（★ 不列不存在的工具）
     _tools = {k: v for k, v in _CATALOG.items() if callable(globals().get(k))}
@@ -1244,6 +1282,7 @@ def capability_summary():
     return {"ok": True, "tools": _tools,
             "unavailable_dimensions": _un,
             "data_boundaries": _db,
+            "recommended_next": _recommended_next(_tools, _un, _db),
             "tool_count": len(_tools)}
 
 

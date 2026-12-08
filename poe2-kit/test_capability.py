@@ -78,6 +78,33 @@ _after = len([x for x in _rec.read_text(encoding="utf-8").splitlines() if x.stri
 check("5 只读不计算（★ records_full.jsonl 行数不变）", _before == _after,
       "%d -> %d" % (_before, _after))
 
+# ---------- 6 recommended_next（★ 确定性建议）----------
+_rn = _r.get("recommended_next") or {}
+check("6 recommended_next 存在且为 dict", bool(_rn) and isinstance(_rn, dict),
+      str(_rn)[:160])
+# 6.1 blocked 集合 == unavailable_dimensions 的 key 集合（★ 派生，★ 不硬编码）
+_rnb = set(_rn.get("blocked") or [])
+check("6 blocked == unavailable_dimensions key 集合",
+      _rnb == _got, "blocked=%s un=%s" % (sorted(_rnb), sorted(_got)))
+# 6.2 can_* 与对应工具是否在 tools 里一致（★ 派生，★ 不硬编码）
+for _tool, _flag in (("compare_build_to_ladder", "can_compare_bd"),
+                     ("run_variant_measurement", "can_measure_variant"),
+                     ("run_combined_measurement", "can_measure_combined")):
+    _expect = _tool in (_r.get("tools") or {})
+    check("6 %s == (%s in tools)" % (_flag, _tool), _rn.get(_flag) is _expect,
+          "flag=%s in_tools=%s" % (_rn.get(_flag), _expect))
+# 6.3 suggestion 含 blocked 每个维度名（★ blocked 非空时）
+_sug = _rn.get("suggestion") or ""
+_missing = [k for k in sorted(_rn.get("blocked") or []) if k not in _sug]
+check("6 suggestion 含每个 blocked 维度名（★ blocked 非空）",
+      (not _rn.get("blocked")) or not _missing,
+      "missing=%s suggestion=%s" % (_missing, _sug[:200]))
+# 6.4 suggestion 措辞与样本量分支一致（★ >20 与 ≤20 两分支）
+_both_gt = (_db.get("same_archetype_sample") or 0) > 20 and (_db.get("generic_reference_sample") or 0) > 20
+check("6 suggestion 样本量分支措辞一致（★ >20/≤20）",
+      bool(_sug) and ((">20" in _sug) == _both_gt) and (("<20" in _sug or "≤20" in _sug) == (not _both_gt)),
+      "both_gt=%s suggestion=%s" % (_both_gt, _sug[:200]))
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)
