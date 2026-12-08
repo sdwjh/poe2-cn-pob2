@@ -456,6 +456,11 @@ def _render_ladder_compare(L, res):
             _d.get("ladder_median") or _d.get("ladder_share"),
             _d.get("difference"), _d.get("confidence"), _d.get("note") or ""))
     L.append("- 数据来源：%s" % (r.get("data_source") or ""))
+    if r.get("sources_text"):
+        L.append("- 各维度来源与样本量：%s" % r.get("sources_text"))
+    L.append("**本轮对照覆盖**：%s" % (r.get("coverage") or ""))
+    for _k2, _why in (r.get("coverage_detail") or {}).items():
+        L.append("- %s 未对照：%s" % (_k2, _why))
     L.append("- 注：非主流不等于错；对照只标「主流 vs 非主流」，不判断对错。")
     L.append("")
 

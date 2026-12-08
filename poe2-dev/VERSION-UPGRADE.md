@@ -240,6 +240,15 @@ python poe2-kit/test_resolve_goal_negative.py    # ★ 输入不存在的技能/
 #    ★ ★ 红了说明**新版词典新增/改名的技能名触发了兜底** -> ★ 修 resolve_goal 的兜底逻辑，
 #      ★ **不是改测试**（★ 测试是「不猜原则」的规格，★ 删用例等于把原则删了）
 
+# 5) ★★ BD 形态对照的参考快照（★ 随版本变，★ 12 号后必须重抄）
+#    ★ ladder_snapshot.json 的每个数据域**独立标注来源与样本量**（★ 不共享顶层值）：
+#      archetype  : poe2lens 占用比（样本 9766）
+#      defense    : 通用参考值（样本 500）
+#      supports   : 逐辅助条目自带来源
+#    ★ 12 号后 ladder 会变 -> ★ 重新抄录一次，★ 并更新 snapshot_date / source
+python poe2-kit/test_compare_build.py    # ★ 确认对照逻辑与 status 标注仍成立
+#    ★ 若某维度数据源变了（★ 例如 poe2db 天赋树接入了）-> ★ 把该维度 status 改成 available
+#      并补 sample_size；★ 不可用就**显式标 unavailable + reason**，★ 不填假数据
 **预期**：
 - ★ 词典 100%（★ 无「WeGame 有、词典没有」的条目）；
 - ★ TreeData 版本号与代码里引用的（★ 如 0_5）一致，★ 或已同步更新引用处；
@@ -341,3 +350,18 @@ git status                            # ★ 回到干净状态
   3) ★ L872 面板关键词：★ 只在关键词**真命中**时触发，★ 不存在属性名 -> 落 L882 澄清。
 ★ 对照测试：★ poe2-kit/test_resolve_goal_negative.py（★ 25 项断言，★ 覆盖 8 类输入）；
 ★ ★ 断言两条都要：★ 「必须澄清」**且**「没有默默命中（target 为 None 或 confidence 不为 high）」。
+
+### BD 对照参考系诚实化（2026-12-08，★ 本轮）
+
+★ **问题**：★ 顶层 `sample_size: 9766` 被所有维度共享，★ 但 defense/supports 的真实来源是「通用参考值」
+（★ 样本远小于 9766）-> ★ `defense_ehp` 的 confidence 被标成 high，★ 属于**不诚实的置信度**。
+
+★ **改法**：
+- ★ 快照改成**每数据域独立** `sample_size` + `source`（★ archetype 9766 / defense 500 / supports 逐条）；
+- ★ confidence **按该维度自己的样本量**算（★ >20 -> high；★ <=20 -> low + 「参考样本不足，谨慎对照」）；
+- ★ `keystones` / `quest_rewards` **显式标 status**（★ 不可用时 `{status, reason, data:null}`），★ **不进 top_differences**；
+- ★ 报告新增「**本轮对照覆盖**」清单（★ 哪些维度真对照过、★ 哪些缺）；
+- ★ 任务奖励维度改为**真比对**（★ 取不到你的选择就标 unavailable，★ 不假装 available）。
+
+★ **poe2db 天赋树不可离线获得**（★ PoB2 Data/ 无 TreeData；★ poe2-foundry 抓取脚本不在工作区）
+-> ★ 真 Keystone 对照**待 poe2db 数据接入后启用**（★ 本轮标 unavailable + reason）。
