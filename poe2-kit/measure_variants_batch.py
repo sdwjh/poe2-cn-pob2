@@ -199,6 +199,20 @@ def build_ops(variants, base_char, idx_map, ms, structure=None):
                         # ★ 天赋增删改树 -> ★ 要重导天赋（★ 辅助增删不改树）
                         "needs_tree": (_k == "passive_toggle")})
             continue
+        if _k == "combined":
+            # ★ 组合变更（★ 多项改动同时生效）：★ 重新导入 char_data 的原路径
+            try:
+                vc = ms.apply_variant(base_char, v, idx_map)
+            except Exception as e:
+                skipped.append({"id": v.get("id"), "reason": str(e)[:100]})
+                continue
+            _ch = v.get("changes") or []
+            _needs_tree = any((c.get("kind") == "passive_toggle") for c in _ch)
+            out.append({"id": v.get("id"), "variant": v, "char_data": vc,
+                        "fast": False, "groups": None,
+                        # ★ 组合里若有天赋增删 -> ★ 要重导天赋
+                        "needs_tree": _needs_tree})
+            continue
         if _k == "group_remove":
             # ★ 消融：整组移除。**自己构造** char_data（删掉对应技能组），
             #   不依赖 idx_map（那个要桥来解析组号，批量里没有）

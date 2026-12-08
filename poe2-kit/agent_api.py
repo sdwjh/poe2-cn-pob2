@@ -569,7 +569,7 @@ def get_variant_records(scan_dir=None):
     if not p.is_file():
         return {"ok": True, "scanned": False, "note": "未扫描（records_full.jsonl 缺失）", "records": []}
     recs = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
-    out = [r for r in recs if r.get("variant_type") in ("support_swap", "passive_toggle")]
+    out = [r for r in recs if r.get("variant_type") in ("support_swap", "passive_toggle", "combined")]
     return {"ok": True, "scanned": True, "count": len(out), "records": out}
 
 
@@ -582,6 +582,83 @@ def _fmt_delta_num(v):
 
 # ★ 可实测的差异维度 -> 变体类型（★ 只有它能一一对应一个变体；★ 其余维度是面板类差异）
 MEASURABLE_DIMENSIONS = {"support_non_mainstream": "support_swap"}
+
+
+def run_combined_measurement(changes, data_dir=None, structure_path=None, scan_dir=None,
+                             tag="full", timeout=1800, runner=None):
+    """**显式发起**一次**组合变更**实测（★ 只在本函数被显式调用时才跑）。
+
+    ★ changes **必须由调用方显式给出**（★ 工具不搜索组合空间、★ 不推荐组合）；
+    ★ compare_build_to_ladder() **不会**调用它。
+    ★ 组合上限 10 项变动（★ 防意外跑太久）；★ 失败返回 {ok: False, reason}，★ 不抛异常。
+    """
+    _changes = list(changes or [])
+    if not _changes:
+        return {"ok": False, "reason": "必须指定至少一个变动"}
+    if len(_changes) > 10:
+        return {"ok": False, "reason": "组合变动 %d 项超过上限 10" % len(_changes)}
+    for _i, _ch in enumerate(_changes, 1):
+        _k = _ch.get("kind")
+        if _k == "support_swap":
+            if _ch.get("group_id") is None:
+                return {"ok": False, "reason": "第 %d 项变动缺技能组号（group_id）" % _i}
+            if not _ch.get("remove"):
+                return {"ok": False, "reason": "第 %d 项变动缺要移除的辅助（remove）" % _i}
+            if not _ch.get("add"):
+                return {"ok": False, "reason": "第 %d 项变动缺要加入的辅助（add）" % _i}
+        elif _k == "passive_toggle":
+            if not (_ch.get("add_hashes") or _ch.get("remove_hashes")):
+                return {"ok": False,
+                        "reason": "第 %d 项变动缺天赋节点 hash（add_hashes / remove_hashes）" % _i}
+        elif _k == "equip":
+            if not _ch.get("slot") or not _ch.get("item_name"):
+                return {"ok": False,
+                        "reason": "第 %d 项变动缺装备槽位或物品名（slot / item_name）" % _i}
+        else:
+            return {"ok": False,
+                    "reason": "第 %d 项变动的 kind 不支持：%s（★ 只支持 support_swap / passive_toggle / equip）" % (_i, _k)}
+    _dd = Path(data_dir) if data_dir else DATA
+    _st = Path(structure_path) if structure_path else (_dd / "build_structure.json")
+    _scan = Path(scan_dir) if scan_dir else (_dd / "scan")
+    _rec = _scan / ("records_%s.jsonl" % tag)
+    _before = 0
+    if _rec.is_file():
+        _before = len([x for x in _rec.read_text(encoding="utf-8").splitlines() if x.strip()])
+    _spec = json.dumps({"changes": _changes}, ensure_ascii=False)
+    _argv = [sys.executable, "-u", str(HERE / "marginal_scan.py"), "--ids", "",
+             "--tag", tag, "--data-dir", str(_dd), "--structure", str(_st),
+             "--combined", _spec]
+    _t0 = time.time()
+    try:
+        if runner is not None:
+            _rc, _out, _err = runner(_argv)
+        else:
+            _p = subprocess.run(_argv, capture_output=True, text=True, encoding="utf-8",
+                                errors="replace", timeout=timeout, cwd=str(HERE))
+            _rc, _out, _err = _p.returncode, _p.stdout, _p.stderr
+    except Exception as _e:
+        return {"ok": False, "reason": "实测进程失败：%s" % (str(_e)[:160]),
+                "duration_seconds": round(time.time() - _t0, 1)}
+    _dur = round(time.time() - _t0, 1)
+    _new = []
+    if _rec.is_file():
+        for _l in [x for x in _rec.read_text(encoding="utf-8").splitlines() if x.strip()][_before:]:
+            try:
+                _r = json.loads(_l)
+            except Exception:
+                continue
+            if isinstance(_r, dict) and _r.get("variant_type") == "combined":
+                _new.append(_r)
+    if not _new:
+        return {"ok": False, "reason": "实测没有产出记录（★ 看进程输出）",
+                "duration_seconds": _dur,
+                "stdout_tail": (_out or "")[-300:], "stderr_tail": (_err or "")[-300:]}
+    _row = _new[-1]
+    if not _row.get("accepted"):
+        return {"ok": False,
+                "reason": "实测未被接受：%s" % (_row.get("reason") or "PoB2 未接受该组合"),
+                "record": _row, "duration_seconds": _dur}
+    return {"ok": True, "record": _row, "duration_seconds": _dur}
 
 
 def run_variant_measurement(variant_type, group_id=None, remove=None, add=None,
@@ -658,7 +735,7 @@ def run_variant_measurement(variant_type, group_id=None, remove=None, add=None,
 
 
 def get_measured_variant(variant_type, group_id=None, removed=None, added=None, scan_dir=None,
-                         prefer="best"):
+                         prefer="best", require_change_kinds=None):
     """从**已有的**归因记录里找匹配的实测结果（★ 只读，★ 不触发实测，★ 不猜替换目标）。
 
     ★ 按 variant_type + group_id + removed + added 匹配；★ 只认 accepted=true 的记录；
@@ -667,6 +744,7 @@ def get_measured_variant(variant_type, group_id=None, removed=None, added=None, 
                        （★ 同一条辅助换不同目标，★ -50 万比 -86 万好，★ 因为损失更小）；
       ★ "worst"     : min(delta_dps)      —— 换掉后**损失最大**那条；
       ★ "magnitude" : max(abs(delta_dps)) —— **影响最大**那条；
+    ★ require_change_kinds：★ 只认**含指定种类变动**的组合记录（★ 防御面板受装备/天赋影响）；
     ★ 没有匹配 -> None（★ 调用方据此写「未实测」）。"
     """
     p = Path(scan_dir or SCAN) / "records_full.jsonl"
@@ -696,6 +774,13 @@ def get_measured_variant(variant_type, group_id=None, removed=None, added=None, 
             continue
         if added is not None and _r.get("added") != added:
             continue
+        if require_change_kinds:
+            # ★ 组合记录：★ 只认**含指定种类变动**的那些
+            if variant_type != "combined":
+                continue
+            _kinds = set((c.get("kind") for c in (_r.get("changes") or [])))
+            if not (_kinds & set(require_change_kinds)):
+                continue
         if not _r.get("accepted"):
             continue          # ★ 只认 PoB2 接受的实测
         if _pick(_r, _best):
@@ -704,6 +789,8 @@ def get_measured_variant(variant_type, group_id=None, removed=None, added=None, 
         return None
     if variant_type == "support_swap":
         _what = "换掉该辅助（→ %s）" % (_best.get("added") or "?")
+    elif variant_type == "combined":
+        _what = "组合变更（%d 项）" % len(_best.get("changes") or [])
     else:
         _what = "改动天赋节点"
     return {"variant_type": _best.get("variant_type"),
@@ -1234,10 +1321,18 @@ def compare_build_to_ladder(structure_path=None, scan_dir=None):
         _dim = _d.get("dimension")
         _vt = MEASURABLE_DIMENSIONS.get(_dim)
         if not _vt:
-            # ★ 面板类差异（★ EHP / 四抗）不是单一变体 -> ★ 要靠组合扫描
-            _d["measured_variant"] = None
-            _d["measure_note"] = "该维度不支持单变体实测（需组合扫描）"
-            _d["note"] = (_d.get("note") or "") + " 该维度不支持单变体实测（需组合扫描）。"
+            # ★ 面板类差异（★ EHP / 四抗）不是单一变体 -> ★ 找**组合**实测记录
+            #   （★ 防御面板受装备与天赋影响 -> ★ 含 equip / passive_toggle 变动的组合；
+            #   ★ 只要求组合记录存在且 accepted，★ 不要求精确对应某个差异项）
+            _mv2 = get_measured_variant("combined", scan_dir=scan_dir,
+                                       require_change_kinds=("equip", "passive_toggle"))
+            if _mv2:
+                _d["measured_variant"] = _mv2
+                _d["measure_note"] = _mv2.get("note")
+            else:
+                _d["measured_variant"] = None
+                _d["measure_note"] = "需组合扫描，可手动跑 run_combined_measurement()"
+                _d["note"] = ((_d.get("note") or "") + " 该维度不支持单变体实测；需组合扫描，可手动跑 run_combined_measurement()。")
             continue
         _mv = get_measured_variant(_vt, group_id=_d.get("group_id"),
                                   removed=_d.get("your_value"), scan_dir=scan_dir)
