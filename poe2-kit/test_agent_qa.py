@@ -53,10 +53,10 @@ def log_num(pattern):
 
 # ---------- 日志结构 ----------
 for q in ("Q1", "Q2", "Q3", "Q4", "Q5"):
-    s = section(q)
+    sec = section(q)
     check("%s 段落存在且含四要素" % q,
-          bool(s) and all(k in s for k in ("工具调用序列", "引用字段", "回答文本", "准确性判定")),
-          "缺失" if not s else "缺要素")
+          bool(sec) and all(k in sec for k in ("工具调用序列", "引用字段", "回答文本", "准确性判定")),
+          "缺失" if not sec else "缺要素")
 
 # ---------- Q1 主输出 ----------
 # ★ 结构层读**当前角色目录**（★ 不读 kit 根目录的旧静态产物）
@@ -67,6 +67,8 @@ q = s["main_output"]["dps_quadruple"]
 #   ★ 两个不同源 -> 这一条才是真自洽，★ 而不是自己跟自己比）
 from pob2_bridge import Bridge  # noqa: E402
 _br = Bridge(DATA)
+# ★ agent_api 没有 get_main_dps；★ 主输出四元组只能从桥接层 Bridge 取（★ 读 pob2_output.json），
+#   ★ 与上一行结构层（★ 读 build_structure.json）**不同源**，★ 这才是真自洽。
 _mg = _br.get_main_dps()
 check("Q1A 工具数据四元组",
       q.get("group") == _mg.get("group") and q.get("weaponSet") == _mg.get("weaponSet")
@@ -74,8 +76,14 @@ check("Q1A 工具数据四元组",
       "%s vs %s" % (q, _mg))
 check("Q1B 主输出=Twister", s["main_output"]["skill"] == "Twister")
 t1 = section("Q1")
-check("Q1 回答含组 11 与武器组 2", "组 11" in t1 and ("武器组 2" in t1 or "ws2" in t1))
-# ★ 日志自洽（★ 日志是历史记录，★ 不追溯更新）：★ 引用字段的 avgHit == 回答文本引用的 avgHit
+# ★ 日志自洽（★ 与 QA-2/3 同法）：★ 组号取**日志自己的引用字段**，★ 不写死、★ 也不要求等于当前产物
+#   ★ log_num 把值转成 float，★ 组号/武器组号是整数 -> ★ 这里取 int
+_lg = log_num(r"dps_quadruple\s*=\s*\{group:\s*(\d+)\s*,\s*weaponSet:\s*(\d+)")
+_lg_i = [int(x) for x in _lg] if len(_lg) >= 2 else []
+check("Q1 回答含日志引用字段里的主输出组号与武器组（日志自洽）",
+      len(_lg_i) >= 2 and ("组 %d" % _lg_i[0]) in t1
+      and (("武器组 %d" % _lg_i[1]) in t1 or ("ws%d" % _lg_i[1]) in t1),
+      "日志引用 group=%s weaponSet=%s" % tuple(_lg_i[:2]))
 _avg_ref = log_num(r"avgHit[:：]\s*([\d.]+)")
 _avg_ans = log_num(r"每次命中\s*\*\*([\d,\.]+)\*\*")
 check("Q1 回答含四元组数值（日志自洽）",
