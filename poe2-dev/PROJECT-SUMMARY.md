@@ -91,7 +91,8 @@ WeGame 分享码（公开只读）
 3. ★ **PoB2 算不了跨武器组联动增益**（★ issue #510）→ ★ 明说算不了，★ 不假装能算 |
 4. ★ **数据层随游戏版本变**：★ 词典 / stat_templates / 适配层补丁都绑定当前版本，★ **版本更新后必须重跑**（★ 见 `VERSION-UPGRADE.md`）|
 5. ★ **市场是快照**：★ 在售列表随时变，★ 报告里每条都带抓取时间与「下单前自己确认」 |
-6. ★ **仅 Windows 跑通**：★ PoB2 无头宿主用 ctypes 加载 `lua51.dll` |
+6. ★ **BD 形态对照**：★ 同 BD 样本（★ archetype 占比）已接入，★ 但防御/辅助/Keystone 的具体中位数当前为**通用参考**（★ confidence=medium），★ 非 Twister Gemling 精确同 BD 数据。★ 待 12 号后从 poe2lens/poe.ninja 接入同 BD 统计。
+7. ★ **仅 Windows 跑通**：★ PoB2 无头宿主用 ctypes 加载 `lua51.dll` |
 
 ---
 

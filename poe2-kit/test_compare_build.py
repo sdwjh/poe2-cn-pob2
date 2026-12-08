@@ -250,6 +250,55 @@ check("11 覆盖行区分 Ascendancy 与 Keystone",
       ("Ascendancy" in (_r11.get("coverage") or "")) and ("Keystone" in (_r11.get("coverage") or "")),
       str(_r11.get("coverage"))[:160])
 
+
+# ---------- 12 confidence 分布说明存在（★ 计数必须与实际一致）----------
+_r12 = api.compare_build_to_ladder()
+_cs12 = _r12.get("confidence_summary") or {}
+_t12 = _r12.get("top_differences") or []
+check("12 返回值含 confidence_summary", bool(_cs12), str(_cs12)[:160])
+check("12 high/medium/low 计数之和 == top_differences 长度",
+      (_cs12.get("high_count") or 0) + (_cs12.get("medium_count") or 0) + (_cs12.get("low_count") or 0) == len(_t12),
+      str(_cs12)[:160])
+check("12 计数与实际 confidence 分布一致（★ 不硬编码）",
+      (_cs12.get("high_count") or 0) == sum(1 for _d in _t12 if _d.get("confidence") == "high")
+      and (_cs12.get("medium_count") or 0) == sum(1 for _d in _t12 if _d.get("confidence") == "medium")
+      and (_cs12.get("low_count") or 0) == sum(1 for _d in _t12 if _d.get("confidence") == "low"),
+      str(_cs12)[:160])
+check("12 confidence_summary.text 说明「当前无 high confidence 差异项」",
+      ("当前无 high confidence 差异项" in (_cs12.get("text") or "")),
+      str(_cs12.get("text"))[:240])
+
+# ---------- 13 unavailable 维度**没有** confidence（★ 没有对照结果就没有可信度）----------
+_r13 = api.compare_build_to_ladder()
+_ad13 = _r13.get("all_dimensions") or {}
+_un13 = {k: v for k, v in _ad13.items() if (v or {}).get("status") == "unavailable"}
+check("13 存在 unavailable 维度", bool(_un13), str(list(_ad13.keys()))[:160])
+check("13 unavailable 维度的 confidence 字段不存在或为 null",
+      all((_un13[k] or {}).get("confidence") is None for k in _un13),
+      str({k: (_un13[k] or {}).get("confidence") for k in _un13})[:200])
+check("13 ascendancy / keystone / quest_rewards 都是 unavailable 且无 confidence",
+      all(((_ad13.get(k) or {}).get("status") == "unavailable")
+          and ((_ad13.get(k) or {}).get("confidence") is None)
+          for k in ("ascendancy", "keystone", "quest_rewards")),
+      str([(k, (_ad13.get(k) or {}).get("status"), (_ad13.get(k) or {}).get("confidence"))
+           for k in ("ascendancy", "keystone", "quest_rewards")])[:240])
+
+# ---------- 14 报告含 confidence 分布行与数据边界行 ----------
+import run_e2e as _e2e
+_lines14 = []
+_e2e._render_ladder_compare(_lines14, {"ladder_compare": api.compare_build_to_ladder()})
+_rep14 = "\n".join(_lines14)
+_bk7 = tempfile.mkdtemp(prefix="ladder_rep_")
+_rep_path14 = os.path.join(_bk7, "bd_report.md")
+Path(_rep_path14).write_text(_rep14, encoding="utf-8")
+_txt14 = Path(_rep_path14).read_text(encoding="utf-8")
+check("14 报告含「confidence 分布」", ("confidence 分布" in _txt14), _txt14[:200])
+check("14 报告含「当前无 high confidence 差异项」",
+      ("当前无 high confidence 差异项" in _txt14), _txt14[:240])
+check("14 报告含「数据边界」并指向 VERSION-UPGRADE Step 8",
+      ("数据边界" in _txt14) and ("Step 8" in _txt14), _txt14[:240])
+shutil.rmtree(_bk7, ignore_errors=True)
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)

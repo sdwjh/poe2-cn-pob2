@@ -786,6 +786,10 @@ def _ladder_read_json(p):
         return None
 
 
+_LADDER_DIM_LABEL = {"bd_identity": "BD 身份", "defense": "防御", "supports": "辅助",
+                       "ascendancy": "Ascendancy", "keystone": "Keystone",
+                       "quest_rewards": "任务奖励"}
+
 def _ladder_conf(sample_size, source_type=None):
     """★ confidence **两维判断**（★ 样本量 × 来源类型）。
 
@@ -975,11 +979,14 @@ def compare_build_to_ladder(structure_path=None):
                           "ladder_share": "%d%%" % _pct, "difference": "非主流",
                           "confidence": _sconf, "severity": 100.0 - float(_share) * 100.0,
                           "note": "该辅助在 ladder Top 里出现率极低（%d%%），★ 非主流选择，建议确认是否真的生效%s" % (_pct, (" " + _slim) if _slim else "")})
+    _sup_srcs = set((_sup_src.get(_s) or {}).get("source") for _s in _your_supports
+                   if (_sup_src.get(_s) or {}).get("source"))
+    _sup_domain_source = (list(_sup_srcs)[0] if len(_sup_srcs) == 1 else "逐辅助条目自带来源（见 tiers）")
     _sup_type = ("unknown" if (not _sup_types or "unknown" in _sup_types)
                  else ("generic_reference" if "generic_reference" in _sup_types else "same_archetype"))
     _sup_min = (min(_sup_ns) if _sup_ns else 0)
     _all["supports"] = {"status": "available", "sample_size": _sup_min,
-                        "source": "逐辅助条目自带来源（见 tiers）",
+                        "source": _sup_domain_source,
                         "source_type": _sup_type,
                         "confidence": _ladder_conf(_sup_min, _sup_type)[0],
                         "confidence_text": _ladder_conf_text(_ladder_conf(_sup_min, _sup_type)[0]),
@@ -1082,6 +1089,42 @@ def compare_build_to_ladder(structure_path=None):
         _src_rows.append("%s %s（样本 %s，%s）" % (_k3, (_v3 or {}).get("source") or "未标注",
                                                  (_v3 or {}).get("sample_size"),
                                                  (_v3 or {}).get("confidence_text") or _ladder_conf_text((_v3 or {}).get("confidence"))))
+    # ---------- confidence 分布（★ 从实际 top_differences 数出来，★ 不硬编码）----------
+    _lv = [d.get("confidence") for d in _top]
+    _hi = sum(1 for _x in _lv if _x == "high")
+    _me = sum(1 for _x in _lv if _x == "medium")
+    _lo = sum(1 for _x in _lv if _x == "low")
+    _lv_ordered = [x for x in ("high", "medium", "low") if x in _lv]
+    _lv_txt = "、".join(_ladder_conf_text(x) for x in _lv_ordered) or "无"
+    _head = ("%d 项差异%s %s" % (len(_top), "均为" if len(_lv_ordered) == 1 else "的置信度为", _lv_txt))
+    _high_txt = ("当前无 high confidence 差异项" if _hi == 0
+                 else ("其中 high confidence 差异项 %d 个" % _hi))
+    # ★ 哪些维度的对照值来自**通用参考**（★ 同 BD 样本只支撑了 BD 身份占比）
+    _gen = []
+    for _k4, _v4 in _all.items():
+        if (_v4 or {}).get("status") != "available":
+            continue
+        if (_v4 or {}).get("source_type") == "same_archetype":
+            continue
+        _gen.append((_LADDER_DIM_LABEL.get(_k4, _k4), (_v4 or {}).get("source"),
+                     (_v4 or {}).get("sample_size"), (_v4 or {}).get("confidence")))
+    _gen_lbl = "/".join(x[0] for x in _gen) or "各维度"
+    _srcs = []
+    for _x2 in _gen:
+        _tag = "%s（%s）" % (_x2[1], _x2[2])
+        if _tag not in _srcs:
+            _srcs.append(_tag)
+    _gen_conf = []
+    for _x3 in _gen:
+        if _x3[3] and _x3[3] not in _gen_conf:
+            _gen_conf.append(_x3[3])
+    _cs_text = ("%s。%s——同 BD 样本（%s，%s）仅支撑了 BD 身份占比，%s的具体中位数尚未从同 BD 样本统计，来源为%s。" % (
+        _head, _high_txt, _arch_label, _an, _gen_lbl, "、".join(_srcs)))
+    _bd_text = ("当前同 BD 样本（%s，%s）仅覆盖 BD 身份占比；%s的具体中位数来源为%s，confidence 为 %s。同 BD 维度数据的接入待 12 号版本更新后（见 VERSION-UPGRADE.md Step 8 第 5 条）。" % (_arch_label, _an, _gen_lbl, "、".join(_srcs), "/".join(_gen_conf) or "低"))
+    _cs_note = ("同 BD 样本仅支撑 archetype 身份占比；具体维度对照值来源为通用参考"
+                if _hi == 0 else
+                "同 BD 样本支撑了 %d 项 high confidence 差异；其余维度来源为通用参考" % _hi)
+
     return {"ok": True,
             "archetype": _arch,
             "top_differences": _top,
@@ -1091,6 +1134,9 @@ def compare_build_to_ladder(structure_path=None):
             "coverage_detail": {k: (v.get("reason") or "") for k, v in _all.items()
                                 if (v or {}).get("status") != "available"},
             "sources_text": " · ".join(_src_rows),
+            "confidence_summary": {"high_count": _hi, "medium_count": _me, "low_count": _lo,
+                                   "note": _cs_note, "text": _cs_text},
+            "boundary_text": _bd_text,
             "note": "只输出差异最大的前三项；完整对照在 all_dimensions，★ 供调试用，★ 不进报告。"}
 
 
