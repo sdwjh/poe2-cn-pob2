@@ -299,6 +299,65 @@ check("14 报告含「数据边界」并指向 VERSION-UPGRADE Step 8",
       ("数据边界" in _txt14) and ("Step 8" in _txt14), _txt14[:240])
 shutil.rmtree(_bk7, ignore_errors=True)
 
+
+# ---------- 15 差异项 ↔ 变体实测关联（★ 只读已有记录，★ 不跑实测、★ 不猜替换目标）----------
+_bk15 = tempfile.mkdtemp(prefix="ladder_mv_")
+_empty15 = os.path.join(_bk15, "empty")
+os.makedirs(_empty15, exist_ok=True)
+Path(_empty15, "records_full.jsonl").write_text("", encoding="utf-8")
+_r15 = api.compare_build_to_ladder(scan_dir=_empty15)
+_sup15 = next((d for d in (_r15.get("top_differences") or [])
+               if d.get("dimension") == "support_non_mainstream"), None)
+check("15a 差异项存在", _sup15 is not None, str(_r15.get("top_differences"))[:160])
+# ★ 造一条对应记录（★ group_id / removed 取自差异项本身，★ 不硬编码）
+_rec15 = {"id": "supswap_fixture", "dimension": "辅助组合替换", "variant_type": "support_swap",
+          "group_id": (_sup15 or {}).get("group_id"), "removed": (_sup15 or {}).get("your_value"),
+          "added": "Elemental Armament III", "added_level": None, "added_quality": None,
+          "accepted": True, "delta_dps": -12345.6, "delta_ehp": -50.2, "deltaDps": -12345.6,
+          "effectKind": "dps_change"}
+_full15 = os.path.join(_bk15, "full")
+os.makedirs(_full15, exist_ok=True)
+Path(_full15, "records_full.jsonl").write_text(json.dumps(_rec15, ensure_ascii=False) + "\n", encoding="utf-8")
+_r15b = api.compare_build_to_ladder(scan_dir=_full15)
+_sup15b = next((d for d in (_r15b.get("top_differences") or [])
+                if d.get("dimension") == "support_non_mainstream"), None)
+_mv15 = (_sup15b or {}).get("measured_variant")
+check("15a 有实测记录 -> measured_variant 非空", bool(_mv15), str(_sup15b)[:200])
+check("15a measured_variant 含 delta_dps/accepted/source",
+      (_mv15 or {}).get("delta_dps") == -12345.6 and (_mv15 or {}).get("accepted") is True
+      and bool((_mv15 or {}).get("source")), str(_mv15)[:220])
+check("15a 替换目标来自记录（★ 不是猜的）",
+      (_mv15 or {}).get("added") == _rec15.get("added"), str(_mv15)[:200])
+# 15b 无实测记录
+check("15b 无记录 -> measured_variant=null", (_sup15 or {}).get("measured_variant") is None,
+      str(_sup15)[:200])
+check("15b 无记录 -> note 含「未实测」", ("未实测" in ((_sup15 or {}).get("note") or "")),
+      str((_sup15 or {}).get("note"))[:200])
+# 15c 不可实测维度
+_def15 = next((d for d in (_r15.get("top_differences") or [])
+               if d.get("dimension") == "defense_ehp"), None)
+check("15c defense_ehp -> measured_variant=null", (_def15 or {}).get("measured_variant") is None,
+      str(_def15)[:180])
+check("15c defense_ehp note 含「不支持单变体实测」",
+      ("不支持单变体实测" in ((_def15 or {}).get("note") or "")),
+      str((_def15 or {}).get("note"))[:220])
+# 15d 不自动跑实测（★ 只读不写）
+_before15 = len(Path(_full15, "records_full.jsonl").read_text(encoding="utf-8").splitlines())
+api.compare_build_to_ladder(scan_dir=_full15)
+_after15 = len(Path(_full15, "records_full.jsonl").read_text(encoding="utf-8").splitlines())
+check("15d 只读不写（★ records 行数不变）", _before15 == _after15,
+      "%d -> %d" % (_before15, _after15))
+# 15e 不猜替换目标
+_r15c = api.compare_build_to_ladder(scan_dir=_empty15)
+_sup15c = next((d for d in (_r15c.get("top_differences") or [])
+                if d.get("dimension") == "support_non_mainstream"), None)
+check("15e 无对应记录 -> 不自动挑替换目标",
+      (_sup15c or {}).get("measured_variant") is None, str(_sup15c)[:180])
+check("15e 不含自动推荐的替换目标",
+      ("Elemental Armament III" not in json.dumps(_sup15c, ensure_ascii=False)),
+      str(_sup15c)[:220])
+shutil.rmtree(_bk15, ignore_errors=True)
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)

@@ -572,6 +572,63 @@ def get_variant_records(scan_dir=None):
     return {"ok": True, "scanned": True, "count": len(out), "records": out}
 
 
+def _fmt_delta_num(v):
+    """Δ 数值格式化（★ 千分位；★ None -> 破折号）。"""
+    if v is None:
+        return "—"
+    return ("+" if v > 0 else ("-" if v < 0 else "")) + format(abs(v), ",.1f")
+
+
+# ★ 可实测的差异维度 -> 变体类型（★ 只有它能一一对应一个变体；★ 其余维度是面板类差异）
+MEASURABLE_DIMENSIONS = {"support_non_mainstream": "support_swap"}
+
+
+def get_measured_variant(variant_type, group_id=None, removed=None, added=None, scan_dir=None):
+    """从**已有的**归因记录里找匹配的实测结果（★ 只读，★ 不触发实测，★ 不猜替换目标）。
+
+    ★ 按 variant_type + group_id + removed + added 匹配；★ 只认 accepted=true 的记录；
+    ★ 命中多条时取 ΔDPS 最大的那条（★ 确定性规则，★ 不猜）；★ 没有匹配 -> None。
+    """
+    p = Path(scan_dir or SCAN) / "records_full.jsonl"
+    if not p.is_file():
+        return None
+    _best = None
+    for _line in p.read_text(encoding="utf-8").splitlines():
+        if not _line.strip():
+            continue
+        try:
+            _r = json.loads(_line)
+        except Exception:
+            continue
+        if not isinstance(_r, dict) or _r.get("variant_type") != variant_type:
+            continue
+        if group_id is not None and _r.get("group_id") != group_id:
+            continue
+        if removed is not None and _r.get("removed") != removed:
+            continue
+        if added is not None and _r.get("added") != added:
+            continue
+        if not _r.get("accepted"):
+            continue          # ★ 只认 PoB2 接受的实测
+        if _best is None or (_r.get("delta_dps") or 0) > (_best.get("delta_dps") or 0):
+            _best = _r
+    if _best is None:
+        return None
+    if variant_type == "support_swap":
+        _what = "换掉该辅助（→ %s）" % (_best.get("added") or "?")
+    else:
+        _what = "改动天赋节点"
+    return {"variant_type": _best.get("variant_type"),
+            "group_id": _best.get("group_id"),
+            "removed": _best.get("removed"),
+            "added": _best.get("added"),
+            "delta_dps": _best.get("delta_dps"),
+            "delta_ehp": _best.get("delta_ehp"),
+            "accepted": _best.get("accepted"),
+            "source": "records_full.jsonl（已实测）",
+            "note": "%s后 ΔDPS %s" % (_what, _fmt_delta_num(_best.get("delta_dps")))}
+
+
 def get_pareto(scan_dir=None):
     """Pareto 前沿及每个组合的归因 contributions。缺产物 -> 标注未扫描。"""
     p = Path(scan_dir or SCAN) / "pareto.json"
@@ -863,7 +920,7 @@ def _your_ehp(panel):
                  + 0.1 * ((panel.get("evasion") or 0) + (panel.get("armour") or 0)) + 100 * _res, 1)
 
 
-def compare_build_to_ladder(structure_path=None):
+def compare_build_to_ladder(structure_path=None, scan_dir=None):
     """BD 形态对照：★ 你的构筑 vs ladder 同类 BD 的中位数（★ 确定性规则，★ 不调 LLM）。
 
     ★ 只返回**差异最大的前三项**（★ top_differences）；★ 完整对照留在 all_dimensions 供调试。
@@ -988,7 +1045,7 @@ def compare_build_to_ladder(structure_path=None):
                        "source_type": _st, "confidence": _sconf,
                        "confidence_text": _ladder_conf_text(_sconf)})
         if _share is not None and _share < 0.05:
-            _diff.append({"dimension": "support_non_mainstream", "your_value": _s,
+            _diff.append({"dimension": "support_non_mainstream", "your_value": _s, "group_id": _main.get("socket_group_id"),
                           "ladder_share": "%d%%" % _pct, "difference": "非主流",
                           "confidence": _sconf, "severity": 100.0 - float(_share) * 100.0,
                           "note": "该辅助在 ladder Top 里出现率极低（%d%%），★ 非主流选择，建议确认是否真的生效%s" % (_pct, (" " + _slim) if _slim else "")})
@@ -1084,6 +1141,26 @@ def compare_build_to_ladder(structure_path=None):
         _d["status"] = "available"
         _d["confidence_text"] = _ladder_conf_text(_d.get("confidence"))
         _top.append(_d)
+    # ---------- 差异项 ↔ 变体实测关联（★ 只读已有记录，★ 不跑实测、★ 不猜替换目标）----------
+    for _d in _top:
+        _dim = _d.get("dimension")
+        _vt = MEASURABLE_DIMENSIONS.get(_dim)
+        if not _vt:
+            # ★ 面板类差异（★ EHP / 四抗）不是单一变体 -> ★ 要靠组合扫描
+            _d["measured_variant"] = None
+            _d["measure_note"] = "该维度不支持单变体实测（需组合扫描）"
+            _d["note"] = (_d.get("note") or "") + " 该维度不支持单变体实测（需组合扫描）。"
+            continue
+        _mv = get_measured_variant(_vt, group_id=_d.get("group_id"),
+                                  removed=_d.get("your_value"), scan_dir=scan_dir)
+        _d["measured_variant"] = _mv
+        if _mv:
+            _d["measure_note"] = _mv.get("note")
+        else:
+            # ★ 没有对应记录 -> ★ 只说「未实测」+ 手动跑的命令，★ **不自动挑替换目标**
+            _d["measure_note"] = ("未实测，可手动跑 marginal_scan.py --support-swap \"%s:%s=<要加入的辅助>\""
+                                  % (_d.get("group_id"), _d.get("your_value")))
+            _d["note"] = (_d.get("note") or "") + " " + _d["measure_note"]
     _cover = []
     for _k, _label in (("bd_identity", "BD 身份"), ("defense", "防御生存"),
                        ("supports", "技能连接")):

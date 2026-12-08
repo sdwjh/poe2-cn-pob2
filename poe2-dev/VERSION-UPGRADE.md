@@ -395,3 +395,13 @@ git status                            # ★ 回到干净状态
 ★ 超过 PoB2 上限（5）-> 「上限」；★ 节点名 -> 「当前只支持 hash 输入」；★ 已有节点 -> 「节点已存在」。
 
 ★ 天赋树**连通性不验证**（★ 需要 TreeData，★ 当前没有）-> ★ 只做 hash 集合增删，★ PoB2 接不接受由 accepted 判定。
+
+### 差异项 ↔ 变体实测打通（2026-12-08，★ 本轮）
+
+★ BD 对照层与形态变体实测层**接上**：★ 对照层说「某辅助非主流（3%）」，★ 同时能说「实测换掉它 ΔDPS -86 万」。
+
+- ★ `compare_build_to_ladder()` 对**可实测**的差异项（★ 当前只有 support_non_mainstream -> support_swap）
+  带 `measured_variant`（★ 从 records_full.jsonl 读）；
+- ★ **只读**已有记录：★ 不触发 marginal_scan、★ **不猜替换目标**（★ 替换目标只能来自已有记录）；
+- ★ 面板类差异（★ EHP / 四抗）-> measured_variant=null + 「不支持单变体实测（需组合扫描）」；
+- ★ 可测维度但没有记录 -> measured_variant=null + 「未实测，可手动跑 marginal_scan.py --support-swap ...」。
