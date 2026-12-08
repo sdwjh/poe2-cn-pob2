@@ -430,3 +430,12 @@ git status                            # ★ 回到干净状态
 ★ `run_combined_measurement(changes)`：★ 显式发起一次组合实测（★ 约 26 秒），★ 失败返回 {ok: false, reason}。
 ★ 对照层的防御类差异项（★ defense_ehp / defense_resist）现在能带回 combined 实测结果；★ 没有记录时
 ★ 标「需组合扫描，可手动跑 run_combined_measurement()」。
+
+### 能力清单入口（2026-12-08，★ 本轮）
+
+★ 新增 `capability_summary()`：★ Agent **一个入口**看清「能用什么、每个工具的边界、哪些维度不可用」。
+
+- ★ 工具清单的 key 必须是 **agent_api.py 里实际存在的公开函数**（★ 不列不存在的工具）；
+- ★ `unavailable_dimensions` 与 `data_boundaries` 从**实际产物**读取（★ ladder_snapshot.json + 工具层常量）；
+  ★ **12 号后 Keystone / 任务奖励接上了，★ 清单自动反映**（★ 不用改代码）；
+- ★ **只读不计算**：★ 不触发实测、★ 不读 records_full.jsonl、★ 不调 PoB2。
