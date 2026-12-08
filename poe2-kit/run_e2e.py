@@ -436,6 +436,30 @@ def _render_layer3(L, res):
         L.append("- 已知偏差标注: 无（★ 本次实测无偏差字段）")
     L.append("")
 
+def _render_ladder_compare(L, res):
+    """BD 形态对照（★ 参考 ladder 同 BD 中位数；★ 只输出**差异最大的前三项**）。"""
+    L.append("## BD 形态对照（参考 ladder 同 BD 中位数）")
+    L.append("")
+    r = (res or {}).get("ladder_compare") or {}
+    if not r.get("ok"):
+        L.append("- BD 形态对照未执行（%s）" % (r.get("reason") or "参考快照缺失"))
+        L.append("")
+        return
+    a = r.get("archetype") or {}
+    L.append("- 你玩的是 %s + %s，ladder 占比 %s（样本 %s，confidence=%s）" % (
+        a.get("skill"), a.get("ascendancy"), a.get("ladder_share"),
+        a.get("sample_size"), a.get("confidence")))
+    L.append("- **差异最大的前三项**：")
+    for _i, _d in enumerate(r.get("top_differences") or [], 1):
+        L.append("  %d. %s：你的 %s vs ladder %s（%s，confidence=%s）—— %s" % (
+            _i, _d.get("dimension"), _d.get("your_value"),
+            _d.get("ladder_median") or _d.get("ladder_share"),
+            _d.get("difference"), _d.get("confidence"), _d.get("note") or ""))
+    L.append("- 数据来源：%s" % (r.get("data_source") or ""))
+    L.append("- 注：非主流不等于错；对照只标「主流 vs 非主流」，不判断对错。")
+    L.append("")
+
+
 def build_report(res, cand, par, summary):
     L = ["# BD 报告（端到端）", ""]
     _render_intent(L, res, None)
@@ -444,6 +468,7 @@ def build_report(res, cand, par, summary):
     _render_group_table(L, res, None)
     g = res["gates"]
 
+    _render_ladder_compare(L, res)
     L.append("## 闸门状态")
     L.append("")
     L.append("- allPass: %s | ok: %s" % (g.get("allPass"), g.get("ok")))
@@ -1421,6 +1446,11 @@ def main():
 
     if a.data_dir:
         res = api.analyze_character(None, out_dir=a.data_dir, reuse=True)
+        # ★ BD 形态对照（★ 缺快照不阻塞后续计算）
+        try:
+            res["ladder_compare"] = api.compare_build_to_ladder()
+        except Exception as _e:
+            res["ladder_compare"] = {"ok": False, "reason": str(_e)[:80]}
     elif a.char:
         res = api.analyze_character(a.char)
     elif a.share:

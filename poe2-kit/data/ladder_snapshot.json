@@ -1,0 +1,63 @@
+{
+ "snapshot_date": "2026-12-08",
+ "source": "poe2lens 2026-12-08（★ 人工维护的最小参考快照）",
+ "skill": "Twister",
+ "ascendancy": "Gemling Legionnaire",
+ "sample_size": 9766,
+ "ladder_share": "7.87%",
+ "note": "★ 通用参考值：★ 同类投射物直伤 BD（★ 非精确同 BD 的完整分布）",
+ "defense": {
+  "ehp_median": 79000,
+  "resists_median": {
+   "fireResist": 80,
+   "coldResist": 75,
+   "lightningResist": 72,
+   "chaosResist": 45
+  },
+  "defense_layer_share": {
+   "evasion": 0.5,
+   "armour": 0.3,
+   "mixed": 0.2
+  }
+ },
+ "supports": [
+  {
+   "name": "Elemental Armament II",
+   "share_pct": 92
+  },
+  {
+   "name": "Projectile Acceleration III",
+   "share_pct": 78
+  },
+  {
+   "name": "Execute III",
+   "share_pct": 41
+  },
+  {
+   "name": "Verglas",
+   "share_pct": 12
+  },
+  {
+   "name": "Garukhan's Resolve",
+   "share_pct": 3
+  }
+ ],
+ "keystones": [
+  "Elemental Focus",
+  "Juggernaut"
+ ],
+ "ascendancy_order": [
+  "Integrated Efficiency",
+  "Advanced Thaumaturgy"
+ ],
+ "quest_rewards": [
+  {
+   "act": 1,
+   "choice": "+30 Spirit"
+  },
+  {
+   "act": 2,
+   "choice": "+5 力量"
+  }
+ ]
+}

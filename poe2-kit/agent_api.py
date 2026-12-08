@@ -778,6 +778,200 @@ def _en_word_hit(name, low_text):
     return re.search(r"(?<![a-z])" + re.escape(name.lower()) + r"(?![a-z])", low_text) is not None
 
 
+def _ladder_read_json(p):
+    """★ 只读 JSON（★ 读不到返回 None，★ 不抛异常 -> ★ 快照缺失不阻塞后续计算）。"""
+    try:
+        return json.loads(Path(p).read_text(encoding="utf-8-sig"))
+    except Exception:
+        return None
+
+
+def _ladder_conf(sample_size):
+    """★ 置信度：★ 样本量 > 20 -> high；★ <= 20 -> low + 「参考样本不足，谨慎对照」。"""
+    if int(sample_size or 0) > 20:
+        return "high", ""
+    return "low", "参考样本不足，谨慎对照"
+
+def _your_ehp(panel):
+    """★ 你的有效生命（★ 确定性口径：生命+护盾+庇护 + 0.1*(闪避+护甲) + 100*四抗总和，
+    ★ 与 marginal_scan.survival_score 同一套公式，★ 不另造口径）。"""
+    if not panel:
+        return None
+    _res = sum(panel.get(k) or 0 for k in ("fireResist", "coldResist", "lightningResist", "chaosResist"))
+    return round((panel.get("life") or 0) + (panel.get("energyShield") or 0) + (panel.get("ward") or 0)
+                 + 0.1 * ((panel.get("evasion") or 0) + (panel.get("armour") or 0)) + 100 * _res, 1)
+
+def compare_build_to_ladder(structure_path=None):
+    """BD 形态对照：★ 你的构筑 vs ladder 同类 BD 的中位数（★ 确定性规则，★ 不调 LLM）。
+
+    ★ 只返回**差异最大的前三项**（★ top_differences）；★ 完整五组对照留在 all_dimensions
+    ★ 供调试，★ **不进报告**。
+    ★ ★ 只标「主流 vs 非主流」，★ **不判断对错**（★ 非主流不等于错）。
+    """
+    sp = Path(structure_path) if structure_path else STRUCTURE
+    if not sp.is_file():
+        return {"ok": False, "reason": "结构层产物缺失: %s（先跑 build_structure.py）" % sp}
+    st = _ladder_read_json(sp)
+    if not st:
+        return {"ok": False, "reason": "结构层产物解析失败: %s" % sp}
+    snap_p = (Path(HERE) / "data" / "ladder_snapshot.json")
+    snap = _ladder_read_json(snap_p)
+    if not snap:
+        return {"ok": False, "reason": "参考快照缺失，先维护 ladder_snapshot.json（%s）" % snap_p}
+    _n = int(snap.get("sample_size") or 0)
+    _conf, _conf_note = _ladder_conf(_n)
+
+    main = st.get("main_damage_skill") or {}
+    _groups = st.get("skill_groups") or []
+    _wsu = st.get("weapon_set_usage") or {}
+    _panel1 = _wsu.get("ws1") or {}
+    _panel2 = _wsu.get("ws2") or {}
+    # ★ 防御面板在**桥接层面板**（pob2_output.panels，★ 扁平键）
+    _po = _ladder_read_json(Path(HERE) / "data" / "roles" / "poe2-cn-wegame" / "pob2_output.json") or {}
+    _main_g = next((g for g in _groups if g.get("id") == main.get("socket_group_id")), None) or {}
+    _your_supports = list(_main_g.get("supports") or [])
+    _diff = []
+
+    # ---------- ① BD 身份 ----------
+    _arch = {"skill": main.get("skill_name"),
+             "ascendancy": snap.get("ascendancy"),
+             "ladder_share": snap.get("ladder_share"),
+             "sample_size": _n,
+             "confidence": _conf}
+    if _conf_note:
+        _arch["note"] = _conf_note
+    _all = {"bd_identity": _arch}
+
+    # ---------- ② 防御生存 ----------
+    # ★ panels.ws1 = {main:…, player:…} -> ★ 合成扁平面板（★ 与 agent_api 的 panels 口径一致）
+    def _flat_panel(_w):
+        _m = (_w or {}).get("main") or {}
+        _pl = (_w or {}).get("player") or {}
+        return {"life": _m.get("Life"), "energyShield": _m.get("EnergyShield"),
+                "ward": _m.get("Ward"), "evasion": _m.get("Evasion"),
+                "armour": _m.get("Armour"), "fireResist": _pl.get("FireResist"),
+                "coldResist": _pl.get("ColdResist"),
+                "lightningResist": _pl.get("LightningResist"),
+                "chaosResist": _pl.get("ChaosResist")}
+    _pan = _po.get("panels") or {}
+    _p1 = _flat_panel(_pan.get("ws1"))
+    _p2 = _flat_panel(_pan.get("ws2"))
+    _ehp_mine = _your_ehp(_p1) if _p1 else _your_ehp(_p2)
+    _lad_ehp = (snap.get("defense") or {}).get("ehp_median")
+    _def = {}
+    if _ehp_mine is not None and _lad_ehp:
+        _pct = round(((_ehp_mine - _lad_ehp) / float(_lad_ehp)) * 100.0, 1)
+        _def = {"your_value": _ehp_mine, "ladder_median": _lad_ehp, "difference": "%+d%%" % _pct}
+        _sev = min(100.0, abs(_pct))
+        if _sev >= 10:
+            _diff.append({"dimension": "defense_ehp",
+                          "your_value": _ehp_mine, "ladder_median": _lad_ehp,
+                          "difference": "%+d%%" % _pct, "confidence": _conf,
+                          "severity": _sev,
+                          "note": "EHP 与 ladder 中位数差 %+d%%，★ 生存是相对短板" % _pct})
+    _your_res = {"fireResist": _p1.get("fireResist"), "coldResist": _p1.get("coldResist"),
+                 "lightningResist": _p1.get("lightningResist"), "chaosResist": _p1.get("chaosResist")}
+    _lad_res = (snap.get("defense") or {}).get("resists_median") or {}
+    _res_gap = {}
+    for _k, _lv in (_your_res or {}).items():
+        if _lv is None or _k not in _lad_res:
+            continue
+        _g = round(_lv - _lad_res[_k], 1)
+        if abs(_g) >= 1:
+            _res_gap[_k] = _g
+    _def["resists_gap"] = _res_gap
+    _def["ladder_resists_median"] = _lad_res
+    _def["your_resists"] = _your_res
+    _all["defense"] = _def
+    if _res_gap:
+        _k0 = sorted(_res_gap.items(), key=lambda x: -abs(x[1]))[0]
+        _diff.append({"dimension": "defense_resist",
+                      "your_value": _your_res.get(_k0[0]),
+                      "ladder_median": _lad_res.get(_k0[0]),
+                      "difference": "%+g" % _k0[1], "confidence": _conf,
+                      "severity": min(100.0, abs(_k0[1]) * 2),
+                      "note": "四抗里 %s 差最多（%+g），★ 抗性点一般比生命便宜" % (_k0[0], _k0[1])})
+    # ---------- ③ 技能连接：★ 主技能辅助 vs ladder 出现率 ----------
+    _lad_sup = {x.get("name"): x.get("share_pct") for x in (snap.get("supports") or [])}
+    _sup_rows = []
+    for _s in _your_supports:
+        _share = _lad_sup.get(_s)
+        _tier = ("未在 ladder Top 里出现" if _share is None
+                 else ("必备（>80%）" if _share > 80 else
+                       ("主流（20-80%）" if _share >= 20 else
+                        ("少见（<20%）" if _share >= 5 else "极少数（<5%）"))))
+        _sup_rows.append({"name": _s, "ladder_share_pct": _share, "tier": _tier})
+        if _share is not None and _share < 5:
+            _diff.append({"dimension": "support_non_mainstream",
+                          "your_value": _s, "ladder_share": "%d%%" % _share,
+                          "difference": "非主流", "confidence": _conf,
+                          "severity": 100.0 - float(_share),
+                          "note": "该辅助在 ladder Top 里出现率极低（%d%%），★ 非主流选择，建议确认是否真的生效" % _share})
+    _all["supports"] = {"your_supports": _your_supports, "ladder_top": _lad_sup,
+                        "tiers": _sup_rows}
+
+    # ---------- ④ 天赋升华 ----------
+    _lad_ks = list(snap.get("keystones") or [])
+    _asc_nodes = ((_po.get("ascendancyFacts") or {}).get("nodes") or [])
+    _your_ks = [n.get("dn") for n in _asc_nodes if n.get("type") == "Notable" and n.get("dn")]
+    _your_asc = []
+    _po = _ladder_read_json(Path(HERE) / "data" / "roles" / "poe2-cn-wegame" / "pob2_output.json")
+    if not _po:
+        _po = _ladder_read_json(Path(HERE) / "data" / "pob2_output.json")
+    _your_asc = [n.get("dn") for n in _asc_nodes if n.get("dn")]
+
+    _asc_ord = list(snap.get("ascendancy_order") or [])
+    _all["ascendancy"] = {"ladder_keystones": _lad_ks, "your_ascendancy_nodes": _your_asc,
+                          "ladder_ascendancy_order": _asc_ord}
+    if _lad_ks:
+        _diff.append({"dimension": "keystone",
+                      "your_value": ("、".join(_your_ks) or "（结构层未标注）"),
+                      "ladder_median": "、".join(_lad_ks),
+                      "difference": "不一致", "confidence": _conf, "severity": 60.0,
+                      "note": "主流 Keystone 与你的选择不一致，★ 供对照（★ 不判断对错）"})
+    if _asc_ord and _your_asc and list(_your_asc[:len(_asc_ord)]) != list(_asc_ord):
+        _diff.append({"dimension": "ascendancy_order",
+                      "your_value": "、".join(_your_asc[:len(_asc_ord)]),
+                      "ladder_median": "、".join(_asc_ord),
+                      "difference": "顺序不一致", "confidence": _conf, "severity": 55.0,
+                      "note": "升华节点顺序与主流不同，★ 供对照（★ 不判断对错）"})
+
+    # ---------- ⑤ 任务奖励 ----------
+    _lad_q = {q.get("act"): q.get("choice") for q in (snap.get("quest_rewards") or [])}
+    _your_q = {}
+    _cd = _ladder_read_json(Path(HERE) / "data" / "roles" / "poe2-cn-wegame" / "char_data.json")
+    if not _cd:
+        _cd = _ladder_read_json(Path(HERE) / "data" / "char_data.json")
+    for _rw in ((_cd or {}).get("questRewards") or []):
+        _your_q[_rw.get("act") or _rw.get("actIndex")] = _rw.get("choice") or _rw.get("text")
+    _all["quest_rewards"] = {"ladder": _lad_q, "your": _your_q}
+    for _act in sorted(set(_lad_q) | set(_your_q)):
+        _yq = _your_q.get(_act)
+        _lq = _lad_q.get(_act)
+        if _yq is None or _lq is None:
+            continue
+        if str(_yq).strip() != str(_lq).strip():
+            _diff.append({"dimension": "quest_choice",
+                          "your_value": str(_yq), "ladder_median": str(_lq),
+                          "difference": "不一致", "confidence": _conf, "severity": 50.0,
+                          "note": "任务奖励选择与主流不同，★ 供对照（★ 不判断对错）"})
+
+    # ---------- 输出：★ 只给差异最大的前三项 ----------
+    _diff.sort(key=lambda x: (-float(x.get("severity") or 0), str(x.get("dimension"))))
+    _top = []
+    for _d in _diff[:3]:
+        _d = dict(_d)
+        _d.pop("severity", None)
+        if _conf_note:
+            _d["note"] = (_d.get("note") or "") + "（" + _conf_note + "）"
+        _top.append(_d)
+    return {"ok": True,
+            "archetype": _arch,
+            "top_differences": _top,
+            "all_dimensions": _all,
+            "data_source": "ladder_snapshot.json（%s，★ 人工维护）" % (snap.get("source") or ""),
+            "note": "只输出差异最大的前三项；完整对照在 all_dimensions，★ 供调试用，★ 不进报告。"}
+
 def resolve_goal(goal_text, structure_path=None):
     """用户目标 -> 扫描目标（确定性：词典匹配 + 关键词表，不调 LLM）。
 
