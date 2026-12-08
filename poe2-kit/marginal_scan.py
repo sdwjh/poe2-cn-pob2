@@ -260,9 +260,9 @@ def build_passive_toggle_variant(char, add_hashes=None, remove_hashes=None):
 
 def variant_record_fields(v, delta_dps=None, delta_ehp=None):
     """形态变体的记录字段（★ 只记「改了什么 + 实测结果」，★ 不写「应该换」）。"""
-    if v.get("variant_type") not in ("support_swap", "passive_toggle"):
+    if v.get("variant_type") not in ("support_swap", "passive_toggle", "combined"):
         return {}
-    return {"variant_type": v.get("variant_type"),
+    _out = {"variant_type": v.get("variant_type"),
             "group_id": v.get("group"),
             "removed": v.get("removed"),
             "added": v.get("added"),
@@ -271,6 +271,117 @@ def variant_record_fields(v, delta_dps=None, delta_ehp=None):
             "accepted": True,
             "delta_dps": delta_dps,
             "delta_ehp": delta_ehp}
+    if v.get("variant_type") == "combined":
+        # ★ 组合：★ 记下改了哪几项（★ 只记录，★ 不评价）
+        _out["changes"] = v.get("changes")
+    return _out
+
+
+# ★ 单次组合的变动数上限（★ 防止意外跑太久）
+MAX_COMBINED_CHANGES = 10
+
+
+def _combined_to_subvariant(ch):
+    """组合里的一项 change -> 单变体规格（★ 复用各单变体的 apply 逻辑）。"""
+    _k = ch.get("kind")
+    if _k == "support_swap":
+        return {"kind": "support_swap", "group": ch.get("group_id"),
+                "group_index": ch.get("group_index"),
+                "removed": ch.get("remove"), "added": ch.get("add"),
+                "added_level": ch.get("level"), "added_quality": ch.get("quality")}
+    if _k == "passive_toggle":
+        return {"kind": "passive_toggle",
+                "added": list(ch.get("add_hashes") or []),
+                "removed": list(ch.get("remove_hashes") or [])}
+    if _k == "equip":
+        return {"kind": "equip", "slot": ch.get("slot"), "new": ch.get("item_name")}
+    return None
+
+
+def _build_equip_change(ch):
+    """组合里的装备替换（★ 必须在候选池里，★ 不猜）。"""
+    if not ch.get("slot"):
+        return {"accepted": False, "reason": "装备替换缺槽位"}
+    if not ch.get("item_name"):
+        return {"accepted": False, "reason": "装备替换缺物品名"}
+    if CAND_EQ.get(ch.get("item_name")) is None:
+        return {"accepted": False, "reason": "候选池里没有 %s" % ch.get("item_name")}
+    return {"accepted": True, "reason": ""}
+
+
+def build_combined_variant(char, changes, idx_map=None):
+    """构造「组合变更」变体（★ changes **由调用方显式给出**，★ 不搜索组合空间）。
+
+    ★ 返回 (variant, accepted, reason)。
+    ★ 每项 change 的拒绝条件**复用单变体逻辑**（★ 辅助不在词典 / 重复 / 超上限 / 节点已存在 …）；
+    ★ 任一 change 被拒 -> ★ **整个组合拒绝**，★ reason 指出**第几项**、为什么；
+    ★ 全部通过 -> ★ 生成组合变体（★ variant_type="combined"）。
+    ★ ★ 不验证天赋树连通性（★ 需要 TreeData，★ 当前没有）-> ★ PoB2 是否接受由 accepted 判定。
+    """
+    _changes = list(changes or [])
+    if not _changes:
+        return None, False, "必须指定至少一个变动"
+    if len(_changes) > MAX_COMBINED_CHANGES:
+        return None, False, "组合变动 %d 项超过上限 %d" % (len(_changes), MAX_COMBINED_CHANGES)
+    _cur = copy.deepcopy(char)
+    _out = []
+    for _i, _ch in enumerate(_changes, 1):
+        _k = _ch.get("kind")
+        if _k == "support_swap":
+            _v = build_support_swap_variant(_cur, _ch.get("group_id"),
+                                           remove_support=_ch.get("remove"),
+                                           add_support=_ch.get("add"),
+                                           level=_ch.get("level"), quality=_ch.get("quality"),
+                                           idx_map=idx_map)
+        elif _k == "passive_toggle":
+            _v = build_passive_toggle_variant(_cur, add_hashes=_ch.get("add_hashes"),
+                                              remove_hashes=_ch.get("remove_hashes"))
+        elif _k == "equip":
+            _v = _build_equip_change(_ch)
+        else:
+            return None, False, ("第 %d 项 change 的 kind 不支持：%s（★ 只支持 support_swap / passive_toggle / equip）"
+                                 % (_i, _k))
+        if not _v.get("accepted"):
+            return None, False, "第 %d 项 change 被拒：%s" % (_i, _v.get("reason"))
+        _sub = _combined_to_subvariant(_ch)
+        if _sub and _sub.get("kind") == "support_swap":
+            # ★ 解析该组在 char_data 的 skills 下标（★ idx_map 优先，★ 否则按 char 下标）
+            _gi = _sub.get("group_index")
+            if _gi is None and idx_map:
+                _gi = (idx_map or {}).get(_sub.get("group"))
+            if _gi is None:
+                _skills = (_cur.get("skills") or [])
+                _g = _sub.get("group")
+                if isinstance(_g, int) and 0 <= _g < len(_skills):
+                    _gi = _g
+            _sub["group_index"] = _gi
+        _out.append(dict(_ch, **(_sub or {})))
+        # ★ 真应用到副本上（★ 下一项要在**改后**的状态上校验）
+        _cur = apply_variant(_cur, _sub, idx_map or {})
+    _var = {"id": "combined_%d" % len(_out), "kind": "combined", "variant_type": "combined",
+            "dim": "组合变更", "changes": _out, "accepted": True, "reason": ""}
+    return _var, True, ""
+
+
+def _parse_combined_spec(spec):
+    """解析 --combined（★ 内联 JSON 字符串或 @文件路径；★ 返回 (参数, 错误)）。"""
+    _s = (spec or "").strip()
+    if not _s:
+        return None, "组合变体规格为空"
+    if _s.startswith("@"):
+        _p = Path(_s[1:])
+        try:
+            _s = _p.read_text(encoding="utf-8")
+        except Exception as _e:
+            return None, "读不到组合规格文件 %s（%s）" % (_p, str(_e)[:80])
+    try:
+        _obj = json.loads(_s)
+    except Exception as _e:
+        return None, "组合规格不是合法 JSON（%s）" % str(_e)[:80]
+    _changes = _obj.get("changes") if isinstance(_obj, dict) else _obj
+    if not isinstance(_changes, list):
+        return None, "组合规格要是 changes 列表"
+    return {"changes": _changes}, None
 
 
 def _parse_support_swap_spec(spec):
@@ -462,6 +573,22 @@ def apply_variant(base, v, idx_map):
         _rmh = set(v.get("removed") or [])
         _addh = list(v.get("added") or [])
         c.setdefault("passives", {})["hashes"] = [h for h in _cur if h not in _rmh] + _addh
+    elif v["kind"] == "combined":
+        # ★ 组合变更：★ 按顺序把每项 change 应用到副本上（★ 复用各单变体的 apply 逻辑）
+        for _ch in (v.get("changes") or []):
+            _sub = _combined_to_subvariant(_ch)
+            if _sub is None:
+                raise RuntimeError("组合里不支持的 change：%s" % (_ch.get("kind"),))
+            if _sub.get("kind") == "support_swap" and _sub.get("group_index") is None:
+                # ★ 解析该组在 char_data 的 skills 下标（★ idx_map 优先，★ 否则按 char 下标）
+                _gi = (idx_map or {}).get(_sub.get("group"))
+                if _gi is None:
+                    _skills = (c.get("skills") or [])
+                    _g = _sub.get("group")
+                    if isinstance(_g, int) and 0 <= _g < len(_skills):
+                        _gi = _g
+                _sub["group_index"] = _gi
+            c = apply_variant(c, _sub, idx_map)
     elif v["kind"] == "equip":
         for it in c["equipment"]:
             if it.get("inventoryId") == v["slot"]:
@@ -693,6 +820,8 @@ def main():
                     help="辅助组合替换：GROUP:REMOVE=ADD[:LV[:Q]]（★ 可重复；★ 词典外名字直接拒绝）")
     ap.add_argument("--passive-toggle", action="append", default=[],
                     help="天赋节点增删：ADD,REMOVE（★ hash 逗号分隔；★ 节点名直接拒绝）")
+    ap.add_argument("--combined", action="append", default=[],
+                    help="组合变更：内联 JSON（★ {\"changes\":[...]}）或 @文件路径；★ 变动项上限 10")
     a = ap.parse_args()
     # ★ 角色隔离：产物目录必须跟着 --data-dir 走，否则会读到**别的角色**的
     #   闸门报告/基线产物（数据污染，且症状是"缺小节"而不是报错，极难查）。
@@ -779,7 +908,7 @@ def main():
     # ★ 形态级变体（★ 辅助组合替换 / 天赋节点增删）：★ 由 CLI 指定，★ 逐条校验后入列
     _new_variants = []
     _rejected = []
-    for _spec in (a.support_swap or []):
+    for _spec in (getattr(a, "support_swap", None) or []):
         _p, _err = _parse_support_swap_spec(_spec)
         if _err:
             print("★ --support-swap 规格错误：%s" % _err)
@@ -801,7 +930,7 @@ def main():
                                         add_support=_p["add_support"],
                                         level=_p["level"], quality=_p["quality"], idx_map=idx_map)
         (_new_variants if _v.get("accepted") else _rejected).append(_v)
-    for _spec in (a.passive_toggle or []):
+    for _spec in (getattr(a, "passive_toggle", None) or []):
         _p, _err = _parse_passive_toggle_spec(_spec)
         if _err:
             print("★ --passive-toggle 规格错误：%s" % _err)
@@ -809,6 +938,27 @@ def main():
         _v = build_passive_toggle_variant(base_char, add_hashes=_p["add_hashes"],
                                           remove_hashes=_p["remove_hashes"])
         (_new_variants if _v.get("accepted") else _rejected).append(_v)
+    for _spec in (getattr(a, "combined", None) or []):   # ★ getattr 兜底（★ 旧调用方手搓 Namespace）
+        _p, _err = _parse_combined_spec(_spec)
+        if _err:
+            print("★ --combined 规格错误：%s" % _err)
+            return 2
+        # ★ 组合里的 support_swap 也要解析组号（★ 结构层组号 -> char_data skills 下标）
+        for _ch in _p["changes"]:
+            if _ch.get("kind") == "support_swap":
+                _gid = _ch.get("group_id")
+                if _gid is not None and _gid not in idx_map:
+                    try:
+                        idx_map[_gid] = group_skill_index(base_bridge, base_char, _gid)
+                    except RuntimeError:
+                        pass
+        _v, _ok, _why = build_combined_variant(base_char, _p["changes"], idx_map=idx_map)
+        if not _ok:
+            _rejected.append({"id": "combined_%d" % len(_p["changes"]), "kind": "combined",
+                              "variant_type": "combined", "dim": "组合变更",
+                              "changes": _p["changes"], "accepted": False, "reason": _why})
+            continue
+        _new_variants.append(_v)
     variants.extend(_new_variants)   # ★ CLI 指定的形态变体一律入列
     # ★ 被拒的变体也入记录（★ accepted=false + reason，★ 不静默消失）
     for _v in _rejected:

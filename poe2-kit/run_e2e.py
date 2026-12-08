@@ -450,7 +450,7 @@ def _render_variant_changes(L, res):
         L.append("")
         return
     _recs = vr.get("records") or []
-    for _vt, _label in (("support_swap", "辅助组合替换"), ("passive_toggle", "天赋节点增删")):
+    for _vt, _label in (("support_swap", "辅助组合替换"), ("passive_toggle", "天赋节点增删"), ("combined", "组合变更")):
         _rows = [r for r in _recs if r.get("variant_type") == _vt]
         L.append("**%s**（Top 3，按 ΔDPS 排序）：" % _label)
         if not _rows:
@@ -475,6 +475,18 @@ def _render_variant_changes(L, res):
 def _variant_desc(r):
     """变体的一行描述（★ 只说「改了什么」，★ 不做评价）。"""
     _vt = r.get("variant_type")
+    if _vt == "combined":
+        _parts = []
+        for _c in (r.get("changes") or []):
+            if _c.get("kind") == "support_swap":
+                _parts.append("组 %s 换辅助 %s→%s" % (_c.get("group_id"), _c.get("remove"), _c.get("add")))
+            elif _c.get("kind") == "passive_toggle":
+                _a = "、".join(str(x) for x in (_c.get("add_hashes") or []))
+                _rm = "、".join(str(x) for x in (_c.get("remove_hashes") or []))
+                _parts.append("天赋 %s%s" % (("+" + _a) if _a else "", ("-" + _rm) if _rm else ""))
+            elif _c.get("kind") == "equip":
+                _parts.append("换装备 %s→%s" % (_c.get("slot"), _c.get("item_name")))
+        return " + ".join(_parts) + "（%d 项变动）" % len(r.get("changes") or [])
     if _vt == "support_swap":
         _rm = r.get("removed") or "（不移除）"
         _add = r.get("added") or "（不加入）"

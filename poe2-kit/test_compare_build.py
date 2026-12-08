@@ -447,6 +447,39 @@ _n20b = len([x for x in _rec20.read_text(encoding="utf-8").splitlines() if x.str
 check("20 对照层不触发实测（★ 记录行数不变）", _n20 == _n20b, "%d -> %d" % (_n20, _n20b))
 shutil.rmtree(_bk16, ignore_errors=True)
 
+
+# ---------- 21 防御维度 ↔ 组合实测（★ combined 记录）----------
+_bk21 = tempfile.mkdtemp(prefix="ladder_comb_")
+_d21 = os.path.join(_bk21, "rec")
+os.makedirs(_d21, exist_ok=True)
+_rec21 = {"id": "combined_x", "variant_type": "combined", "accepted": True,
+          "delta_dps": 8900.2, "delta_ehp": -120.0, "effectKind": "dps_change",
+          "changes": [{"kind": "support_swap", "group_id": 11, "remove": "A", "add": "B"},
+                      {"kind": "passive_toggle", "add_hashes": [12345], "remove_hashes": []}]}
+Path(_d21, "records_full.jsonl").write_text(json.dumps(_rec21, ensure_ascii=False) + "\n", encoding="utf-8")
+_r21 = api.compare_build_to_ladder(scan_dir=_d21)
+_def21 = next((d for d in (_r21.get("top_differences") or [])
+               if d.get("dimension") == "defense_ehp"), None)
+check("21 defense_ehp 有 combined 记录 -> measured_variant 非空",
+      bool((_def21 or {}).get("measured_variant")), str(_def21)[:200])
+_mv21 = (_def21 or {}).get("measured_variant") or {}
+check("21 combined 记录带回 delta_dps / accepted / source",
+      _mv21.get("delta_dps") == 8900.2 and _mv21.get("accepted") is True
+      and bool(_mv21.get("source")), str(_mv21)[:200])
+# 21b 无 combined 记录时
+_d21b = os.path.join(_bk21, "rec2")
+os.makedirs(_d21b, exist_ok=True)
+Path(_d21b, "records_full.jsonl").write_text("", encoding="utf-8")
+_r21b = api.compare_build_to_ladder(scan_dir=_d21b)
+_def21b = next((d for d in (_r21b.get("top_differences") or [])
+                if d.get("dimension") == "defense_ehp"), None)
+check("21b defense_ehp 无 combined 记录 -> measured_variant=null",
+      (_def21b or {}).get("measured_variant") is None, str(_def21b)[:180])
+check("21b note 含「需组合扫描，可手动跑 run_combined_measurement()」",
+      ("需组合扫描，可手动跑 run_combined_measurement()" in ((_def21b or {}).get("note") or "")),
+      str((_def21b or {}).get("note"))[:240])
+shutil.rmtree(_bk21, ignore_errors=True)
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)

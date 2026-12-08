@@ -14,6 +14,7 @@ sys.path.insert(0, str(HERE))
 import test_paths  # noqa: E402
 os.environ["POE2_DATA_DIR"] = str(test_paths.resolve_role_data())
 import marginal_scan as ms  # noqa: E402
+import agent_api as api  # noqa: E402
 
 ROLE = test_paths.resolve_role_data()
 CHAR = ROLE / "char_data.json"
@@ -46,6 +47,16 @@ def _pick_group(char, n=None, min_supports=1):
     return None, None
 
 
+
+
+def _pick_groups(char, min_supports=1):
+    """★ 多个带辅助的技能组（★ 不写死组号）。"""
+    out = []
+    for i, sk in enumerate(char.get("skills") or []):
+        sups = [si.get("typeLine") for si in (sk.get("socketedItems") or [])]
+        if len(sups) >= min_supports:
+            out.append((i, sups))
+    return out
 _c = _char()
 _dict = ms.support_gem_names()
 
@@ -140,6 +151,74 @@ check("5 有记录时列出天赋节点增删",
       ("天赋节点增删" in _txt2) and ("12345" in _txt2), _txt2[:320])
 check("5 小节只列实测、★ 不判断对错",
       ("不判断" in _txt2) and ("错误" not in _txt2), _txt2[:320])
+
+
+# ---------- 21 组合变更（★ combined）----------
+_groups21 = _pick_groups(_c, min_supports=2)
+check("21 找到两个带辅助的组", len(_groups21) >= 2, str(len(_groups21)))
+_g1 = _groups21[0] if _groups21 else (None, None)
+_g2 = _groups21[1] if len(_groups21) > 1 else (None, None)
+_used21 = set((_g1[1] or []) + (_g2[1] or []))
+_cand21 = [x for x in ("Elemental Armament III", "Elemental Armament I", "Verglas",
+                        "Execute III", "Embitter") if x in _dict and x not in _used21]
+_add21a = _cand21[0] if _cand21 else None
+_add21b = _cand21[1] if len(_cand21) > 1 else None
+_ch21 = [{"kind": "support_swap", "group_id": _g1[0], "remove": _g1[1][0], "add": _add21a},
+         {"kind": "support_swap", "group_id": _g2[0], "remove": _g2[1][0], "add": _add21b},
+         {"kind": "passive_toggle", "add_hashes": [999999], "remove_hashes": []}]
+_v21, _ok21, _why21 = ms.build_combined_variant(_c, _ch21)
+check("21a 组合变体 accepted=true", _ok21 is True, str(_why21)[:160])
+check("21a 变体标记 variant_type=combined",
+      (_v21 or {}).get("variant_type") == "combined", str(_v21)[:160])
+if _ok21:
+    _vc21 = ms.apply_variant(_c, _v21, {})
+    _ns21a = [x.get("typeLine") for x in _vc21["skills"][_g1[0]].get("socketedItems", [])]
+    _ns21b = [x.get("typeLine") for x in _vc21["skills"][_g2[0]].get("socketedItems", [])]
+    check("21a 第 1 组辅助已换",
+          (_g1[1][0] not in _ns21a) and (_add21a in _ns21a), str(_ns21a))
+    check("21a 第 2 组辅助已换",
+          (_g2[1][0] not in _ns21b) and (_add21b in _ns21b), str(_ns21b))
+    check("21a 天赋 hash 已加", 999999 in _vc21["passives"]["hashes"],
+          str(_vc21["passives"]["hashes"][:5]))
+    check("21a 其他字段没动（★ 装备/技能）",
+          _vc21["equipment"] == _c["equipment"] and _vc21["skills"][_g2[0]]["typeLine"] == _c["skills"][_g2[0]]["typeLine"], "")
+
+# 21b 任一 change 被拒 -> 整体拒绝（★ reason 指出第几项）
+_ch21b = [{"kind": "passive_toggle", "add_hashes": [999998]},
+          {"kind": "support_swap", "group_id": _g1[0], "remove": _g1[1][0], "add": "NotAGemXyz"}]
+_v21b, _ok21b, _why21b = ms.build_combined_variant(_c, _ch21b)
+check("21b 任一 change 被拒 -> 整体拒绝", _ok21b is False, str(_why21b)[:160])
+check("21b reason 指出第几项 + 原因",
+      ("第 2 项" in _why21b) and ("不在词典" in _why21b), str(_why21b)[:160])
+
+# 21c 组合上限
+_v21c, _ok21c, _why21c = ms.build_combined_variant(
+    _c, [{"kind": "passive_toggle", "add_hashes": [1]} for _ in range(11)])
+check("21c 超过上限 -> 拒绝 + 「上限」",
+      _ok21c is False and ("上限" in _why21c), str(_why21c)[:140])
+
+# 21d run_combined_measurement 参数校验（★ 不跑实测）
+_r21d1 = api.run_combined_measurement([])
+check("21d 空 changes -> 「必须指定至少一个变动」",
+      _r21d1.get("ok") is False and ("必须指定至少一个变动" in (_r21d1.get("reason") or "")),
+      str(_r21d1)[:140])
+_r21d2 = api.run_combined_measurement([{"kind": "equip_swap", "x": 1}])
+check("21d 非法 kind -> ok=false + reason",
+      _r21d2.get("ok") is False and bool(_r21d2.get("reason")), str(_r21d2)[:160])
+_r21d3 = api.run_combined_measurement([{"kind": "support_swap", "group_id": 11, "remove": "A"}])
+check("21d support_swap 缺 add -> ok=false + reason",
+      _r21d3.get("ok") is False and ("add" in (_r21d3.get("reason") or "")), str(_r21d3)[:160])
+_r21d4 = api.run_combined_measurement([{"kind": "passive_toggle"}])
+check("21d passive_toggle 缺 hash -> ok=false + reason",
+      _r21d4.get("ok") is False and ("hash" in (_r21d4.get("reason") or "")), str(_r21d4)[:160])
+_r21d5 = api.run_combined_measurement([{"kind": "passive_toggle", "add_hashes": [1]}] * 11)
+check("21d 超过上限 -> ok=false + 「上限」",
+      _r21d5.get("ok") is False and ("上限" in (_r21d5.get("reason") or "")), str(_r21d5)[:140])
+
+# 21e 不猜组合（★ 空 changes 的 reason 里没有候选组合）
+check("21e 空 changes 不给候选组合",
+      ("Elemental Armament" not in (_r21d1.get("reason") or ""))
+      and ("Perfection" not in (_r21d1.get("reason") or "")), str(_r21d1.get("reason"))[:140])
 
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))

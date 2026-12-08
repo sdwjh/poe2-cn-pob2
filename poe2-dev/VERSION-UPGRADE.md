@@ -419,3 +419,14 @@ git status                            # ★ 回到干净状态
 - ★ 返回 {ok, record, duration_seconds}（★ 实测约 24 秒）；★ 失败返回 {ok: false, reason}，★ 不阻塞。
 
 ★ Agent 流程（★ 见 skills/poe2-cn/SKILL.md 2.6）：★ 对照 -> **问用户换什么** -> 显式实测 -> 回读。
+
+### 组合实测能力（2026-12-08，★ 本轮）
+
+★ 变体构造从「单槽位 / 单辅助 / 单节点」扩到「**多项改动同时生效**」：
+- ★ `marginal_scan.py --combined '{"changes":[...]}'`（★ 也支持 @文件路径）；
+- ★ `build_combined_variant(char, changes)`：★ 每项复用单变体的拒绝条件；★ 任一被拒 -> 整个组合拒绝（★ reason 指出第几项）；
+- ★ 组合上限 10 项变动；★ 记录带 `changes`（★ 改了哪几项）。
+
+★ `run_combined_measurement(changes)`：★ 显式发起一次组合实测（★ 约 26 秒），★ 失败返回 {ok: false, reason}。
+★ 对照层的防御类差异项（★ defense_ehp / defense_resist）现在能带回 combined 实测结果；★ 没有记录时
+★ 标「需组合扫描，可手动跑 run_combined_measurement()」。

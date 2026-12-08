@@ -559,3 +559,17 @@
       实际: 报告=<skill>，★ 结构层=<other_skill>
       位置: 报告 -> 伤害结构小节（★ 结构层 build_structure.json skill_groups）
       建议: 报告的组名一律取结构层字段（★ 别手写）
+
+
+### R10：★ 同名代码行在多个函数里 -> ★ 锚点必须**限定所属函数**（★ 本轮连踩三次）
+
+★ **症状**：给 `get_measured_variant()` 加 `require_change_kinds` 时，★ 锚点用了 `if variant_type == "support_swap":`，
+★ 但**同一行在 `run_combined_measurement()` 与 `run_variant_measurement()` 里也有** -> ★ 校验块插进别的函数，
+★ `run_variant_measurement()` 的三条校验被吃掉两条（★ 报 `NameError: name '_best' is not defined`）。
+
+★ **修法**：★ 锚点**先按所属函数定位**（★ 从 `def xxx(` 到下一个 `def ` 的区间内找），★ 再改；
+★ 改完**把关键标识符全文件扫一遍**（★ 如 `require_change_kinds` 只应出现在该出现的地方）；
+★ ★ 改完**立刻跑那个函数的调用路径**（★ 光看 py_compile 通过不够 —— ★ 参数校验被吃掉时仍能编译通过）。
+
+★ **同类坑还有**：★ `splice(-1, ...)` 会插到**列表末尾前**（★ 看似成功、实际插错位置）；★ 锚点命中多行同名
+★ 文本时，★ `replace` 只换第一处。★ ★ 改完必须**打印改后上下文核对**。

@@ -127,6 +127,32 @@ PoB2 未建模的机制不计入。
 - ★ 实测失败返回 `{ok: false, reason}`，★ **不阻塞**后续流程。
 
 
+### 2.7 组合变更实测（★ 多项改动同时发生）
+
+★ 单变体实测（★ 换辅助 / 增删天赋节点）只能回答「改这一项会怎样」；★ **组合实测**回答
+★ 「这一组改动一起会怎样」（★ Agent 搭 BD 时最需要的那个问题）。
+
+★ **改动由用户显式指定**（★ 工具**不搜索组合空间**、★ 不推荐组合）：
+
+```python
+api.run_combined_measurement([
+    {"kind": "support_swap", "group_id": 11, "remove": "Garukhan's Resolve", "add": "Elemental Armament III"},
+    {"kind": "passive_toggle", "remove_hashes": [14429]},
+])
+# -> {"ok": true, "record": {"delta_dps": -865373.8, "accepted": true}, "duration_seconds": 26.3}
+```
+
+★ 支持的变动类型：★ `support_swap`（辅助组合替换）/ ★ `passive_toggle`（天赋节点增删）/
+★ `equip`（装备替换，★ 必须在候选池里）。★ 单次组合**上限 10 项**。
+
+★ 铁律：
+- ★ 组合**只由用户显式发起**（★ `compare_build_to_ladder()` 内部**不会**触发）；
+- ★ 组合内容**必须用户给**（★ 工具不搜索、不推荐）；
+- ★ 任一变动被拒 -> ★ **整个组合拒绝**（★ reason 指出第几项、为什么）；
+- ★ 实测结果**只写数值**（★ ΔDPS 是多少），★ 不写「应该换」「更好」；
+- ★ 天赋树**连通性不验证**（★ 需要 TreeData，★ 当前没有）-> ★ PoB2 接不接受由 accepted 判定。
+
+
 ## 3. 命令配方（可直接照抄）
 
 ★ **统一入口**（推荐，参数位置随意）：`python poe2-kit/pob2.py <子命令> --data-dir <角色产物目录>`
