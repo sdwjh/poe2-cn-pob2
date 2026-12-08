@@ -145,6 +145,23 @@ api.capability_summary()
 _a7 = len([x for x in _rec.read_text(encoding="utf-8").splitlines() if x.strip()]) if _rec.is_file() else 0
 check("7.3 measured_variants 只读（★ records_full.jsonl 行数不变）", _b7 == _a7, "%d -> %d" % (_b7, _a7))
 
+
+# ---------- 8 last_used 与 mark_tool_used ----------
+_r6 = api.capability_summary()
+_tools6 = _r6.get("tools") or {}
+check("8 每个工具条目都有 last_used 字段",
+      all("last_used" in (v or {}) for v in _tools6.values()),
+      str([k for k, v in _tools6.items() if "last_used" not in (v or {})])[:160])
+check("8 last_used 默认是 null",
+      all((v or {}).get("last_used") is None for v in _tools6.values()),
+      str([(k, (v or {}).get("last_used")) for k, v in list(_tools6.items())[:3]])[:160])
+_m6 = api.mark_tool_used("compare_build_to_ladder")
+check("8 mark_tool_used(已存在的工具) -> ok=true",
+      _m6.get("ok") is True and _m6.get("tool") == "compare_build_to_ladder", str(_m6)[:160])
+_m6b = api.mark_tool_used("not_a_tool")
+check("8 mark_tool_used(不存在的工具) -> ok=false + reason",
+      _m6b.get("ok") is False and ("not_a_tool" in (_m6b.get("reason") or "")), str(_m6b)[:160])
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)
