@@ -348,6 +348,12 @@ def panel_delta(base_panel, var_panel):
 DPS_ROLES = ("main_damage", "secondary_damage", "trigger")
 
 
+# ★ 已知偏差的字段签名（★ 三条：生命 / 火抗 / 敏捷）。
+#   ★ ★ **判定不以这里为准**：★ 实际判定源是**结构层的 known_deviations.items[].key**
+#   ★ （★ 桥接层/结构层的唯一口径）；★ 这里只作为「已知偏差长什么样」的公开签名，
+#   ★ 供测试与文档引用（★ agent_api 的目标模式标注也引用它）。
+DEVIATION_SIGNATURE = ("life", "fireResist", "dex")
+
 def deviation_flags(panel, structure=None):
     """面板里命中了哪几个【已知偏差】字段（★ 归属 PoB2，★ 不追、勿修）。
 

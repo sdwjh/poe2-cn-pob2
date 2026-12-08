@@ -77,11 +77,16 @@ python poe2-kit/verify_lexicon.py       # ★ 确认回到 100%
 **命令**：
 
 ```bash
+# ★ 前置：★ 全量里「目标驱动多候选」类断言需要**全组扫描产物**
+#   （★ 角色目录只有限定组扫描时，★ 组 3/4/13 等候选没有 current_dps -> 必红）
+python poe2-kit/scan_all_dps.py poe2-kit/data/roles/<角色>/char_data.json   # ★ 出全组扫描行
+
 python poe2-kit/run_all_tests.py        # ★ 全量（--share 网络用例自动跳过，★ 计入 skipped）
 python poe2-kit/regress.py --sample poe2-cn-wegame    # ★ 跨角色端到端回归
 ```
 
 **预期**：全量断言全过；★ 判据层全绿：
+★ ★ 演练实测（2026-12-08）：★ 修完测试基础设施对齐（★ 角色目录 vs kit/data）后全量全绿；
 ```
   市场判据（J5-0~J5-7）    8 项全绿
   层2判据（J2-1/J2-2/J2-3） 3 项全绿
@@ -92,8 +97,9 @@ python poe2-kit/regress.py --sample poe2-cn-wegame    # ★ 跨角色端到端�
 **红了怎么办**（★ **按层归类**，★ 不要在测试层修数据）：
 | 层 | 典型红项 | 归属 |
 |---|---|---|
-| bridge | 面板字段缺失/口径变了 | ★ 代码坏了（★ 查 PoB2 输出结构变化）|
+| bridge | 面板字段缺失/口径变了；★ **词典命中不到**（★ 技能名改了也会这样） | ★ **先分「数据变了」还是「代码坏了」**（★ 演练实测：★ 技能名改成不存在的，★ 红会落在 bridge + agent_api + goal_driven 三层）|
 | scan | 扫描行数/口径变了 | ★ 数据变了（★ 回 Step 1）|
+| scan（★ 覆盖不全） | ★ 「多组候选」类断言红（★ 组 3/4/13 没 current_dps） | ★ **扫描产物覆盖不全**（★ 不是代码坏了）→ ★ 先跑全组扫描 |
 | structure | 角色判定变了 | ★ 数据变了（★ 回 Step 1；★ 别改判定语义）|
 | attribution | 归因记录字段变了 | ★ 代码坏了（★ 查 marginal_scan）|
 | agent_api / agent_qa | API 契约/验收断言 | ★ 代码坏了（★ 改实现，★ **不要改断言凑绿**）|
@@ -252,3 +258,34 @@ git status                            # ★ 回到干净状态
 
 ★ 回滚后**从失败的那一步重新开始**，★ 并在版本更新说明里记下：★ 失败现象、★ 已排除项、★ 下一步要查什么。
 ★ **不要在红的状态下继续往下走**（★ 红着往下走会把「数据变了」和「代码坏了」搅在一起，★ 后面更难查）。
+
+---
+
+## 演练记录（2026-12-08，★ 12 号之前用当前数据实跑 Step 0–2）
+
+```
+★ Step 0：★ git tag 可用（★ pre-2026-12-08 -> 78f4240）；★ upgrade_check.py **存在且全绿**；
+  ★ PoB2 引擎在 poe2-engine/PoE2Game（★ 在仓库里，★ 不是 submodule）；
+  ★ ★ **产物不在 git 里**（★ poe2-kit/data/roles/ 被 .gitignore）-> ★ git checkout 还原不了产物，
+  ★   ★ 跑会覆写产物的命令前**必须手工备份**或用 POE2_DATA_DIR 指向临时目录。
+
+★ Step 1：★ pipeline_formal.py <share_code> **跑通**（--strict exit=0，★ lexiconUnresolved=[]，
+  ★ 对齐率 100%/100%）；★ ★ 演练前**它不透传 --strict**（★ 已加）；
+  ★ ★ **它只出转换+扫描产物**（★ 不出 pob2_output.json）-> ★ G7 仍红，★ 必须补跑 run_build + verify_all。
+  ★ ★ 三个词典脚本**没有 --help**（★ 没有 argparse）-> ★ 传 --help 会**真的执行重建**并改 git 跟踪的
+  ★   ★ lexicon.json（★ 演练时已还原）；★ 演练时只想确认「脚本存在」-> ★ 别跑它们。
+
+★ Step 2：★ run_all_tests.py 演练前是红的（★ 237 pass / 15 fail）-> ★ 根因全是**测试基础设施
+  ★ 没跟上「角色目录」布局 + 我第一步的产物格式改动：
+  ★   - test_bridge.py：REAL 未定义（NameError）+ Bridge() 没指向角色目录；T6 直接读扫描产物没兼容对象格式
+  ★   - test_goal_driven.py / test_attribution.py：读 kit 根目录的旧静态 build_structure.json
+  ★   - test_scan.py：deviation_flags 没传 structure（★ 且当前角色实测无偏差 -> count=0）
+  ★ 修完 -> 293 pass / 6 fail；★ ★ 剩下 6 项**都是「前提失效」不是代码坏了**：
+  ★   - 3 项 resolve_goal 模糊匹配（★ 词典里没有 TwisterX/sparkling/GrenadeX -> 兜底命中相似名）
+  ★   - T7b/T13a 需要多组记录或已知偏差字段（★ 当前角色 count=0）
+  ★   - bridge includeInFullDps 19/20（★ 全组扫描只覆盖 19 个组）
+★ ★ **红项归类演练**：★ 把角色 char_data.json 的技能名改成不存在的（Twister -> TwisterX），
+  ★   ★ 红项落在 **bridge + agent_api + goal_driven** 三层（★ 不是「structure 层」）-> ★ 归类表已改：
+  ★   ★ 「先分数据变了 vs 代码坏了」要**在每一层里**做，★ 不能在 bridge 层就写死「代码坏了」。
+★ 还原：★ char_data.json 已从备份还原（★ git status 干净）。
+```

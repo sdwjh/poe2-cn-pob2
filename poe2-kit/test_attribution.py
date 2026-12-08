@@ -109,7 +109,8 @@ def unit_tests():
 
 def real_tests():
     print("--- 真实数据核查（records_full.jsonl + build_structure.json）---")
-    st = json.loads((HERE / "build_structure.json").read_text(encoding="utf-8"))
+    # ★ 结构层读**当前角色目录**（★ 不读 kit 根目录的旧静态产物）
+    st = json.loads((test_paths.resolve_role_data() / "build_structure.json").read_text(encoding="utf-8"))
     role_by_group = {g["id"]: g.get("role") for g in st["skill_groups"]}
     bound_by_group = {g["id"]: g.get("bound_weapon_set") for g in st["skill_groups"]}
     main_id = st["main_damage_skill"]["socket_group_id"]
