@@ -142,10 +142,13 @@ check("T5 偏差说明返回（★ 用当前角色实测的偏差字段）",
       (not _dev_key and not d1.get("ok"))
       or (d1.get("ok") and "不追、勿修" in d1.get("conclusion", "")), str(d1)[:150])
 try:
-    api.explain_deviation(_dev_key or "life", fix_value=1944)
+    # ★ key 任意（★ explain_deviation 先检查 kwargs、★ 再查偏差；★ T5b 断言的是「传了修正参数就报错」）；
+    #   ★ fix_value=1944 是**故意传错的参数**，★ 值本身不重要
+    api.explain_deviation(_dev_key or "not_a_key", fix_value=1944)
     check("T5b 修正参数报错", False, "未抛异常")
 except ValueError as e:
     check("T5b 修正参数报错", "不接受修正参数" in str(e), str(e)[:100])
+# ★ 故意非已知 key（★ 用来验证「不认识的偏差字段要被拒绝」）
 d2 = api.explain_deviation("not_a_key")
 check("T5c 非已知偏差拒绝", not d2.get("ok"))
 
@@ -204,9 +207,9 @@ with tempfile.TemporaryDirectory() as tmp:
                         capture_output=True, text=True, encoding="utf-8", errors="replace")
     check("T8b Fixture A 端到端退出码 0", rr.returncode == 0, (rr.stdout or "")[-200:])
     txt = rp.read_text(encoding="utf-8") if rp.exists() else ""
+    # ★ 来源：★ Fixture A 的**语义标签**（★ 纯召唤 BD），★ 不是产物数值
     check("T8c archetype=minion", "primary_tag: minion" in txt, txt[:200])
     # ★ 组号取 fixture 自己的结构层（★ 不写死）
-    # ★ 组号取 fixture 自己的结构层（★ 不写死）；★ 结构层文件名是 build_structure.json
     _fx_st = json.loads((Path(fdir) / "build_structure.json").read_text(encoding="utf-8"))
     _fx_md = _fx_st["main_damage_skill"]
     check("T8d 主输出组号与 fixture 结构层一致",
@@ -214,6 +217,7 @@ with tempfile.TemporaryDirectory() as tmp:
           "%s vs txt" % _fx_md)
     # ★ 断言**组 5 本身**不是 aura（★ 原写法「全分布无 aura」的前提是「角色只有一个 aura 组」，
     #   ★ 但真实角色有组 5 和组 19 两个 aura 组，★ fixture 只改了组 5 -> 断言机制与产物不符）
+    # ★ 组号 5 的来源：★ Fixture A 的**变换目标**（★ tf_a 改的就是组 5），★ 不是旧产物数值
     _fx_g5 = next((g for g in _fx_st["skill_groups"] if g["id"] == 5), None)
     check("T8e 组 5 不再是 aura",
           _fx_g5 is not None and _fx_g5.get("role") != "aura",
@@ -244,6 +248,7 @@ print("--- T10 --share 入口 smoke ---")
 if OFFLINE:
     print("SKIP T10 --share 网络测试未跑（--offline；T10/T10b/T10c 共 3 项断言）")
 else:
+    # ★ SHARE 是网络 smoke 的 share_code；★ 如果它是**真实角色码**，★ 需单独一轮脱敏为占位符
     SHARE = "j60oEd09HJ9iuRODQnts8Ox8pp0Z4_-SsR6aw12rgJzl6n2Oo-DpzHr22kXZkh8J"  # 当前测试角色 share_code
     with tempfile.TemporaryDirectory() as tmp:
         # pipeline_formal 会覆写 data/ 下转换产物，备份后运行、finally 还原
@@ -273,4 +278,3 @@ else:
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)
-check("T6b agent_api 不直接 open 扫描产物", not _opens_pipe)
