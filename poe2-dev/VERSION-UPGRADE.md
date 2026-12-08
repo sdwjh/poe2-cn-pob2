@@ -383,3 +383,15 @@ git status                            # ★ 回到干净状态
 - ★ `all_dimensions` 把 **Ascendancy** 与 **Keystone** 拆成两个 key（★ 一个是「没写对照逻辑」，★ 一个是「没数据源」）。
 
 ★ 样本量阈值（★ >20 / ≤20）**没变**，★ 只是多了一个来源维度；★ 没为凑 high 去动阈值。
+
+### 形态级变体能力（2026-12-08，★ 本轮）
+
+★ 边际收益扫描从「单槽位装备替换」扩到「**辅助组合替换**」与「**天赋节点增删**」：
+- ★ `marginal_scan.py --support-swap "GROUP:REMOVE=ADD[:LV[:Q]]"`（★ 辅助组合替换）；
+- ★ `marginal_scan.py --passive-toggle "ADD,REMOVE"`（★ hash 集合增删，★ 节点名一律拒绝）；
+- ★ `--ids` 留空 = 只跑 CLI 指定的形态变体。
+
+★ **不猜**：★ 辅助名不在词典 -> accepted=false + 「不在词典」；★ 重复 -> 「辅助重复」；
+★ 超过 PoB2 上限（5）-> 「上限」；★ 节点名 -> 「当前只支持 hash 输入」；★ 已有节点 -> 「节点已存在」。
+
+★ 天赋树**连通性不验证**（★ 需要 TreeData，★ 当前没有）-> ★ 只做 hash 集合增删，★ PoB2 接不接受由 accepted 判定。

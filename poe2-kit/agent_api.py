@@ -559,6 +559,19 @@ def explain_build(data_dir=None, structure_path=None):
     return explain.explain(data_dir=data_dir, structure_path=structure_path)
 
 
+def get_variant_records(scan_dir=None):
+    """形态变体实测记录（★ support_swap / passive_toggle）。
+
+    ★ 只报「改了什么 + 实测结果」；★ 缺产物 -> 标注未扫描（★ 不阻塞其他小节）。
+    """
+    p = Path(scan_dir or SCAN) / "records_full.jsonl"
+    if not p.is_file():
+        return {"ok": True, "scanned": False, "note": "未扫描（records_full.jsonl 缺失）", "records": []}
+    recs = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+    out = [r for r in recs if r.get("variant_type") in ("support_swap", "passive_toggle")]
+    return {"ok": True, "scanned": True, "count": len(out), "records": out}
+
+
 def get_pareto(scan_dir=None):
     """Pareto 前沿及每个组合的归因 contributions。缺产物 -> 标注未扫描。"""
     p = Path(scan_dir or SCAN) / "pareto.json"

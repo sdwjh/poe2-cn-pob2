@@ -132,6 +132,180 @@ def _slug(name):
     return s or "x"
 
 
+# ★ PoB2 单个技能组最多挂 5 个辅助（★ PoE2 规则；★ 超出即拒绝构造）
+MAX_SUPPORTS_PER_GROUP = 5
+# ★ 辅助宝石词典（★ 共享 lexicon 目录，★ 不随角色目录变）
+SUPPORT_DICT_FILES = ("support_gem_bulk.json", "support_gem_cn_en.json")
+
+
+def support_gem_names():
+    """辅助宝石词典（★ 英文名集合）。
+
+    ★ 变体构造**只认词典里的名字**：★ 不猜、★ 不模糊匹配、★ 不自动映射。
+    """
+    _names = set()
+    for _fn in SUPPORT_DICT_FILES:
+        _p = HERE / "data" / _fn
+        try:
+            _raw = json.loads(_p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if isinstance(_raw, list):
+            for _r in _raw:
+                if isinstance(_r, dict) and _r.get("en"):
+                    _names.add(str(_r["en"]).strip())
+        elif isinstance(_raw, dict):
+            for _v in _raw.values():
+                if isinstance(_v, str) and _v.strip():
+                    _names.add(_v.strip())
+    return _names
+
+
+def _group_supports(char, group_id, idx_map=None):
+    """某技能组的辅助列表 -> (skills 下标, 辅助名列表)；找不到 -> (None, None)。
+
+    ★ group_id 优先按 idx_map（★ 结构层组号 -> char_data skills 下标）解析；
+    ★ 没有 idx_map 时按 char_data 的 skills 下标解释（★ 独立调用/单测用）。
+    """
+    _skills = (char or {}).get("skills") or []
+    _i = None
+    if idx_map:
+        _i = idx_map.get(group_id)
+        if _i is None:
+            for _k, _v in idx_map.items():
+                if str(_k) == str(group_id):
+                    _i = _v
+                    break
+    if _i is None and isinstance(group_id, int) and 0 <= group_id < len(_skills):
+        _i = group_id
+    if _i is None or not (0 <= _i < len(_skills)):
+        return None, None
+    return _i, [si.get("typeLine") for si in (_skills[_i].get("socketedItems") or [])]
+
+
+def build_support_swap_variant(char, group_id, remove_support=None, add_support=None,
+                               level=None, quality=None, idx_map=None):
+    """构造「辅助组合替换」变体（★ 返回 dict；★ 不合格时 accepted=False + reason）。
+
+    ★ 规则：★ 辅助名必须在**词典**里（★ 不猜不映射）；★ 重复拒绝；★ 超过 PoB2 上限拒绝；
+    ★ 其余字段（★ 主技能 / 其他辅助 / 武器组）保持不变。
+    """
+    _i, _sups = _group_supports(char, group_id, idx_map)
+    _base = {"id": "supswap_g%s" % group_id, "kind": "support_swap",
+             "variant_type": "support_swap", "dim": "辅助组合替换",
+             "group": group_id, "group_index": _i,
+             "removed": remove_support, "added": add_support,
+             "added_level": level, "added_quality": quality,
+             "old": remove_support, "new": add_support}
+    if _i is None:
+        _base.update({"accepted": False, "reason": "结构层找不到组 %s" % group_id})
+        return _base
+    _sups = list(_sups or [])
+    if remove_support and remove_support not in _sups:
+        _base.update({"accepted": False,
+                     "reason": "组 %s 未找到辅助 %s" % (group_id, remove_support)})
+        return _base
+    _after = [s for s in _sups if s != remove_support] if remove_support else list(_sups)
+    if add_support:
+        if not str(add_support).strip():
+            _base.update({"accepted": False, "reason": "没给要加入的辅助"})
+            return _base
+        if str(add_support).strip() not in support_gem_names():
+            _base.update({"accepted": False, "reason": "辅助不在词典：%s" % add_support})
+            return _base
+        if str(add_support).strip() in _after:
+            _base.update({"accepted": False, "reason": "辅助重复：%s" % add_support})
+            return _base
+    _n = len(_after) + (1 if add_support else 0)
+    if _n > MAX_SUPPORTS_PER_GROUP:
+        _base.update({"accepted": False,
+                     "reason": "辅助数量 %d 超过 PoB2 上限 %d" % (_n, MAX_SUPPORTS_PER_GROUP)})
+        return _base
+    _base.update({"accepted": True, "reason": "",
+                  "id": "supswap_g%s_%s_%s" % (group_id, _slug(remove_support or "-"),
+                                              _slug(add_support or "-"))})
+    return _base
+
+
+def build_passive_toggle_variant(char, add_hashes=None, remove_hashes=None):
+    """构造「天赋节点增删」变体（★ 只接受 hash；★ 节点名一律拒绝）。
+
+    ★ 当前 char_data.passives 只有 hash 集合，★ 没有 id->名字/类型映射 -> ★ 不反查、不猜。
+    ★ **不验证天赋树连通性**（★ 需要 TreeData，★ 当前没有）-> ★ PoB2 是否接受由 accepted 判定。
+    """
+    _cur = list((((char or {}).get("passives") or {}).get("hashes")) or [])
+    _add = list(add_hashes or [])
+    _rm = list(remove_hashes or [])
+    _base = {"id": "passtoggle", "kind": "passive_toggle",
+             "variant_type": "passive_toggle", "dim": "天赋节点增删",
+             "added": _add, "removed": _rm, "group": None}
+    for _x in _add + _rm:
+        if isinstance(_x, bool) or not isinstance(_x, int):
+            _base.update({"accepted": False,
+                         "reason": "当前只支持 hash 输入，节点名映射待数据层补齐（收到 %r）" % (_x,)})
+            return _base
+    _dup = [h for h in _add if h in _cur]
+    if _dup:
+        _base.update({"accepted": False, "reason": "节点已存在：%s" % _dup})
+        return _base
+    _miss = [h for h in _rm if h not in _cur]
+    if _miss:
+        _base.update({"accepted": False, "reason": "节点不存在：%s" % _miss})
+        return _base
+    _base.update({"accepted": True, "reason": "",
+                  "id": "passtoggle_a%s_r%s" % ("_".join(str(x) for x in _add) or "none",
+                                               "_".join(str(x) for x in _rm) or "none")})
+    return _base
+
+
+def variant_record_fields(v, delta_dps=None, delta_ehp=None):
+    """形态变体的记录字段（★ 只记「改了什么 + 实测结果」，★ 不写「应该换」）。"""
+    if v.get("variant_type") not in ("support_swap", "passive_toggle"):
+        return {}
+    return {"variant_type": v.get("variant_type"),
+            "group_id": v.get("group"),
+            "removed": v.get("removed"),
+            "added": v.get("added"),
+            "added_level": v.get("added_level"),
+            "added_quality": v.get("added_quality"),
+            "accepted": True,
+            "delta_dps": delta_dps,
+            "delta_ehp": delta_ehp}
+
+
+def _parse_support_swap_spec(spec):
+    """解析 --support-swap 规格：GROUP:REMOVE=ADD[:LV[:Q]]（★ 返回 (参数, 错误)）。"""
+    _g, _, _rest = spec.partition(":")
+    try:
+        _gid = int(_g.strip())
+    except ValueError:
+        return None, "组号不是整数：%s" % _g
+    _rm, _, _add = _rest.partition("=")
+    _parts = _add.split(":")
+    _lv = _parts[1].strip() if len(_parts) > 1 else ""
+    _q = _parts[2].strip() if len(_parts) > 2 else ""
+    return {"group_id": _gid, "remove_support": (_rm.strip() or None),
+            "add_support": (_parts[0].strip() or None),
+            "level": (int(_lv) if _lv.isdigit() else None),
+            "quality": (int(_q) if _q.isdigit() else None)}, None
+
+
+def _parse_passive_toggle_spec(spec):
+    """解析 --passive-toggle 规格：ADD,REMOVE（★ hash 逗号分隔；★ 空段表示不改）。"""
+    _a, _, _r = spec.partition(",")
+
+    def _ints(_s):
+        _out = []
+        for _x in (_s or "").split(","):
+            _x = _x.strip()
+            if not _x:
+                continue
+            _out.append(int(_x) if _x.isdigit() else _x)   # ★ 节点名原样传下去 -> ★ 构造器拒绝
+        return _out
+
+    return {"add_hashes": _ints(_a), "remove_hashes": _ints(_r)}, None
+
+
 def build_variants(structure, include_ablation=False, char=None):
     """由 build_structure.json 推导扫描变体（不硬编码组号）。
 
@@ -250,6 +424,44 @@ def apply_variant(base, v, idx_map):
                 break
         else:
             raise RuntimeError("组 %s 未找到辅助 %s" % (v["group"], v["old"]))
+    elif v["kind"] == "support_swap":
+        # ★ 辅助组合替换：★ 移除一个辅助 + 加入一个辅助（★ 等级/品质按 PoB2 读的 Level/Quality 属性写）
+        _i = v.get("group_index")
+        if _i is None:
+            _i = (idx_map or {}).get(v.get("group"))
+        if _i is None:
+            raise RuntimeError("未找到组 %s" % v.get("group"))
+        _sk = c["skills"][_i]
+        _items = list(_sk.get("socketedItems") or [])
+        _rm = v.get("removed")
+        _add = v.get("added")
+        _pos = None
+        for _k2, _si in enumerate(_items):
+            if _rm and _si.get("typeLine") == _rm:
+                _pos = _k2
+                break
+        if _rm and _pos is None:
+            raise RuntimeError("组 %s 未找到辅助 %s" % (v.get("group"), _rm))
+        if _add:
+            _props = [{"name": "SupportGem", "values": []}]
+            if v.get("added_level") is not None:
+                _props.append({"name": "Level", "values": [[str(v.get("added_level")), 0]]})
+            if v.get("added_quality") is not None:
+                _props.append({"name": "Quality", "values": [["%d%%" % v.get("added_quality"), 0]]})
+            _new = {"typeLine": _add, "support": True, "properties": _props, "socketedItems": []}
+            if _pos is None:
+                _items.append(_new)
+            else:
+                _items[_pos] = _new
+        elif _pos is not None:
+            _items.pop(_pos)
+        _sk["socketedItems"] = _items
+    elif v["kind"] == "passive_toggle":
+        # ★ 天赋节点增删：★ 只做 hash 集合的增删（★ 不验证连通性，★ PoB2 是否接受由 accepted 判定）
+        _cur = list(((c.get("passives") or {}).get("hashes")) or [])
+        _rmh = set(v.get("removed") or [])
+        _addh = list(v.get("added") or [])
+        c.setdefault("passives", {})["hashes"] = [h for h in _cur if h not in _rmh] + _addh
     elif v["kind"] == "equip":
         for it in c["equipment"]:
             if it.get("inventoryId") == v["slot"]:
@@ -394,7 +606,7 @@ def attribute_records(structure, v, base_rows, var_rows, base_panels, var_panels
     panel_changed = bool(panel_delta(base_panels[0], var_panels[0])
                          or panel_delta(base_panels[1], var_panels[1]))
     attrs = []
-    if v["kind"] in ("jewel_remove", "jewel_swap"):
+    if v["kind"] in ("jewel_remove", "jewel_swap", "passive_toggle"):
         # 珠宝改树：影响天赋树，不直接对应某个 socket group → tree_effect 降级
         ek = ("dps_change" if (main_delta or 0) != 0
               else ("panel_only" if panel_changed else "no_effect"))
@@ -426,7 +638,7 @@ def attribute_records(structure, v, base_rows, var_rows, base_panels, var_panels
     # panel_only：变体主 ΔDPS 为零但 ws1/ws2 面板有字段变化（与组记录并存：
     # 组记录描述各组 DPS 变化，panel_only 描述"主输出 DPS 未变、面板变了"这一事实）
     if panel_changed and (main_delta or 0) == 0:
-        gid = v.get("group") if v["kind"] == "support" else None
+        gid = v.get("group") if v["kind"] in ("support", "support_swap") else None
         role = role_by_group.get(gid) if gid is not None else None
         attrs.append({
             "affectedRole": role, "affectedGroupId": gid,
@@ -436,7 +648,7 @@ def attribute_records(structure, v, base_rows, var_rows, base_panels, var_panels
                                   + ("" if gid is not None else "；面板变化不绑定单一技能组")),
             "affectedDeltaDps": None})
     if not attrs:
-        gid = v.get("group") if v["kind"] == "support" else None
+        gid = v.get("group") if v["kind"] in ("support", "support_swap") else None
         role = role_by_group.get(gid) if gid is not None else None
         attrs.append({
             "affectedRole": role, "affectedGroupId": gid,
@@ -477,6 +689,10 @@ def main():
                     help="变体目录已有产物时跳过管线（测试用）")
     ap.add_argument("--data-dir", default=None,
                     help="产物目录（角色隔离用）：闸门/基线/候选池都从这里读")
+    ap.add_argument("--support-swap", action="append", default=[],
+                    help="辅助组合替换：GROUP:REMOVE=ADD[:LV[:Q]]（★ 可重复；★ 词典外名字直接拒绝）")
+    ap.add_argument("--passive-toggle", action="append", default=[],
+                    help="天赋节点增删：ADD,REMOVE（★ hash 逗号分隔；★ 节点名直接拒绝）")
     a = ap.parse_args()
     # ★ 角色隔离：产物目录必须跟着 --data-dir 走，否则会读到**别的角色**的
     #   闸门报告/基线产物（数据污染，且症状是"缺小节"而不是报错，极难查）。
@@ -498,6 +714,8 @@ def main():
     by_id = {v["id"]: v for v in all_variants}
     if a.ids.strip() == "*":
         ids = [v["id"] for v in all_variants]
+    elif not a.ids.strip():
+        ids = []   # ★ 空 = 只跑 CLI 指定的形态变体（★ --support-swap / --passive-toggle）
     else:
         ids = [s.strip() for s in a.ids.split(",") if s.strip()]
     variants = [by_id[i] for i in ids if i in by_id]
@@ -558,6 +776,61 @@ def main():
             idx_map[v["group"]] = group_skill_index(base_bridge, base_char, v["group"])
     rec_file = SCAN / ("records_%s.jsonl" % a.tag)
     rec_file.parent.mkdir(parents=True, exist_ok=True)
+    # ★ 形态级变体（★ 辅助组合替换 / 天赋节点增删）：★ 由 CLI 指定，★ 逐条校验后入列
+    _new_variants = []
+    _rejected = []
+    for _spec in (a.support_swap or []):
+        _p, _err = _parse_support_swap_spec(_spec)
+        if _err:
+            print("★ --support-swap 规格错误：%s" % _err)
+            return 2
+        _gid = _p["group_id"]
+        if _gid not in idx_map:
+            try:
+                idx_map[_gid] = group_skill_index(base_bridge, base_char, _gid)
+            except RuntimeError:
+                _rejected.append({"id": "supswap_g%s" % _gid, "kind": "support_swap",
+                                  "variant_type": "support_swap", "dim": "辅助组合替换",
+                                  "group": _gid, "removed": _p["remove_support"],
+                                  "added": _p["add_support"], "added_level": _p["level"],
+                                  "added_quality": _p["quality"],
+                                  "accepted": False, "reason": "结构层找不到组 %s" % _gid})
+                continue
+        _v = build_support_swap_variant(base_char, _gid,
+                                        remove_support=_p["remove_support"],
+                                        add_support=_p["add_support"],
+                                        level=_p["level"], quality=_p["quality"], idx_map=idx_map)
+        (_new_variants if _v.get("accepted") else _rejected).append(_v)
+    for _spec in (a.passive_toggle or []):
+        _p, _err = _parse_passive_toggle_spec(_spec)
+        if _err:
+            print("★ --passive-toggle 规格错误：%s" % _err)
+            return 2
+        _v = build_passive_toggle_variant(base_char, add_hashes=_p["add_hashes"],
+                                          remove_hashes=_p["remove_hashes"])
+        (_new_variants if _v.get("accepted") else _rejected).append(_v)
+    variants.extend(_new_variants)   # ★ CLI 指定的形态变体一律入列
+    # ★ 被拒的变体也入记录（★ accepted=false + reason，★ 不静默消失）
+    for _v in _rejected:
+        _rec = {"id": _v.get("id"), "dimension": _v.get("dim"),
+                "variant_type": _v.get("variant_type"), "group_id": _v.get("group"),
+                "removed": _v.get("removed"), "added": _v.get("added"),
+                "added_level": _v.get("added_level"), "added_quality": _v.get("added_quality"),
+                "accepted": False, "reason": _v.get("reason"),
+                "deltaDps": None, "delta_ehp": None,
+                "effectKind": "no_effect", "affectedRole": None,
+                "affectedGroupId": _v.get("group"), "affectedWeaponSet": None,
+                "attributionSource": "变体构造校验（★ 未进入 PoB2 实测）",
+                "confidence": "high", "unresolvedReason": _v.get("reason"),
+                "socketGroupId": main_id, "weaponSet": main_ws,
+                "scannedGroupId": _v.get("group"), "scannedGroupRole": None,
+                "mainDps": {}, "mainRow": {}, "ws1Delta": {}, "ws2Delta": {},
+                "ws1Panel": {}, "ws2Panel": {}, "ws1Survival": None, "ws2Survival": None,
+                "knownDeviations": [], "knownDeviationNote": "", "allocatedNodes": None,
+                "jewelCheck": None, "sourceTools": ["变体构造校验"], "seconds": 0.0}
+        with rec_file.open("a", encoding="utf-8") as _fh:
+            _fh.write(json.dumps(_rec, ensure_ascii=False) + "\n")
+        print("[%s] 变体构造被拒：%s" % (_v.get("id"), _v.get("reason")))
 
     for v in variants:
         t0 = time.time()
@@ -679,6 +952,8 @@ def main():
                       "note": "主输出口径：组 %s / 武器组 %s（来自 build_structure.json）" % (main_id, main_ws)},
             "seconds": round(time.time() - t0, 1),
         }
+        _vd = round(survival_score(v_p1["panel"]) - survival_score(baseline["ws1"]), 1)
+        base_rec.update(variant_record_fields(v, main_delta, _vd))
         for ai, at in enumerate(attrs):
             rec = dict(base_rec)
             rec["attributionIndex"] = ai

@@ -62,6 +62,7 @@ WeGame 分享码（公开只读）
 |---|---|
 | `resolve_goal(goal_text)` | ★ 词典 + 关键词表定位目标；★ 唯一命中 → high；★ 多候选 → 列候选；★ **点名了不存在的名字 → 澄清（★ 绝不默默命中主输出）** |
 | `scan_for_goal(goal_text)` | ★ 复用变体构造，★ 按**该目标**的变化排序 |
+| ★ `build_support_swap_variant` / `build_passive_toggle_variant` | ★ 形态级变体构造（★ 辅助组合替换 / 天赋节点增删）；★ 词典外名字、★ 重复、★ 超上限、★ 节点名输入一律**拒绝 + 理由**（★ 不猜不映射）|
 | `get_improvement_candidates()` | ★ 边际收益归因记录，★ 按 effectKind / affectedRole 分组 |
 | `get_pareto()` | ★ Pareto 前沿 + 每项归因 |
 | `explain_deviation(key)` | ★ 三条已知偏差说明（★ 归属 PoB2，★ 不追勿修）|
@@ -148,6 +149,12 @@ python poe2-kit/run_all_tests.py
 
 # 跨角色端到端回归 + 判据层
 python poe2-kit/regress.py --sample poe2-cn-wegame
+
+
+# ★ 形态级变体实测（★ 辅助组合替换 / 天赋节点增删）
+python poe2-kit/marginal_scan.py --ids "" --support-swap "11:Garukhan's Resolve=Elemental Armament III" \
+    --passive-toggle ",14429" --data-dir poe2-kit/data/roles/<角色> --tag full
+#    ★ --ids 留空 = 只跑 CLI 指定的形态变体；★ 规格：GROUP:REMOVE=ADD[:LV[:Q]] / ADD,REMOVE(hash)
 
 # 单跑某层的判据
 python poe2-kit/check_layer2.py --data-dir <角色产物目录>

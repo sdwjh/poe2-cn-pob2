@@ -436,6 +436,69 @@ def _render_layer3(L, res):
         L.append("- 已知偏差标注: 无（★ 本次实测无偏差字段）")
     L.append("")
 
+def _render_variant_changes(L, res):
+    """形态变更实测（★ 辅助组合替换 / 天赋节点增删）。
+
+    ★ 只列**实测结果**（★ 改了什么 + ΔDPS/ΔEHP），★ 不判断「该不该换」；
+    ★ 某类没有记录 -> ★ 标「本轮未实测」+ reason，★ 不静默消失、★ 不阻塞其他小节。
+    """
+    L.append("## 形态变更实测（辅助组合 / 天赋节点）")
+    L.append("")
+    vr = (res or {}).get("variant_records") or {}
+    if not vr.get("scanned"):
+        L.append("- 本轮未实测（%s）" % (vr.get("note") or "records_full.jsonl 缺失"))
+        L.append("")
+        return
+    _recs = vr.get("records") or []
+    for _vt, _label in (("support_swap", "辅助组合替换"), ("passive_toggle", "天赋节点增删")):
+        _rows = [r for r in _recs if r.get("variant_type") == _vt]
+        L.append("**%s**（Top 3，按 ΔDPS 排序）：" % _label)
+        if not _rows:
+            L.append("- 本轮未实测（%s 没有记录）" % _label)
+        else:
+            _ok = [r for r in _rows if r.get("accepted")]
+            _ok.sort(key=lambda r: -(r.get("deltaDps") or 0))
+            if not _ok:
+                L.append("- 本轮未实测（%s 的记录全部被拒）" % _label)
+            for _n, _r in enumerate(_ok[:3], 1):
+                L.append("%d. %s → ΔDPS %s（accepted=%s）" % (
+                    _n, _variant_desc(_r), _fmt_delta(_r.get("deltaDps")),
+                    "true" if _r.get("accepted") else "false"))
+            for _r in _rows:
+                if not _r.get("accepted"):
+                    L.append("- 被拒：%s（%s）" % (_r.get("id"), _r.get("reason") or "未给原因"))
+        L.append("")
+    L.append("- 注：本节只列实测结果，不判断「该不该换」；辅助/天赋的可行性（连通性、预算）需用户自行确认。")
+    L.append("")
+
+
+def _variant_desc(r):
+    """变体的一行描述（★ 只说「改了什么」，★ 不做评价）。"""
+    _vt = r.get("variant_type")
+    if _vt == "support_swap":
+        _rm = r.get("removed") or "（不移除）"
+        _add = r.get("added") or "（不加入）"
+        _lv = r.get("added_level")
+        _q = r.get("added_quality")
+        _tag = ""
+        if _lv is not None or _q is not None:
+            _tag = "（Lv%s/Q%s）" % (_lv if _lv is not None else "?",
+                                   _q if _q is not None else "?")
+        return "组 %s：移除 %s，加入 %s%s" % (r.get("group_id"), _rm, _add, _tag)
+    if _vt == "passive_toggle":
+        return "新增 hash %s / 移除 hash %s" % (
+            ("、".join(str(x) for x in (r.get("added") or [])) or "（无）"),
+            ("、".join(str(x) for x in (r.get("removed") or [])) or "（无）"))
+    return str(r.get("id") or "")
+
+
+def _fmt_delta(v):
+    """ΔDPS 格式化（★ 数值来自 PoB2 实测；★ None 显示为「—」）。"""
+    if v is None:
+        return "—"
+    return ("+" if v > 0 else ("-" if v < 0 else "")) + format(abs(v), ",.1f")
+
+
 def _render_ladder_compare(L, res):
     """BD 形态对照（★ 参考 ladder 同 BD 中位数；★ 只输出**差异最大的前三项**）。"""
     L.append("## BD 形态对照（参考 ladder 同 BD 中位数）")
@@ -550,6 +613,7 @@ def build_report(res, cand, par, summary):
                 r.get("affectedGroupId"), r.get("affectedWeaponSet"), r.get("effectKind"),
                 r.get("affectedDeltaDps"), r.get("confidence")))
     L.append("")
+    _render_variant_changes(L, res)
     L.append("## Pareto 前沿（带归因）")
     L.append("")
     if not par.get("scanned"):
@@ -1490,6 +1554,7 @@ def main():
     # 事实层产物（机制/梯度/缺口/换装）—— 缺就补跑，报告要完整
     _ensure_facts(res["data_dir"])
     cand = api.get_improvement_candidates(sd)
+    res["variant_records"] = api.get_variant_records(sd)
     par = api.get_pareto(sd)
     summary = api.get_structure_summary(Path(res["data_dir"]) / "build_structure.json")
     if a.goal:
