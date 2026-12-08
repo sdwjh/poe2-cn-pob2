@@ -289,3 +289,30 @@ git status                            # ★ 回到干净状态
   ★   ★ 「先分数据变了 vs 代码坏了」要**在每一层里**做，★ 不能在 bridge 层就写死「代码坏了」。
 ★ 还原：★ char_data.json 已从备份还原（★ git status 干净）。
 ```
+
+### 尾项收口记录（2026-12-08，★ 12 号之前）
+
+```
+★ resolve_goal 的三个「默默命中」（★ 真 bug，已修）：
+  现象：★ "提升 TwisterX / sparkling / GrenadeX 伤害" 三者都返回
+        target=组11(Twister) confidence=high needs_clarification=False
+  根因：★ 不是相似度误判（★ _en_word_hit 的词边界是对的，★ twisterx 不命中 twister）；
+        ★ 是**兜底路径**：★ resolve_goal 只判断「文本里有没有点名**词典里有的**技能名」
+        （★ _named_skill），★ 于是「点了构筑里没有的名字」与「压根没点名技能」被混为一谈，
+        ★ 一起掉进「通用 DPS/伤害目标 -> 主输出技能」兜底（★ 还标 confidence=high）。
+  ★ 代码注释（L830-831）写的正是正确语义（★ 该澄清），★ 但**注释对、代码没实现**。
+  修法（★ 确定性规则，★ 不调 LLM）：★ 新增「文本里点了像技能名的英文 token，
+        ★ 但对不上任何技能组」-> ★ 走澄清（★ 不让通用兜底抢走）；
+        ★ token 与技能名的比对用**词边界**（★ 复用 _en_word_hit 的规则）；
+        ★ 通用词（dps/damage/dot/…）排除。
+  修后：★ 三个输入都 -> ok=False kind=None needs_clarification=True；
+        ★ "提升 Twister 伤害" 仍精确命中组 11（★ 没误伤）。
+
+★ 6 项剩余红的逐项判断（★ 不是笼统的「前提失效所以不管」）：
+  | 红项 | 前提 | 当前为什么不满足 | 改法 |
+  |---|---|---|---|
+  | T2b 候选带当前 DPS | ★ 扫描产物覆盖候选组（组3/4） | ★ 角色目录只有组 11 的限定组扫描 | ★ 前提检查 + **显式 SKIP**（★ 打印原因，★ 跑全组扫描后恢复）|
+  | T12c 候选带当前 DPS | 同上 | 同上 | ★ 同上 |
+  | T7b 组13 delta 降序 | ★ 组 13 的变体扫描记录 | ★ 限定组扫描没有组 13 记录 | ★ 同上 |
+  | T13a 有变体命中已知偏差字段 | ★ 当前角色实测有已知偏差（count>0） | ★ count=0（★ panel_crosscheck 实测无偏差） | ★ 同上（★ 12 号后换有偏差的角色会恢复）|
+  | bridge includeInFullDps 19 组 | ★ 组数与 pob2_output.groupFacts 一致 | ★ **测试写死了 19**，★ 产物已是 20 | ★ 改成**与产物自洽**（★ 读 groupFacts 的组数再断言，★ 不写死数字）|

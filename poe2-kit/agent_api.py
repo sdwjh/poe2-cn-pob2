@@ -756,6 +756,11 @@ def _panel_candidate(stat_key, field):
             "ws1_value": vals["ws1"], "ws2_value": vals["ws2"]}
 
 
+# ★ 目标文本里这些词**不是技能名**（★ 通用说法/属性词），★ 判定「点名了不存在的技能」时要排除
+_GENERIC_WORDS = {"dps", "damage", "dot", "aoe", "atk", "spd", "crit", "life", "mana",
+                 "es", "evasion", "armour", "armor", "resist", "resistance", "skill",
+                 "level", "all", "poe", "poe2", "the", "and", "for"}
+
 def _en_word_hit(name, low_text):
     """英文技能名按词边界匹配：前后不能是字母（避免 spark 命中 sparkling）。
 
@@ -830,7 +835,24 @@ def resolve_goal(goal_text, structure_path=None):
     # ★ 但必须要求"目标里没有点名任何技能"：若点了构筑里没有的技能名（如"提升
     #   不存在的技能X的伤害"），原有语义是**澄清**（不猜），不能被这里抢走。
     _named_skill = any((cn and len(cn) >= 2 and cn in text) for cn in cn2en) or                     any(_en_word_hit(en, low) for en in en2cn)
-    if (not _named_skill) and any(w in low for w in ("伤害", "输出", "dps", "秒伤", "总伤害", "damage", "输出能力")):
+    # ★ 文本里点了「像技能名的词」（★ 英文 token），★ 但没对上任何技能组
+    #   -> ★ 说明用户点了一个**构筑里没有**的名字（★ 如 TwisterX / sparkling / GrenadeX）
+    #   -> ★ 走**澄清**（★ 不猜），★ 不能被下面的「通用 DPS/伤害目标」兜底抢走
+    #   ★ 那是「用户压根没点名技能」才走的路径（★ 如只说「提升伤害」）
+    _token_named = False
+    for _tok in re.findall(r"[A-Za-z][A-Za-z0-9'\-]{2,}", text):
+        if _tok.lower() in _GENERIC_WORDS:
+            continue
+        _tl = _tok.lower()
+        if any(re.search(r"(?<![a-z])" + re.escape(_tl) + r"(?![a-z])",
+                       (g.get("active_skill") or "").lower())
+               or any(re.search(r"(?<![a-z])" + re.escape(_tl) + r"(?![a-z])", str(_s).lower())
+                       for _s in (g.get("supports") or []))
+               for g in groups):
+            continue
+        _token_named = True
+        break
+    if (not _named_skill) and (not _token_named) and any(w in low for w in ("伤害", "输出", "dps", "秒伤", "总伤害", "damage", "输出能力")):
         _main = st.get("main_damage_skill") or {}
         _gid = _main.get("socket_group_id")
         # skill_groups 的组号键是 "id"（main_damage_skill 那边叫 "socket_group_id"）
