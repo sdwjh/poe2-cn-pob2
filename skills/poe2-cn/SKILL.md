@@ -38,6 +38,10 @@ description: PoE2 国服（WeGame）角色 → Path of Building 2 精确计算 �
 
 ## 2. 五步闭环（按这个顺序走，别跳步）
 
+
+> ★ **开始前先查能力清单**：调用 `api.capability_summary()` 确认当前可用工具、每个工具的边界、
+> ★ 不可用维度。★ **不要假设某个工具可用或某个维度有数据**（★ 例如 Keystone / 任务奖励当前不可用）。
+
 ### 2.1 取数（国服角色 -> char_data）
 
 ```bash

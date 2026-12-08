@@ -582,6 +582,9 @@ def _fmt_delta_num(v):
 
 # ★ 可实测的差异维度 -> 变体类型（★ 只有它能一一对应一个变体；★ 其余维度是面板类差异）
 MEASURABLE_DIMENSIONS = {"support_non_mainstream": "support_swap"}
+# ★ ascendancy 维度不可用的理由（★ 工具层恒定：★ 结构层只有节点名，★ 没写对照逻辑）
+_ASCENDANCY_UNAVAILABLE_REASON = ("结构层 ascendancyFacts 只有节点名，"
+                                "没有与 ladder 主流升华顺序的对照逻辑")
 
 
 def run_combined_measurement(changes, data_dir=None, structure_path=None, scan_dir=None,
@@ -1095,6 +1098,155 @@ def _your_ehp(panel):
                  + 0.1 * ((panel.get("evasion") or 0) + (panel.get("armour") or 0)) + 100 * _res, 1)
 
 
+def capability_summary():
+    """能力清单：★ 当前工具层**能做什么**、每个工具的**边界**、**哪些维度不可用**。
+
+    ★ ★ **只读不计算**：★ 不触发实测、★ 不读 records_full.jsonl、★ 不调 PoB2。
+    ★ 不可用维度与数据边界**从实际产物读取**（★ ladder_snapshot.json + 工具层常量），
+    ★   ★ 12 号后数据变了自动反映；★ 工具清单的 key 必须是**实际存在的公开函数**。
+    ★ 不判断对错：★ 只描述「能做什么、不能做什么」。
+    """
+    _CATALOG = {
+        "analyze_character": {
+            "description": "角色全链分析（char_data -> PoB2 -> 闸门 -> 结构层）",
+            "inputs": ["char_data_path"],
+            "boundaries": ["闸门红或 strict 失败 -> 拒绝（★ 不产出结构）"]},
+        "get_structure_summary": {
+            "description": "结构层人可读摘要（主输出四元组 / role 分布 / 机制依赖 / unresolved）",
+            "inputs": ["structure_path"],
+            "boundaries": ["结构层自动判定只作参考，★ 不构成 BD 结论"]},
+        "get_pob2_boundaries": {
+            "description": "PoB2 能力边界（★ 哪些机制算不了）",
+            "inputs": ["structure_path"],
+            "boundaries": ["跨武器组联动增益 PoB2 算不了（★ issue #510）"]},
+        "get_improvement_candidates": {
+            "description": "边际收益扫描归因记录（★ 按 effectKind / affectedRole 分组）",
+            "inputs": ["scan_dir"],
+            "boundaries": ["缺 records_full.jsonl -> 标注未扫描",
+                           "★ no_effect 变体不进提升建议批次"]},
+        "get_skill_dps_rows": {
+            "description": "各技能组的 DPS 行（★ 组 x 武器组）",
+            "inputs": ["structure_path"],
+            "boundaries": ["只读扫描产物，★ 不自行跑管线"]},
+        "get_output_source_contributions": {
+            "description": "输出源贡献度（★ 消融法）",
+            "inputs": ["structure_path", "reuse"],
+            "boundaries": ["★ 归因只到组与武器组，★ 不下到单条词缀"]},
+        "solve_attribute": {
+            "description": "属性收益求解（★ 哪个候选最能提高目标属性）",
+            "inputs": ["target_field", "scan_dir", "data_dir"],
+            "boundaries": ["★ 只给数值，★ 不判断对错"]},
+        "verify_combination": {
+            "description": "装备组合逐件验证（★ 穿上实测）",
+            "inputs": ["variant_ids"],
+            "boundaries": ["★ 预算可行性需用户自己确认"]},
+        "crosscheck_panel": {
+            "description": "国服 API 原值 vs PoB2 面板逐字段对照",
+            "inputs": ["data_dir"],
+            "boundaries": ["三条已知偏差归属 PoB2，★ 不追勿修"]},
+        "quest_alignment": {
+            "description": "任务奖励喂准情况",
+            "inputs": ["char_data_path"],
+            "boundaries": ["★ char_data 无 questRewards 字段 -> ★ 喂准无法核对"]},
+        "get_resource_sources": {
+            "description": "资源来源（★ 每个资源从哪来）",
+            "inputs": ["data_dir"],
+            "boundaries": ["只读来源，★ 不改数据"]},
+        "rune_swaps": {
+            "description": "符文 / 灵魂核心换装实测",
+            "inputs": ["target", "top_n", "max_slots"],
+            "boundaries": ["★ 每颗符文要单独实测，★ 不保证全最优"]},
+        "get_resource_chains": {
+            "description": "资源链路（★ 依赖关系）",
+            "inputs": ["data_dir"],
+            "boundaries": ["只读"]},
+        "explain_build": {
+            "description": "构筑解释（★ 数据层怎么说）",
+            "inputs": ["data_dir", "structure_path"],
+            "boundaries": ["★ 只解释事实，★ 不给建议"]},
+        "get_variant_records": {
+            "description": "形态变体实测记录（★ support_swap / passive_toggle / combined）",
+            "inputs": ["scan_dir"],
+            "boundaries": ["缺 records_full.jsonl -> 标注未扫描"]},
+        "get_measured_variant": {
+            "description": "从已有记录里找匹配的变体实测（★ 只读）",
+            "inputs": ["variant_type", "group_id", "removed", "added", "prefer"],
+            "boundaries": ["★ 只读已有记录，★ 不触发实测",
+                           "★ prefer：best（★ 默认，★ 损失最小）/ worst / magnitude",
+                           "★ 无匹配 -> None（★ 调用方写「未实测」）"]},
+        "run_variant_measurement": {
+            "description": "显式发起**单变体**实测（★ 辅助组合替换 / 天赋节点增删）",
+            "inputs": ["variant_type", "group_id", "remove", "add", "add_hashes", "remove_hashes"],
+            "supported_types": ["support_swap", "passive_toggle"],
+            "boundaries": ["★ 不自动触发，★ 必须显式调用",
+                           "★ 替换目标必须由调用方指定，★ 不猜",
+                           "★ 不验证天赋树连通性（★ 需 TreeData，★ 当前没有）",
+                           "★ 约 24 秒"]},
+        "run_combined_measurement": {
+            "description": "显式发起**组合**实测（★ 多项改动同时生效）",
+            "inputs": ["changes", "data_dir"],
+            "supported_types": ["support_swap", "passive_toggle", "equip"],
+            "max_changes": 10,
+            "boundaries": ["★ 不搜索组合空间，★ changes 必须由调用方指定",
+                           "★ 不自动推荐组合",
+                           "★ 不验证天赋树连通性",
+                           "★ 任一变动被拒 -> ★ 整个组合拒绝（★ reason 指出第几项）",
+                           "★ 约 26 秒"]},
+        "get_pareto": {
+            "description": "Pareto 前沿（★ 每个组合的归因贡献）",
+            "inputs": ["scan_dir"],
+            "boundaries": ["缺 pareto.json -> 标注未扫描"]},
+        "explain_deviation": {
+            "description": "三条已知偏差说明（★ 归属 PoB2）",
+            "inputs": ["key"],
+            "boundaries": ["★ 不接受任何修正参数，★ 偏差不追不修"]},
+        "compare_build_to_ladder": {
+            "description": "BD 形态对照（★ 五组维度 -> **只输出差异最大的前三项**）",
+            "inputs": ["structure_path", "scan_dir"],
+            "boundaries": ["★ 同 BD 具体维度数据待 12 号后接入",
+                           "★ confidence=medium 表示通用参考，★ 非精确同 BD",
+                           "★ 只读已有实测记录，★ 不触发实测",
+                           "★ 差异项的 measured_variant 可能为 null（★ 未实测 / 需组合扫描）"]},
+        "resolve_goal": {
+            "description": "目标定位（★ 词典 + 关键词表，★ 不调 LLM）",
+            "inputs": ["goal_text"],
+            "boundaries": ["★ 不猜：★ 未命中走澄清",
+                           "★ 多候选列候选让你选",
+                           "★ 点名了构筑里没有的名字 -> ★ 澄清，★ 绝不默默命中主输出"]},
+        "scan_for_goal": {
+            "description": "按目标扫描（★ 复用变体构造，★ 按该目标的变化排序）",
+            "inputs": ["goal_text", "scan_dims", "top_n"],
+            "boundaries": ["★ 目标无法定位 -> ★ 先澄清",
+                           "★ 跨武器组联动增益 PoB2 算不了 -> ★ 明说算不了"]},
+        "capability_summary": {
+            "description": "能力清单（★ 能用什么、★ 每个工具的边界、★ 哪些维度不可用）",
+            "inputs": [],
+            "boundaries": ["★ 只读不计算",
+                           "★ 不可用维度与数据边界来自实际产物（★ 12 号后自动反映）"]},
+    }
+    # ★ 工具清单：★ key 必须是**实际存在的公开函数**（★ 不列不存在的工具）
+    _tools = {k: v for k, v in _CATALOG.items() if callable(globals().get(k))}
+    _tools = {k: dict(v, available=True) for k, v in _tools.items()}
+    # ★ 不可用维度：★ 从**快照**读（★ ascendancy 是工具层恒定不可用）
+    _snap = _ladder_read_json(Path(HERE) / "data" / "ladder_snapshot.json") or {}
+    _un = {"ascendancy": _ASCENDANCY_UNAVAILABLE_REASON}
+    for _dom, _key in (("keystone", "keystones"), ("quest_rewards", "quest_rewards")):
+        _d = _snap.get(_key) or {}
+        if _d.get("status") != "available":
+            _un[_dom] = _d.get("reason") or ("快照里没有 %s 字段" % _key)
+    # ★ 数据边界：★ 样本量取自**快照**
+    _arch = _snap.get("archetype") or {}
+    _def = _snap.get("defense") or {}
+    _db = {"same_archetype_sample": int(_arch.get("sample_size") or 0),
+           "generic_reference_sample": int(_def.get("sample_size") or 0),
+           "note": "同 BD 样本（%s）仅支撑 BD 身份占比；防御/辅助的具体中位数来源为通用参考（%s）"
+                  % (_arch.get("sample_size"), _def.get("sample_size"))}
+    return {"ok": True, "tools": _tools,
+            "unavailable_dimensions": _un,
+            "data_boundaries": _db,
+            "tool_count": len(_tools)}
+
+
 def compare_build_to_ladder(structure_path=None, scan_dir=None):
     """BD 形态对照：★ 你的构筑 vs ladder 同类 BD 的中位数（★ 确定性规则，★ 不调 LLM）。
 
@@ -1242,7 +1394,7 @@ def compare_build_to_ladder(structure_path=None, scan_dir=None):
     #   ★ Ascendancy 不可用 = ★ **没写对照逻辑**（★ 结构层只有节点名）；
     #   ★ Keystone 不可用 = ★ **没数据源**（★ 天赋树节点表未本地化）。
     _all["ascendancy"] = {"status": "unavailable",
-                          "reason": "结构层 ascendancyFacts 只有节点名，没有与 ladder 主流升华顺序的对照逻辑",
+                          "reason": _ASCENDANCY_UNAVAILABLE_REASON,
                           "data": None}
     _ks_src = snap.get("keystones") or {}
     if _ks_src.get("status") == "available":
