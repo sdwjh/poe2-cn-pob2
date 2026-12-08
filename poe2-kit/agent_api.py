@@ -1173,6 +1173,19 @@ def _measured_variants(_scan=None):
     return _out
 
 
+def mark_tool_used(tool_name):
+    """标记「刚用过这个工具」（★ Agent 调用后自己知道走过哪条路）。
+
+    ★ 校验 tool_name 在 capability_summary 的工具清单里；★ 不在 -> 拒绝并给原因。
+    ★ ★ 当前**只返回状态，不持久化**（★ 持久化推到下一轮）：★ 不写任何文件。
+    """
+    _name = (tool_name or "").strip()
+    _tools = (capability_summary() or {}).get("tools") or {}
+    if _name not in _tools:
+        return {"ok": False, "reason": "工具不存在：%s" % _name}
+    return {"ok": True, "tool": _name}
+
+
 def capability_summary():
     """能力清单：★ 当前工具层**能做什么**、每个工具的**边界**、**哪些维度不可用**。
 
@@ -1293,6 +1306,11 @@ def capability_summary():
             "inputs": ["goal_text", "scan_dims", "top_n"],
             "boundaries": ["★ 目标无法定位 -> ★ 先澄清",
                            "★ 跨武器组联动增益 PoB2 算不了 -> ★ 明说算不了"]},
+        "mark_tool_used": {
+            "description": "标记「刚用过这个工具」（★ 当前只返回状态，★ 不持久化）",
+            "inputs": ["tool_name"],
+            "boundaries": ["★ 只认 capability_summary 清单里的工具",
+                           "★ 当前**不持久化**（★ 持久化推到下一轮）"]},
         "capability_summary": {
             "description": "能力清单（★ 能用什么、★ 每个工具的边界、★ 哪些维度不可用、★ recommended_next 当前状态建议）",
             "inputs": [],
@@ -1303,7 +1321,7 @@ def capability_summary():
     }
     # ★ 工具清单：★ key 必须是**实际存在的公开函数**（★ 不列不存在的工具）
     _tools = {k: v for k, v in _CATALOG.items() if callable(globals().get(k))}
-    _tools = {k: dict(v, available=True) for k, v in _tools.items()}
+    _tools = {k: dict(v, available=True, last_used=None) for k, v in _tools.items()}   # ★ last_used：★ 供 Agent 标记「刚用过」（★ 默认 null）
     # ★ 不可用维度：★ 从**快照**读（★ ascendancy 是工具层恒定不可用）
     _snap = _ladder_read_json(Path(HERE) / "data" / "ladder_snapshot.json") or {}
     _un = {"ascendancy": _ASCENDANCY_UNAVAILABLE_REASON}
