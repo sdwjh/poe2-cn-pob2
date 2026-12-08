@@ -25,7 +25,7 @@ LAYERS = [
     ("structure",   ["test_structure.py", "test_structure_fixtures.py",
                      "test_structure_weapon_sets.py"]),
     ("attribution", ["test_attribution.py"]),
-    ("agent_api",   ["test_agent_api.py", "test_goal_driven.py"]),
+    ("agent_api",   ["test_agent_api.py", "test_goal_driven.py", "test_resolve_goal_negative.py"]),
     ("agent_qa",    ["test_agent_qa.py"]),
 ]
 

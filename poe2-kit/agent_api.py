@@ -761,6 +761,13 @@ _GENERIC_WORDS = {"dps", "damage", "dot", "aoe", "atk", "spd", "crit", "life", "
                  "es", "evasion", "armour", "armor", "resist", "resistance", "skill",
                  "level", "all", "poe", "poe2", "the", "and", "for"}
 
+# ★ 中文侧的通用词（★ 「提升伤害」这类**没点名技能**的说法，★ 去掉后应为空）
+_GENERIC_CN = {"提升", "提高", "增加", "降低", "减少", "伤害", "输出", "秒伤", "总伤害",
+              "数值", "属性", "值", "一点", "更多", "更好", "加强", "优化", "目标",
+              "角色", "面板", "的", "了", "和", "一点"}
+# ★ 指称词（★ 明确在说「某个技能/天赋/词缀」★ -> ★ 那个名字若不在词典里，★ 就是点名了不存在的东西）
+_NAMING_WORDS = ("技能", "天赋", "词缀", "装备", "宝石", "辅助")
+
 def _en_word_hit(name, low_text):
     """英文技能名按词边界匹配：前后不能是字母（避免 spark 命中 sparkling）。
 
@@ -852,7 +859,26 @@ def resolve_goal(goal_text, structure_path=None):
             continue
         _token_named = True
         break
-    if (not _named_skill) and (not _token_named) and any(w in low for w in ("伤害", "输出", "dps", "秒伤", "总伤害", "damage", "输出能力")):
+    # ★ 中文侧：★ 明确说了「技能/天赋/词缀/装备/宝石」，★ 但那个名字**不在词典里**
+    #   -> ★ 也是「点名了构筑里没有的东西」-> ★ 走澄清（★ 不猜）
+    #   ★ 保守规则（★ 只在有指称词时才判）：★ 否则「提升旋龙伤害」这类正常说法会被误伤
+    _cn_named = False
+    if any(w in text for w in _NAMING_WORDS):
+        for _seg in re.findall(r"[\u4e00-\u9fff]{2,}", text):
+            _rest = _seg
+            for _w in _GENERIC_CN:
+                _rest = _rest.replace(_w, "")
+            for _w in _NAMING_WORDS:
+                _rest = _rest.replace(_w, "")
+            if len(_rest) < 2:
+                continue
+            if any((cn in _rest) for cn in cn2en if cn and len(cn) >= 2):
+                continue          # ★ 词典里的中文名 -> 不算
+            if any(any(k in _rest for k in kws) for kws, _ss in PANEL_KEYWORDS):
+                continue          # ★ 面板意图 -> 不算
+            _cn_named = True
+            break
+    if (not _named_skill) and (not _token_named) and (not _cn_named) and any(w in low for w in ("伤害", "输出", "dps", "秒伤", "总伤害", "damage", "输出能力")):
         _main = st.get("main_damage_skill") or {}
         _gid = _main.get("socket_group_id")
         # skill_groups 的组号键是 "id"（main_damage_skill 那边叫 "socket_group_id"）
