@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """能力清单（★ capability_summary）的测试。
 
-★ 只读不计算：★ 不触发实测、★ 不读 records_full.jsonl、★ 不调 PoB2。
+★ 只读不计算：★ 不触发实测、★ 不调 PoB2、★ records_full.jsonl 只读统计（★ 不写回）。
 """
 import json
 import os
@@ -104,6 +104,46 @@ _both_gt = (_db.get("same_archetype_sample") or 0) > 20 and (_db.get("generic_re
 check("6 suggestion 样本量分支措辞一致（★ >20/≤20）",
       bool(_sug) and ((">20" in _sug) == _both_gt) and (("<20" in _sug or "≤20" in _sug) == (not _both_gt)),
       "both_gt=%s suggestion=%s" % (_both_gt, _sug[:200]))
+
+# ---------- 7 measured_variants（★ 只读统计实测证据）----------
+import tempfile
+_scan_orig = getattr(api, "SCAN", None)
+try:
+    # 7.1 文件缺失 -> total_accepted=0，不抛异常
+    _tmp1 = Path(tempfile.mkdtemp())
+    api.SCAN = _tmp1
+    _mv0 = api.capability_summary()["data_boundaries"]["measured_variants"]
+    check("7.1 缺失记录文件 -> total_accepted=0 不抛（note=无实测记录）",
+          _mv0.get("total_accepted") == 0 and _mv0.get("by_type") == {}
+          and _mv0.get("note") == "无实测记录", str(_mv0)[:200])
+    # 7.1b 格式异常 -> total_accepted=0，不抛异常
+    _tmp1b = Path(tempfile.mkdtemp())
+    (_tmp1b / "records_full.jsonl").write_text("not a json line\n{坏行\n", encoding="utf-8")
+    api.SCAN = _tmp1b
+    _mv0b = api.capability_summary()["data_boundaries"]["measured_variants"]
+    check("7.1b 坏行格式异常 -> total_accepted=0 不抛", _mv0b.get("total_accepted") == 0,
+          str(_mv0b)[:200])
+    # 7.2 fixture：2×support_swap + 1×combined accepted=true，1×passive_toggle accepted=false 不计
+    _tmp2 = Path(tempfile.mkdtemp())
+    (_tmp2 / "records_full.jsonl").write_text("\n".join([
+        json.dumps({"accepted": True, "variant_type": "support_swap"}, ensure_ascii=False),
+        json.dumps({"accepted": True, "variant_type": "support_swap"}, ensure_ascii=False),
+        json.dumps({"accepted": True, "variant_type": "combined"}, ensure_ascii=False),
+        json.dumps({"accepted": False, "variant_type": "passive_toggle"}, ensure_ascii=False),
+    ]) + "\n", encoding="utf-8")
+    api.SCAN = _tmp2
+    _mv = api.capability_summary()["data_boundaries"]["measured_variants"]
+    check("7.2a fixture total_accepted==3（★ accepted=false 不计入）",
+          _mv.get("total_accepted") == 3, str(_mv)[:200])
+    check("7.2b by_type 只统计实际记录（★ support_swap×2 combined×1，★ 无预设 passive_toggle）",
+          _mv.get("by_type") == {"support_swap": 2, "combined": 1}, str(_mv.get("by_type")))
+finally:
+    api.SCAN = _scan_orig
+# 7.3 真实记录：capability_summary() 调用前后行数不变（★ 只读不写）
+_b7 = len([x for x in _rec.read_text(encoding="utf-8").splitlines() if x.strip()]) if _rec.is_file() else 0
+api.capability_summary()
+_a7 = len([x for x in _rec.read_text(encoding="utf-8").splitlines() if x.strip()]) if _rec.is_file() else 0
+check("7.3 measured_variants 只读（★ records_full.jsonl 行数不变）", _b7 == _a7, "%d -> %d" % (_b7, _a7))
 
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))

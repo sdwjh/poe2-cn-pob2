@@ -1135,11 +1135,49 @@ def _recommended_next(_tools, _un, _db):
             "suggestion": "。".join(_parts) + "。"}
 
 
+def _measured_variants(_scan=None):
+    """★ 已实测证据统计（★ 只读）：records_full.jsonl 里 accepted=true 的实测记录数，★ 按 variant_type 分组。
+
+    ★ 只读不计算：★ 不触发实测、★ 不调 PoB2、★ 不写记录（★ 实测成功后记录数自然增长，★ 此处自动反映）。
+    ★ 文件缺失或行格式异常 -> total_accepted=0，★ 不抛异常；
+    ★ by_type 只统计实际记录里出现过的 variant_type（★ 不预设计数字典）。
+    """
+    _out = {"total_accepted": 0, "by_type": {},
+            "note": "本地实测记录数（records_full.jsonl，只统计 accepted=true）"}
+    _p = Path(_scan or SCAN) / "records_full.jsonl"
+    if not _p.is_file():
+        return {"total_accepted": 0, "by_type": {}, "note": "无实测记录"}
+    _by = {}
+    _total = 0
+    try:
+        _lines = _p.read_text(encoding="utf-8", errors="ignore").splitlines()
+    except Exception:
+        return _out
+    for _ln in _lines:
+        _ln = _ln.strip()
+        if not _ln:
+            continue
+        try:
+            _rec = json.loads(_ln)
+        except Exception:
+            continue
+        if not isinstance(_rec, dict) or _rec.get("accepted") is not True:
+            continue
+        _vt = _rec.get("variant_type")
+        if _vt not in ("support_swap", "passive_toggle", "combined"):
+            continue
+        _by[_vt] = _by.get(_vt, 0) + 1
+        _total += 1
+    _out["total_accepted"] = _total
+    _out["by_type"] = _by
+    return _out
+
+
 def capability_summary():
     """能力清单：★ 当前工具层**能做什么**、每个工具的**边界**、**哪些维度不可用**。
 
-    ★ ★ **只读不计算**：★ 不触发实测、★ 不读 records_full.jsonl、★ 不调 PoB2。
-    ★ 不可用维度与数据边界**从实际产物读取**（★ ladder_snapshot.json + 工具层常量），
+    ★ ★ **只读不计算**：★ 不触发实测、★ 不调 PoB2、★ records_full.jsonl 只读统计（★ 不写回）。
+    ★ 不可用维度与数据边界**从实际产物读取**（★ ladder_snapshot.json + records_full.jsonl + 工具层常量），
     ★   ★ 12 号后数据变了自动反映；★ 工具清单的 key 必须是**实际存在的公开函数**。
     ★ 不判断对错：★ 只描述「能做什么、不能做什么」。
     """
@@ -1260,7 +1298,8 @@ def capability_summary():
             "inputs": [],
             "boundaries": ["★ 只读不计算",
                            "★ 不可用维度与数据边界来自实际产物（★ 12 号后自动反映）",
-                           "★ recommended_next 为确定性模板（★ 不调 LLM、★ blocked 与 can_* 派生自实际状态）"]},
+                           "★ recommended_next 为确定性模板（★ 不调 LLM、★ blocked 与 can_* 派生自实际状态）",
+                           "★ measured_variants 只读统计 records_full.jsonl（★ 缺失/异常 -> 0，★ 不抛、★ 不写回）"]},
     }
     # ★ 工具清单：★ key 必须是**实际存在的公开函数**（★ 不列不存在的工具）
     _tools = {k: v for k, v in _CATALOG.items() if callable(globals().get(k))}
@@ -1279,6 +1318,8 @@ def capability_summary():
            "generic_reference_sample": int(_def.get("sample_size") or 0),
            "note": "同 BD 样本（%s）仅支撑 BD 身份占比；防御/辅助的具体中位数来源为通用参考（%s）"
                   % (_arch.get("sample_size"), _def.get("sample_size"))}
+    # ★ 已实测证据：★ 实测成功后记录数自然增长，★ capability_summary 只读统计自动反映
+    _db["measured_variants"] = _measured_variants()
     return {"ok": True, "tools": _tools,
             "unavailable_dimensions": _un,
             "data_boundaries": _db,
