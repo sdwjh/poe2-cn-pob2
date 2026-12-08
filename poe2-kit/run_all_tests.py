@@ -21,7 +21,7 @@ PY = sys.executable
 
 LAYERS = [
     ("bridge",      ["test_bridge.py"]),
-    ("scan",        ["test_scan.py"]),
+    ("scan",        ["test_scan.py", "test_variant_types.py"]),
     ("structure",   ["test_structure.py", "test_structure_fixtures.py",
                      "test_structure_weapon_sets.py"]),
     ("attribution", ["test_attribution.py"]),

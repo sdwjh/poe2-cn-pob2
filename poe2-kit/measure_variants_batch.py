@@ -186,6 +186,19 @@ def build_ops(variants, base_char, idx_map, ms, structure=None):
                         "fast": False, "groups": None, "needs_tree": True})
             continue
 
+        if _k in ("support_swap", "passive_toggle"):
+            # ★ 形态级变体（★ 辅助组合替换 / 天赋节点增删）：★ **重新导入 char_data** 的原路径
+            #   （★ 辅助增删与天赋增删都不是 PoB2 单个 op 能表达的；★ PoB2 接受与否由 ok 判定）
+            try:
+                vc = ms.apply_variant(base_char, v, idx_map)
+            except Exception as e:
+                skipped.append({"id": v.get("id"), "reason": str(e)[:100]})
+                continue
+            out.append({"id": v.get("id"), "variant": v, "char_data": vc,
+                        "fast": False, "groups": None,
+                        # ★ 天赋增删改树 -> ★ 要重导天赋（★ 辅助增删不改树）
+                        "needs_tree": (_k == "passive_toggle")})
+            continue
         if _k == "group_remove":
             # ★ 消融：整组移除。**自己构造** char_data（删掉对应技能组），
             #   不依赖 idx_map（那个要桥来解析组号，批量里没有）
