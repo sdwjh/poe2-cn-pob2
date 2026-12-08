@@ -245,6 +245,10 @@ python poe2-kit/test_resolve_goal_negative.py    # ★ 输入不存在的技能/
 #      archetype  : poe2lens 占用比（样本 9766）
 #      defense    : 通用参考值（样本 500）
 #      supports   : 逐辅助条目自带来源
+#      ★ 每个域还要标 **source_type**（★ confidence 按「样本量 × 来源类型」两维判断）：
+#        same_archetype    : 同 BD 样本（★ >20 -> high / <=20 -> low）
+#        generic_reference : 通用参考（★ >20 -> **medium** / <=20 -> low）
+#        unknown           : 来源不明（★ 任意 -> low，★ **不默认 high**）
 #    ★ 12 号后 ladder 会变 -> ★ 重新抄录一次，★ 并更新 snapshot_date / source
 python poe2-kit/test_compare_build.py    # ★ 确认对照逻辑与 status 标注仍成立
 #    ★ 若某维度数据源变了（★ 例如 poe2db 天赋树接入了）-> ★ 把该维度 status 改成 available
@@ -365,3 +369,17 @@ git status                            # ★ 回到干净状态
 
 ★ **poe2db 天赋树不可离线获得**（★ PoB2 Data/ 无 TreeData；★ poe2-foundry 抓取脚本不在工作区）
 -> ★ 真 Keystone 对照**待 poe2db 数据接入后启用**（★ 本轮标 unavailable + reason）。
+
+### confidence 语义分层（2026-12-08，★ 本轮）
+
+★ **问题**：★ 只按样本量判 confidence -> ★ 「同 BD 的 500 样本」和「通用参考的 500 样本」可信度一样；
+★ Agent 看到 high 会以为是 Twister Gemling 的**真实中位数**。
+
+★ **改法**：
+- ★ confidence 改成**两维**：★ `source_type`（same_archetype / generic_reference / unknown）× 样本量；
+  ★ 同 BD -> high/low，★ 通用参考 -> **medium**/low，★ 来源不明 -> low；
+- ★ **medium 是独立语义**（★ 「有数据支撑但非精确同 BD」），★ 报告里必须显式写出来；
+- ★ 每个差异项的 note **带来源限定**（★ 「非精确同 BD」「通用参考」），★ 不靠翻末尾；
+- ★ `all_dimensions` 把 **Ascendancy** 与 **Keystone** 拆成两个 key（★ 一个是「没写对照逻辑」，★ 一个是「没数据源」）。
+
+★ 样本量阈值（★ >20 / ≤20）**没变**，★ 只是多了一个来源维度；★ 没为凑 high 去动阈值。

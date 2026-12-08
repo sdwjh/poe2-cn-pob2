@@ -454,7 +454,7 @@ def _render_ladder_compare(L, res):
         L.append("  %d. %s：你的 %s vs ladder %s（%s，confidence=%s）—— %s" % (
             _i, _d.get("dimension"), _d.get("your_value"),
             _d.get("ladder_median") or _d.get("ladder_share"),
-            _d.get("difference"), _d.get("confidence"), _d.get("note") or ""))
+            _d.get("difference"), (_d.get("confidence_text") or _d.get("confidence")), _d.get("note") or ""))
     L.append("- 数据来源：%s" % (r.get("data_source") or ""))
     if r.get("sources_text"):
         L.append("- 各维度来源与样本量：%s" % r.get("sources_text"))

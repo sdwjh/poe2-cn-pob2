@@ -33,7 +33,7 @@ _r = api.compare_build_to_ladder()
 check("1 正常对照 ok=true", _r.get("ok") is True, str(_r)[:120])
 check("1 top_differences 恰好 3 项", len(_r.get("top_differences") or []) == 3,
       "项数=%d" % len(_r.get("top_differences") or []))
-check("1 每项都带 confidence", all(d.get("confidence") in ("high", "low")
+check("1 每项都带 confidence", all(d.get("confidence") in ("high", "medium", "low")
                                    for d in (_r.get("top_differences") or [])),
       str(_r.get("top_differences"))[:120])
 check("1 archetype 带技能/升华/占比/样本量",
@@ -151,7 +151,7 @@ shutil.copy2(SNAP, _b5)
 try:
     # 8a: unavailable -> 不进 top_differences，但出现在 all_dimensions
     _r8a = api.compare_build_to_ladder()
-    _ks8a = (_r8a.get("all_dimensions") or {}).get("ascendancy") or {}
+    _ks8a = (_r8a.get("all_dimensions") or {}).get("keystone") or {}
     check("8a keystones unavailable -> 出现在 all_dimensions",
           _ks8a.get("status") == "unavailable" and bool(_ks8a.get("reason")), str(_ks8a)[:140])
     check("8a keystones unavailable -> 不进 top_differences",
@@ -160,11 +160,11 @@ try:
     # 8b: available -> 进候选池
     _snap8 = json.loads(Path(_b5).read_text(encoding="utf-8"))
     _snap8["keystones"] = {"status": "available", "sample_size": 500,
-                           "source": "poe2db 2026-12-08",
+                           "source": "poe2db 2026-12-08", "source_type": "same_archetype",
                            "mainstream": ["Elemental Focus"]}
     SNAP.write_text(json.dumps(_snap8, ensure_ascii=False, indent=1), encoding="utf-8")
     _r8b = api.compare_build_to_ladder()
-    _ks8b = (_r8b.get("all_dimensions") or {}).get("ascendancy") or {}
+    _ks8b = (_r8b.get("all_dimensions") or {}).get("keystone") or {}
     check("8b keystones available -> all_dimensions status=available",
           _ks8b.get("status") == "available", str(_ks8b)[:140])
     check("8b keystones available -> 进 top_differences 候选池",
@@ -173,6 +173,82 @@ try:
 finally:
     shutil.copy2(_b5, SNAP)
     shutil.rmtree(_bk5, ignore_errors=True)
+
+
+# ---------- 9 confidence 两维判断（★ 样本量 × 来源类型）----------
+_bk6 = tempfile.mkdtemp(prefix="ladder_bak6_")
+_b6 = os.path.join(_bk6, "ladder_snapshot.json")
+shutil.copy2(SNAP, _b6)
+try:
+    # 9a: same_archetype + 样本 5 -> low
+    _s9a = json.loads(Path(_b6).read_text(encoding="utf-8"))
+    _s9a["archetype"]["source_type"] = "same_archetype"
+    _s9a["archetype"]["sample_size"] = 5
+    SNAP.write_text(json.dumps(_s9a, ensure_ascii=False, indent=1), encoding="utf-8")
+    _r9a = api.compare_build_to_ladder()
+    check("9a same_archetype + 样本5 -> confidence=low",
+          (_r9a.get("archetype") or {}).get("confidence") == "low",
+          str(_r9a.get("archetype"))[:140])
+    # 9b: generic_reference + 样本 500 -> medium
+    _s9b = json.loads(Path(_b6).read_text(encoding="utf-8"))
+    _s9b["defense"]["source_type"] = "generic_reference"
+    _s9b["defense"]["sample_size"] = 500
+    SNAP.write_text(json.dumps(_s9b, ensure_ascii=False, indent=1), encoding="utf-8")
+    _r9b = api.compare_build_to_ladder()
+    _d9b = (_r9b.get("all_dimensions") or {}).get("defense") or {}
+    check("9b generic_reference + 样本500 -> confidence=medium",
+          _d9b.get("confidence") == "medium", str(_d9b)[:160])
+    # 9c: generic_reference + 样本 5 -> low
+    _s9c = json.loads(Path(_b6).read_text(encoding="utf-8"))
+    _s9c["defense"]["source_type"] = "generic_reference"
+    _s9c["defense"]["sample_size"] = 5
+    SNAP.write_text(json.dumps(_s9c, ensure_ascii=False, indent=1), encoding="utf-8")
+    _r9c = api.compare_build_to_ladder()
+    _d9c = (_r9c.get("all_dimensions") or {}).get("defense") or {}
+    check("9c generic_reference + 样本5 -> confidence=low",
+          _d9c.get("confidence") == "low", str(_d9c)[:160])
+    # 9d: source_type 缺失 -> low（★ 不默认 high）
+    _s9d = json.loads(Path(_b6).read_text(encoding="utf-8"))
+    _s9d["archetype"].pop("source_type", None)
+    _s9d["archetype"]["sample_size"] = 9766
+    SNAP.write_text(json.dumps(_s9d, ensure_ascii=False, indent=1), encoding="utf-8")
+    _r9d = api.compare_build_to_ladder()
+    check("9d source_type 缺失 -> confidence=low（★ 不默认 high）",
+          (_r9d.get("archetype") or {}).get("confidence") == "low",
+          str(_r9d.get("archetype"))[:140])
+finally:
+    shutil.copy2(_b6, SNAP)
+    shutil.rmtree(_bk6, ignore_errors=True)
+
+# ---------- 10 来源限定带进差异项的 note ----------
+_r10 = api.compare_build_to_ladder()
+_top10 = _r10.get("top_differences") or []
+_def10 = [d for d in _top10 if d.get("dimension", "").startswith("defense")]
+check("10 defense 差异项在 top_differences 里", bool(_def10), str(_top10)[:160])
+check("10 defense 差异项 note 带「非精确同 BD / 通用参考」限定",
+      all(("非精确同 BD" in (d.get("note") or "")) or ("通用参考" in (d.get("note") or ""))
+          for d in _def10), str(_def10)[:220])
+_sup10 = [d for d in _top10 if d.get("dimension") == "support_non_mainstream"]
+check("10 辅助差异项 note 也带来源限定（★ 通用参考）",
+      all(("非精确同 BD" in (d.get("note") or "")) or ("通用参考" in (d.get("note") or ""))
+          for d in _sup10), str(_sup10)[:220])
+
+# ---------- 11 ascendancy 与 keystone 是两个独立子维度 ----------
+_r11 = api.compare_build_to_ladder()
+_ad = _r11.get("all_dimensions") or {}
+check("11 all_dimensions 里 ascendancy 与 keystone 是两个独立 key",
+      ("ascendancy" in _ad) and ("keystone" in _ad), str(list(_ad.keys()))[:160])
+check("11 ascendancy reason 非空（★ 没写对照逻辑）",
+      bool((_ad.get("ascendancy") or {}).get("reason")), str(_ad.get("ascendancy"))[:160])
+check("11 keystone reason 非空（★ 没数据源）",
+      bool((_ad.get("keystone") or {}).get("reason")), str(_ad.get("keystone"))[:160])
+check("11 两个 reason 不同（★ Agent 能分辨缺的是逻辑还是数据）",
+      (_ad.get("ascendancy") or {}).get("reason") != (_ad.get("keystone") or {}).get("reason"),
+      str([(_ad.get("ascendancy") or {}).get("reason"),
+           (_ad.get("keystone") or {}).get("reason")])[:240])
+check("11 覆盖行区分 Ascendancy 与 Keystone",
+      ("Ascendancy" in (_r11.get("coverage") or "")) and ("Keystone" in (_r11.get("coverage") or "")),
+      str(_r11.get("coverage"))[:160])
 
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))

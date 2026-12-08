@@ -80,6 +80,7 @@ WeGame 分享码（公开只读）
 | ★ **反向对照测试** | ★ `test_resolve_goal_negative.py`：★ 输入不存在的名字 → 必须澄清；★ 挡住「兜底抢走语义」 |
 | ★ **BD 形态对照** | ★ 只标「主流 vs 非主流」，★ **不判断对错** |
 | ★ **每个数字知道自己来自哪** | ★ BD 对照的每个数据域**独立标注 source + sample_size**；★ confidence 按该域自己的样本量算（★ >20 high / ≤20 low）；★ 缺数据的维度显式标 `unavailable + reason`，★ 不填假数据 |
+| ★ **medium 是独立语义** | ★ confidence 按「样本量 × 来源类型」两维判：★ 同 BD 样本 -> high/low，★ 通用参考 -> medium/low，★ 来源不明 -> low；★ 差异项 note 自带「非精确同 BD」限定 |
 
 ---
 
