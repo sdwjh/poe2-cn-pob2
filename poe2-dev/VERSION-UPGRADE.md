@@ -405,3 +405,17 @@ git status                            # ★ 回到干净状态
 - ★ **只读**已有记录：★ 不触发 marginal_scan、★ **不猜替换目标**（★ 替换目标只能来自已有记录）；
 - ★ 面板类差异（★ EHP / 四抗）-> measured_variant=null + 「不支持单变体实测（需组合扫描）」；
 - ★ 可测维度但没有记录 -> measured_variant=null + 「未实测，可手动跑 marginal_scan.py --support-swap ...」。
+
+### 显式实测入口 + prefer 语义（2026-12-08，★ 本轮）
+
+★ `get_measured_variant()` 的多条命中取舍**语义写清**（★ prefer，★ 默认 best）：
+- ★ `best`（默认）: max(delta_dps) —— 换掉后**损失最小 / 收益最大**那条（★ -50 万优于 -86 万）；
+- ★ `worst`: min(delta_dps) —— 换掉后**损失最大**那条；
+- ★ `magnitude`: max(abs(delta_dps)) —— **影响最大**那条。
+
+★ 新增 `run_variant_measurement()`（★ **显式**发起一次实测）：
+- ★ 替换目标必须由调用方指定（★ 缺 add 直接拒绝，★ 工具不推荐换什么）；
+- ★ 走 marginal_scan.py（★ PoB2 计算口径不变），★ 记录写回 records_full.jsonl；
+- ★ 返回 {ok, record, duration_seconds}（★ 实测约 24 秒）；★ 失败返回 {ok: false, reason}，★ 不阻塞。
+
+★ Agent 流程（★ 见 skills/poe2-cn/SKILL.md 2.6）：★ 对照 -> **问用户换什么** -> 显式实测 -> 回读。

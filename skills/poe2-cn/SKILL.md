@@ -102,6 +102,31 @@ python poe2-kit/build_panel.py --data-dir <产物目录> --out <面板路径>
 ★ 交回时**必须说清口径**：双武器组分列、合并口径的绝对值不可与游戏内面板直接比较、
 PoB2 未建模的机制不计入。
 
+### 2.6 BD 对照 -> 提问 -> 实测 -> 回读（★ 实测是**显式动作**，★ 不是自动的）
+
+★ BD 对照（`compare_build_to_ladder()`）给出差异项；★ **可实测**的差异项带 `measured_variant`：
+- ★ 有实测记录 -> 直接带回数值（★ 如「换掉该辅助 ΔDPS -86 万」）；
+- ★ 没有记录 -> `measured_variant: null`，★ note 写「未实测，可手动跑 marginal_scan.py --support-swap ...」。
+
+★ **Agent 不能自己决定换成什么**（★ 铁律：★ 不猜替换目标）：
+
+1. Agent 看到 `measured_variant: null` -> **先问用户**：「要把 Garukhan's Resolve 换成什么辅助来实测？」
+2. 用户指定替换目标（★ 如 Elemental Armament III）。
+3. Agent **显式**发起一次实测：
+   ```python
+   api.run_variant_measurement(variant_type="support_swap", group_id=11,
+                              remove="Garukhan's Resolve", add="Elemental Armament III")
+   # -> {"ok": true, "record": {"delta_dps": -860403.5, "accepted": true}, "duration_seconds": 24.0}
+   ```
+4. Agent **重新调用** `compare_build_to_ladder()` -> ★ 此时该差异项的 `measured_variant` 非空。
+
+★ 铁律：
+- ★ 实测**只由用户显式发起**（★ `compare_build_to_ladder()` 内部**不会**触发实测）；
+- ★ 替换目标**必须用户给**（★ 工具不推荐换什么，★ 缺 add 直接拒绝）；
+- ★ 实测结果**只写数值**（★ ΔDPS 是多少），★ 不写「应该换」「更好」；
+- ★ 实测失败返回 `{ok: false, reason}`，★ **不阻塞**后续流程。
+
+
 ## 3. 命令配方（可直接照抄）
 
 ★ **统一入口**（推荐，参数位置随意）：`python poe2-kit/pob2.py <子命令> --data-dir <角色产物目录>`

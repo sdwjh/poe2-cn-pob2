@@ -24,6 +24,7 @@ import subprocess
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -583,13 +584,100 @@ def _fmt_delta_num(v):
 MEASURABLE_DIMENSIONS = {"support_non_mainstream": "support_swap"}
 
 
-def get_measured_variant(variant_type, group_id=None, removed=None, added=None, scan_dir=None):
+def run_variant_measurement(variant_type, group_id=None, remove=None, add=None,
+                          add_hashes=None, remove_hashes=None, data_dir=None,
+                          structure_path=None, scan_dir=None, tag="full",
+                          timeout=1800, runner=None):
+    """**显式发起**一次形态变体实测（★ 只在本函数被显式调用时才跑）。
+
+    ★ compare_build_to_ladder() **不会**调用它（★ 差异项没有记录时只提示「未实测」）。
+    ★ 替换目标必须由调用方指定（★ add）：★ 工具**不推荐**换什么。
+    ★ 实测走 marginal_scan.py（★ PoB2 计算口径不变，★ 只是换 char_data 的输入）。
+    ★ 记录写回 <data_dir>/scan/records_<tag>.jsonl（★ 默认 tag=full，★ 便于回读）。
+    ★ 参数不合法 -> {"ok": False, "reason": ...}（★ 不跑实测）；★ 失败也不抛异常。
+    """
+    if variant_type not in ("support_swap", "passive_toggle"):
+        return {"ok": False,
+                "reason": "变体类型不支持：%s（★ 只支持 support_swap / passive_toggle）" % variant_type}
+    if variant_type == "support_swap":
+        if group_id is None:
+            return {"ok": False, "reason": "必须指定技能组号（group_id）"}
+        if not remove:
+            return {"ok": False, "reason": "必须指定要移除的辅助（remove）"}
+        if not add:
+            return {"ok": False, "reason": "必须指定要加入的辅助（add）"}
+        _cli = ["--support-swap", "%s:%s=%s" % (group_id, remove, add)]
+    else:
+        _ah = list(add_hashes or [])
+        _rh = list(remove_hashes or [])
+        if not _ah and not _rh:
+            return {"ok": False,
+                    "reason": "必须指定要新增或移除的天赋节点 hash（add_hashes / remove_hashes）"}
+        _cli = ["--passive-toggle", "%s,%s" % (",".join(str(x) for x in _ah),
+                                            ",".join(str(x) for x in _rh))]
+    _dd = Path(data_dir) if data_dir else DATA
+    _st = Path(structure_path) if structure_path else (_dd / "build_structure.json")
+    _scan = Path(scan_dir) if scan_dir else (_dd / "scan")
+    _rec = _scan / ("records_%s.jsonl" % tag)
+    _before = 0
+    if _rec.is_file():
+        _before = len([x for x in _rec.read_text(encoding="utf-8").splitlines() if x.strip()])
+    _argv = [sys.executable, "-u", str(HERE / "marginal_scan.py"), "--ids", "",
+             "--tag", tag, "--data-dir", str(_dd), "--structure", str(_st)] + _cli
+    _t0 = time.time()
+    try:
+        if runner is not None:
+            _rc, _out, _err = runner(_argv)
+        else:
+            _p = subprocess.run(_argv, capture_output=True, text=True, encoding="utf-8",
+                                errors="replace", timeout=timeout, cwd=str(HERE))
+            _rc, _out, _err = _p.returncode, _p.stdout, _p.stderr
+    except Exception as _e:
+        return {"ok": False, "reason": "实测进程失败：%s" % (str(_e)[:160]),
+                "duration_seconds": round(time.time() - _t0, 1)}
+    _dur = round(time.time() - _t0, 1)
+    _new = []
+    if _rec.is_file():
+        for _l in [x for x in _rec.read_text(encoding="utf-8").splitlines() if x.strip()][_before:]:
+            try:
+                _r = json.loads(_l)
+            except Exception:
+                continue
+            if isinstance(_r, dict) and _r.get("variant_type") == variant_type:
+                _new.append(_r)
+    if not _new:
+        return {"ok": False, "reason": "实测没有产出记录（★ 看进程输出）",
+                "duration_seconds": _dur,
+                "stdout_tail": (_out or "")[-300:], "stderr_tail": (_err or "")[-300:]}
+    _row = _new[-1]
+    if not _row.get("accepted"):
+        return {"ok": False,
+                "reason": "实测未被接受：%s" % (_row.get("reason") or "PoB2 未接受该变体"),
+                "record": _row, "duration_seconds": _dur}
+    return {"ok": True, "record": _row, "duration_seconds": _dur}
+
+
+def get_measured_variant(variant_type, group_id=None, removed=None, added=None, scan_dir=None,
+                         prefer="best"):
     """从**已有的**归因记录里找匹配的实测结果（★ 只读，★ 不触发实测，★ 不猜替换目标）。
 
     ★ 按 variant_type + group_id + removed + added 匹配；★ 只认 accepted=true 的记录；
-    ★ 命中多条时取 ΔDPS 最大的那条（★ 确定性规则，★ 不猜）；★ 没有匹配 -> None。
+    ★ 命中多条时的取舍（★ prefer 明确语义，★ 默认 best）：
+      ★ "best"      : max(delta_dps)      —— 换掉后**损失最小 / 收益最大**那条
+                       （★ 同一条辅助换不同目标，★ -50 万比 -86 万好，★ 因为损失更小）；
+      ★ "worst"     : min(delta_dps)      —— 换掉后**损失最大**那条；
+      ★ "magnitude" : max(abs(delta_dps)) —— **影响最大**那条；
+    ★ 没有匹配 -> None（★ 调用方据此写「未实测」）。"
     """
     p = Path(scan_dir or SCAN) / "records_full.jsonl"
+    if prefer not in ("best", "worst", "magnitude"):
+        raise ValueError("prefer 只能是 best / worst / magnitude（收到 %r）" % (prefer,))
+    if prefer == "best":
+        _pick = lambda _r, _b: _b is None or (_r.get("delta_dps") or 0) > (_b.get("delta_dps") or 0)
+    elif prefer == "worst":
+        _pick = lambda _r, _b: _b is None or (_r.get("delta_dps") or 0) < (_b.get("delta_dps") or 0)
+    else:
+        _pick = lambda _r, _b: _b is None or abs(_r.get("delta_dps") or 0) > abs(_b.get("delta_dps") or 0)
     if not p.is_file():
         return None
     _best = None
@@ -610,7 +698,7 @@ def get_measured_variant(variant_type, group_id=None, removed=None, added=None, 
             continue
         if not _r.get("accepted"):
             continue          # ★ 只认 PoB2 接受的实测
-        if _best is None or (_r.get("delta_dps") or 0) > (_best.get("delta_dps") or 0):
+        if _pick(_r, _best):
             _best = _r
     if _best is None:
         return None

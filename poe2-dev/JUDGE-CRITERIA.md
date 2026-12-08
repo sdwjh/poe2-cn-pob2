@@ -331,6 +331,19 @@
 
 验证：test_agent_qa.py PASS 27 / FAIL 0；test_agent_api.py PASS 39 / FAIL 0；
       regress 跨角色全部通过；旧值 grep 只剩注释里一处（非断言）
+
+### R9：★ 行级替换的锚点必须**唯一**（★ 同一行出现在多个函数里 -> ★ 一处改、处处中招）
+
+★ **症状**：给 `get_measured_variant()` 加 `prefer` 参数时，★ 用「`p = Path(scan_dir or SCAN) / "records_full.jsonl"`」
+★ 这一行做锚点，★ 但**同样的行在 `get_improvement_candidates()` 与 `get_variant_records()` 里也存在**
+★ -> ★ 校验块被插进**三个函数**，★ 报 `NameError: name 'prefer' is not defined`（★ run_e2e 直接崩）。
+
+★ **修法**：★ 先按「所属函数」定位，★ 只在目标函数里改；★ 改完**全文件扫一遍关键字**，
+★ 确认它只出现在该出现的地方；★ 编译通过**不等于**运行通过（★ 报错在 import 期才炸）。
+
+★ **教训**：★ 整块 splice 多行会吃掉周边行（R6）；★ 行级替换的锚点必须唯一（★ 本条）；
+★ ★ 兜底/异常路径也要扫（R7）。
+
 ### 编辑纪律案例（R6）：多行替换吃掉周边行
 
 ```
