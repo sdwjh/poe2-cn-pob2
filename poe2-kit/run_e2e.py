@@ -518,6 +518,12 @@ def _render_ladder_compare(L, res):
             _i, _d.get("dimension"), _d.get("your_value"),
             _d.get("ladder_median") or _d.get("ladder_share"),
             _d.get("difference"), (_d.get("confidence_text") or _d.get("confidence")), _d.get("note") or ""))
+        _mv = _d.get("measured_variant")
+        if _mv:
+            L.append("     实测：%s（accepted=%s，来源 %s）" % (
+                _mv.get("note"), "true" if _mv.get("accepted") else "false", _mv.get("source")))
+        elif _d.get("measure_note"):
+            L.append("     实测：%s" % _d.get("measure_note"))
     _cs = (r.get("confidence_summary") or {})
     if _cs.get("text"):
         L.append("- **confidence 分布**：%s" % _cs.get("text"))

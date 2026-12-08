@@ -67,6 +67,7 @@ WeGame 分享码（公开只读）
 | `get_pareto()` | ★ Pareto 前沿 + 每项归因 |
 | `explain_deviation(key)` | ★ 三条已知偏差说明（★ 归属 PoB2，★ 不追勿修）|
 | `compare_build_to_ladder()` | ★ BD 形态对照：★ 五组维度 → **只输出差异最大的前三项** + 置信度 |
+| ★ `get_measured_variant(...)` | ★ 从**已有**归因记录里找匹配的变体实测（★ 只读，★ 不触发实测，★ 不猜替换目标）|
 | `crosscheck_panel()` | ★ 国服 API 原值 vs PoB2 面板逐字段对照 |
 
 ---
@@ -82,6 +83,7 @@ WeGame 分享码（公开只读）
 | ★ **BD 形态对照** | ★ 只标「主流 vs 非主流」，★ **不判断对错** |
 | ★ **每个数字知道自己来自哪** | ★ BD 对照的每个数据域**独立标注 source + sample_size**；★ confidence 按该域自己的样本量算（★ >20 high / ≤20 low）；★ 缺数据的维度显式标 `unavailable + reason`，★ 不填假数据 |
 | ★ **medium 是独立语义** | ★ confidence 按「样本量 × 来源类型」两维判：★ 同 BD 样本 -> high/low，★ 通用参考 -> medium/low，★ 来源不明 -> low；★ 差异项 note 自带「非精确同 BD」限定 |
+| ★ **差异项带实测** | ★ BD 对照的可测差异项自动带回已有实测结果（★ 如「换掉该辅助 ΔDPS -86 万」）；★ 无记录 -> 标「未实测」；★ 面板类差异 -> 标「不支持单变体实测」 |
 
 ---
 
