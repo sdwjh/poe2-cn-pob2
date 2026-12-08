@@ -25,6 +25,7 @@ import os
 import sys
 import tempfile
 import time
+from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -1173,17 +1174,67 @@ def _measured_variants(_scan=None):
     return _out
 
 
+# ★ 工具使用时间持久化：★ 工具名 -> ISO 时间戳（★ 带时区偏移）
+_TOOL_USAGE_FILE = Path(HERE) / "data" / "tool_usage.json"
+
+
+def _tool_usage_map():
+    """读工具使用时间表（★ 工具名 -> 时间戳字符串）。
+
+    ★ **只读**：★ 绝不写文件。
+    ★ 任何异常（★ 文件不存在 / JSON 坏 / 权限问题 / 不是 dict）-> 一律返回 {}，★ **绝不抛异常**。
+    """
+    try:
+        _p = Path(_TOOL_USAGE_FILE)
+        if not _p.is_file():
+            return {}
+        _data = json.loads(_p.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    if not isinstance(_data, dict):
+        return {}
+    return _data
+
+
+def _tool_usage_write(name, ts):
+    """把工具使用时间写进 tool_usage.json（★ 原子写：★ 先写 .tmp 再 os.replace）。
+
+    ★ 成功返回 True，★ 失败返回 False，★ **绝不抛异常**。
+    ★ 失败时顺手删掉残留的 .tmp 文件（★ 删除本身也兜住异常）。
+    ★ 当前**单进程假设**（★ 多进程并发下不保证不丢更新，★ 但不会写出半截文件）。
+    """
+    _target = Path(_TOOL_USAGE_FILE)
+    _tmp = _target.with_name(_target.name + ".tmp")
+    try:
+        _map = dict(_tool_usage_map())
+        _map[name] = ts
+        _tmp.write_text(json.dumps(_map, ensure_ascii=False, indent=1, sort_keys=True),
+                        encoding="utf-8")
+        os.replace(str(_tmp), str(_target))
+        return True
+    except Exception:
+        try:
+            if _tmp.exists():
+                _tmp.unlink()
+        except Exception:
+            pass
+        return False
+
+
 def mark_tool_used(tool_name):
     """标记「刚用过这个工具」（★ Agent 调用后自己知道走过哪条路）。
 
     ★ 校验 tool_name 在 capability_summary 的工具清单里；★ 不在 -> 拒绝并给原因。
-    ★ ★ 当前**只返回状态，不持久化**（★ 持久化推到下一轮）：★ 不写任何文件。
+    ★ ★ **会持久化**：★ 把使用时间写进 poe2-kit/data/tool_usage.json（★ 原子写，★ 失败不抛）；
+    ★ 当前**单进程假设**（★ 多进程并发下不保证不丢更新，★ 但不会写出半截文件）。
     """
     _name = (tool_name or "").strip()
     _tools = (capability_summary() or {}).get("tools") or {}
     if _name not in _tools:
         return {"ok": False, "reason": "工具不存在：%s" % _name}
-    return {"ok": True, "tool": _name}
+    _ts = datetime.now().astimezone().isoformat(timespec="seconds")
+    _ok_write = _tool_usage_write(_name, _ts)
+    return {"ok": True, "tool": _name, "last_used": _ts, "persisted": bool(_ok_write)}
 
 
 def capability_summary():
@@ -1307,10 +1358,10 @@ def capability_summary():
             "boundaries": ["★ 目标无法定位 -> ★ 先澄清",
                            "★ 跨武器组联动增益 PoB2 算不了 -> ★ 明说算不了"]},
         "mark_tool_used": {
-            "description": "标记「刚用过这个工具」（★ 当前只返回状态，★ 不持久化）",
+            "description": "标记「刚用过这个工具」（★ 返回状态，★ 并把使用时间持久化到 tool_usage.json）",
             "inputs": ["tool_name"],
             "boundaries": ["★ 只认 capability_summary 清单里的工具",
-                           "★ 当前**不持久化**（★ 持久化推到下一轮）"]},
+                           "★ **会持久化**：★ 原子写 data/tool_usage.json（★ 写失败不抛，★ persisted=false）"]},
         "capability_summary": {
             "description": "能力清单（★ 能用什么、★ 每个工具的边界、★ 哪些维度不可用、★ recommended_next 当前状态建议）",
             "inputs": [],
@@ -1321,7 +1372,8 @@ def capability_summary():
     }
     # ★ 工具清单：★ key 必须是**实际存在的公开函数**（★ 不列不存在的工具）
     _tools = {k: v for k, v in _CATALOG.items() if callable(globals().get(k))}
-    _tools = {k: dict(v, available=True, last_used=None) for k, v in _tools.items()}   # ★ last_used：★ 供 Agent 标记「刚用过」（★ 默认 null）
+    _usage = _tool_usage_map()
+    _tools = {k: dict(v, available=True, last_used=_usage.get(k)) for k, v in _tools.items()}   # ★ last_used：★ 供 Agent 标记「刚用过」（★ 默认 null）
     # ★ 不可用维度：★ 从**快照**读（★ ascendancy 是工具层恒定不可用）
     _snap = _ladder_read_json(Path(HERE) / "data" / "ladder_snapshot.json") or {}
     _un = {"ascendancy": _ASCENDANCY_UNAVAILABLE_REASON}

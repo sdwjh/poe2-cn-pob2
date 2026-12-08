@@ -147,20 +147,123 @@ check("7.3 measured_variants 只读（★ records_full.jsonl 行数不变）", _
 
 
 # ---------- 8 last_used 与 mark_tool_used ----------
-_r6 = api.capability_summary()
-_tools6 = _r6.get("tools") or {}
-check("8 每个工具条目都有 last_used 字段",
-      all("last_used" in (v or {}) for v in _tools6.values()),
-      str([k for k, v in _tools6.items() if "last_used" not in (v or {})])[:160])
-check("8 last_used 默认是 null",
-      all((v or {}).get("last_used") is None for v in _tools6.values()),
-      str([(k, (v or {}).get("last_used")) for k, v in list(_tools6.items())[:3]])[:160])
-_m6 = api.mark_tool_used("compare_build_to_ladder")
-check("8 mark_tool_used(已存在的工具) -> ok=true",
-      _m6.get("ok") is True and _m6.get("tool") == "compare_build_to_ladder", str(_m6)[:160])
-_m6b = api.mark_tool_used("not_a_tool")
-check("8 mark_tool_used(不存在的工具) -> ok=false + reason",
-      _m6b.get("ok") is False and ("not_a_tool" in (_m6b.get("reason") or "")), str(_m6b)[:160])
+# ★ mark_tool_used 现在**会落盘**（★ 写 tool_usage.json）-> ★ 本组把落盘目标指到**临时路径**：
+#   1) 不污染真实的 poe2-kit/data/tool_usage.json（★ 运行产物，★ 不该被测试写脏）；
+#   2) 本组「last_used 默认是 null」在**重复运行**下依然稳定（★ 不依赖上次运行的残留）。
+_usage8_orig = api._TOOL_USAGE_FILE
+try:
+    api._TOOL_USAGE_FILE = Path(tempfile.mkdtemp()) / "tool_usage.json"
+    _r6 = api.capability_summary()
+    _tools6 = _r6.get("tools") or {}
+    check("8 每个工具条目都有 last_used 字段",
+          all("last_used" in (v or {}) for v in _tools6.values()),
+          str([k for k, v in _tools6.items() if "last_used" not in (v or {})])[:160])
+    check("8 last_used 默认是 null",
+          all((v or {}).get("last_used") is None for v in _tools6.values()),
+          str([(k, (v or {}).get("last_used")) for k, v in list(_tools6.items())[:3]])[:160])
+    _m6 = api.mark_tool_used("compare_build_to_ladder")
+    check("8 mark_tool_used(已存在的工具) -> ok=true",
+          _m6.get("ok") is True and _m6.get("tool") == "compare_build_to_ladder", str(_m6)[:160])
+    _m6b = api.mark_tool_used("not_a_tool")
+    check("8 mark_tool_used(不存在的工具) -> ok=false + reason",
+          _m6b.get("ok") is False and ("not_a_tool" in (_m6b.get("reason") or "")), str(_m6b)[:160])
+finally:
+    api._TOOL_USAGE_FILE = _usage8_orig
+
+# ---------- 9 mark_tool_used 持久化（★ tool_usage.json 原子写）----------
+# ★ 每个用例都把 api._TOOL_USAGE_FILE 指到**独立临时路径**，★ 测完还原（★ 不污染真实产物）。
+import datetime as _dt  # noqa: E402
+
+_usage9_orig = api._TOOL_USAGE_FILE
+
+
+def _usage_tmp_path():
+    """★ 造一个独立的临时 tool_usage.json 路径（★ 并指过去）"""
+    _p = Path(tempfile.mkdtemp()) / "tool_usage.json"
+    api._TOOL_USAGE_FILE = _p
+    return _p
+
+
+try:
+    # 9.1 合法工具 -> ok=true + persisted=true + 文件里有该键 + 时间戳可被 fromisoformat 解析
+    _p91 = _usage_tmp_path()
+    _m91 = api.mark_tool_used("compare_build_to_ladder")
+    _d91 = json.loads(_p91.read_text(encoding="utf-8")) if _p91.is_file() else {}
+    try:
+        _ts91 = _dt.datetime.fromisoformat(_m91.get("last_used") or "")
+    except Exception:
+        _ts91 = None
+    check("9.1 mark_tool_used(合法工具) -> ok/persisted/落盘/时间戳可解析",
+          _m91.get("ok") is True and _m91.get("persisted") is True
+          and _d91.get("compare_build_to_ladder") == _m91.get("last_used")
+          and _ts91 is not None, str(_m91)[:160])
+
+    # 9.2 capability_summary 回读 last_used（★ 非 null 且 == 上一步写入的值）
+    _p92 = _usage_tmp_path()
+    _m92 = api.mark_tool_used("compare_build_to_ladder")
+    _sum92 = api.capability_summary()
+    _last92 = ((_sum92.get("tools") or {}).get("compare_build_to_ladder") or {}).get("last_used")
+    check("9.2 capability_summary 回读 last_used == 写入值",
+          _last92 is not None and _last92 == _m92.get("last_used"),
+          "last_used=%s written=%s" % (_last92, _m92.get("last_used")))
+
+    # 9.3 非法工具 -> ok=false 且**不落盘**（★ 只有校验通过的合法工具才写）
+    _p93 = _usage_tmp_path()
+    api.mark_tool_used("compare_build_to_ladder")   # ★ 先写一个合法工具（★ 让文件存在）
+    _m93 = api.mark_tool_used("not_a_tool")
+    _d93 = json.loads(_p93.read_text(encoding="utf-8")) if _p93.is_file() else {}
+    check("9.3 mark_tool_used(非法工具) -> ok=false 且不落盘",
+          _m93.get("ok") is False and "not_a_tool" not in _d93,
+          str(_m93)[:160])
+
+    # 9.4 文件缺失 -> capability_summary 正常返回、last_used 全 None、不抛异常
+    _p94 = _usage_tmp_path()
+    api.mark_tool_used("compare_build_to_ladder")
+    if _p94.is_file():
+        _p94.unlink()
+    try:
+        _sum94 = api.capability_summary()
+        _err94 = None
+    except Exception as e:
+        _sum94 = {}
+        _err94 = e
+    check("9.4 文件缺失 -> capability_summary 正常、last_used 全 None、不抛",
+          _err94 is None and bool(_sum94.get("tools"))
+          and all((v or {}).get("last_used") is None
+                  for v in (_sum94.get("tools") or {}).values()),
+          "err=%s" % (_err94,))
+
+    # 9.5 坏 JSON -> capability_summary 正常返回、last_used 全 None、不抛异常
+    _p95 = _usage_tmp_path()
+    _p95.write_text("{ not json", encoding="utf-8")
+    try:
+        _sum95 = api.capability_summary()
+        _err95 = None
+    except Exception as e:
+        _sum95 = {}
+        _err95 = e
+    check("9.5 坏 JSON -> capability_summary 正常、last_used 全 None、不抛",
+          _err95 is None and bool(_sum95.get("tools"))
+          and all((v or {}).get("last_used") is None
+                  for v in (_sum95.get("tools") or {}).values()),
+          "err=%s" % (_err95,))
+
+    # 9.6 写入失败（★ 父目录不存在）-> persisted=false、ok 仍为 true、不抛异常
+    _p96 = Path(tempfile.mkdtemp()) / "no_such_dir" / "tool_usage.json"
+    api._TOOL_USAGE_FILE = _p96
+    try:
+        _m96 = api.mark_tool_used("compare_build_to_ladder")
+        _err96 = None
+    except Exception as e:
+        _m96 = {}
+        _err96 = e
+    check("9.6 写入失败 -> persisted=false、ok=true、不抛异常、无 .tmp 残留",
+          _err96 is None and _m96.get("ok") is True and _m96.get("persisted") is False
+          and not _p96.with_name("tool_usage.json.tmp").exists(),
+          "err=%s res=%s" % (_err96, str(_m96)[:120]))
+finally:
+    api._TOOL_USAGE_FILE = _usage9_orig
+
 
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
