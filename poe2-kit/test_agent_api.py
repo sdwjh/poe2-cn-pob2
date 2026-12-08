@@ -248,7 +248,9 @@ print("--- T10 --share 入口 smoke ---")
 if OFFLINE:
     print("SKIP T10 --share 网络测试未跑（--offline；T10/T10b/T10c 共 3 项断言）")
 else:
-    # ★ SHARE 是网络 smoke 的 share_code；★ 如果它是**真实角色码**，★ 需单独一轮脱敏为占位符
+    # ★ SHARE 是**公开分享码**（★ 任何人复制自己角色即可获得），★ 非登录凭据；
+    #   ★ 指向一个真实角色的**公开面板数据**，★ 保留用于 T10 网络 smoke 测试。
+    #   ★ 如需换成自己的角色，★ 替换此值即可。
     SHARE = "j60oEd09HJ9iuRODQnts8Ox8pp0Z4_-SsR6aw12rgJzl6n2Oo-DpzHr22kXZkh8J"  # 当前测试角色 share_code
     with tempfile.TemporaryDirectory() as tmp:
         # pipeline_formal 会覆写 data/ 下转换产物，备份后运行、finally 还原

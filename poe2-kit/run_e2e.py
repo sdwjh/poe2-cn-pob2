@@ -348,6 +348,90 @@ def _ensure_facts(data_dir):
             print("  失败: %s" % str(e)[:120])
 
 
+def _render_layer3(L, res):
+    """层 3 表达：触发链 / 伤害结构 / 防御画像。
+
+    全部来自**结构层与面板实测**（★ 不重算、★ 不改底层判定语义）。
+    """
+    st = res.get("structure") or {}
+    groups = st.get("skill_groups") or []
+    main = st.get("main_damage_skill") or {}
+    main_id = main.get("socket_group_id")
+    main_skill = main.get("skill_name")
+
+    # --- 触发链（谁触发谁 + 机制依据）---
+    L.append("## 触发链（谁触发谁 + 机制依据）")
+    L.append("")
+    _trg = [g for g in groups if g.get("role") == "trigger"]
+    if not _trg:
+        L.append("- （无 trigger 角色的技能组 —— 本角色没有触发机制）")
+    for g in _trg:
+        _ev = g.get("evidence") or {}
+        _types = _ev.get("matchedSkillTypes") or []
+        _tags = _ev.get("gemTags") or []
+        _mech = []
+        if "Triggers" in _types:
+            _mech.append("skill_types=Triggers")
+        if "trigger" in _tags:
+            _mech.append("tags=trigger")
+        if "grants_active_skill" in _tags:
+            _mech.append("tags=grants_active_skill")
+        L.append("- 触发节点 | 组 %s | %s | role=trigger | 机制依据: %s | 触发对象: 组 %s（%s） | 绑定武器组: %s" % (
+            g.get("id"), g.get("active_skill"),
+            ("; ".join(_mech) if _mech else "（无）"),
+            main_id, main_skill, g.get("bound_weapon_set")))
+    L.append("")
+
+    # --- 伤害结构（主输出 / 次要伤害 / 触发）---
+    L.append("## 伤害结构（主输出 / 次要伤害 / 触发）")
+    L.append("")
+    _quad = main.get("dps_quadruple") or {}
+    _dmg = [g for g in groups
+            if g.get("role") in ("main_damage", "secondary_damage", "trigger")]
+    if not _dmg:
+        L.append("- （无伤害类角色）")
+    for g in _dmg:
+        _ev = g.get("evidence") or {}
+        _dps = _ev.get("dps")
+        if _dps is None:
+            L.append("- 组 %s | %s | role=%s | DPS=未扫描 | 口径=未扫描（★ 本次扫描未覆盖该组）" % (
+                g.get("id"), g.get("active_skill"), g.get("role")))
+        elif g.get("id") == main_id and _quad:
+            L.append("- 组 %s | %s | role=%s | DPS=%.2f | 口径=组 %s / 武器组 %s / 每次命中 %s / 暴击 %s%%" % (
+                g.get("id"), g.get("active_skill"), g.get("role"), _dps,
+                _quad.get("group"), _quad.get("weaponSet"),
+                _num(_quad.get("avgHit")), _num(_quad.get("crit"))))
+        else:
+            L.append("- 组 %s | %s | role=%s | DPS=%.2f | 口径=组 %s / 武器组 %s" % (
+                g.get("id"), g.get("active_skill"), g.get("role"), _dps,
+                g.get("id"), _ev.get("dpsWeaponSet")))
+    L.append("")
+
+    # --- 防御画像（ws1 / ws2 分列）---
+    L.append("## 防御画像（ws1 / ws2 分列）")
+    L.append("")
+    _panels = res.get("panels") or {}
+    _dev_keys = [d.get("key") for d in (res.get("deviations") or []) if d.get("key")]
+    for _it in ((st.get("known_deviations") or {}).get("items") or []):
+        if _it.get("key") and _it.get("key") not in _dev_keys:
+            _dev_keys.append(_it.get("key"))
+    for _ws in ("ws1", "ws2"):
+        _p = _panels.get(_ws) or {}
+        L.append("### %s" % _ws)
+        L.append("")
+        for _lb, _key in (("生命", "life"), ("护甲", "armour"), ("闪避", "evasion"),
+                          ("护盾", "energyShield"), ("火抗", "fireResist"),
+                          ("冰抗", "coldResist"), ("闪电抗", "lightningResist"),
+                          ("混沌抗", "chaosResist"), ("精魂", "spirit")):
+            _mark = "（★ 含 PoB2 已知偏差）" if _key in _dev_keys else ""
+            L.append("- %s %s: %s%s" % (_lb, _key, _num(_p.get(_key)), _mark))
+        L.append("")
+    if _dev_keys:
+        L.append("- 已知偏差标注: %s（含 PoB2 已知偏差，★ 归属 PoB2 不追勿修）" % ", ".join(_dev_keys))
+    else:
+        L.append("- 已知偏差标注: 无（★ 本次实测无偏差字段）")
+    L.append("")
+
 def build_report(res, cand, par, summary):
     L = ["# BD 报告（端到端）", ""]
     _render_intent(L, res, None)
@@ -404,6 +488,8 @@ def build_report(res, cand, par, summary):
     _render_facts_and_swap(L, res)
     _render_market_boundary(L)
     _render_narrative(L, res)
+    _render_layer3(L, res)
+
     L.append("## 边际收益 Top 10（带归因）")
     L.append("")
     if not cand.get("scanned"):

@@ -1,0 +1,353 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""层 3 三条判据（J3-6 / J3-8 / J3-9）。
+
+只读产物 + 断言，**不做任何计算/转换**（★ 不碰 PoB2、★ 不改底层判定语义）。
+失败时按 §0 固定四段输出：期望 / 实际 / 位置 / 建议动作。
+
+判据来源：poe2-dev/JUDGE-CRITERIA.md（第 3 节）。
+
+用法:
+    python poe2-kit/check_layer3.py --data-dir <角色产物目录>
+    python poe2-kit/check_layer3.py --data-dir <dir> --json
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+TRIGGER_HEADING = "## 触发链"
+DAMAGE_HEADING = "## 伤害结构"
+DEFENSE_HEADING = "## 防御画像"
+DEVIATION_HEADING = "## 三条已知偏差"
+
+# ★ 防御画像必须覆盖的字段（★ 生命/护甲/闪避/护盾/四抗/精魂）
+DEFENSE_FIELDS = ("life", "armour", "evasion", "energyShield",
+                 "fireResist", "coldResist", "lightningResist", "chaosResist", "spirit")
+
+# ★ 伤害类角色（★ 伤害结构必须覆盖这些组）
+DAMAGE_ROLES = ("main_damage", "secondary_damage", "trigger")
+
+
+class Report(object):
+    def __init__(self):
+        self.items = []
+        self.details = []
+
+    def add(self, tag, label, ok, total, detail=None):
+        self.items.append({"tag": tag, "label": label, "ok": int(ok),
+                           "total": int(total),
+                           "pct": (100.0 * ok / total) if total else 0.0,
+                           "pass": bool(total) and int(ok) == int(total)})
+        if detail:
+            self.details.append(detail)
+
+    def allpass(self):
+        return all(i["pass"] for i in self.items)
+
+
+def _load(p):
+    try:
+        return json.loads(Path(p).read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def _section(text, heading):
+    """★ 取报告里某个小节的正文（★ 到下一个标题为止）。"""
+    lines = (text or "").replace("\r\n", "\n").split("\n")
+    out = []
+    inside = False
+    for line in lines:
+        if line.startswith("## "):
+            if inside:
+                break
+            if line.startswith(heading):
+                inside = True
+            continue
+        if inside:
+            out.append(line)
+    return "\n".join(out)
+
+
+def _trigger_nodes(section_text):
+    """★ 触发链节点（★ 一行一个节点，★ 字段用 | 分隔）。"""
+    out = []
+    for line in (section_text or "").split("\n"):
+        if not line.strip().startswith("- "):
+            continue
+        parts = [x.strip() for x in line.strip()[2:].split(" | ")]
+        if len(parts) < 5 or parts[0] != "触发节点":
+            continue
+        _m = re.match(r"组\s*(\d+)", parts[1])
+        _ev = ""
+        for x in parts:
+            if x.startswith("机制依据:"):
+                _ev = x.split(":", 1)[1].strip()
+        out.append({"id": int(_m.group(1)) if _m else None, "raw_id": parts[1],
+                    "skill": parts[2], "evidence": _ev, "raw": line.strip()})
+    return out
+
+
+def _damage_rows(section_text):
+    """★ 伤害结构行（★ 一行一个组）。"""
+    out = []
+    for line in (section_text or "").split("\n"):
+        if not line.strip().startswith("- "):
+            continue
+        parts = [x.strip() for x in line.strip()[2:].split(" | ")]
+        if len(parts) < 5 or not parts[0].startswith("组"):
+            continue
+        _m = re.match(r"组\s*(\d+)", parts[0])
+        _cal = ""
+        for x in parts:
+            if x.startswith("口径="):
+                _cal = x.split("=", 1)[1].strip()
+        out.append({"id": int(_m.group(1)) if _m else None, "skill": parts[1],
+                    "role": parts[2].split("=", 1)[1].strip() if "=" in parts[2] else "",
+                    "caliber": _cal, "raw": line.strip()})
+    return out
+
+
+def _defense_blocks(section_text):
+    """★ 防御画像：★ 按 ws 分块 -> {ws: {字段: 值}}。"""
+    out = {}
+    cur = None
+    for line in (section_text or "").split("\n"):
+        s = line.strip()
+        if s.startswith("### "):
+            cur = s[4:].strip()
+            out.setdefault(cur, {})
+            continue
+        if not s.startswith("- ") or cur is None:
+            continue
+        body = s[2:]
+        if body.startswith("已知偏差标注"):
+            out[cur]["__annotation__"] = body.split(":", 1)[1].strip() if ":" in body else body
+            continue
+        if ":" not in body:
+            continue
+        # ★ 字段名按**已知字段名**精确取（★ 中文标签在前，★ 别让 \w+ 把中文当键）
+        _fm = None
+        for _f in DEFENSE_FIELDS:
+            if re.search(_f + r"\s*:", body):
+                _fm = _f
+                break
+        if _fm:
+            out[cur][_fm] = body.split(":", 1)[1].strip()
+    return out
+
+def violations_j3_6(section_text, structure):
+    """★ J3-6：★ 触发链必须**显式表达**，★ 每个节点都要有机制依据。
+
+    判定：★ (1) 节点的组号必须存在于结构层 skill_groups；
+    ★       (2) 必须有机制依据（★ Triggers 类型 / trigger 标签），★ 不得为空。
+    """
+    out = []
+    known = {}
+    for g in (structure or {}).get("skill_groups") or []:
+        known[g.get("id")] = g
+    for n in _trigger_nodes(section_text):
+        if known.get(n.get("id")) is None:
+            _m = ("[J3-6] 触发链节点 %s（%s）不在结构层 skill_groups 里\n"
+                  "  期望: 触发链节点的组号必须是结构层实际存在的组\n"
+                  "  实际: 组号 %s 不在 skill_groups\n"
+                  "  位置: 报告 -> %s\n"
+                  "  建议: 触发链只列结构层里的实际组（★ 不要凭空造组）")
+            out.append({"id": n.get("raw_id"),
+                        "text": _m % (n.get("raw_id"), n.get("skill"), n.get("raw_id"), TRIGGER_HEADING)})
+            continue
+        _ev = (n.get("evidence") or "").strip()
+        if not _ev or _ev in ("（无）", "无", "none"):
+            _m = ("[J3-6] 触发链节点 %s（%s）没有机制依据\n"
+                  "  期望: Triggers/trigger 标签（★ skill_types 或 tags 里的触发标记）\n"
+                  "  实际: 机制依据=%r\n"
+                  "  位置: 报告 -> %s\n"
+                  "  建议: 用结构层 evidence.matchedSkillTypes / evidence.gemTags 里的触发标记作依据")
+            out.append({"id": n.get("id"),
+                        "text": _m % (n.get("raw_id"), n.get("skill"), _ev, TRIGGER_HEADING)})
+    return out
+
+
+def violations_j3_8(section_text, structure):
+    """★ J3-8：★ 伤害结构必须**覆盖所有**伤害类组，★ 且每个组都要有 DPS 口径。
+
+    判定：★ (1) 结构层 role ∈ {main_damage, secondary_damage, trigger} 的组
+    ★       都必须出现在伤害结构小节；
+    ★       (2) 每行必须有口径（★ 四元组口径，★ 或显式「未扫描」）。
+    """
+    out = []
+    rows = _damage_rows(section_text)
+    listed = {}
+    for r in rows:
+        listed[r.get("id")] = r
+    need = [g for g in (structure or {}).get("skill_groups") or []
+            if g.get("role") in DAMAGE_ROLES]
+    for g in need:
+        if g.get("id") not in listed:
+            _m = ("[J3-8] 伤害组 %s（%s, role=%s）没出现在伤害结构小节\n"
+                  "  期望: 每个伤害类组都要列出并带口径\n"
+                  "  实际: 伤害结构里缺这一组\n"
+                  "  位置: 报告 -> %s（★ 结构层 skill_groups）\n"
+                  "  建议: 把该组补进伤害结构小节（★ DPS 未扫描就显式标「未扫描」）")
+            out.append({"id": g.get("id"),
+                        "text": _m % (g.get("id"), g.get("active_skill"), g.get("role"), DAMAGE_HEADING)})
+    for r in rows:
+        if not (r.get("caliber") or "").strip():
+            _m = ("[J3-8] 伤害组 %s（%s, role=%s）缺 DPS 口径\n"
+                  "  期望: 每行带口径（★ 四元组口径，★ 或显式「未扫描」）\n"
+                  "  实际: 口径字段为空\n"
+                  "  位置: 报告 -> %s\n"
+                  "  建议: 补口径（★ 没扫到就写「未扫描」，★ 不要留空）")
+            out.append({"id": r.get("id"),
+                        "text": _m % (r.get("id"), r.get("skill"), r.get("role"), DAMAGE_HEADING)})
+    return out
+
+
+def violations_j3_9(section_text, deviation_keys):
+    """★ J3-9：★ 防御画像必须覆盖生命/护甲/闪避/护盾/四抗/精魂，★ 且 ws 分列；
+
+    ★ 已知偏差字段必须标注「含 PoB2 已知偏差」。
+    """
+    out = []
+    blocks = _defense_blocks(section_text)
+    if not blocks:
+        _m = ("[J3-9] 防御画像缺失\n"
+              "  期望: 报告含「%s」小节（★ ws1 / ws2 分列）\n"
+              "  实际: 小节缺失或为空\n"
+              "  位置: 报告 -> %s\n"
+              "  建议: 补防御画像小节（★ 从面板实测字段出）")
+        out.append({"id": None, "text": _m % (DEFENSE_HEADING, DEFENSE_HEADING)})
+        return out
+    for ws in ("ws1", "ws2"):
+        blk = blocks.get(ws)
+        if blk is None:
+            _m = ("[J3-9] 防御画像缺 %s 分列\n"
+                  "  期望: ws1 与 ws2 各一份\n"
+                  "  实际: 只有 %s\n"
+                  "  位置: 报告 -> %s\n"
+                  "  建议: 两套武器组的防御面板分列列出")
+            out.append({"id": ws,
+                        "text": _m % (ws, ", ".join(blocks.keys()), DEFENSE_HEADING)})
+            continue
+        for f in DEFENSE_FIELDS:
+            if f not in blk:
+                _m = ("[J3-9] 防御画像缺 %s 的 %s\n"
+                      "  期望: life/armour/evasion/ES/四抗/spirit 每套武器组都齐\n"
+                      "  实际: %s 里没有 %s\n"
+                      "  位置: 报告 -> %s -> %s\n"
+                      "  建议: 补该字段（★ 面板实测值，★ 没测到就显式标注）")
+                out.append({"id": "%s/%s" % (ws, f),
+                            "text": _m % (ws, f, ws, f, DEFENSE_HEADING, ws)})
+    for k in deviation_keys or []:
+        _hit = False
+        for ws, blk in blocks.items():
+            _ann = blk.get("__annotation__") or ""
+            if k in _ann:
+                _hit = True
+            _val = blk.get(k)
+            if _val and "已知偏差" in _val:
+                _hit = True
+        if not _hit:
+            _m = ("[J3-9] 防御字段 %s 是已知偏差但没标注\n"
+                  "  期望: 已知偏差字段标注「含 PoB2 已知偏差」\n"
+                  "  实际: %s 未被标注\n"
+                  "  位置: 报告 -> %s\n"
+                  "  建议: 在该字段后加「（★ 含 PoB2 已知偏差）」，★ 并在末行列全偏差字段")
+            out.append({"id": k, "text": _m % (k, k, DEFENSE_HEADING)})
+    return out
+
+def check(data_dir, rep):
+    dd = Path(data_dir)
+    rp = dd / "bd_report.md"
+    _labels = (("J3-6", "触发链节点有机制依据"),
+               ("J3-8", "伤害结构覆盖全部伤害组且带口径"),
+               ("J3-9", "防御画像字段齐全且已知偏差已标注"))
+    if not rp.is_file():
+        for _tag, _lb in _labels:
+            _m = ("[%s] 报告缺失，无法判定\n"
+                  "  期望: 有 bd_report.md\n"
+                  "  实际: %s 不存在\n"
+                  "  位置: %s\n"
+                  "  建议: 先跑 run_e2e.py 生成报告")
+            rep.add(_tag, _lb, 0, 0, _m % (_tag, rp, dd))
+        return rep
+    txt = rp.read_text(encoding="utf-8")
+    st = _load(dd / "build_structure.json") or {}
+
+    # ---------- J3-6 触发链 ----------
+    _sec6 = _section(txt, TRIGGER_HEADING)
+    _nodes = _trigger_nodes(_sec6)
+    if not _nodes:
+        _m = ("[J3-6] 报告里没有触发链小节或没有节点\n"
+              "  期望: 触发链显式表达（★ 有 trigger 角色的组时必须列节点）\n"
+              "  实际: 「%s」小节为空或缺失\n"
+              "  位置: 报告 -> %s\n"
+              "  建议: 报告里补触发链小节（★ 节点 + 机制依据）")
+        rep.add("J3-6", "触发链节点有机制依据", 0, 0, _m % (TRIGGER_HEADING, TRIGGER_HEADING))
+    else:
+        _v6 = violations_j3_6(_sec6, st)
+        for _x in _v6:
+            rep.details.append(_x["text"])
+        rep.add("J3-6", "触发链节点有机制依据", len(_nodes) - len(_v6), len(_nodes))
+
+    # ---------- J3-8 伤害结构 ----------
+    _sec8 = _section(txt, DAMAGE_HEADING)
+    _rows8 = _damage_rows(_sec8)
+    if not _rows8:
+        _m = ("[J3-8] 报告里没有伤害结构小节\n"
+              "  期望: 伤害结构列出所有伤害类组\n"
+              "  实际: 「%s」小节缺失或为空\n"
+              "  位置: 报告 -> %s\n"
+              "  建议: 报告里补伤害结构小节")
+        rep.add("J3-8", "伤害结构覆盖全部伤害组且带口径", 0, 0,
+                _m % (DAMAGE_HEADING, DAMAGE_HEADING))
+    else:
+        _v8 = violations_j3_8(_sec8, st)
+        for _x in _v8:
+            rep.details.append(_x["text"])
+        rep.add("J3-8", "伤害结构覆盖全部伤害组且带口径",
+                max(0, len(_rows8) - len(_v8)), len(_rows8))
+
+    # ---------- J3-9 防御画像 ----------
+    _sec9 = _section(txt, DEFENSE_HEADING)
+    _devkeys = []
+    for _d in (st.get("known_deviations") or {}).get("items") or []:
+        if _d.get("key"):
+            _devkeys.append(_d.get("key"))
+    for _line in _section(txt, DEVIATION_HEADING).split("\n"):
+        _mm = re.search(r"（(\w+)）", _line)
+        if _mm and _mm.group(1) not in _devkeys:
+            _devkeys.append(_mm.group(1))
+    _v9 = violations_j3_9(_sec9, _devkeys)
+    for _x in _v9:
+        rep.details.append(_x["text"])
+    _n9 = len(_defense_blocks(_sec9)) or 1
+    rep.add("J3-9", "防御画像字段齐全且已知偏差已标注",
+            max(0, _n9 - len(_v9)), _n9)
+    return rep
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data-dir", required=True)
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args()
+    rep = Report()
+    check(a.data_dir, rep)
+    if a.json:
+        print(json.dumps({"items": rep.items, "details": rep.details},
+                         ensure_ascii=False, indent=1))
+    else:
+        for i in rep.items:
+            print("[%s] %s: %d/%d = %.1f%%" % (i["tag"], i["label"], i["ok"], i["total"], i["pct"]))
+        for d in rep.details:
+            print(d)
+    return 0 if rep.allpass() else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
