@@ -135,9 +135,13 @@ def main():
           gf.get("ok") and all(isinstance(g.get("includeInFullDPS"), bool) for g in gf.get("groups", [])),
           str(gf)[:120])
     m = b.get_include_in_full_dps()
-    check("get_include_in_full_dps 返回 19 组 bool 映射",
-          m.get("ok") and len(m.get("includeInFullDps", {})) == 19
-          and all(isinstance(v, bool) for v in m.get("includeInFullDps", {}).values()), str(m)[:120])
+    # ★ 组数**与产物自洽**（★ 不写死 19/20：★ 改 PoB2 或换角色后组数会变）
+    _gf_n = len((json.loads((REAL / "pob2_output.json").read_text(encoding="utf-8-sig"))
+                 .get("groupFacts") or []))
+    check("get_include_in_full_dps 返回的组数与 pob2_output.groupFacts 一致",
+          m.get("ok") and len(m.get("includeInFullDps", {})) == _gf_n
+          and all(isinstance(v, bool) for v in m.get("includeInFullDps", {}).values()),
+          "%s vs groupFacts=%s" % (len(m.get("includeInFullDps", {})), _gf_n))
 
     print()
     print("结果: %d 项断言通过" % PASS)
