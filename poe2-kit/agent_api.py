@@ -133,7 +133,11 @@ def analyze_character(char_data_path, out_dir=None, reuse=False):
 # ---------------------------------------------------------------- 2. get_structure_summary
 def get_structure_summary(structure_path=None):
     """结构层人可读摘要（全部字段来自 build_structure.json，不重新判定）。"""
-    p = Path(structure_path) if structure_path else STRUCTURE
+    # ★ 优先读**当前角色目录**（DATA 可由 POE2_DATA_DIR 指向角色目录），
+    #   ★ 回退 kit 根目录的旧平面产物（兼容旧调用）；★ 不猜哪个角色。
+    p = Path(structure_path) if structure_path else (DATA / "build_structure.json")
+    if not p.is_file():
+        p = STRUCTURE
     if not p.is_file():
         return {"ok": False, "reason": "结构层产物缺失: %s（先跑 analyze_character 或 build_structure.py）" % p}
     st = json.loads(p.read_text(encoding="utf-8"))

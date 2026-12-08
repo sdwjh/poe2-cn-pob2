@@ -119,7 +119,7 @@ check("T1n support_to_main 三桶与辅助组总数自洽",
                                   len(s2m.get("bound_core_ws") or []),
                                   len(s2m.get("bound_support_ws") or [])))
 import agent_api as api  # noqa: E402
-s = api.get_structure_summary()
+s = api.get_structure_summary(DATA / "build_structure.json")
 check("T1o summary 含 weapon_set_role 摘要",
       s["weapon_set_role"].get("ws2", {}).get("role") == "core_damage"
       and s["weapon_set_role"].get("ws1", {}).get("role") == "secondary_damage"
