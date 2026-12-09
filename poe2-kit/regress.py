@@ -294,7 +294,17 @@ def main():
         # ★ 只跑**一个**角色：偏差结论必须来自当前角色的实测，
         #   拿多个角色的结论混在一起会分不清是谁的。
         sdir = REPO / "samples"
-        one = os.environ.get("REGRESS_SAMPLE") or "poe2-cn-wegame"
+        # ★ 角色目录**动态发现**（★ 不硬编码角色名）：★ 优先 REGRESS_SAMPLE 环境变量，
+        #   否则取 samples/ 下第一个角色样本目录（★ 按名字排序，★ 确定性）。
+        # ★ 没有角色样本 -> 明确跳过（★ 不红）。
+        import role_dirs
+        one = os.environ.get("REGRESS_SAMPLE")
+        if not one:
+            _first = role_dirs.first_sample()
+            if _first is None:
+                print("无角色数据，跳过跨角色回归（samples/ 下没有角色样本目录）")
+                return 0
+            one = _first.name
         cand = sdir / one
         samples = [cand] if cand.is_dir() else []
     if not samples:

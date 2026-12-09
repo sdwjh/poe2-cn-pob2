@@ -19,6 +19,7 @@ import re
 import sys
 import time
 from pathlib import Path
+import role_dirs  # noqa: E402  (角色目录动态发现)
 
 HERE = Path(__file__).resolve().parent
 
@@ -326,7 +327,7 @@ def main():
             (outdir / "index.html").write_text("\n".join(idx), encoding="utf-8")
             print("索引页: %s" % (outdir / "index.html"))
         return 0
-    dd = a.data_dir or (HERE / "data" / "roles" / "poe2-cn-wegame")
+    dd = a.data_dir or (role_dirs.first_product() or (HERE / "data" / "roles" / "poe2-cn-wegame"))
     if not Path(dd).is_dir():
         print("找不到角色产物目录: %s" % dd)
         return 1

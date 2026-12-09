@@ -27,6 +27,7 @@ import tempfile
 import time
 from datetime import datetime
 from pathlib import Path
+import role_dirs  # noqa: E402  (角色目录动态发现)
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -1530,7 +1531,8 @@ def compare_build_to_ladder(structure_path=None, scan_dir=None):
     _main = st.get("main_damage_skill") or {}
     _diff = []
     _all = {}
-    _po = _ladder_read_json(Path(HERE) / "data" / "roles" / "poe2-cn-wegame" / "pob2_output.json") or {}
+    _prod = role_dirs.first_product() or (Path(HERE) / "data" / "roles" / "poe2-cn-wegame")
+    _po = _ladder_read_json(_prod / "pob2_output.json") or {}
 
     # ---------- ① BD 身份 ----------
     _arch_src = snap.get("archetype") or {}
@@ -1683,7 +1685,8 @@ def compare_build_to_ladder(structure_path=None, scan_dir=None):
 
     # ---------- ⑤ 任务奖励（★ 取不到你的选择就标 unavailable，★ 不假装 available）----------
     _qr_src = snap.get("quest_rewards") or {}
-    _cd = _ladder_read_json(Path(HERE) / "data" / "roles" / "poe2-cn-wegame" / "char_data.json") or {}
+    _prod = role_dirs.first_product() or (Path(HERE) / "data" / "roles" / "poe2-cn-wegame")
+    _cd = _ladder_read_json(_prod / "char_data.json") or {}
     _your_q = {}
     for _rw in (_cd.get("questRewards") or []):
         _your_q[str(_rw.get("act") or _rw.get("actIndex"))] = _rw.get("choice") or _rw.get("text")
