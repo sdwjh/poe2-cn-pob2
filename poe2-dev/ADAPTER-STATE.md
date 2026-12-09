@@ -24,7 +24,7 @@
 | `patchMoteCountAllGems`（A8） | 机制猜测 | **实测方向相反**：启用后生命 1944 -> **3063**（国服 1726，PoB2 本来就偏高 218）。游戏里只算部分宝石，它把全部都算了。另外它 `require("Modules/CalcBase")`：斜杠键会加载出**另一个模块实例**、patch 不生效，还会打乱导入顺序（实测 `ImportTab:1540` 报 gmatch nil、导入失败） |
 | `patchVirtuousMoteCount` | **越界** | 读 `data/virtuous_motes.json`，那里面是**我们自己算的** str/dex/int，属于外部推算数据，违反只提供数据。该文件当前不存在，函数直接返回 false |
 | `patchResistancePenalty`（A6） | 越界（猜 PoB2 内部参数） | 实测**无效**：PoB2 导入时重置 configTab，`apply()` 阶段设的值被覆盖（FireResist BASE 仍是默认档）。且逐档扫描证明抗性惩罚档位对火/雷/冷抗**面板值完全无影响**（只改上限） |
-| `patchResToEvasion` | 机制猜测 | 注释自述：只在 char1 上偶然吻合（比值 0.992），char2 明显过头（0.765） |
+| `patchResToEvasion` | **机制猜测（★ 已被受控实验否决）** | ★ 受控实验（2026-12-09，★ 三角色 A/B）：★ 启用后 poe2-cn-wegame 的 ws1 闪避 10016 -> **13043**（★ 国服 13021，★ 误差 +0.17%），★ 看似命中；★ 但 poe2-cn-wegame-char2 启用后 ws1 闪避 -> **20259**（★ 国服 16835，★ **过头 +20.3%**）。★ 根因：**该补丁无条件注入「未上限冷/雷抗 -> 闪避」flag，★ 而抗性是角色相关的（★ wegame 冷53+雷73=126%，★ char2 冷78+雷69=147%）；★ 实测两个角色的国服/PoB2 闪避比值都是 **1.3000 精确**（★ 角色无关的乘性因子）。★ 故**机制不成立，★ 继续停用**。★ 下一步：★ 按国服 stat id 精确触发（★ 而非「任何 Evasion INC 词缀」）★ 或查清那条 ×1.30 的来源。★ |
 | `patchUniqueDB` | 未接线 | 从未被调用（唯一装备的固有词缀走转换层的 `_unique_enrich`） |
 | `patchMissingModRules` | 未接线 | 从未被调用 |
 
@@ -42,7 +42,7 @@
 | `patchVirtuousMoteCount`（A12） | 未接线（`data/virtuous_motes.json` 是**空文件**） | 未接线 | **一致** —— 上游也没真正生效 |
 | `patchSkillOverrideAttrs`（A13） | **停用**（只留定义、零调用；见上游 HANDOFF「override 本来就对，改它无收益且有风险」） | 停用（默认不注入） | **一致** —— 且本仓库用三角色 A/B 独立复现了「无收益」的结论 |
 
-★ 上游 `poe2/DEVIATIONS.md` 里那三条偏差推导是**角色特定**的（同一个角色的结论），
+★ 上游 `poe2/DEVIATIONS.md` 里那三条偏差推导是**角色特定**的（同一个角色的结论），★ 本仓库现有**四条**（★ 多出闪避那条）。
   所以本仓库不保留该文档；但它记录了**推导方法**（见 `skills/poe2-cn-interface/SKILL.md` 的
   「偏差定位方法」一节），方法可复用。
 

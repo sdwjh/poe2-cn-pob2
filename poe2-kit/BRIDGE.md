@@ -43,7 +43,7 @@ char_data.json ──(scan_all_dps.py：19 组 × 2 武器组)──> all_skill_
 | `get_skill_groups()` | 19 组 + 辅助宝石连接 | `weaponSetLabel`=静态绑定(Both/Set1/Set2)；`effectiveWeaponSet`=扫描口径（该组技能实际生效的武器组） |
 | `get_equipped_items()` | 16 装备（PoB2 英文口径） | unique 名+base 全英文；稀有名被 PoB2 自身破坏（见 §4），附 `cnName` 管线原始名对照 |
 | `get_jewels()` | 7 珠宝 + 天赋树影响标注 | `affectsTree` 由 PoB2 解析的 GGG 原版措辞判定：Ritual Jewel(共鸣) / Split Personality(职业起点) / Time-Lost Emerald ×2(天赋数值改写) |
-| `get_known_deviations()` | 三条已知偏差 | 生命 +218 / 火抗 +11 / 敏捷 −10，全部归属 PoB2 侧，**不追、勿修** |
+| `get_known_deviations()` | 四条已知偏差 | 生命 +218 / 火抗 +11 / 敏捷 −10 / 闪避 −3005，全部归属 PoB2 侧，**不追、勿修** |
 | `get_dps_rows()` | 全部 DPS 扫描行 | 供边际收益扫描提取指定技能行（如 Twister）；不猜测、不排序改写；行按 (socket 组, 武器组) 唯一（生产者 scan_all_dps.py 的去重键，见「结构提取层」章节） |
 | `get_build_state()` | 构建状态快照 | `allocatedNodes`（=155 基线）+ 珠宝 `jewelRadiusIndex/jewelRadiusLabel/conquered`；供珠宝替换校验（半径/征服态不得被无意改动） |
 | `get_group_facts()` | 每组结构事实 | `boundWeaponSet`(both/ws1/ws2) + 主动技能 `gemType`/`tags`/`skillTypes` + 辅助宝石类型；结构层 role 判定的唯一依据 |
@@ -78,7 +78,7 @@ CLI：`python poe2/pob2_bridge.py <check-gates|main-dps|panel --ws N|skill-group
 | 要求 | 实现 |
 |---|---|
 | 禁止修改任何 PoB2 输入 | 桥接层只读 4 个产物，无任何写路径 |
-| 禁止"修正"三条已知偏差 | `get_known_deviations()` 只报告不修改；偏差表标注"不追、勿修" |
+| 禁止"修正"四条已知偏差 | `get_known_deviations()` 只报告不修改；偏差表标注"不追、勿修" |
 | 偏差查询是只读说明 | `get_known_deviations()` 返回的是说明，不是修正入口；**任何试图修正偏差的请求都应被拒绝**（桥接层无修正入口，扫描结果中偏差字段变化标注"已知偏差，不计入替换失败"） |
 | DPS 必须带口径 | `get_main_dps()` 四元组缺项即失败（T1/T6） |
 | 面板按武器组分列 | `panels.ws1/ws2`（T2 实测差异字段 6 个） |
@@ -126,7 +126,7 @@ python poe2/build_structure.py --data-dir DIR --out X # 指定产物目录/输�
   只负责读 build_structure.json 后用自然语言解释。
 - 判定依据只用 PoB2 自己的原生标签（`gemType` / gem `tags` / `grantedEffect.skillTypes`），
   **绝不用技能名硬编码**。
-- 三条已知偏差（生命+218 / 火抗+11 / 敏捷-10）归属 PoB2，输出中只标注「已知偏差」，不据此做任何判定。
+- 四条已知偏差（生命+218 / 火抗+11 / 敏捷-10 / 闪避-3005）归属 PoB2，输出中只标注「已知偏差」，不据此做任何判定。
 
 ### 输出字段与判定规则
 

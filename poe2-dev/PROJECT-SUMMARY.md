@@ -65,7 +65,7 @@ WeGame 分享码（公开只读）
 | ★ `build_support_swap_variant` / `build_passive_toggle_variant` | ★ 形态级变体构造（★ 辅助组合替换 / 天赋节点增删）；★ 词典外名字、★ 重复、★ 超上限、★ 节点名输入一律**拒绝 + 理由**（★ 不猜不映射）|
 | `get_improvement_candidates()` | ★ 边际收益归因记录，★ 按 effectKind / affectedRole 分组 |
 | `get_pareto()` | ★ Pareto 前沿 + 每项归因 |
-| `explain_deviation(key)` | ★ 三条已知偏差说明（★ 归属 PoB2，★ 不追勿修）|
+| `explain_deviation(key)` | ★ 四条已知偏差说明（★ 归属 PoB2，★ 不追勿修）|
 | `compare_build_to_ladder()` | ★ BD 形态对照：★ 五组维度 → **只输出差异最大的前三项** + 置信度 |
 | ★ `get_measured_variant(...)` | ★ 从**已有**归因记录里找匹配的变体实测（★ 只读，★ 不触发实测，★ 不猜替换目标）|
 | ★ `run_variant_measurement(...)` | ★ **显式**发起一次形态变体实测（★ 辅助组合替换 / 天赋节点增删）；★ 替换目标必须调用方指定（★ 不推荐）；★ 返回实测记录 + 耗时 |
@@ -95,7 +95,7 @@ WeGame 分享码（公开只读）
 
 ## 五、已知边界（★ 诚实清单）
 
-1. ★ **三条已知偏差归属 PoB2，不追、不修**：★ 生命 +218 / 火抗 +11 / 敏捷 −10（★ 见 `DEVIATIONS.md`）|
+1. ★ **四条已知偏差归属 PoB2，不追、不修**：★ 生命 +218 / 火抗 +11 / 敏捷 −10 / **闪避 −3005**（★ 闪避那条的实测特征：★ 国服闪避 = PoB2 闪避 × 1.30，★ 两个角色比值都是 1.3000 精确；★ 受控实验见 `ADAPTER-STATE.md` 的 A7 行）
 2. ★ **PoB2 未建模的 6 条机制**（★ 见 `POB2-NOT-MODELED.md`）：★ 每条带源码文件 + 行号依据，★ 查不清依据的不许进清单 |
 3. ★ **PoB2 算不了跨武器组联动增益**（★ issue #510）→ ★ 明说算不了，★ 不假装能算 |
 4. ★ **数据层随游戏版本变**：★ 词典 / stat_templates / 适配层补丁都绑定当前版本，★ **版本更新后必须重跑**（★ 见 `VERSION-UPGRADE.md`）|
@@ -124,7 +124,7 @@ poe2-cn-pob2/
 ├─ poe2-dev/                  ★ 开发文档（★ 判据清单 / 版本更新 checklist / 偏差 / 词典 / 公式 …）
 │   ├─ JUDGE-CRITERIA.md      ★ 56 条判据 + 每条的失败定位格式
 │   ├─ VERSION-UPGRADE.md    ★ 12 号之后照着跑的 9 步 checklist
-│   ├─ DEVIATIONS.md          ★ 三条已知偏差的根因
+│   ├─ ADAPTER-STATE.md     ★ 适配层补丁状态（★ 生效/停用 + 受控实验结论）
 │   └─ POB2-NOT-MODELED.md    ★ 6 条未建模声明（★ 带源码依据）
 ├─ poe2-kit/                  ★ 工具与测试（★ 199 个跟踪文件）
 │   ├─ agent_api.py           ★ 工具层 API（★ 无 LLM）

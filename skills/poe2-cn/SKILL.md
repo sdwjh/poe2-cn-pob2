@@ -233,7 +233,7 @@ python poe2-kit/edit.py --data-dir <产物目录> --equip "<物品>:<槽位>"  #
 | `get_structure_summary` | 参考信息（主输出/role/archetype），**不构成 BD 结论** |
 | `resolve_goal` | 用户目标 → 扫描目标；多候选/未找到走澄清 |
 | `scan_for_goal` | 按目标变化排序的定向扫描 |
-| `explain_deviation` | 三条偏差说明；不接受修正参数 |
+| `explain_deviation` | 四条偏差说明；不接受修正参数 |
 | `get_pob2_boundaries` | PoB2 计算边界（`true`/`false`/`partial`/`pob2_not_modeled`） |
 | `get_skill_dps_rows` | 当前角色各技能组 DPS（组 × 武器组），DPS=0 的组也在列表里 |
 
