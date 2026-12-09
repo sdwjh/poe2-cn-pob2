@@ -14,6 +14,23 @@
 
 ---
 
+### Step 0 结论（★ 2026-12-09，★ 游戏 1.0 PN 之前）
+
+| 项 | 状态 |
+|---|---|
+| 回滚锚点 | ★ `git tag pre-1.0.0` -> b4d0ded（★ 1.0 更新前最后一个绿状态）★ |
+| 工作区 | ★ 干净（★ `git status` 无输出）★ |
+| `upgrade_check.py` | ★ exit 0，★ 全部通过（★ 引擎文件在位 / 规则文档行号 13 处有效 / 护栏 12 条 / 词典完整 / 未建模清单 6 条）★ |
+| PoB2 引擎版本 | ★ **target 0_1 / tree 0_5**（★ `GameVersions.lua`: `liveTargetVersion=0_1`、`latestTreeVersion=0_5`）★ |
+| TreeData 目录 | ★ 有 `0_1`~`0_5` + `legion`（★ **无 1.0 版树数据**）★ |
+| 代码引用版本 | ★ `POB2-NOT-MODELED.md` 声明 `target 0_1 / tree 0_5`（★ 与引擎一致，★ 无版本漂移）★ |
+| 1.0 支持 | ★ **待更新** —— ★ 当前引擎远低于 1.0，★ 走 Step 1 前必须先升级 PoB2（★ 含 TreeData）★ |
+| 新版 share_code | ★ **待获取** —— ★ 仓库里只有旧版角色的 share（★ `test_agent_api.py:254`）★ |
+
+★ **`pipeline_formal.py --help` 不能用来探活**：★ 该脚本没有 argparse，★ `--help` 被当成 share_code 直接去抓数据（★ 步骤1 的 12 个端点全失败、★ 脚本 return 1、★ 不写任何文件）。★ 探活请用**无参数**形式（★ 会打印用法）★。
+
+---
+
 ## Step 0　准备：备份 + 环境确认
 
 **做什么**：
