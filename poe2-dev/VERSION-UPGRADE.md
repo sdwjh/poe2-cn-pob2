@@ -225,7 +225,7 @@ python poe2-kit/verify_panel.py     # ★ 对比腾讯 GetRoleKeyData 面板与 
   grep -n "liveTargetVersion\|latestTreeVersion\|treeVersionList" poe2-engine/Poe2Game/GameVersions.lua
   python poe2-kit/verify_panel.py                               # ★ 敏捷行
   ```
-  ★ 预期：★ 敏捷差值仍是 −10；★ 若 TreeData 升版而偏差没变 -> ★ **说明偏差另有来源**，★ 重新定位。
+  ★ 预期：★ 敏捷差值仍是 −10；★ 若 TreeData 升版而偏差没变 -> ★ **重新核这条根因的证据链**（★ 42 个 override 节点与 15 个 missing node 的对应关系尚未逐条核实）。
 - **复查失败的处置**：★ 偏差消失 -> ★ 移出签名+断言；★ ★ **不要只改数字**：★ 偏差数值变了但根因没变时，★ 更新的是**依据说明**，★ 不是数字本身。
 
 #### ④ evasion −3005（闪避）★ ★ **风险最高的一条（★ 根因尚未定位）**
