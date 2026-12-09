@@ -319,6 +319,63 @@ try:
 finally:
     api._TOOL_USAGE_FILE = _usage10_orig
 
+
+# ---------- 11 status_snapshot()（★ 一次读完环境）----------
+import subprocess as _sp  # noqa: E402
+
+
+def _git_out(args):
+    """★ 测试自己跑一次 git（★ 与被测实现独立对比）。"""
+    try:
+        _p = _sp.run(["git"] + list(args), capture_output=True, text=True,
+                     encoding="utf-8", errors="replace", timeout=10, cwd=str(api.HERE))
+        if _p.returncode != 0:
+            return None
+        return (_p.stdout or "").strip()
+    except Exception:
+        return None
+
+
+_snap11 = api.status_snapshot()
+check("11 status_snapshot() 返回 ok=true", _snap11.get("ok") is True, str(_snap11)[:200])
+for _f11 in ("environment", "capabilities", "data_state", "suggested_first_action"):
+    check("11 顶层字段齐全：%s" % _f11, _f11 in _snap11, str(list(_snap11.keys()))[:160])
+
+# 11.2 environment.head == 自己跑的 git rev-parse --short HEAD
+_exp_head11 = _git_out(["rev-parse", "--short", "HEAD"])
+check("11.2 environment.head == git rev-parse --short HEAD",
+      (_snap11.get("environment") or {}).get("head") == _exp_head11,
+      "got=%r exp=%r" % ((_snap11.get("environment") or {}).get("head"), _exp_head11))
+
+# 11.3 working_tree_clean == 实际 git status --porcelain 是否为空
+_exp_clean11 = (_git_out(["status", "--porcelain"]) == "")
+check("11.3 environment.working_tree_clean 与实际 git status 一致",
+      (_snap11.get("environment") or {}).get("working_tree_clean") == _exp_clean11,
+      "got=%r exp=%r" % ((_snap11.get("environment") or {}).get("working_tree_clean"), _exp_clean11))
+
+# 11.4 capabilities.available_tools == capability_summary()["tool_count"]
+_cap11 = api.capability_summary()
+check("11.4 capabilities.available_tools == capability_summary 的 tool_count",
+      (_snap11.get("capabilities") or {}).get("available_tools") == _cap11.get("tool_count"),
+      "snap=%r cap=%r" % ((_snap11.get("capabilities") or {}).get("available_tools"), _cap11.get("tool_count")))
+
+# 11.5 data_state.unavailable_dimensions == capability_summary 的 unavailable_dimensions 的 key 列表
+check("11.5 data_state.unavailable_dimensions == 对照层不可用维度 key 列表",
+      (_snap11.get("data_state") or {}).get("unavailable_dimensions")
+      == sorted((_cap11.get("unavailable_dimensions") or {}).keys()),
+      str((_snap11.get("data_state") or {}).get("unavailable_dimensions"))[:160])
+
+# 11.6 只读不写：★ 调用前后 tool_usage.json 行数不变
+_rec11 = api._TOOL_USAGE_FILE
+_n11b = (len(_rec11.read_text(encoding="utf-8").splitlines())
+         if _rec11.is_file() else 0)
+for _ in range(3):
+    api.status_snapshot()
+_n11a = (len(_rec11.read_text(encoding="utf-8").splitlines())
+         if _rec11.is_file() else 0)
+check("11.6 status_snapshot 只读不写（★ tool_usage.json 行数不变）", _n11b == _n11a,
+      "%d -> %d" % (_n11b, _n11a))
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)

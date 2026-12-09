@@ -1277,6 +1277,51 @@ def mark_tool_used(tool_name):
     return {"ok": True, "tool": _name, "last_used": _ts, "persisted": bool(_ok_write)}
 
 
+def _git_read(args):
+    '''★ 只读 git 查询（★ 不改任何 git 状态）。
+    ★ 命令失败 / 不在 git 仓库 / git 不存在 -> ★ 返回 None（★ 绝不抛异常）。
+    '''
+    try:
+        _p = subprocess.run(["git"] + list(args), capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", timeout=10, cwd=str(HERE))
+        if _p.returncode != 0:
+            return None
+        return (_p.stdout or "").strip()
+    except Exception:
+        return None
+
+
+def status_snapshot():
+    '''★ 当前状态快照（★ 扁平、★ 一次读完环境）。
+
+    ★ environment：★ 只读 git 状态（★ 不调任何会改状态的 git 命令）；
+    ★ capabilities / data_state / suggested_first_action：★ 从 capability_summary() 派生（★ 不重复计算）；
+    ★ ★ 只读不写：★ 不调 mark_tool_used、★ 不写 tool_usage.json、★ 不调 LLM。
+    '''
+    _cap = capability_summary() or {}
+    _rn = _cap.get("recommended_next") or {}
+    _db = _cap.get("data_boundaries") or {}
+    _un = _cap.get("unavailable_dimensions") or {}
+    _st = _git_read(["status", "--porcelain"])
+    _ahead = _git_read(["rev-list", "--count", "origin/main..HEAD"])
+    _env = {"head": _git_read(["rev-parse", "--short", "HEAD"]),
+             "branch": _git_read(["rev-parse", "--abbrev-ref", "HEAD"]),
+             "ahead_of_origin": (int(_ahead) if (_ahead or "").isdigit() else None),
+             "working_tree_clean": (True if _st == "" else (False if _st is not None else None))}
+    _caps = {"available_tools": _cap.get("tool_count"),
+             "recently_used": list(_rn.get("recently_used") or []),
+             "not_yet_used_count": len(_rn.get("not_yet_used") or [])}
+    _data = {"same_archetype_sample": _db.get("same_archetype_sample"),
+              "generic_reference_sample": _db.get("generic_reference_sample"),
+              "unavailable_dimensions": sorted(_un.keys())}
+    _sug = _rn.get("suggestion") or ""
+    return {"ok": True,
+            "environment": _env,
+            "capabilities": _caps,
+            "data_state": _data,
+            "suggested_first_action": _sug}
+
+
 def capability_summary():
     """能力清单：★ 当前工具层**能做什么**、每个工具的**边界**、**哪些维度不可用**。
 
@@ -1409,6 +1454,12 @@ def capability_summary():
                            "★ 不可用维度与数据边界来自实际产物（★ 12 号后自动反映）",
                            "★ recommended_next 为确定性模板（★ 不调 LLM、★ blocked 与 can_* 派生自实际状态）",
                            "★ measured_variants 只读统计 records_full.jsonl（★ 缺失/异常 -> 0，★ 不抛、★ 不写回）"]},
+        "status_snapshot": {
+            "description": "当前状态快照（★ 一次读完环境：★ git 状态 / 工具与使用情况 / 数据状态 / 建议动作）",
+            "inputs": [],
+            "boundaries": ["★ 只读不写（★ 不调 mark_tool_used、★ 不写 tool_usage.json）",
+                           "★ git 命令失败时对应字段返回 null（★ 不抛异常）",
+                           "★ 内容从 capability_summary() 派生（★ 不重复计算）"]},
     }
     # ★ 工具清单：★ key 必须是**实际存在的公开函数**（★ 不列不存在的工具）
     _tools = {k: v for k, v in _CATALOG.items() if callable(globals().get(k))}
