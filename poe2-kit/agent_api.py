@@ -1099,12 +1099,47 @@ def _your_ehp(panel):
                  + 0.1 * ((panel.get("evasion") or 0) + (panel.get("armour") or 0)) + 100 * _res, 1)
 
 
+def _usage_split(_tools):
+    """★ 从 tools[].last_used 派生「用过 / 没用过」（★ 只读内存里的 last_used，★ 不碰任何文件）。
+
+    ★ recently_used：★ last_used 非 None 的工具（★ 按时间戳倒序，★ 新的在前）；
+    ★ not_yet_used：★ last_used 为 None 的工具（★ 按工具名排序）；
+    ★ ★ 不硬编码任何工具名（★ 全从实际 tools 清单派生）。
+    """
+    _recent = []
+    _not = []
+    for _k, _v in (_tools or {}).items():
+        _ts = (_v or {}).get("last_used")
+        if _ts:
+            _recent.append((_k, _ts))
+        else:
+            _not.append(_k)
+    _recent.sort(key=lambda _x: (_x[1], _x[0]), reverse=True)   # ★ 时间戳倒序（★ 新的在前）
+    _not.sort()
+    return [k for k, _ in _recent], _not, dict(_recent)
+
+
+def _usage_note(_recent, _not, _ts_map):
+    """★ usage_note 确定性模板（★ 不调 LLM、★ 不硬编码工具名）。
+
+    ★ 一个工具都没用过（★ recently_used 为空）-> ★ 写「无使用记录」；
+    ★ 否则 -> ★ 列「最近用过（时间戳）」+ 「尚未使用」两段。
+    ★ ★ 只读内存里的 last_used，★ 不碰文件、★ 不写。
+    """
+    if not _recent:
+        return "无使用记录"
+    _parts = ["；".join("%s 最近用过（%s）" % (_k, _ts_map.get(_k)) for _k in _recent)]
+    if _not:
+        _parts.append("%s 尚未使用" % " / ".join(_not))
+    return "；".join(_parts)
+
 def _recommended_next(_tools, _un, _db):
     """★ 当前会话建议（★ 确定性模板）：★ 先做什么、★ 什么做不了。
 
     ★ 不调 LLM、★ 不判断 BD 好坏；★ blocked 从 unavailable_dimensions 的 key 派生（★ 不硬编码）；
     ★ can_* 从 tools 清单派生（★ 不硬编码）；★ suggestion 措辞只按 blocked 是否为空、
-    ★ 样本量是否 >20 两个确定性分支决定。"""
+    ★ 样本量是否 >20 两个确定性分支决定；
+    ★ recently_used / not_yet_used / usage_note 从 tools[].last_used 派生（★ 只读）。"""
     _blocked = sorted(_un)
     _can_cmp = "compare_build_to_ladder" in _tools
     _can_var = "run_variant_measurement" in _tools
@@ -1129,10 +1164,15 @@ def _recommended_next(_tools, _un, _db):
         _parts.append("样本量 ≤20（同 BD %s / 通用参考 %s），对照层按自身规则 confidence 为 low" % (_sa, _gr))
     if _blocked:
         _parts.append("、".join(_blocked) + " 对照当前不可用，不要假装有结论")
+    _recent, _not, _ts_map = _usage_split(_tools)
+    _usage_note_text = _usage_note(_recent, _not, _ts_map)
     return {"can_compare_bd": _can_cmp,
             "can_measure_variant": _can_var,
             "can_measure_combined": _can_comb,
             "blocked": _blocked,
+            "recently_used": _recent,
+            "not_yet_used": _not,
+            "usage_note": _usage_note_text,
             "suggestion": "。".join(_parts) + "。"}
 
 

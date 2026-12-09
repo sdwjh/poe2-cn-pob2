@@ -265,6 +265,60 @@ finally:
     api._TOOL_USAGE_FILE = _usage9_orig
 
 
+
+# ---------- 10 recommended_next 的 usage 字段（★ recently_used / not_yet_used / usage_note）----------
+# ★ 本组把落盘目标指到**独立临时路径**，★ 测完还原（★ 不污染真实产物）。
+_usage10_orig = api._TOOL_USAGE_FILE
+try:
+    # 10.1 无使用记录 -> recently_used 空、not_yet_used 含所有工具、usage_note 写「无使用记录」
+    _p101 = Path(tempfile.mkdtemp()) / "tool_usage.json"
+    api._TOOL_USAGE_FILE = _p101
+    _sum101 = api.capability_summary()
+    _rn101 = _sum101.get("recommended_next") or {}
+    _tools101 = _sum101.get("tools") or {}
+    check("10.1 无使用记录 -> recently_used 为空",
+          _rn101.get("recently_used") == [], str(_rn101)[:200])
+    check("10.1 无使用记录 -> not_yet_used 含所有工具",
+          set(_rn101.get("not_yet_used") or []) == set(_tools101.keys()),
+          "rn=%d tools=%d" % (len(_rn101.get("not_yet_used") or []), len(_tools101)))
+    check("10.1 无使用记录 -> usage_note 写「无使用记录」",
+          (_rn101.get("usage_note") or "") == "无使用记录", str(_rn101.get("usage_note"))[:140])
+
+    # 10.2 标记一个工具后 -> recently_used 含它、not_yet_used 不含、usage_note 含时间戳
+    _p102 = Path(tempfile.mkdtemp()) / "tool_usage.json"
+    api._TOOL_USAGE_FILE = _p102
+    _m102 = api.mark_tool_used("compare_build_to_ladder")
+    _sum102 = api.capability_summary()
+    _rn102 = _sum102.get("recommended_next") or {}
+    check("10.2 标记后 recently_used 含该工具",
+          "compare_build_to_ladder" in (_rn102.get("recently_used") or []), str(_rn102)[:200])
+    check("10.2 标记后 not_yet_used 不含该工具",
+          "compare_build_to_ladder" not in (_rn102.get("not_yet_used") or []), str(_rn102)[:200])
+    check("10.2 usage_note 含时间戳",
+          (_m102.get("last_used") or "") in (_rn102.get("usage_note") or ""),
+          "note=%s ts=%s" % (str(_rn102.get("usage_note"))[:140], _m102.get("last_used")))
+    check("10.2 usage_note 含「最近用过」与「尚未使用」两段",
+          ("最近用过" in (_rn102.get("usage_note") or ""))
+          and ("尚未使用" in (_rn102.get("usage_note") or "")),
+          str(_rn102.get("usage_note"))[:200])
+
+    # 10.3 recommended_next 只读不写（★ 调用前后 tool_usage.json 内容不变）
+    _p103 = Path(tempfile.mkdtemp()) / "tool_usage.json"
+    api._TOOL_USAGE_FILE = _p103
+    api.mark_tool_used("resolve_goal")
+    _before103 = _p103.read_text(encoding="utf-8")
+    for _ in range(3):
+        _s103 = api.capability_summary()
+        _rn103 = _s103.get("recommended_next") or {}
+    _after103 = _p103.read_text(encoding="utf-8")
+    check("10.3 recommended_next 只读不写（★ 文件内容不变）",
+          _before103 == _after103,
+          "before=%d after=%d" % (len(_before103), len(_after103)))
+    check("10.3 只读时 recently_used 仍能读到已标记工具",
+          "resolve_goal" in ((_rn103.get("recently_used") or [])), str(_rn103)[:200])
+finally:
+    api._TOOL_USAGE_FILE = _usage10_orig
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)
