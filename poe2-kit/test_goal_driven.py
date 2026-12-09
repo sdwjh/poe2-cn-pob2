@@ -216,7 +216,7 @@ def main():
     check("T13b 偏差字段标注为 {value, known_deviation, note}", ok_fields)
     check("T13c known_deviation_fields 列出命中字段",
           all(rec.get("known_deviation_fields")
-              and set(rec["known_deviation_fields"]) <= {"life", "fireResist", "dex"}
+              and set(rec["known_deviation_fields"]) <= {"life", "fireResist", "dex", "evasion"}
               for rec in devrecs))
     nondev = [x for x in r["records"] if not x.get("known_deviation_fields")]
     check("T13d 无偏差的记录字段仍为纯数值",

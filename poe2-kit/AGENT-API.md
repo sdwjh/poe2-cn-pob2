@@ -128,7 +128,7 @@ spirit / mana / life / energyShield / evasion / armour。
 
 ## 5. explain_deviation(key, **kwargs)
 
-三条已知偏差（life / fire_resist / dex）：返回
+四条已知偏差（life / fire_resist / dex / evasion）：返回
 `{ok:true, key, deviation, cause, attribution, conclusion:"归属 PoB2，不追、勿修（无修正入口）"}`。
 
 - **不接受任何修正参数**：传 kwargs → `ValueError("explain_deviation 不接受修正参数…")`。
@@ -231,7 +231,7 @@ python run_e2e.py --share <share_code>             # WeGame 标识走 pipeline_f
 
 - 输出 `bd_report.md`（默认 poe2/bd_report.md）：闸门状态、主输出四元组（结构层+桥接层双口径）、
   19 组 role 分布、archetype、机制依赖、unresolved、边际收益 Top 10（带归因）、
-  Pareto 前沿（带归因）、三条偏差说明。
+  Pareto 前沿（带归因）、四条偏差说明。
 - **闸门红或 strict 失败 → 打印原因、退出码 2、不产出报告**。
 - 扫描目录解析：显式 `--scan-dir` 优先；否则 `<data_dir>/scan` 存在才用；
   都没有 → 报告标注"未扫描"（降级，不视为失败，不回落到当前角色记录）。
