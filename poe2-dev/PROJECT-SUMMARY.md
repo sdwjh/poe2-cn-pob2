@@ -71,6 +71,7 @@ WeGame 分享码（公开只读）
 | ★ `run_variant_measurement(...)` | ★ **显式**发起一次形态变体实测（★ 辅助组合替换 / 天赋节点增删）；★ 替换目标必须调用方指定（★ 不推荐）；★ 返回实测记录 + 耗时 |
 | ★ `run_combined_measurement(...)` | ★ **显式**发起一次**组合**实测（★ 多项改动同时生效）；★ 改动由调用方指定（★ 不搜索组合空间）；★ 单次上限 10 项 |
 | ★ `capability_summary()` | ★ **能力清单**：★ 当前能用什么工具、每个工具的边界、哪些维度不可用、数据边界样本量；★ 只读不计算；★ 不可用维度与样本量从**实际产物**读取；★ `recommended_next` 当前会话建议（★ 确定性模板：blocked 取自不可用维度、can_* 取自工具清单、措辞按样本量分支，★ 不调 LLM、★ 不判断 BD 好坏） |
+| ★ `status_snapshot()` | ★ **状态快照**：★ 聚合 environment / capabilities / data_state / suggested_first_action；★ 只读 git 状态 + 派生自 `capability_summary()`；★ 不调 mark_tool_used、★ 不写文件 |
 | `crosscheck_panel()` | ★ 国服 API 原值 vs PoB2 面板逐字段对照 |
 
 ---
