@@ -703,14 +703,15 @@ def build_output_source_audit(group_out, boundary_entries, group_facts=None):
     }
 
 
-def _current_deviations():
+def _current_deviations(data_dir=None):
     """当前角色的面板偏差（实测）：PoB2 面板 vs 国服 API 面板，逐字段。
 
     不再使用硬编码的偏差表 —— 偏差必须按当前角色实测得出（换角色即失效）。
+    ★ data_dir：★ 当前角色的产物目录（★ 必须传对，★ 否则会跑到 kit 目录 -> ★ 偏差算不出来）
     """
     try:
         import panel_crosscheck
-        r = panel_crosscheck.run(data_dir=DATA if "DATA" in dir() else None)
+        r = panel_crosscheck.run(data_dir=data_dir)
     except Exception as e:
         return {"ok": False, "deviations": [], "note": "偏差实测异常：%s" % str(e)[:100]}
     out = {"ok": bool(r.get("ok")), "deviations": [], "note": r.get("note") or ""}
@@ -756,7 +757,7 @@ def main():
     jewel_text = b.get_jewels()
     p1 = b.get_panel_by_weapon_set(1)
     p2 = b.get_panel_by_weapon_set(2)
-    devs = _current_deviations()
+    devs = _current_deviations(data_dir)
     # 转换层输入（char_data.json）：仅用于判定"PoB2 未成组的技能"（签名匹配），
     # 不参与任何数值/角色判定。
     _char_path = (data_dir / "char_data.json")

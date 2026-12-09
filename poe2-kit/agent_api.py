@@ -35,8 +35,26 @@ from pob2_bridge import Bridge  # noqa: E402  桥接层（唯一 PoB2 结果读�
 # ★ 产物目录：默认 here/data；可用环境变量 POE2_DATA_DIR 指向**别的角色目录**。
 #   角色隔离（每个角色一个产物目录）靠它生效 —— 整条链的模块都得认同一个目录，
 #   否则某个模块读了别的角色的产物，就是**数据污染**（症状常常是"缺小节"而不是报错）。
-DATA = Path(os.environ.get("POE2_DATA_DIR") or (HERE / "data")).resolve()
+def _resolve_data_dir():
+    """★ 当前角色产物目录（★ 运行期解析）。
+
+    ★ 优先 POE2_DATA_DIR；★ 没有就用 test_paths 的角色解析（★ 与所有测试同一套）；
+    ★ ★ 兜底 kit/data（★ 平铺布局，★ 旧产物）。
+    """
+    _env = os.environ.get("POE2_DATA_DIR")
+    if _env:
+        return Path(_env).resolve()
+    try:
+        import test_paths
+        return Path(test_paths.resolve_role_data()).resolve()
+    except Exception:
+        return (HERE / "data").resolve()
+
+
+DATA = _resolve_data_dir()   # ★ 运行期解析（★ import 时环境变量可能还没设；★ 见 _resolve_data_dir）
 SCAN = DATA / "scan"
+
+
 STRUCTURE = HERE / "build_structure.json"
 PY = sys.executable
 
@@ -885,7 +903,7 @@ def _current_deviations():
     out = {"ok": False, "deviations": [], "note": ""}
     try:
         import panel_crosscheck
-        r = panel_crosscheck.run(data_dir=DATA)
+        r = panel_crosscheck.run(data_dir=_resolve_data_dir())   # ★ 运行期取当前角色目录
         if r.get("ok"):
             out["ok"] = True
             for x in (r.get("rows") or []):
