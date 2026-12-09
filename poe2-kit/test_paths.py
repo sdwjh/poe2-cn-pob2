@@ -27,7 +27,7 @@ def _has_artifacts(d):
     return any((d / m).is_file() for m in MARKERS)
 
 
-def role_dirs(base=None):
+def role_candidates(base=None):
     """列出有产物的角色目录（★ 按名字排序，★ 确定性）。"""
     b = Path(base) if base else (HERE / "data")
     r = b / "roles"
@@ -49,7 +49,7 @@ def resolve_role_data(argv=None, base=None):
     _env = os.environ.get("POE2_DATA_DIR")
     if _env:
         return Path(_env).resolve()
-    _cands = role_dirs(base)
+    _cands = role_candidates(base)
     if len(_cands) == 1:
         return _cands[0]
     if len(_cands) > 1:
