@@ -812,6 +812,8 @@ def main():
     ap.add_argument("--ids", required=True, help="变体 id 列表（逗号分隔；'*' = 全部）")
     ap.add_argument("--tag", default="a", help="记录文件标签")
     ap.add_argument("--structure", default=None, help="build_structure.json 路径")
+    ap.add_argument("--batch", action="store_true",
+                    help="批量优先：先用批量路径产出变体产物，再由同一段记录逻辑建记录；自检不过的变体回退慢路径")
     ap.add_argument("--reuse", action="store_true",
                     help="变体目录已有产物时跳过管线（测试用）")
     ap.add_argument("--data-dir", default=None,
@@ -904,6 +906,55 @@ def main():
         if v["kind"] == "support" and v["group"] not in idx_map:
             idx_map[v["group"]] = group_skill_index(base_bridge, base_char, v["group"])
     rec_file = SCAN / ("records_%s.jsonl" % a.tag)
+    # ★ 批量优先（★ --batch）：★ 先用批量路径算出变体产物，★ 再由**同一段**记录逻辑建记录
+    #   （★ 记录格式天然一致，★ 因为建记录用的就是同一套 attribute_records + 桥接层读产物）
+    #   自检不过（★ 数值与基线相同 -> ★ 编辑未生效）的变体**回退慢路径**单独重算。
+    _batch_ids = set()
+    if a.batch:
+        import measure_variants_batch as _mvb
+        _bchar = json.loads(json.dumps(base_char))
+        _bchar["_data_dir"] = str(DATA)
+        # ★ 变体集合 = 静态表 + 按当前角色动态生成（★ 与批量路径同一套构造器，★ 不新增变体类型）
+        _orig_ids = set(x["id"] for x in variants)
+        _bvars = list(variants)
+        _have = set(x["id"] for x in _bvars)
+        for _v in build_variants(structure, char=base_char, include_ablation=True):
+            if _v["id"] not in _have:
+                _bvars.append(_v)
+                _have.add(_v["id"])
+        # ★ support 变体需要「组号 -> char_data skills 下标」映射（★ 与慢路径同一套，★ 用桥接层签名匹配）
+        for _v in _bvars:
+            if _v["kind"] in ("support", "group_remove") and _v["group"] not in idx_map:
+                try:
+                    idx_map[_v["group"]] = group_skill_index(base_bridge, base_char, _v["group"])
+                except RuntimeError:
+                    pass
+        _ops, _skipped = _mvb.build_ops(_bvars, _bchar, idx_map, sys.modules[__name__], structure)
+        print("批量：变体 %d 个（可批量 %d 个，跳过 %d 个）" % (len(_bvars), len(_ops), len(_skipped)), flush=True)
+        _dres = _mvb.run_batch_daemon(DATA, _ops, None)
+        _done = set(v["id"] for v in ((_dres or {}).get("variants") or []) if v.get("ok"))
+        _rest = [v for v in _ops if v["id"] not in _done]
+        _bres = _mvb.run_batch(DATA, _rest, None, main_id) if _rest else {
+            "base": (_dres or {}).get("base") or {"rows": []}, "variants": []}
+        if _dres:
+            _bres.setdefault("variants", []).extend(
+                [v for v in (_dres.get("variants") or []) if v.get("ok")])
+        if _bres.get("error"):
+            print("批量失败：%s" % _bres.get("error"))
+            return 2
+        _trust, _distrust = _mvb.self_check(_bres)
+        _mvb.write_products(SCAN, _bres, set(_trust))
+        _batch_ids = set(_trust)
+        # ★ --batch 模式**接管**记录文件（★ 幂等）：★ 先清空，★ 本轮记录全部来自本次扫描
+        #   （★ 否则重复跑会把同一变体写两遍 -> ★ 归因断言按 id 计数就会翻倍）
+        rec_file.write_text("", encoding="utf-8")
+        print("批量：产物 %d 个；★ 自检不过 %d 个 -> 回退慢路径（%s）"
+              % (len(_trust), len(_distrust), ", ".join(_distrust[:6])), flush=True)
+        # ★ 批量产出的变体也要进记录循环（★ 走复用分支，★ 不重跑 33 秒管线）
+        # ★ 批量产出的变体都要进记录循环（★ 走复用分支，★ 不重跑 33 秒管线）
+        for _v in _bvars:
+            if _v["id"] not in _orig_ids:
+                variants.append(_v)
     rec_file.parent.mkdir(parents=True, exist_ok=True)
     # ★ 形态级变体（★ 辅助组合替换 / 天赋节点增删）：★ 由 CLI 指定，★ 逐条校验后入列
     _new_variants = []
@@ -996,7 +1047,7 @@ def main():
         for f in ("verify_all.json", "char_data_alignment.json"):
             (vdir / f).write_bytes((DATA / f).read_bytes())
         # 管线产物生成路径：run_build（面板）→ scan_all_dps（DPS 行）
-        reuse = a.reuse and (vdir / "pob2_output.json").is_file() and (vdir / "all_skill_dps.json").is_file()
+        reuse = (a.reuse or v["id"] in _batch_ids) and (vdir / "pob2_output.json").is_file() and (vdir / "all_skill_dps.json").is_file()
         if not reuse:
             r1 = run_cmd([PY, str(HERE / "run_build.py"), "--char", str(vdir / "char_data.json"),
                              "--out", str(vdir), "--ws1-group", str(ws1_group),

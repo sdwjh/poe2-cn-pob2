@@ -412,6 +412,41 @@ def write_products(scan_dir, res, trust_ids):
     return n
 
 
+def self_check(res):
+    """★ 批量路径自检：★ 变体数值与基线相同 -> ★ 编辑未生效 -> ★ 该变体回退原路径。
+    ★ 返回 (trust, distrust)；★ trust 的变体产物可直接采信，★ distrust 的走慢路径重算。
+    """
+    base_rows = _rows_to_list((res.get("base") or {}).get("rows"))
+    base_by_skill = {}
+    for r in base_rows:
+        base_by_skill.setdefault(r.get("skill"), []).append(r.get("dps") or 0)
+    trust = []
+    distrust = []
+    for vr in (res.get("variants") or []):
+        vid = vr.get("id")
+        if not vid or not vr.get("ok"):
+            continue
+        rows = _rows_to_list(vr.get("rows"))
+        # ★ 消融（移除技能组）的语义就是「掉了多少」-> **没变化也是有效结论**，
+        #   所以它**不参与自检**（自检是给「编辑应该改变数值」的变体用的）。
+        if vr.get("kind") == "group_remove":
+            trust.append(vid)
+            continue
+        changed = False
+        for r in rows:
+            _bs = base_by_skill.get(r.get("skill")) or []
+            if not _bs:
+                continue
+            if any(abs((r.get("dps") or 0) - _b) > 1e-9 for _b in _bs):
+                changed = True
+                break
+        if changed:
+            trust.append(vid)
+        else:
+            distrust.append(vid)
+    return trust, distrust
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default=None, help="角色产物目录")
@@ -469,33 +504,7 @@ def main():
     # ★★ 自检必须比较**同名技能**的行：
     #   变体只影响它作用的技能（如 support 只影响主输出组），
     #   而 rows 是按 DPS 排序的 —— 比「第一行」会误判成「没生效」。
-    base_by_skill = {}
-    for r in base_rows:
-        base_by_skill.setdefault(r.get("skill"), []).append(r.get("dps") or 0)
-    trust = []
-    distrust = []
-    for vr in (res.get("variants") or []):
-        vid = vr.get("id")
-        if not vid or not vr.get("ok"):
-            continue
-        rows = _rows_to_list(vr.get("rows"))
-        # ★ 消融（移除技能组）的语义就是「掉了多少」-> **没变化也是有效结论**，
-        #   所以它**不参与自检**（自检是给「编辑应该改变数值」的变体用的）。
-        if vr.get("kind") == "group_remove":
-            trust.append(vid)
-            continue
-        changed = False
-        for r in rows:
-            _bs = base_by_skill.get(r.get("skill")) or []
-            if not _bs:
-                continue
-            if any(abs((r.get("dps") or 0) - _b) > 1e-9 for _b in _bs):
-                changed = True
-                break
-        if changed:
-            trust.append(vid)
-        else:
-            distrust.append(vid)
+    trust, distrust = self_check(res)
     if distrust:
         print("自检：%d 个变体数值与基线相同（编辑未生效）-> 回退原路径" % len(distrust), flush=True)
     # ★ 统一用 write_products 落盘（它会写 all_skill_dps.json + char_data.json + pob2_output.json）
