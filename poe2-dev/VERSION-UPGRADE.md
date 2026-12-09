@@ -170,6 +170,137 @@ python poe2-kit/verify_panel.py     # ★ 对比腾讯 GetRoleKeyData 面板与 
 - ★ **偏差消失** → 从 `pob2_bridge.py` 的 `get_known_deviations()` 与 `poe2-dev/DEVIATIONS.md` 移除对应条目，★ 同步 `explain_deviation` 的已知键，★ 跑全量确认基线不变；
 - ★ **偏差数值变了** → 重新定位根因（★ 对照新版 TreeData / Virtuous Barrier 实现），★ 更新偏差表与 `explain_deviation` 说明；★ **不要给 `explain_deviation` 加修正参数**（★ 偏差归属 PoB2，★ 无修正入口）。
 
+
+### 4.1　★ 1.0 后第一批要复查的结论（★ 查「根因是否还成立」，★ 不是「偏差数值」）★
+
+> ★ **为什么第一批查根因**：★ 1.0 改了天赋树（500+ 节点）、★ 暴击体系、★ Gemling Legionnaire 升华。
+> ★ 偏差**数值**变了只是表层；★ 真正要确认的是**「当初定位的那个根因在新版还在不在」**：
+> ★ 根因被 PoB2 修好 -> ★ 偏差消失 -> ★ 这条就不该再留在偏差表里（★ 留着会永久掩盖新问题）；
+> ★ 根因换了 -> ★ 数值变了但归属不变 -> ★ 偏差表要重写。
+
+| # | 结论 | 当前根因 | 1.0 后为什么可能变 |
+|---|---|---|---|
+| ① | life +218 | ★ Virtuous Barrier 的 Mote 计数近似 | ★ Gemling 升华大砍 -> ★ 贡献 Mote 的宝石集合变了 |
+| ② | fireResist +11 | ★ PoB2 侧火焰净化光环取值 | ★ 光环/技能等级体系重做 |
+| ③ | dex −10 | ★ TreeData 换版（★ 缺「+5 属性」节点）★ | ★ 树数据升版 -> ★ 缺的节点会变 |
+| ④ | evasion −3005 | ★ **未定位**（★ 实测特征：×1.30 乘性因子）★ | ★ quest 奖励 / more 因子被重做 |
+| ⑤ | TreeData 版本 | ★ 0_5（★ 引擎/声明/目录三处一致）★ | ★ 1.0 会加版本目录（★ 0_6?）★ |
+| ⑥ | ascendancyFacts 节点 | ★ Advanced Thaumaturgy 的节点效果 | ★ Gemling 升华大砍 -> ★ 节点 id/效果都变 |
+| ⑦ | ladder archetype 匹配 | ★ `ladder_snapshot.json`（★ 7.87% / 9766）★ | ★ Twister Gemling 可能不再是主流 |
+| ⑧ | DEVIATION_SIGNATURE | ★ 四条（★ 与 T13c 断言必须同步）★ | ★ 任一条消失/新增 -> ★ 两处一起改 |
+
+---
+
+#### ① life +218（生命）
+
+- **当前结论**：★ PoB2 把 **Virtuous Barrier** 的 Mote 数近似成「当前技能组宝石个数」——★ PoB2 的 `CalcSetup.lua:2270` 统计时**排除**了 `fromNode`/`fromTree`/`fromItem` 来源的技能宝石（★ 升华天赋技能、装备授予技能），★ 而游戏里这些宝石同样贡献宝石数 -> ★ PoB2 的生命偏高 +218。★ ★ 我们的 `patchMoteCountAllGems`（A8）试过按「全部技能宝石」重算，★ 实测生命 1944 -> **3063**（★ **方向相反**）-> ★ 判为「机制猜测」，★ 停用。
+- **1.0 后为什么可能变**：★ Gemling Legionnaire 升华被大砍 -> ★ **贡献 Mote 的宝石集合会变** -> ★ PoB2 的近似与游戏的实际差值跟着变；★ 若 1.0 的技能数据把这类宝石也算进去，★ PoB2 可能直接跟上，★ **偏差消失**。
+- **怎么复查**：
+  ```bash
+  python poe2-kit/verify_panel.py            # ★ ws1 的 life：cn / pob2 / delta
+  python poe2-kit/ground.py "VirtuousBarrier"  # ★ 看 PoB2 新版对 Mote 计数的实现行号
+  ```
+  ★ 预期：★ life 的 cn/pob2 差值仍是 +218，★ 且 `ground.py` 指到的实现行号与旧版一致（★ 或能解释新差值）。
+- **复查失败的处置**：★ 偏差**消失** -> ★ 从偏差口径、**`marginal_scan.DEVIATION_SIGNATURE`** 与 T13c 断言里**同时**移除「life」；★ 偏差**变了** -> ★ 重新定位（★ 大概率是 Mote 来源又变了）-> ★ 更新偏差表与 `explain_deviation` 说明。★ ★ **不要给 `explain_deviation` 加修正入口**。
+
+#### ② fireResist +11（火抗）
+
+- **当前结论**：★ PoB2 侧**火焰净化光环**（`Skill:PurityOfFirePlayer`）的抗性取值差异——★ 实测 PoB2 的 mods 里有 `BASE 49` 来源于该光环；★ 受控实验（逐级扫描 L1..L20）得「光环值 = 30 + 有效等级」，★ 而 PoE2 技能表的取值不同 -> ★ PoB2 的光环抗性比国服多 11。
+- **1.0 后为什么可能变**：★ 光环与技能等级体系重做 -> ★ 「30 + 有效等级」这个口径可能变；★ 若 1.0 的技能表改了对齐，★ PoB2 可能直接对上，★ **偏差消失**。
+- **怎么复查**：
+  ```bash
+  python poe2-kit/verify_panel.py            # ★ 火抗行
+  python poe2-kit/ground.py "PurityOfFire"   # ★ 看 ModParser / 技能表的当前行号与取值
+  ```
+  ★ 预期：★ 火抗差值仍是 +11，★ 且光环取值的依据行仍能解释它。
+- **复查失败的处置**：★ 同 ①（★ 消失则移出签名+断言；★ 变了则重定位）。
+
+#### ③ dex −10（敏捷）
+
+- **当前结论**：★ **TreeData 换版**——★ 国服树里有 42 个「+5 属性」override 节点（★ `GetTalentTree.json` 的 `skill_overrides`），★ PoB2 的树数据版本没有它们 -> ★ 少 2 个 +5 Dex = **−10**。★ ★ 同类证据：★ 重建时 PoB2 打印 `missing node`（★ 本角色 15 个国服节点 PoB2 不认识）。
+- **1.0 后为什么可能变**：★ 1.0 天赋树 500+ 节点改动 + **TreeData 升版** -> ★ 缺的节点会更多或变少，★ **dex 偏差可能消失、变大或换成别的属性**。
+- **怎么复查**：
+  ```bash
+  ls poe2-engine/Poe2Game/Data/TreeData/                       # ★ 实际版本目录
+  grep -n "liveTargetVersion\|latestTreeVersion\|treeVersionList" poe2-engine/Poe2Game/GameVersions.lua
+  python poe2-kit/verify_panel.py                               # ★ 敏捷行
+  ```
+  ★ 预期：★ 敏捷差值仍是 −10；★ 若 TreeData 升版而偏差没变 -> ★ **说明偏差另有来源**，★ 重新定位。
+- **复查失败的处置**：★ 偏差消失 -> ★ 移出签名+断言；★ ★ **不要只改数字**：★ 偏差数值变了但根因没变时，★ 更新的是**依据说明**，★ 不是数字本身。
+
+#### ④ evasion −3005（闪避）★ ★ **风险最高的一条（★ 根因尚未定位）**
+
+- **当前结论**：★ **未定位**。★ 已定量的事实：**国服闪避 = PoB2 闪避 × 1.30**（★ 两个角色实测比值都 **1.3000 精确**：13021/10016 与 16835/12950）。★ ★ 已排除两个候选：★ (a)「未上限冷/雷抗 -> 闪避」——★ 适配层 A7 注入后本角色 10016 -> 13043（★ +0.17% 像命中）★ 但 char2 -> 20259（★ **过头 20.3%**）★ 且抗性是角色相关的 -> ★ **机制不成立**；★ (b)「敏捷 -> 闪避」——★ 引擎只解析 `NoDexBonusToEvasion` flag、**没有实现**（★ `ModParser.lua:2380-2381`）★ 实测注入后只 +659 -> ★ **不成立**。★ ★ 完整实验记录见 `ADAPTER-STATE.md` 的 A7 行。
+- **1.0 后为什么可能变**：★ 1.0 重做了 **quest 奖励**与「more（总增）」因子——★ 而 ×1.30 这个特征**正好像 quest 汇总拆分或 more 因子少算一份**的形状（★ 30% 这个数字在国服 `quest_stats` 里就出现过：「全局护甲/闪避/护盾提高 30%」）-> ★ **1.0 后这个比值可能变、可能自愈、也可能换形**。★ ★ 且 ×1.30 是**角色无关**的乘性因子，★ 所以它不是某条抗性驱动的。
+- **怎么复查**：★ ★ **对两个角色各跑一次面板对比，★ 看 CN/PoB2 比值是否仍是 1.3000**：
+  ```bash
+  python poe2-kit/panel_crosscheck.py          # ★ 当前角色
+  # ★ 换第二个角色再跑一次（★ 至少两个角色，★ 否则分不清是角色特定还是通用因子）
+  ```
+  ★ 预期：★ **两个角色都还是 1.3000**（★ 结论不变）★ 或 **比值变了/消失了**（★ 根因需重新定位）。
+- **复查失败的处置**：★ 比值**仍是 1.3000** -> ★ 结论不变（★ 仍归 PoB2、★ 不追勿修）；★ 比值**变了** -> ★ **重新定位**（★ 优先查 quest 汇总拆分与 more 因子，★ 两条线索见 `ADAPTER-STATE.md`）；★ 比值**消失（两边相等）** -> ★ 从签名+断言移除。★ ★ **不要为了凑 13021 去改适配层**（★ A7 已证会引入 char2 回归）。
+
+#### ⑤ TreeData 版本
+
+- **当前结论**：★ **`0_5`**（★ `GameVersions.lua` 的 `treeVersionList` = 0_1..0_5，★ `latestTreeVersion` 指向最后一个）；★ `Data/TreeData/` 下有 `0_1`~`0_5` + `legion`；★ 代码声明（★ `POB2-NOT-MODELED.md` 的 `pob2_version`）= `target 0_1 / tree 0_5`——★ **三处一致**。
+- **1.0 后为什么可能变**：★ 1.0 的树数据会加版本目录（★ `0_6` 或别的名字）-> ★ **代码里的声明与引擎不一致时，★ `upgrade_check.py` 会红**。
+- **怎么复查**：
+  ```bash
+  ls poe2-engine/Poe2Game/Data/TreeData/
+  grep -n "liveTargetVersion\|latestTreeVersion\|treeVersionList" poe2-engine/Poe2Game/GameVersions.lua
+  grep -n "pob2_version" poe2-kit/POB2-NOT-MODELED.md
+  python poe2-kit/upgrade_check.py
+  ```
+  ★ 预期：★ 三个版本号（★ 引擎 / 声明 / 数据目录）★ **一致**，★ 且 `upgrade_check.py` exit 0。
+- **复查失败的处置**：★ 版本变了但声明没改 -> ★ 更新 `POB2-NOT-MODELED.md` 的 `pob2_version` 字段；★ 版本变了**且** `upgrade_check.py` 红 -> ★ 按它的清单逐条修；★ ★ **不要为了让清单变绿去改未建模声明的依据行号**——★ 依据失效就是真失效。
+
+#### ⑥ ascendancyFacts 的节点效果（★ Gemling Advanced Thaumaturgy 被大改）
+
+- **当前结论**：★ `pob2_output.json` 的 `ascendancyFacts.nodes` 里有 Gemling 的节点效果；★ 结构层（`build_structure.py`）从它派生结论；★ 1.0 前我们已把 **Advanced Thaumaturgy** 标成 `ascendancy_override` 类机制依赖（★ `mechanic_dependencies` 里那条）。
+- **1.0 后为什么可能变**：★ **Gemling Legionnaire 升华大砍** -> ★ 节点 id / 效果 / 数值都会变 -> ★ 结构层那条 `ascendancy_override` 结论的**依据（★ 节点效果）可能不再成立**。
+- **怎么复查**：
+  ```bash
+  python poe2-kit/run_build.py --char data/roles/<角色>/char_data.json --out data/roles/<角色> --ws1-group <N> --ws2-group <N>
+  # ★ 对比 ascendancyFacts.nodes（★ 节点 id / 效果文本）
+  python poe2-kit/ground.py "<节点效果英文名>"
+  ```
+  ★ 预期：★ 节点 id 与效果文本与 1.0 前一致；★ 若变了 -> ★ **重跑结构层**（★ `build_structure.py`）★ 并复查 `mechanic_dependencies` 里那条 `ascendancy_override` 的 evidence。
+- **复查失败的处置**：★ 节点消失 -> ★ 结构层的机制依赖与 `unresolved` 结论要重算（★ **不要保留指向已消失节点的 evidence**）；★ 节点效果变了 -> ★ 重新定位该机制的归属。★ ★ **注意**：★ 这属于「机制层」结论，★ **不属于四条偏差**。
+
+#### ⑦ ladder_snapshot.json 的 archetype 匹配
+
+- **当前结论**：★ `ladder_snapshot.json` 的 `archetype` = {skill: Twister, ascendancy: Gemling Legionnaire, ladder_share: "7.87%", sample_size: 9766, source: "poe2lens 2026-12-08", source_type: same_archetype}；★ `defense` 段另有一组 share/sample；★ `compare_build_to_ladder` 直接读它出 `ladder_share` / `sample_size`。
+- **1.0 后为什么可能变**：★ 1.0 后 **Twister Gemling 可能不再是主流** -> ★ 匹配到的样本群变了 -> ★ `ladder_share` 7.87% 与 `sample_size` 9766 **都失效**；★ 而 `sample_size` 直接决定**置信度分层**（★ `_ladder_conf`）-> ★ 报告里的结论会跟着变。
+- **怎么复查**：
+  ```bash
+  # ★ 重抄快照后：
+  python -c "import json;d=json.load(open('poe2-kit/data/ladder_snapshot.json'));print(d['snapshot_date'],d['archetype'])"
+  python poe2-kit/run_all_tests.py     # ★ compare_build_to_ladder 相关用例
+  ```
+  ★ 预期：★ `snapshot_date` 是新的；★ `archetype.ladder_share` / `sample_size` 有值，★ 且 `sample_size` 不太小（★ 否则置信度会降级）。
+- **复查失败的处置**：★ 样本群变了 -> ★ **重抄快照**（★ 只更新数据，★ **不改匹配逻辑与测试断言**）；★ `sample_size` 变小 -> ★ 置信度分层自然降级（★ 那是**如实反映**，★ 不要手工抬）。
+
+#### ⑧ DEVIATION_SIGNATURE 的四条
+
+- **当前结论**：★ `marginal_scan.DEVIATION_SIGNATURE = ("life", "fireResist", "dex", "evasion")`；★ T13c 断言 `set(rec["known_deviation_fields"]) <= {"life","fireResist","dex","evasion"}`——★ ★ **两者必须同步**（★ 这正是上一轮 T13c 变红的来龙去脉）。
+- **1.0 后为什么可能变**：★ 任一条偏差在 1.0 后消失或改名 -> ★ 签名与断言都要跟着改；★ 反之，★ 新增偏差也要补进去。★ ★ **连带影响**：★ 偏差集一变，★ 扫描记录的 `dev` 标注与归因分布也会变（★ 已知例子：★ 闪避进了偏差集后，★ 只改闪避的变体从 `panel_only` 变成 `no_effect`）。
+- **怎么复查**：
+  ```bash
+  python poe2-kit/verify_panel.py                       # ★ 当前实测偏差集
+  grep -n "DEVIATION_SIGNATURE" poe2-kit/marginal_scan.py
+  grep -n "known_deviation_fields" poe2-kit/test_goal_driven.py
+  ```
+  ★ 预期：★ **签名 == 实测偏差集 == T13c 断言里的集合**（★ 三者一致）。
+- **复查失败的处置**：★ 偏差消失 -> ★ **同时**从签名与 T13c 断言移除；★ 偏差新增 -> ★ 同时补进两者；★ ★ **只改一处就会让 T13c 变红或误绿**。
+
+#### 本节的执行顺序（★ 每条独立可验证）
+
+1. ★ **先跑 ⑤（TreeData 版本）** -> ★ 版本号决定后面所有结论的可比性；
+2. ★ **再跑 ①②③④（四条偏差）** -> ★ 一次 `panel_crosscheck` / `verify_panel` 就能同时看四条；
+3. ★ **再跑 ⑥（升华节点）** -> ★ 只在机制层；
+4. ★ **最后跑 ⑦（ladder 快照）与 ⑧（签名同步）** -> ★ ⑧ 是 ②③④ 的收口。
+
+★ ★ 任何一条红了都先**记录**，★ 再决定要不要改代码——★ **改代码不是本步的职责**。
 ---
 
 ## Step 5　pob2_not_modeled 声明：是否仍成立
