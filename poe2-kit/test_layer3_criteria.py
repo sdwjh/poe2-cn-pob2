@@ -178,6 +178,74 @@ _def_bad2 = _def_ok.replace("（★ 含 PoB2 已知偏差）", "").replace("- �
 _v9c = cl3.violations_j3_9(_def_bad2, ["life"])
 check("J3-9 故意违规（已知偏差未标注）-> 判据点名", len(_v9c) >= 1, str(_v9c)[:200])
 
+# ==================== J3-2 声明与层 2 实测一致 ====================
+_st_ok2 = {"main_damage_skill": {
+    "socket_group_id": 11, "weapon_set": 2,
+    "dps_quadruple": {"group": 11, "weaponSet": 2, "avgHit": 392697.6, "crit": 64.6}}}
+_asd_ok = {"rows": [{"skill": "Twister", "dps": 1507355.7, "group": 11, "weaponSet": 2,
+                     "avgHit": 392697.63653082, "crit": 64.633191}]}
+_v2 = cl3.violations_j3_2(_st_ok2, _asd_ok)
+check("J3-2 声明与实测一致 -> 无违规", not _v2, str(_v2)[:200])
+
+# 故意违规 A：声明的 group 与实测最大 DPS 的 group 不同
+_asd_bad = {"rows": [{"skill": "X", "dps": 999999.0, "group": 3, "weaponSet": 1,
+                       "avgHit": 1.0, "crit": 50.0}]}
+_v2a = cl3.violations_j3_2(_st_ok2, _asd_bad)
+check("J3-2 故意违规（声明与实测不一致）-> 判据点名", len(_v2a) == 1, str(_v2a)[:200])
+
+# 故意违规 B：四元组 avgHit 与实测对不上
+_asd_bad2 = {"rows": [{"skill": "Twister", "dps": 1507355.7, "group": 11, "weaponSet": 2,
+                        "avgHit": 1.0, "crit": 64.633191}]}
+_v2b = cl3.violations_j3_2(_st_ok2, _asd_bad2)
+check("J3-2 故意违规（四元组数值对不上）-> 判据点名", len(_v2b) >= 1, str(_v2b)[:200])
+
+# 故意违规 C：结构层没声明 group/ws
+_st_bad2 = {"main_damage_skill": {"dps_quadruple": {}}}
+_v2c = cl3.violations_j3_2(_st_bad2, _asd_ok)
+check("J3-2 故意违规（没显式声明 group/ws）-> 判据点名", len(_v2c) == 1, str(_v2c)[:200])
+
+# ==================== J3-11 utility 组要有独立依据 ====================
+_st_ok11 = {"skill_groups": [
+    {"id": 2, "role": "utility", "rule": "utility_skill_type", "active_skill": "Barrier",
+     "evidence": {"matchedSkillTypes": ["Buff", "HasReservation"], "gemType": "Buff"}},
+    {"id": 7, "role": "utility", "rule": "utility_skill_type", "active_skill": "Barrage",
+     "evidence": {"matchedSkillTypes": ["Buff", "ConsumesCharges"], "gemType": "Spell"}}]}
+_v11 = cl3.violations_j3_11(_st_ok11)
+check("J3-11 正面依据 + 互不相同 -> 无违规", not _v11, str(_v11)[:200])
+
+# 故意违规 A：靠排除判定（★ 没有正面命中特征）
+_st_bad11 = {"skill_groups": [
+    {"id": 2, "role": "utility", "rule": "utility_skill_type", "active_skill": "X",
+     "evidence": {"matchedSkillTypes": [], "gemType": "Attack"}}]}
+_v11a = cl3.violations_j3_11(_st_bad11)
+check("J3-11 故意违规（没有正面依据）-> 判据点名", len(_v11a) >= 1, str(_v11a)[:200])
+
+# 故意违规 B：兜底 rule
+_st_bad11b = {"skill_groups": [
+    {"id": 2, "role": "utility", "rule": "fallback_unclassified", "active_skill": "X",
+     "evidence": {"matchedSkillTypes": ["Buff"], "gemType": "Buff"}}]}
+_v11b = cl3.violations_j3_11(_st_bad11b)
+check("J3-11 故意违规（兜底判定）-> 判据点名", len(_v11b) >= 1, str(_v11b)[:200])
+
+# 故意违规 C：所有 utility 组用同一条依据
+_st_bad11c = {"skill_groups": [
+    {"id": 2, "role": "utility", "rule": "utility_skill_type", "active_skill": "X",
+     "evidence": {"matchedSkillTypes": ["Buff"], "gemType": "Buff"}},
+    {"id": 6, "role": "utility", "rule": "utility_skill_type", "active_skill": "Y",
+     "evidence": {"matchedSkillTypes": ["Buff"], "gemType": "Buff"}}]}
+_v11c = cl3.violations_j3_11(_st_bad11c)
+check("J3-11 故意违规（所有组同一条依据）-> 判据点名", len(_v11c) >= 1, str(_v11c)[:200])
+
+# 故意违规 D：说不出它是什么（缺 active_skill）
+_st_bad11d = {"skill_groups": [
+    {"id": 2, "role": "utility", "rule": "utility_skill_type", "active_skill": "",
+     "evidence": {"matchedSkillTypes": ["Buff"], "gemType": "Buff"}},
+    {"id": 6, "role": "utility", "rule": "utility_skill_type", "active_skill": "Y",
+     "evidence": {"matchedSkillTypes": ["Buff", "Duration"], "gemType": "Buff"}}]}
+_v11d = cl3.violations_j3_11(_st_bad11d)
+check("J3-11 故意违规（缺 active_skill）-> 判据点名", len(_v11d) >= 1, str(_v11d)[:200])
+
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)

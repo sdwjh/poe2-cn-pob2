@@ -24,6 +24,20 @@ DAMAGE_HEADING = "## 伤害结构"
 DEFENSE_HEADING = "## 防御画像"
 DEVIATION_HEADING = "## 四条已知偏差"
 
+
+# J3-11：utility 组的正面判定特征（★ 「非 aura/…」这种硬排除不算判定依据）
+UTILITY_POSITIVE_SKILL_TYPES = ("Buff", "HasReservation", "OngoingSkill",
+                                 "Persistent", "Duration", "Cooldown",
+                                 "ConsumesCharges", "EmpowersOtherSkill",
+                                 "ModifiesNextSkill", "Aura", "Herald",
+                                 "Triggers", "Movement")
+
+# J3-11：兜底 rule（★ 靠排除 + 猜 -> 不接受）
+FALLBACK_RULES = ("fallback_unclassified",)
+
+# J3-2：四元组数值比对容差（★ 结构层做过四舍五入）
+QUAD_TOLERANCE = 1e-3
+
 # ★ 防御画像必须覆盖的字段（★ 生命/护甲/闪避/护盾/四抗/精魂）
 DEFENSE_FIELDS = ("life", "armour", "evasion", "energyShield",
                  "fireResist", "coldResist", "lightningResist", "chaosResist", "spirit")
@@ -349,6 +363,96 @@ def violations_j3_4(structure):
                 out.append((_gid, "computed=null 但没有 reason（★ 不猜）"))
     return out
 
+
+def violations_j3_2(structure, all_skill_dps):
+    """J3-2：结构层显式声明「本次测量的 group/ws」，★ 且与层 2 实测一致。
+
+    结构层：main_damage_skill.dps_quadruple.{group,weaponSet} + socket_group_id + weapon_set。
+    层 2 实测：all_skill_dps.json 里 DPS 最大的那一行。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    _m = (structure or {}).get("main_damage_skill") or {}
+    _q = _m.get("dps_quadruple") or {}
+    _g = _q.get("group")
+    _ws = _q.get("weaponSet")
+    if _g is None or _ws is None:
+        out.append(("结构层没显式声明本次测量的 group/ws",
+                    "dps_quadruple.group=%r weaponSet=%r" % (_g, _ws)))
+        return out
+    # 结构层内部自洽：socket_group_id / weapon_set 与四元组一致
+    if _m.get("socket_group_id") is not None and _m.get("socket_group_id") != _g:
+        out.append(("结构层内部不一致",
+                    "socket_group_id=%s 但 dps_quadruple.group=%s" % (_m.get("socket_group_id"), _g)))
+    if _m.get("weapon_set") is not None and _m.get("weapon_set") != _ws:
+        out.append(("结构层内部不一致",
+                    "weapon_set=%s 但 dps_quadruple.weaponSet=%s" % (_m.get("weapon_set"), _ws)))
+    # 与层 2 实测对齐
+    _rows = (all_skill_dps or {}).get("rows") or []
+    if not _rows:
+        out.append(("层 2 实测数据缺失",
+                    "all_skill_dps.json 没有 rows（★ 没法比对本次测量的 group/ws）"))
+        return out
+    _best = max(_rows, key=lambda r: (r.get("dps") or 0))
+    if _best.get("group") != _g or _best.get("weaponSet") != _ws:
+        out.append(("声明与层 2 实测不一致",
+                    "结构层声明 group=%s ws=%s，★ 层 2 实测最大 DPS 是 group=%s ws=%s"
+                    % (_g, _ws, _best.get("group"), _best.get("weaponSet"))))
+    else:
+        for _f, _rk in (("avgHit", "avgHit"), ("crit", "crit")):
+            _sv = _q.get(_f)
+            _mv = _best.get(_rk)
+            if _sv is None or _mv is None:
+                continue
+            if abs(float(_sv) - float(_mv)) > max(QUAD_TOLERANCE,
+                                             abs(float(_mv)) * QUAD_TOLERANCE):
+                out.append(("四元组与层 2 实测对不上",
+                            "%s 结构层=%s 实测=%s" % (_f, _sv, _mv)))
+    return out
+
+
+def violations_j3_11(structure):
+    """J3-11：每个 role=utility 的组有独立依据（★ 不接受「非 aura/…」硬排除）。
+
+    三点：(1) 每个 utility 组有**正面命中**的特征（★ 不是靠排除）；
+    ★ (2) 不是兜底 rule（★ 兜底 = 没命中任何已知规则）；
+    ★ (3) 各组的依据不是**完全一样**（★ 一样就等于用一条通用规则打发所有组）。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    _groups = [g for g in ((structure or {}).get("skill_groups") or [])
+               if g.get("role") == "utility"]
+    if not _groups:
+        return out
+    _sigs = {}
+    for _g in _groups:
+        _gid = _g.get("id")
+        _rule = str(_g.get("rule") or "")
+        if _rule in FALLBACK_RULES:
+            out.append(("靠兜底判定（★ 等于没判定）",
+                        "组%s rule=%s" % (_gid, _rule)))
+            continue
+        _ev = _g.get("evidence") or {}
+        _hit = [t for t in (_ev.get("matchedSkillTypes") or [])
+                if t in UTILITY_POSITIVE_SKILL_TYPES]
+        _gt = str(_ev.get("gemType") or "")
+        if not _hit and _gt != "Buff":
+            out.append(("没有正面判定依据",
+                        "组%s 只有 rule=%s，★ matchedSkillTypes=%s gemType=%s"
+                        % (_gid, _rule, _ev.get("matchedSkillTypes"), _gt)))
+            continue
+        if not str(_g.get("active_skill") or "").strip():
+            out.append(("说不出它是什么",
+                        "组%s 没有 active_skill（★ 读者定位不到这个 utility 组）" % _gid))
+        _sigs.setdefault(json.dumps([_hit, _gt], ensure_ascii=False), []).append(_gid)
+    if len(_groups) > 1 and len(_sigs) <= 1:
+        out.append(("所有 utility 组用同一条依据",
+                    "%d 个组共用同一依据 %s（★ 等于一条通用规则打发所有组）"
+                    % (len(_groups), list(_sigs.keys())[0] if _sigs else "(空)")))
+    return out
+
 def check(data_dir, rep):
     dd = Path(data_dir)
     rp = _find_report(dd)
@@ -396,6 +500,34 @@ def check(data_dir, rep):
         _n3 = len(_st.get("skill_groups") or [])
         rep.add("J3-3", "每个技能组有 role/confidence/evidence",
                 max(0, _n3 - len(_v3)), _n3)
+        # J3-2 结构层声明的本次测量 vs 层 2 实测
+        _asd = _load(dd / "all_skill_dps.json") or {}
+        _v2 = violations_j3_2(_st, _asd)
+        for _why, _detail in _v2:
+            rep.details.append(
+                ("[J3-2] 结构层声明与层 2 实测不一致\\n"
+                 "  期望: 结构层显式声明本次测量的 group/ws，★ 且与层 2 实测一致\\n"
+                 "  实际: %s —— %s\\n"
+                 "  位置: %s -> main_damage_skill + all_skill_dps.json\\n"
+                 "  建议: 查结构层的主输出判定，★ 别和层 2 实测脱节")
+                % (_why, _detail, dd))
+        rep.add("J3-2", "结构层声明的本次测量 group/ws 与层 2 实测一致",
+                1 if not _v2 else 0, 1)
+
+        # J3-11 utility 组要有独立依据
+        _v11 = violations_j3_11(_st)
+        for _why, _detail in _v11:
+            rep.details.append(
+                ("[J3-11] utility 组的判定依据不合规\\n"
+                 "  期望: 每个 role=utility 的组有正面命中特征 + 独立依据（★ 不接受「非 aura/…」硬排除）\\n"
+                 "  实际: %s —— %s\\n"
+                 "  位置: %s -> skill_groups[]\\n"
+                 "  建议: role 判定要有正面依据，★ 不要靠排除法")
+                % (_why, _detail, _st_path))
+        _u11 = len([g for g in (_st.get("skill_groups") or []) if g.get("role") == "utility"])
+        rep.add("J3-11", "utility 组有正面且独立的判定依据",
+                max(0, _u11 - len(_v11)), _u11)
+
         # J3-4 computed 契约
         _v4 = violations_j3_4(_st)
         for _gid, _why in _v4:

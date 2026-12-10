@@ -87,7 +87,7 @@
 | ID | 级 | 检查对象 | 判据 | 来源 |
 |---|---|---|---|---|
 | J3-1 | HARD | `build_structure.main_damage_skill` | 四元组齐（group/weaponSet/avgHit/crit）+ `confidence != "low"` | 上游已有（2026-12-10 落地 `check_layer3.py`） |
-| J3-2 | HARD | 结构层 | 显式声明「本次测量的 group/ws」，★ 且与层 2 一致 | **真缺**（★ 2026-12-10 待定口径：★ 结构层目前没有这个字段，★ 要么加字段、★ 要么改成「主输出四元组的 group/ws 与层 2 一致」） |
+| J3-2 | HARD | 结构层 | 显式声明「本次测量的 group/ws」，★ 且与层 2 一致 | 已落地（2026-12-10 落地 `check_layer3.py`；★ 「显式声明」= `main_damage_skill.dps_quadruple.{group,weaponSet}` + `socket_group_id`/`weapon_set`；★ 「与层 2 一致」= 与 `all_skill_dps.json` 里 DPS 最大的那行一致、★ 且 avgHit/crit 也对得上） |
 | J3-3 | HARD | `skill_groups[]` | 每组有 `role` + `confidence` + `evidence` | 上游已有（2026-12-10 落地 `check_layer3.py`） |
 | J3-4 | HARD | `pob2_computation_boundaries.entries[]` | 每组 `computed ∈ {true,false,partial,null}`；★ `null` 必须 `confidence=low` 且有 `reason` | 上游已有（2026-12-10 落地 `check_layer3.py`；★ `null` 是**真正的 JSON null**、★ 不是字符串 `"null"`） |
 | J3-5 | SOFT | `unresolved[]` | 每条有 `unresolved_reason` + **收敛判据**（缺哪个 PoB2 机制 / 能否本地判定） | **真缺** |
@@ -96,7 +96,7 @@
 | J3-8 | HARD | 伤害结构 | 存在 `damage_structure`：乘区 × 贡献 × 出处 | **真缺**（上游 `FORMULA.md` 可参考） |
 | J3-9 | HARD | 防御画像 | `fact_card.gaps` 含 resists 四项 + survival 四项 + pools；★ 且能指出短板 | 上游已有（缺口计算）+ **真缺**（画像） |
 | J3-10 | SOFT | 护符/药水 | 每个能归到主输出技能，★ 或标「无主输出贡献」+ 原因 | **真缺** |
-| J3-11 | HARD | role 判定 | 每个 `role=utility` 的组有独立 reason（★ 不接受「非 aura/…」这种硬排除） | **真缺**（★ 2026-12-10 待定口径：★ 现在 7 个 utility 组的 `rule` 全是同一个 `utility_skill_type`，★ 区分信息只在 `evidence` 里；★ 要么加组级 reason 字段、★ 要么接受 `evidence` 作为独立依据） |
+| J3-11 | HARD | role 判定 | 每个 `role=utility` 的组有独立 reason（★ 不接受「非 aura/…」这种硬排除） | 已落地（2026-12-10 落地 `check_layer3.py`；★ 按**实质**判定：★ (1) 每组要有**正面命中**的特征（`matchedSkillTypes`/`gemType=Buff`）、★ 不是靠排除；★ (2) 不许是 `fallback_unclassified` 兜底；★ (3) 各组依据不能**完全一样**（★ 一样就等于一条通用规则打发所有组）） |
 
 ★ J3-2 的由来：★ 本轮换装/梯度实测在 **ws1**（222,890），而主输出在 **ws2**（1,507,355）→ ★ 相对排序可用、绝对值不可用。
 
