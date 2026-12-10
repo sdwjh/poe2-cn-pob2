@@ -277,6 +277,59 @@ else:
             for f, b in backups.items():
                 (DATA / f).write_bytes(b)
 
+
+
+# ---------- T11 损坏产物与无角色目录：明确留痕，不静默也不抛异常 ----------
+print("--- T11 损坏产物 / 无角色目录 ---")
+with tempfile.TemporaryDirectory() as _t11:
+    _bad = Path(_t11) / "bad"
+    _bad.mkdir()
+    (_bad / "records_full.jsonl").write_text("{bad json", encoding="utf-8")
+    (_bad / "pareto.json").write_text("{bad json", encoding="utf-8")
+    _empty = Path(_t11) / "empty"
+    _empty.mkdir()
+
+    # 缺产物：行为不变（ok=True / scanned=False / 无 status 字段）
+    for _nm, _fn in (("get_improvement_candidates", api.get_improvement_candidates),
+                     ("get_variant_records", api.get_variant_records),
+                     ("get_pareto", api.get_pareto)):
+        _r = _fn(scan_dir=str(_empty))
+        check("T11 %s 缺产物 -> 标注未扫描（行为未变）" % _nm,
+              _r.get("ok") is True and _r.get("scanned") is False
+              and "status" not in _r,
+              str(_r)[:120])
+
+    # 产物存在但损坏：返回 status=corrupt，不抛异常
+    for _nm, _fn in (("get_improvement_candidates", api.get_improvement_candidates),
+                     ("get_variant_records", api.get_variant_records),
+                     ("get_pareto", api.get_pareto)):
+        try:
+            _r = _fn(scan_dir=str(_bad))
+            _exc = None
+        except Exception as _e:
+            _r = {}
+            _exc = _e
+        check("T11 %s 产物损坏 -> status=corrupt 且不抛异常" % _nm,
+              _exc is None and _r.get("status") == "corrupt"
+              and _r.get("scanned") is False and bool(_r.get("reason")),
+              "exc=%s res=%s" % (_exc, str(_r)[:120]))
+
+    # 无角色产物目录：compare_build_to_ladder 给明确报错，不落写死的角色名
+    _roles_dir = HERE / "data" / "roles"
+    _roles_moved = HERE / "data" / "_roles_t11_tmp"
+    try:
+        if _roles_dir.is_dir():
+            os.rename(str(_roles_dir), str(_roles_moved))
+        _r = api.compare_build_to_ladder()
+        check("T11 无角色产物目录 -> compare_build_to_ladder 明确报错",
+              _r.get("ok") is False and bool(_r.get("reason"))
+              and "poe2-cn-wegame" not in (_r.get("reason") or ""),
+              str(_r)[:140])
+    except Exception as _e:
+        check("T11 无角色产物目录 -> compare_build_to_ladder 明确报错", False, str(_e)[:120])
+    finally:
+        if _roles_moved.is_dir() and not _roles_dir.exists():
+            os.rename(str(_roles_moved), str(_roles_dir))
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)

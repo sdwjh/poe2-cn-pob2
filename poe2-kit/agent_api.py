@@ -217,11 +217,20 @@ def get_pob2_boundaries(structure_path=None):
 
 # ---------------------------------------------------------------- 3. get_improvement_candidates
 def get_improvement_candidates(scan_dir=None):
-    """边际收益扫描归因记录，按 effectKind / affectedRole 分组。缺产物 -> 标注未扫描。"""
+    """边际收益扫描归因记录，按 effectKind / affectedRole 分组。
+
+    缺产物 -> 标注未扫描；产物存在但读不了或 JSON 坏 -> 标注损坏（status=corrupt）。
+    """
     p = Path(scan_dir or SCAN) / "records_full.jsonl"
     if not p.is_file():
         return {"ok": True, "scanned": False, "note": "未扫描（records_full.jsonl 缺失）", "groups": {}}
-    recs = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+    try:
+        _lines = p.read_text(encoding="utf-8").splitlines()
+        recs = [json.loads(l) for l in _lines if l.strip()]
+    except Exception as e:
+        return {"ok": False, "scanned": False, "status": "corrupt",
+                "reason": "records_full.jsonl 损坏或读不了: %s" % str(e)[:140],
+                "note": "未扫描（records_full.jsonl 损坏）", "groups": {}}
     groups = {}
     for r in recs:
         groups.setdefault(r.get("effectKind") or "unknown", {}) \
@@ -588,7 +597,13 @@ def get_variant_records(scan_dir=None):
     p = Path(scan_dir or SCAN) / "records_full.jsonl"
     if not p.is_file():
         return {"ok": True, "scanned": False, "note": "未扫描（records_full.jsonl 缺失）", "records": []}
-    recs = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+    try:
+        _lines = p.read_text(encoding="utf-8").splitlines()
+        recs = [json.loads(l) for l in _lines if l.strip()]
+    except Exception as e:
+        return {"ok": False, "scanned": False, "status": "corrupt",
+                "reason": "records_full.jsonl 损坏或读不了: %s" % str(e)[:140],
+                "note": "未扫描（records_full.jsonl 损坏）", "records": []}
     out = [r for r in recs if r.get("variant_type") in ("support_swap", "passive_toggle", "combined")]
     return {"ok": True, "scanned": True, "count": len(out), "records": out}
 
@@ -832,7 +847,12 @@ def get_pareto(scan_dir=None):
     p = Path(scan_dir or SCAN) / "pareto.json"
     if not p.is_file():
         return {"ok": True, "scanned": False, "note": "未扫描（pareto.json 缺失）", "combos": {}}
-    j = json.loads(p.read_text(encoding="utf-8"))
+    try:
+        j = json.loads(p.read_text(encoding="utf-8"))
+    except Exception as e:
+        return {"ok": False, "scanned": False, "status": "corrupt",
+                "reason": "pareto.json 损坏或读不了: %s" % str(e)[:140],
+                "note": "未扫描（pareto.json 损坏）", "combos": {}}
     combos = {k: j[k] for k in ("baseline", "combo_surv", "combo_dps") if k in j}
     return {"ok": True, "scanned": True, "combos": combos}
 
@@ -1647,7 +1667,11 @@ def compare_build_to_ladder(structure_path=None, scan_dir=None):
     _main = st.get("main_damage_skill") or {}
     _diff = []
     _all = {}
-    _prod = role_dirs.first_product() or (Path(HERE) / "data" / "roles" / "poe2-cn-wegame")
+    # 角色产物目录：动态发现（不再兜底到写死的角色名，★ 那个目录可能根本不存在）。
+    _prod = role_dirs.first_product()
+    if _prod is None:
+        return {"ok": False,
+                "reason": "无角色产物目录（data/roles/ 下没有可用角色，★ 先跑一次管线或用 --data-dir 指定）"}
     _po = _ladder_read_json(_prod / "pob2_output.json") or {}
 
     # ---------- ① BD 身份 ----------
@@ -1801,7 +1825,7 @@ def compare_build_to_ladder(structure_path=None, scan_dir=None):
 
     # ---------- ⑤ 任务奖励（★ 取不到你的选择就标 unavailable，★ 不假装 available）----------
     _qr_src = snap.get("quest_rewards") or {}
-    _prod = role_dirs.first_product() or (Path(HERE) / "data" / "roles" / "poe2-cn-wegame")
+    # 角色产物目录：复用上面已解析的 _prod（★ 找不到角色时上面已早退）。
     _cd = _ladder_read_json(_prod / "char_data.json") or {}
     _your_q = {}
     for _rw in (_cd.get("questRewards") or []):
