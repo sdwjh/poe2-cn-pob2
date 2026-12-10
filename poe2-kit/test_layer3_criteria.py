@@ -246,6 +246,70 @@ _v11d = cl3.violations_j3_11(_st_bad11d)
 check("J3-11 故意违规（缺 active_skill）-> 判据点名", len(_v11d) >= 1, str(_v11d)[:200])
 
 
+# ==================== J3-5 unresolved 的收敛判据 ====================
+_st_ok5 = {"unresolved": [{
+    "type": "timeless_jewel_tree_override", "source": "jewel:X",
+    "unresolved_reason": "PoB2 解析出改树机制，但当前天赋分配中没有该机制实际生效的节点",
+    "mechanisms": ["alternate_class_start_alloc"],
+    "declaredOnlyMechanisms": ["alternate_class_start_alloc"],
+    "evidence": {"effectByMechanic": {"alternate_class_start_alloc": 0}},
+    "source_tool": "get_jewel_facts()"}]}
+_v5 = cl3.violations_j3_5(_st_ok5)
+check("J3-5 unresolved 契约齐 -> 无违规", not _v5, str(_v5)[:200])
+
+# 故意违规 A：缺 unresolved_reason
+_bad5a = {"unresolved": [dict(_st_ok5["unresolved"][0])]}
+_bad5a["unresolved"][0]["unresolved_reason"] = ""
+_v5a = cl3.violations_j3_5(_bad5a)
+check("J3-5 故意违规（缺 unresolved_reason）-> 判据点名", len(_v5a) == 1, str(_v5a)[:200])
+
+# 故意违规 B：缺收敛判据（mechanisms 全空）
+_bad5b = {"unresolved": [dict(_st_ok5["unresolved"][0])]}
+_bad5b["unresolved"][0]["mechanisms"] = []
+_bad5b["unresolved"][0]["declaredOnlyMechanisms"] = []
+_v5b = cl3.violations_j3_5(_bad5b)
+check("J3-5 故意违规（缺收敛判据）-> 判据点名", len(_v5b) == 1, str(_v5b)[:200])
+
+# ==================== J3-7 光环/工具类组的交代 ====================
+_st_ok7 = {"skill_groups": [
+    {"id": 2, "role": "utility", "evidence": {"dps": None}},
+    {"id": 5, "role": "aura", "evidence": {"dps": 123.0}}],
+    "output_source_audit": {"zero_output_groups": [
+        {"group_id": 2, "dps": 0, "verdict": "support_only", "message": "辅助/工具类组，0 属正常"}]}}
+_v7 = cl3.violations_j3_7(_st_ok7)
+check("J3-7 有 ΔDPS 或显式说明 -> 无违规", not _v7, str(_v7)[:200])
+
+# 故意违规 A：既没 ΔDPS 也没进 zero_output_groups
+_bad7a = {"skill_groups": [{"id": 15, "role": "utility", "evidence": {"dps": None}}],
+          "output_source_audit": {"zero_output_groups": []}}
+_v7a = cl3.violations_j3_7(_bad7a)
+check("J3-7 故意违规（两者皆无）-> 判据点名", len(_v7a) == 1, str(_v7a)[:200])
+
+# 故意违规 B：zero_output 条目缺 message
+_bad7b = {"skill_groups": [{"id": 15, "role": "utility", "evidence": {"dps": None}}],
+          "output_source_audit": {"zero_output_groups": [
+              {"group_id": 15, "dps": 0, "verdict": "support_only", "message": ""}]}}
+_v7b = cl3.violations_j3_7(_bad7b)
+check("J3-7 故意违规（缺原因说明）-> 判据点名", len(_v7b) == 1, str(_v7b)[:200])
+
+# ==================== J3-10 护符/药水的归因 ====================
+_sa_ok10 = {"rows": [
+    {"cn": "阿拉卡力的礼物", "slot": "Charm 1", "gradeDims": [{"dim": "inc_life"}]},
+    {"cn": "某药剂", "slot": "Flask 1", "mainOutputNote": "药剂效果需触发，本次未测"}]}
+_v10 = cl3.violations_j3_10(_sa_ok10)
+check("J3-10 有归因或有无贡献说明 -> 无违规", not _v10, str(_v10)[:200])
+
+# 故意违规：既没归因也没说明
+_bad10 = {"rows": [{"cn": "阿拉卡力的礼物", "slot": "Charm 1", "gradeDims": []}]}
+_v10a = cl3.violations_j3_10(_bad10)
+check("J3-10 故意违规（两者皆无）-> 判据点名", len(_v10a) == 1, str(_v10a)[:200])
+
+# 非护符行不参与判定
+_sa_notcharm = {"rows": [{"cn": "某护甲", "slot": "Body Armour", "gradeDims": []}]}
+_v10b = cl3.violations_j3_10(_sa_notcharm)
+check("J3-10 非护符/药水行不判", not _v10b, str(_v10b)[:200])
+
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)

@@ -90,12 +90,12 @@
 | J3-2 | HARD | 结构层 | 显式声明「本次测量的 group/ws」，★ 且与层 2 一致 | 已落地（2026-12-10 落地 `check_layer3.py`；★ 「显式声明」= `main_damage_skill.dps_quadruple.{group,weaponSet}` + `socket_group_id`/`weapon_set`；★ 「与层 2 一致」= 与 `all_skill_dps.json` 里 DPS 最大的那行一致、★ 且 avgHit/crit 也对得上） |
 | J3-3 | HARD | `skill_groups[]` | 每组有 `role` + `confidence` + `evidence` | 上游已有（2026-12-10 落地 `check_layer3.py`） |
 | J3-4 | HARD | `pob2_computation_boundaries.entries[]` | 每组 `computed ∈ {true,false,partial,null}`；★ `null` 必须 `confidence=low` 且有 `reason` | 上游已有（2026-12-10 落地 `check_layer3.py`；★ `null` 是**真正的 JSON null**、★ 不是字符串 `"null"`） |
-| J3-5 | SOFT | `unresolved[]` | 每条有 `unresolved_reason` + **收敛判据**（缺哪个 PoB2 机制 / 能否本地判定） | **真缺** |
+| J3-5 | SOFT | `unresolved[]` | 每条有 `unresolved_reason` + **收敛判据**（缺哪个 PoB2 机制 / 能否本地判定） | 已落地（2026-12-10 落地 `check_layer3.py`；★ 收敛判据 = `mechanisms`/`declaredOnlyMechanisms` 说清缺哪个机制 + `evidence` 可核对 + `source_tool` 说清谁判的） |
 | J3-6 | HARD | 触发链 | 存在 `trigger_chain` 表达：能列出「组 A 的效果 → 组 B → 主输出」的边 | **真缺**（★ 本层最难） |
-| J3-7 | HARD | 光环/祝福/护符/药水 | 每个对主输出有 ΔDPS，★ 或显式 `null + reason` | **真缺** |
+| J3-7 | HARD | 光环/祝福/护符/药水 | 每个对主输出有 ΔDPS，★ 或显式 `null + reason` | 已落地（2026-12-10 落地 `check_layer3.py`；★ 判 `role ∈ {aura,herald,utility,trigger}` 的组：★ 要么 `evidence.dps` 有值，★ 要么在 `output_source_audit.zero_output_groups` 里有条目且 `verdict`+`message` 都非空） |
 | J3-8 | HARD | 伤害结构 | 存在 `damage_structure`：乘区 × 贡献 × 出处 | **真缺**（上游 `FORMULA.md` 可参考） |
 | J3-9 | HARD | 防御画像 | `fact_card.gaps` 含 resists 四项 + survival 四项 + pools；★ 且能指出短板 | 上游已有（缺口计算）+ **真缺**（画像） |
-| J3-10 | SOFT | 护符/药水 | 每个能归到主输出技能，★ 或标「无主输出贡献」+ 原因 | **真缺** |
+| J3-10 | SOFT | 护符/药水 | 每个能归到主输出技能，★ 或标「无主输出贡献」+ 原因 | **真缺**（2026-12-10 落地 `check_layer3.py`，★ 当前**判红**：★ `swap_advice.json` 的 42 条护符/药水建议（Charm 1/2/3 + Flask 1/2）★ ΔDPS/ΔEHP 全为 0、★ `gradeDims` 全空、★ 也没有「无主输出贡献 + 原因」说明——★ 药剂效果需触发却没写明） |
 | J3-11 | HARD | role 判定 | 每个 `role=utility` 的组有独立 reason（★ 不接受「非 aura/…」这种硬排除） | 已落地（2026-12-10 落地 `check_layer3.py`；★ 按**实质**判定：★ (1) 每组要有**正面命中**的特征（`matchedSkillTypes`/`gemType=Buff`）、★ 不是靠排除；★ (2) 不许是 `fallback_unclassified` 兜底；★ (3) 各组依据不能**完全一样**（★ 一样就等于一条通用规则打发所有组）） |
 
 ★ J3-2 的由来：★ 本轮换装/梯度实测在 **ws1**（222,890），而主输出在 **ws2**（1,507,355）→ ★ 相对排序可用、绝对值不可用。
