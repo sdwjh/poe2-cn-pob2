@@ -33,6 +33,14 @@ KNOWN_CURRENCY = {"exalted": 1.0, "regal": 0.05, "chaos": 0.0012}
 UNCONVERTED_CURRENCY = {"chance", "mirror", "vaal", "awakened-sextant",
                       "alch", "fusing", "annul"}
 
+
+# J5-8：advice.live 的 reason 必须指向实测（★ 非推断）
+MEASURED_MARK = "\u5b9e\u6d4b"
+
+# J5-9：fact_card 的缺口必须标明来自 PoB2 实测（★ 非估计）
+FACT_SOURCE_MARK = "PoB2"
+NON_ESTIMATE_MARK = "\u4e0d\u63a8\u7b97"
+
 # ★ PoB2 官方的交易搜索深链形态（TradeQuery.lua:1398）
 #   https://poe.game.qq.com/trade2/search/<league>/<B64GzipEncode(query)>
 CANONICAL_URL = re.compile(r"^https://poe\.game\.qq\.com/trade2/search/[^/]+/[A-Za-z0-9_\-]+$")
@@ -73,6 +81,61 @@ def _rows_of(art):
     return []
 
 
+
+def violations_j5_8(advice):
+    """J5-8：advice.live 每条 reason 指向实测产物（非推断）。
+
+    判定：reason 以「实测」开头，★ 且带 source（★ 说清来自哪个维度）。
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    for _i, _x in enumerate(((advice or {}).get("live") or [])):
+        _r = str(_x.get("reason") or "")
+        if MEASURED_MARK not in _r:
+            out.append(("reason \u4e0d\u6307\u5411\u5b9e\u6d4b",
+                        "live[%d] reason=%s" % (_i, _r[:80] or "(\u7a7a)")))
+            continue
+        if not str(_x.get("source") or "").strip():
+            out.append(("\u7f3a source",
+                        "live[%d] \u6ca1\u8bf4\u6e05\u6765\u81ea\u54ea\u4e2a\u7ef4\u5ea6" % _i))
+    return out
+
+
+def violations_j5_9(fact_card):
+    """J5-9：缺口来自 fact_card.gaps（PoB2 实测），★ 不是估计。
+
+    判定：fact_card.source 标明来自 PoB2 且声明「不推算」，
+    ★ 且 gaps 里真的有数值（★ 有缺口结构、★ 数值非空）。
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    _fc = fact_card or {}
+    _src = str(_fc.get("source") or "")
+    if not _src:
+        out.append(("\u7f3a source", "fact_card \u6ca1\u8bf4\u660e\u7f3a\u53e3\u6765\u81ea\u54ea\u91cc"))
+    else:
+        if FACT_SOURCE_MARK not in _src:
+            out.append(("source \u4e0d\u6307\u5411 PoB2", "source=%s" % _src[:80]))
+        if NON_ESTIMATE_MARK not in _src:
+            out.append(("source \u672a\u58f0\u660e\u975e\u4f30\u7b97", "source=%s" % _src[:80]))
+    _gaps = _fc.get("gaps") or {}
+    if not _gaps:
+        out.append(("gaps \u4e3a\u7a7a", "fact_card \u6ca1\u6709\u7f3a\u53e3\u6570\u636e"))
+        return out
+    # gaps.resists 里每种抗性都要有 current/cap/gap 三个实测值
+    _res = _gaps.get("resists") or {}
+    if not _res:
+        out.append(("gaps.resists \u4e3a\u7a7a", "\u6ca1\u6709\u6297\u6027\u7f3a\u53e3\u6570\u636e"))
+    for _e, _v in sorted(_res.items()):
+        if not isinstance(_v, dict):
+            out.append(("\u6297\u6027\u7f3a\u53e3\u975e\u5b57\u5178", "%s=%r" % (_e, _v)))
+            continue
+        for _f in ("current", "cap", "gap"):
+            if _v.get(_f) is None:
+                out.append(("\u6297\u6027\u7f3a\u53e3\u7f3a\u5b9e\u6d4b\u503c",
+                            "%s \u7f3a %s" % (_e, _f)))
+    return out
+
 def check(data_dir, rep):
     dd = Path(data_dir)
     cd = _load(dd / "char_data.json") or {}
@@ -88,6 +151,60 @@ def check(data_dir, rep):
         if art is None:
             continue
         arts.append((name, art, _rows_of(art)))
+
+    # ---------- J5-8 / J5-9 提升建议与缺口必须来自实测 ----------
+    # 这两条读 advice.json / fact_card.json（事实层产物），不依赖市场产物，
+    # 所以放在「无市场产物就早退」之前 —— 否则市场没跑时这两条永远判不了。
+    _adv_path = dd / "advice.json"
+    _fc_path = dd / "fact_card.json"
+    if not _adv_path.is_file():
+        rep.details.append(
+            ("[J5-8] advice.json 缺失，无法判定提升建议来源\n"
+             "  期望: 有 advice.json\n"
+             "  实际: %s 不存在\n"
+             "  位置: %s\n"
+             "  建议: 先跑 poe2_advice.py 或 run_e2e.py")
+            % (_adv_path, dd))
+        rep.add("J5-8", "advice.live 每条 reason 指向实测", 0, 0)
+    else:
+        _adv = _load(_adv_path) or {}
+        _v58 = violations_j5_8(_adv)
+        for _why, _detail in _v58:
+            rep.details.append(
+                ("[J5-8] 提升建议不是实测得出的\n"
+                 "  期望: 每条 live 的 reason 指向实测产物（非推断）\n"
+                 "  实际: %s —— %s\n"
+                 "  位置: %s -> live[]\n"
+                 "  建议: 不要写推断结论，要写实测数值")
+                % (_why, _detail, _adv_path))
+        _n58 = len(_adv.get("live") or [])
+        rep.add("J5-8", "advice.live 每条 reason 指向实测",
+                max(0, _n58 - len(_v58)), _n58)
+
+    if not _fc_path.is_file():
+        rep.details.append(
+            ("[J5-9] fact_card.json 缺失，无法判定缺口来源\n"
+             "  期望: 有 fact_card.json\n"
+             "  实际: %s 不存在\n"
+             "  位置: %s\n"
+             "  建议: 先跑 make_fact_card.py 或 run_e2e.py")
+            % (_fc_path, dd))
+        rep.add("J5-9", "缺口来自 fact_card.gaps（PoB2 实测）", 0, 0)
+    else:
+        _fc = _load(_fc_path) or {}
+        _v59 = violations_j5_9(_fc)
+        for _why, _detail in _v59:
+            rep.details.append(
+                ("[J5-9] 缺口不是实测得出的\n"
+                 "  期望: 来自 fact_card.gaps（PoB2 实测），非估算\n"
+                 "  实际: %s —— %s\n"
+                 "  位置: %s -> gaps\n"
+                 "  建议: 缺口必须有实测估算依据，不要估算")
+                % (_why, _detail, _fc_path))
+        _n59 = len(((_fc.get("gaps") or {}).get("resists") or {}))
+        rep.add("J5-9", "缺口来自 fact_card.gaps（PoB2 实测）",
+                max(0, _n59 - len(_v59)), _n59)
+
 
     if not arts:
         rep.add("J5-0", "有市场产物", 0, 1,
