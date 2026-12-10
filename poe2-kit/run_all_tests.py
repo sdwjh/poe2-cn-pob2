@@ -5,6 +5,11 @@
 用法:
   python poe2/run_all_tests.py                    # 默认跳过 --share 网络 smoke（T10）
   python poe2/run_all_tests.py --include-network  # 跑 T10（需 WeGame 网络可达）
+  python poe2/run_all_tests.py --data-dir <目录>    # 指定角色产物目录（data/roles/<角色>/）
+
+★ --data-dir 通过环境变量 POE2_DATA_DIR 传给子进程（★ 各测试用 test_paths.resolve_role_data 读它，
+  ★ 所以不用逐个测试文件改 argparse）。★ 不指定时：★ 只有一个角色目录就用它，
+  ★ 多个角色目录取**排序后的第一个**并打印提示（★ 确定性，★ 不猜哪个更重要）。
 
 顺序：桥接层 -> 扫描层 -> 结构层 -> 归因层 -> Agent API -> Agent 使用验收
 （后面的层依赖前面的产物）。
@@ -12,6 +17,7 @@
 任一文件失败 -> 打印失败文件名与关键错误行，整体退出码非 0。
 """
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -25,7 +31,7 @@ LAYERS = [
     ("scan",        ["test_scan.py", "test_variant_types.py"]),
     ("criteria",    ["test_layer1_criteria.py", "test_layer2_criteria.py",
                       "test_layer3_criteria.py", "test_layer4_criteria.py",
-                      "test_layer5_criteria.py"]),
+                      "test_layer5_criteria.py", "test_crosslayer_criteria.py"]),
     ("structure",   ["test_structure.py", "test_structure_fixtures.py",
                      "test_structure_weapon_sets.py"]),
     ("attribution", ["test_attribution.py"]),
@@ -34,9 +40,10 @@ LAYERS = [
 ]
 
 
-def run_file(fname, extra):
+def run_file(fname, extra, env=None):
     rr = subprocess.run([PY, str(HERE / fname)] + extra,
-                        capture_output=True, text=True, encoding="utf-8", errors="replace")
+                        capture_output=True, text=True, encoding="utf-8", errors="replace",
+                        env=env)
     out = (rr.stdout or "") + (rr.stderr or "")
     p = f = s = 0
     fails = []
@@ -54,6 +61,17 @@ def run_file(fname, extra):
 
 def main():
     include_net = "--include-network" in sys.argv
+    # ★ JX-2：★ 支持 data/roles/<角色>/ 布局 —— ★ 指定角色目录后透传给子进程。
+    _env = dict(os.environ)
+    if "--data-dir" in sys.argv:
+        _i = sys.argv.index("--data-dir")
+        if _i + 1 < len(sys.argv):
+            _dd = Path(sys.argv[_i + 1]).resolve()
+            if not _dd.is_dir():
+                print("[run_all_tests] --data-dir 不存在: %s" % _dd)
+                return 2
+            _env["POE2_DATA_DIR"] = str(_dd)
+            print("[run_all_tests] 指定角色产物目录: %s" % _dd)
     result = {}
     total = {"pass": 0, "fail": 0, "skipped": 0}
     exit_code = 0
@@ -63,7 +81,7 @@ def main():
             extra = []
             if fname == "test_agent_api.py" and not include_net:
                 extra = ["--offline"]
-            p, f, s, fails, rc, out = run_file(fname, extra)
+            p, f, s, fails, rc, out = run_file(fname, extra, _env)
             agg["pass"] += p
             agg["fail"] += f
             agg["skipped"] += s

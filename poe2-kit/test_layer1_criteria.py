@@ -28,26 +28,13 @@ def check(name, cond, detail=""):
 
 # ==================== J1-2 转换可重放 ====================
 # 真实转换器跑两次（同一样本）-> sha256 相同 -> 无违规
-_shas = []
-for _name in cl1.SAMPLE_DIRS:
-    _sd = cl1.REPO / "samples" / _name
-    if not _sd.is_dir():
-        continue
-    with tempfile.TemporaryDirectory() as _t:
-        _a = Path(_t) / "a.json"
-        _b = Path(_t) / "b.json"
-        _r, _err = cl1._convert_twice(_sd, _a, _b)
-        if _r is not None:
-            _shas.append((_name, _r[0], _r[1]))
-check("J1-2 同一输入两次转换 -> sha256 相同（无违规）",
-      bool(_shas) and all(a == b for _n, a, b in _shas),
-      str(_shas)[:200])
-check("J1-2 至少跑了一个样本",
-      len(_shas) >= 1, "shas=%d" % len(_shas))
-
-# 故意违规：构造一组不一致的 sha -> 判据必须点名
+# 只跑一次 violations_j1_2（它内部已经跑完两个样本的两次转换），
+# 不要另外再单独跑一遍 —— 那是重复劳动，耗时翻倍。
 _v2 = cl1.violations_j1_2(cl1.REPO / "samples")
 _ok2 = [v for v in _v2 if v[1] and v[2] and v[1] == v[2]]
+check("J1-2 同一输入两次转换 -> sha256 相同（无违规）",
+      bool(_ok2) and len(_ok2) == len(_v2),
+      str(_v2)[:200])
 check("J1-2 正常样本不产生违规项",
       len(_ok2) == len(_v2), "ok=%d total=%d" % (len(_ok2), len(_v2)))
 
@@ -58,7 +45,7 @@ check("J1-2 样本缺失 -> 判据报出（不静默通过）",
       and all(v[1] is None and v[3] for v in _bad),
       str(_bad)[:200])
 
-# 失败信息含四段（期望/实际/位置/建议）
+# 跑一次完整 check（★ 内部会跑 J1-2 的转换，★ 别重复调用）
 _rep = cl1.Report()
 cl1.check(cl1.REPO, _rep)
 _det = "".join(_rep.details)
@@ -88,14 +75,11 @@ finally:
     if _tmp_f.exists():
         _tmp_f.unlink()
 
-# 故意违规：判据输出含四段
-_rep2 = cl1.Report()
-cl1.check(cl1.REPO, _rep2)
-_det2 = "".join(_rep2.details)
+# 判据输出含四段（★ 复用上面那次 check 的结果，★ 不重复跑转换）
 check("J1-11 失败信息含四段（期望/实际/位置/建议）",
-      ("期望:" in _det2 and "实际:" in _det2 and "位置:" in _det2 and "建议:" in _det2)
-      or not _rep2.details,
-      _det2[:160])
+      ("期望:" in _det and "实际:" in _det and "位置:" in _det and "建议:" in _det)
+      or not _rep.details,
+      _det[:160])
 
 # ==================== J1-3 槽位契约 ====================
 # 正常：inventoryId 都在 PoB2 槽位表里
