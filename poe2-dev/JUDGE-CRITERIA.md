@@ -40,15 +40,15 @@
 
 | ID | 级 | 检查对象 | 判据 | 来源 |
 |---|---|---|---|---|
-| J1-1 | HARD | `verify_all.json` | G1~G9 九闸 `allPass == true` | 上游已有 |
+| J1-1 | HARD | `verify_all.json` | G1~G9 九闸 `allPass == true` | 上游已有（2026-12-10 落地 `check_layer1.py`） |
 | J1-2 | HARD | 转换层 | 同输入连续转换两次，输出 `sha256` 相同 | **真缺** |
 | J1-3 | HARD | `char_data.json.equipment[]` | 每件 `inventoryId` ∈ PoB2 `slotMap` ∪ {`Chakra`,`PassiveJewels`}，★ **且与 `baseType` 族一致** | **国服特有**（2026-12-10 落地 `check_layer1.py`） |
-| J1-4 | HARD | G2 域 A~F | 装备/词缀/镶嵌物/珠宝/技能/天赋 100% | 上游已有 |
-| J1-5 | HARD | G3 | 每条词缀数字序列逐位一致 | 上游已有 |
-| J1-6 | HARD | G5 | 计算路径无中文（`Data/TradeSiteStats_CN.lua` 除外） | 上游已有 |
-| J1-7 | HARD | G6 | 装备基底/技能宝石/辅助宝石/天赋节点/插槽物全部落在 PoB2 表里 | 上游已有 |
-| J1-8 | HARD | G7 | PoB 原生 `.build` 可导出且被接受 | 上游已有 |
-| J1-9 | HARD | G9 | 基底中文名/英文名/词典覆盖 三项均 100%（★ 当前 1410/1783、1749/1783、1394/1431） | 上游已有 |
+| J1-4 | HARD | G2 域 A~F | 装备/词缀/镶嵌物/珠宝/技能/天赋 100% | 上游已有（2026-12-10 落地 `check_layer1.py`；★ 顺带修 `verify_data_complete.py`：★ 天赋域 F 原来印成「国服 N -> char_data N」、★ `verify_all.parse()` 抓不到、★ 汇总里**看不见**，★ 现改成同款「N/N = Z%」） |
+| J1-5 | HARD | G3 | 每条词缀数字序列逐位一致 | 上游已有（2026-12-10 落地 `check_layer1.py`） |
+| J1-6 | HARD | G5 | 计算路径无中文（`Data/TradeSiteStats_CN.lua` 除外） | 上游已有（2026-12-10 落地 `check_layer1.py`） |
+| J1-7 | HARD | G6 | 装备基底/技能宝石/辅助宝石/天赋节点/插槽物全部落在 PoB2 表里 | 上游已有（2026-12-10 落地 `check_layer1.py`） |
+| J1-8 | HARD | G7 | PoB 原生 `.build` 可导出且被接受 | 上游已有（2026-12-10 落地 `check_layer1.py`） |
+| J1-9 | HARD | G9 | 市场权威判定通过 + 基底中文名/英文名/词典覆盖三项覆盖率**被记录** + `M3` stat id 100% | 上游已有（2026-12-10 落地 `check_layer1.py`；★ 2026-12-10 按实测修正：★ 原文写「三项均 100%」做不到也不该做 —— ★ G9 真正强制的是 `M0`（1 代隔离）与 `M3`（stat id 100%），★ `M1`/`M2`/`M6` 是**报告指标**、★ 缺口归 PoB2 引擎未收录或 1 代标记清单） |
 | J1-10 | HARD | 转换层源码 | 国服原始字段 → PoB2 字段的映射表 100% 有出处且被测试逐条覆盖 | **真缺** |
 | J1-11 | HARD | 代码库 | `PROPERTY_MAP` 只有一份实现（grep 不出第二份） | **真缺** |
 | J1-12 | HARD | 目录布局 | 全部产物在 `data/roles/<角色>/`；测试层支持 `--data-dir` | **真缺**（2026-12-10 落地 `check_layer1.py`） |

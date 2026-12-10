@@ -323,7 +323,14 @@ def main():
     ps = cd.get("passives") or {}
     cd_nodes = len(ps.get("hashes") or []) + sum(len(v) for v in (ps.get("specialisations") or {}).values())
     same = cn_nodes == cd_nodes
-    print("\n[F] 天赋节点             : 国服 %d -> char_data %d  %s" % (cn_nodes, cd_nodes, "OK" if same else "X"))
+    # ★ 打印成其它域同款「N/N = Z%」（★ 这样 verify_all.parse() 收得到，
+    #   ★ 汇总 verify_all.json 里就能看到天赋域；★ 原来只印「国服 N -> char_data N」，
+    #   ★ parse() 抓不到 -> 天赋域在汇总里**看不见**（★ 但闸门本身一直有判））。
+    _matched = min(cn_nodes, cd_nodes)
+    _total = max(cn_nodes, cd_nodes)
+    print("\n[F] 天赋节点             : %d/%d = %.1f%%  (国服 %d -> char_data %d)"
+          % (_matched, _total, 100.0 * _matched / max(1, _total), cn_nodes, cd_nodes))
+
     if not same:
         fails.append("F: 天赋节点数不符")
 
