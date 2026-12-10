@@ -30,6 +30,22 @@ MARKET_ARTIFACTS = ("market_swap.json", "market_gap.json",
                    "market_find_ring.json", "market_find_jewel.json",
                    "market_find_weapon.json", "market_find_body.json")
 
+
+# J2-6：面板字段集（★ 实测口径：main 11 个 + player 10 个）
+PANEL_MAIN_FIELDS = ("Armour", "AverageDamage", "CritChance", "EnergyShield",
+                    "Evasion", "Life", "Mana", "Speed", "Spirit",
+                    "TotalDPS", "Ward")
+PANEL_PLAYER_FIELDS = ("ChaosResist", "ColdResist", "Deflection", "Dex",
+                      "EvadeChance", "FireResist", "Int",
+                      "LightningResist", "Str", "TotalAttr")
+
+# J2-7：抗性字段（★ 实测口径：current / Total / OverCap / Missing）
+RESIST_ELEMS = ("Fire", "Cold", "Lightning", "Chaos")
+RESIST_FIELDS = ("Resist", "ResistTotal", "ResistOverCap")
+
+# J2-8：异常抗字段
+AILMENT_FIELDS = ("AilmentThreshold", "EnemyAilmentThreshold")
+
 # ★ 报告里「在售市场 / 可购买」小节标题（★ 用于判 accepted=null 不得出现在可购买小节）
 PURCHASABLE_HEADINGS = ("## 在售市场", "### 在售市场", "## 可购买", "### 可购买")
 
@@ -271,8 +287,193 @@ def violations_j2_3(arts, report_text, source):
     return out
 
 
+
+def violations_j2_6(panels):
+    """J2-6：ws1/ws2 各有 main 11 字段 + player 10 字段。
+
+    返回 [(武器组, 缺失字段列表)]。
+    """
+    out = []
+    for _ws in ("ws1", "ws2"):
+        _p = (panels or {}).get(_ws) or {}
+        _m = _p.get("main") or {}
+        _pl = _p.get("player") or {}
+        _miss_m = [f for f in PANEL_MAIN_FIELDS if f not in _m]
+        _miss_p = [f for f in PANEL_PLAYER_FIELDS if f not in _pl]
+        if _miss_m or _miss_p:
+            out.append((_ws, ["main 缺 " + ", ".join(_miss_m) if _miss_m else "",
+                        "player 缺 " + ", ".join(_miss_p) if _miss_p else ""]))
+    return out
+
+
+def violations_j2_7(output_all):
+    """J2-7：4 抗性 × {current,Total,OverCap,Missing} 齐。
+
+    返回 [(抗性, 缺失字段列表)]。
+    """
+    out = []
+    for _e in RESIST_ELEMS:
+        _miss = []
+        for _f in RESIST_FIELDS:
+            if (_e + _f) not in (output_all or {}):
+                _miss.append(_e + _f)
+        if ("Missing" + _e + "Resist") not in (output_all or {}):
+            _miss.append("Missing" + _e + "Resist")
+        if _miss:
+            out.append((_e, _miss))
+    return out
+
+
+def violations_j2_8(output_all):
+    """J2-8：AilmentThreshold 与 EnemyAilmentThreshold 存在且非 null。
+
+    返回 [(字段, 说明)]。
+    """
+    out = []
+    for _f in AILMENT_FIELDS:
+        if _f not in (output_all or {}):
+            out.append((_f, "字段缺失"))
+        elif (output_all or {}).get(_f) is None:
+            out.append((_f, "值为 null"))
+    return out
+
+
+def violations_j2_9(panels):
+    """J2-9：ws1 与 ws2 各有一份完整面板。
+
+    返回 [(武器组, 说明)]。
+    """
+    out = []
+    for _ws in ("ws1", "ws2"):
+        _p = (panels or {}).get(_ws) or {}
+        if not _p:
+            out.append((_ws, "该武器组没有面板（★ 单武器组构筑时 ws2 可能缺）"))
+            continue
+        if not _p.get("main"):
+            out.append((_ws, "main 段为空"))
+        if not _p.get("player"):
+            out.append((_ws, "player 段为空"))
+    return out
+
+
+def violations_j2_10(char_data):
+    """J2-10：每颗珠宝 inventoryId == PassiveJewels、x 唯一、有 typeLine/explicitMods。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    _seen = {}
+    for _j in ((char_data or {}).get("jewels") or []):
+        _iid = _j.get("inventoryId")
+        _x = _j.get("x")
+        if _iid != "PassiveJewels":
+            out.append(("inventoryId 不是 PassiveJewels",
+                        "inventoryId=%s x=%s" % (_iid, _x)))
+            continue
+        if _x is None:
+            out.append(("缺插槽索引 x", "inventoryId=%s" % _iid))
+            continue
+        if _x in _seen:
+            out.append(("插槽索引 x 不唯一", "x=%s 出现多次" % _x))
+        _seen[_x] = 1
+        if not _j.get("typeLine"):
+            out.append(("缺 typeLine", "x=%s" % _x))
+        # explicitMods 可以是**空数组**（★ 没有显式词缀的宝石合法），
+        # 所以只判「字段不存在」，不判「为空」。
+        if "explicitMods" not in _j:
+            out.append(("缺 explicitMods 字段", "x=%s" % _x))
+    return out
+
 def check(data_dir, rep):
     dd = Path(data_dir)
+
+    # ---------- J2-6/7/8/9/10 面板与产物契约 ----------
+    _po_path = dd / "pob2_output.json"
+    _cd_path = dd / "char_data.json"
+    _po = {}
+    _cd = {}
+    if _po_path.is_file():
+        try:
+            _po = json.loads(_po_path.read_text(encoding="utf-8"))
+        except Exception:
+            _po = {}
+    if _cd_path.is_file():
+        try:
+            _cd = json.loads(_cd_path.read_text(encoding="utf-8"))
+        except Exception:
+            _cd = {}
+    _panels = _po.get("panels") or {}
+    _oa = _po.get("outputAll") or {}
+
+    # J2-6 面板字段集
+    _v6 = violations_j2_6(_panels)
+    for _ws, _miss in _v6:
+        rep.details.append(
+            ("[J2-6] 面板字段不齐\\n"
+             "  期望: %s 的 main 有 %d 字段、player 有 %d 字段\\n"
+             "  实际: %s\\n"
+             "  位置: %s -> panels.%s\\n"
+             "  建议: 查 run_build 的面板产出，★ 或更新字段清单（★ 引擎变了就同步这里）")
+            % (_ws, len(PANEL_MAIN_FIELDS), len(PANEL_PLAYER_FIELDS),
+               " / ".join([m for m in _miss if m]), _po_path, _ws))
+    _n6 = len(_panels) * (len(PANEL_MAIN_FIELDS) + len(PANEL_PLAYER_FIELDS))
+    rep.add("J2-6", "面板 main 11 字段 + player 10 字段",
+            max(0, _n6 - len(_v6) * (len(PANEL_MAIN_FIELDS) + len(PANEL_PLAYER_FIELDS))), _n6)
+
+    # J2-7 抗性四值
+    _v7 = violations_j2_7(_oa)
+    for _e, _miss in _v7:
+        rep.details.append(
+            ("[J2-7] 抗性字段不齐\\n"
+             "  期望: %s 抗性有 current/Total/OverCap/Missing 四个值\\n"
+             "  实际: 缺 %s\\n"
+             "  位置: %s -> outputAll\\n"
+             "  建议: 查引擎 CalcDefence 的抗性输出，★ 或更新字段清单")
+            % (_e, ", ".join(_miss), _po_path))
+    _n7 = len(RESIST_ELEMS) * (len(RESIST_FIELDS) + 1)
+    rep.add("J2-7", "4 抗性的 current/Total/OverCap/Missing 齐",
+            max(0, _n7 - len(_v7) * 4), _n7)
+
+    # J2-8 异常抗
+    _v8 = violations_j2_8(_oa)
+    for _f, _why in _v8:
+        rep.details.append(
+            ("[J2-8] 异常抗字段缺失或为 null\\n"
+             "  期望: %s 存在且非 null\\n"
+             "  实际: %s\\n"
+             "  位置: %s -> outputAll\\n"
+             "  建议: 查引擎的异常抗输出")
+            % (_f, _why, _po_path))
+    rep.add("J2-8", "AilmentThreshold 与 EnemyAilmentThreshold 非 null",
+            len(AILMENT_FIELDS) - len(_v8), len(AILMENT_FIELDS))
+
+    # J2-9 两套武器组
+    _v9 = violations_j2_9(_panels)
+    for _ws, _why in _v9:
+        rep.details.append(
+            ("[J2-9] 武器组面板缺失\\n"
+             "  期望: ws1 与 ws2 各有一份完整面板\\n"
+             "  实际: %s —— %s\\n"
+             "  位置: %s -> panels\\n"
+             "  建议: 单武器组构筑时 ws2 可以缺，★ 但要显式标注而不是静默")
+            % (_ws, _why, _po_path))
+    _n9 = 2
+    rep.add("J2-9", "ws1 与 ws2 各有一份完整面板",
+            max(0, _n9 - len(_v9)), _n9)
+
+    # J2-10 珠宝字段
+    _v10 = violations_j2_10(_cd)
+    for _why, _detail in _v10:
+        rep.details.append(
+            ("[J2-10] 珠宝记录不合契约\\n"
+             "  期望: inventoryId == PassiveJewels、x 唯一、有 typeLine/explicitMods\\n"
+             "  实际: %s —— %s\\n"
+             "  位置: %s -> jewels[]\\n"
+             "  建议: 查转换器的珠宝导入路径（★ PoB2 按 x 定位插槽）")
+            % (_why, _detail, _cd_path))
+    _n10 = len(_cd.get("jewels") or [])
+    rep.add("J2-10", "珠宝 inventoryId/x/typeLine/explicitMods 合契约",
+            max(0, _n10 - len(_v10)), _n10)
 
     # ---------- J2-1 提升建议批次不含 null 变体 ----------
     rp = _find_report(dd)
