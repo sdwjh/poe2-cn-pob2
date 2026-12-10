@@ -92,6 +92,24 @@
 
 ---
 
+### 1.4.1　改名映射落地（EN 侧）
+
+上表的六个改名已落成词典 `poe2-kit/data/unique_renames_1_0.json`（EN 旧名 -> EN 新名）。
+每条标了来源（本节表格，源头是 poe2db 版本页 us/Version_1.0.0 的 PN 正文 Unique Items 段尾）
+与 `en_side: en_pending_cn_align`（EN 侧待 CN 对齐）。
+
+| EN 旧名 | EN 新名 | CN 侧 | CN 侧状态 |
+|---|---|---|---|
+| `Radiant Grief` | `Runemastered Lace Hood` | 辉煌遗恨 | cn_pending_new_sample |
+| `Aerisvane's Wings` | `Pledge of Absolution` | 艾瑞斯维恩之翼 | cn_pending_new_sample |
+| `Keeper's Oblation` | `Benevolence` | （现有词典查不到） | cn_unknown |
+| `Dead Ringer` | `Graveturn Bell` | （现有词典查不到） | cn_unknown |
+| `Rod of Enervation` | `Sable Edge` | （现有词典查不到） | cn_unknown |
+| `Feast of Entropy` | `Vile Communion` | （现有词典查不到） | cn_unknown |
+
+只补 EN 侧，不动 CN 侧词典：现有 `unique_cn_en.json` 仍按旧 EN 名对应（CN 侧新名要等新样本确认）。
+标 `en_pending_cn_align` 是为了防止「EN 有新名、CN 还是旧名」的半边映射被直接当权威用。
+
 ## §2　对当前项目的影响（★ 只写「哪个模块会受影响」）★
 
 | 1.0 的变化 | ★ 受影响的模块 | ★ 影响的形态（★ 不写「该怎么改」）★ |

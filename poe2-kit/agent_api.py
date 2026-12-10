@@ -1233,8 +1233,75 @@ def _measured_variants(_scan=None):
     return _out
 
 
-# ★ 工具使用时间持久化：★ 工具名 -> ISO 时间戳（★ 带时区偏移）
-_TOOL_USAGE_FILE = Path(HERE) / "data" / "tool_usage.json"
+# 工具使用时间持久化：工具名 -> ISO 时间戳（带时区偏移）
+# 显式覆盖的工具使用文件路径（None = 按运行期解析）
+_TOOL_USAGE_PATH_OVERRIDE = None
+
+
+def _resolve_tool_usage_file():
+    """工具使用时间表路径（运行期解析）。
+
+    解析顺序与 _resolve_data_dir() 一致：
+    1) 显式覆盖（set_tool_usage_file_override）
+    2) 环境变量 POE2_TOOL_USAGE_FILE
+    3) 当前角色产物目录下的 tool_usage.json
+    4) kit/data/tool_usage.json 兜底
+
+    必须运行期解析：import 时环境变量可能还没设，
+    import 时求值会把路径锁死成 kit/data（多角色场景下写错文件）。
+    """
+    if _TOOL_USAGE_PATH_OVERRIDE is not None:
+        return Path(_TOOL_USAGE_PATH_OVERRIDE).resolve()
+    _env = os.environ.get("POE2_TOOL_USAGE_FILE")
+    if _env:
+        return Path(_env).resolve()
+    try:
+        _d = _resolve_data_dir()
+        _cand = _d / "tool_usage.json"
+        if _cand.parent.is_dir():
+            return _cand.resolve()
+    except Exception:
+        pass
+    return (HERE / "data" / "tool_usage.json").resolve()
+
+
+def set_tool_usage_file_override(path):
+    """显式覆盖工具使用时间表路径（测试/库式调用用），返回旧值以便还原。
+
+    path=None 表示取消覆盖、回到运行期解析。
+    """
+    global _TOOL_USAGE_PATH_OVERRIDE
+    old = _TOOL_USAGE_PATH_OVERRIDE
+    _TOOL_USAGE_PATH_OVERRIDE = Path(path).resolve() if path else None
+    return old
+
+
+def clear_tool_usage_file_override():
+    """取消工具使用时间表路径覆盖，回到运行期解析。"""
+    global _TOOL_USAGE_PATH_OVERRIDE
+    old = _TOOL_USAGE_PATH_OVERRIDE
+    _TOOL_USAGE_PATH_OVERRIDE = None
+    return old
+
+
+def __getattr__(name):
+    """模块属性兜底：_TOOL_USAGE_FILE 每次访问都运行期解析。
+
+    这个名字历史上是 import 时求值的模块级常量，外部代码（测试、多角色场景）
+    按 api._TOOL_USAGE_FILE 访问，这里保持同名可用，但取值改成运行期解析，
+    避免 import 时锁死路径。
+
+    显式改路径请用 set_tool_usage_file_override()，不要直接给 api._TOOL_USAGE_FILE
+    赋值：赋值会写进模块字典并永久遮蔽这里的运行期解析。
+    """
+    if name == "_TOOL_USAGE_FILE":
+        return _resolve_tool_usage_file()
+    raise AttributeError("module %r has no attribute %r" % (__name__, name))
+
+
+def __dir__():
+    """目录里列出 _TOOL_USAGE_FILE（运行期属性，不在 __dict__ 里）。"""
+    return sorted(list(globals().keys()) + ["_TOOL_USAGE_FILE"])
 
 
 def _tool_usage_read():
@@ -1250,7 +1317,7 @@ def _tool_usage_read():
     Agent 要能区分「文件没有」和「文件坏了」，否则 last_used 全空会被当成
     「工具都没用过」而不是「工具使用记录读不出来」。
     """
-    _p = Path(_TOOL_USAGE_FILE)
+    _p = _resolve_tool_usage_file()
     try:
         if not _p.exists():
             return {}, "missing"
@@ -1299,7 +1366,7 @@ def _tool_usage_write(name, ts):
     ★ 失败时顺手删掉残留的 .tmp 文件（★ 删除本身也兜住异常）。
     ★ 当前**单进程假设**（★ 多进程并发下不保证不丢更新，★ 但不会写出半截文件）。
     """
-    _target = Path(_TOOL_USAGE_FILE)
+    _target = _resolve_tool_usage_file()
     _tmp = _target.with_name(_target.name + ".tmp")
     try:
         _map = dict(_tool_usage_map())
@@ -1504,6 +1571,15 @@ def capability_summary():
             "inputs": ["tool_name"],
             "boundaries": ["★ 只认 capability_summary 清单里的工具",
                            "★ **会持久化**：★ 原子写 data/tool_usage.json（★ 写失败不抛，★ persisted=false）"]},
+        "set_tool_usage_file_override": {
+            "description": "显式指定工具使用时间表的路径（多角色场景把落盘目标指到别处）",
+            "inputs": ["path"],
+            "boundaries": ["path 为 null 表示取消覆盖、回到运行期解析",
+                           "只影响工具使用记录的读写位置，不改其他产物路径"]},
+        "clear_tool_usage_file_override": {
+            "description": "取消工具使用时间表的路径覆盖，回到运行期解析",
+            "inputs": [],
+            "boundaries": ["不删文件，只改路径解析"]},
         "capability_summary": {
             "description": "能力清单（★ 能用什么、★ 每个工具的边界、★ 哪些维度不可用、★ recommended_next 当前状态建议）",
             "inputs": [],
