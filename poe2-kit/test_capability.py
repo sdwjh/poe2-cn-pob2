@@ -150,9 +150,8 @@ check("7.3 measured_variants 只读（★ records_full.jsonl 行数不变）", _
 # ★ mark_tool_used 现在**会落盘**（★ 写 tool_usage.json）-> ★ 本组把落盘目标指到**临时路径**：
 #   1) 不污染真实的 poe2-kit/data/tool_usage.json（★ 运行产物，★ 不该被测试写脏）；
 #   2) 本组「last_used 默认是 null」在**重复运行**下依然稳定（★ 不依赖上次运行的残留）。
-_usage8_orig = api._TOOL_USAGE_FILE
 try:
-    api._TOOL_USAGE_FILE = Path(tempfile.mkdtemp()) / "tool_usage.json"
+    api.set_tool_usage_file_override(Path(tempfile.mkdtemp()) / "tool_usage.json")
     _r6 = api.capability_summary()
     _tools6 = _r6.get("tools") or {}
     check("8 每个工具条目都有 last_used 字段",
@@ -168,19 +167,18 @@ try:
     check("8 mark_tool_used(不存在的工具) -> ok=false + reason",
           _m6b.get("ok") is False and ("not_a_tool" in (_m6b.get("reason") or "")), str(_m6b)[:160])
 finally:
-    api._TOOL_USAGE_FILE = _usage8_orig
+    api.clear_tool_usage_file_override()
 
 # ---------- 9 mark_tool_used 持久化（★ tool_usage.json 原子写）----------
-# ★ 每个用例都把 api._TOOL_USAGE_FILE 指到**独立临时路径**，★ 测完还原（★ 不污染真实产物）。
+# 每个用例都把工具使用表指到独立临时路径（set_tool_usage_file_override），测完还原（不污染真实产物）。
 import datetime as _dt  # noqa: E402
 
-_usage9_orig = api._TOOL_USAGE_FILE
 
 
 def _usage_tmp_path():
-    """★ 造一个独立的临时 tool_usage.json 路径（★ 并指过去）"""
+    """造一个独立的临时 tool_usage.json 路径（并指过去）"""
     _p = Path(tempfile.mkdtemp()) / "tool_usage.json"
-    api._TOOL_USAGE_FILE = _p
+    api.set_tool_usage_file_override(_p)
     return _p
 
 
@@ -259,7 +257,7 @@ try:
     _p95d = _usage_tmp_path()
     _p95d.write_text(json.dumps({"compare_build_to_ladder": "2026-12-10T00:00:00+08:00"}),
                        encoding="utf-8")
-    api._TOOL_USAGE_FILE = _p95d
+    api.set_tool_usage_file_override(_p95d)
     _sum95d = api.capability_summary()
     _st95d = (_sum95d.get("data_boundaries") or {}).get("tool_usage_status")
     _lu95d = ((_sum95d.get("tools") or {}).get("compare_build_to_ladder") or {}).get("last_used")
@@ -275,7 +273,7 @@ try:
 
     # 9.6 写入失败（★ 父目录不存在）-> persisted=false、ok 仍为 true、不抛异常
     _p96 = Path(tempfile.mkdtemp()) / "no_such_dir" / "tool_usage.json"
-    api._TOOL_USAGE_FILE = _p96
+    api.set_tool_usage_file_override(_p96)
     try:
         _m96 = api.mark_tool_used("compare_build_to_ladder")
         _err96 = None
@@ -287,17 +285,16 @@ try:
           and not _p96.with_name("tool_usage.json.tmp").exists(),
           "err=%s res=%s" % (_err96, str(_m96)[:120]))
 finally:
-    api._TOOL_USAGE_FILE = _usage9_orig
+    api.clear_tool_usage_file_override()
 
 
 
 # ---------- 10 recommended_next 的 usage 字段（★ recently_used / not_yet_used / usage_note）----------
 # ★ 本组把落盘目标指到**独立临时路径**，★ 测完还原（★ 不污染真实产物）。
-_usage10_orig = api._TOOL_USAGE_FILE
 try:
     # 10.1 无使用记录 -> recently_used 空、not_yet_used 含所有工具、usage_note 写「无使用记录」
     _p101 = Path(tempfile.mkdtemp()) / "tool_usage.json"
-    api._TOOL_USAGE_FILE = _p101
+    api.set_tool_usage_file_override(_p101)
     _sum101 = api.capability_summary()
     _rn101 = _sum101.get("recommended_next") or {}
     _tools101 = _sum101.get("tools") or {}
@@ -311,7 +308,7 @@ try:
 
     # 10.2 标记一个工具后 -> recently_used 含它、not_yet_used 不含、usage_note 含时间戳
     _p102 = Path(tempfile.mkdtemp()) / "tool_usage.json"
-    api._TOOL_USAGE_FILE = _p102
+    api.set_tool_usage_file_override(_p102)
     _m102 = api.mark_tool_used("compare_build_to_ladder")
     _sum102 = api.capability_summary()
     _rn102 = _sum102.get("recommended_next") or {}
@@ -329,7 +326,7 @@ try:
 
     # 10.3 recommended_next 只读不写（★ 调用前后 tool_usage.json 内容不变）
     _p103 = Path(tempfile.mkdtemp()) / "tool_usage.json"
-    api._TOOL_USAGE_FILE = _p103
+    api.set_tool_usage_file_override(_p103)
     api.mark_tool_used("resolve_goal")
     _before103 = _p103.read_text(encoding="utf-8")
     for _ in range(3):
@@ -342,7 +339,7 @@ try:
     check("10.3 只读时 recently_used 仍能读到已标记工具",
           "resolve_goal" in ((_rn103.get("recently_used") or [])), str(_rn103)[:200])
 finally:
-    api._TOOL_USAGE_FILE = _usage10_orig
+    api.clear_tool_usage_file_override()
 
 
 # ---------- 11 status_snapshot()（★ 一次读完环境）----------
@@ -402,5 +399,44 @@ check("11.6 status_snapshot 只读不写（★ tool_usage.json 行数不变）",
       "%d -> %d" % (_n11b, _n11a))
 
 print()
+
+
+# ---------- 12 工具使用表路径运行期解析 ----------
+# 场景：import 之后才设 POE2_TOOL_USAGE_FILE -> 路径必须跟着变。
+# 旧实现（import 时求值）会锁死路径，多角色场景写错文件且不报错。
+_env12_saved = os.environ.get('POE2_TOOL_USAGE_FILE')
+try:
+    os.environ.pop('POE2_TOOL_USAGE_FILE', None)
+    api.clear_tool_usage_file_override()
+    _d12 = api._resolve_tool_usage_file()
+    check('12 无环境变量时跟随角色目录解析（不锁死在 kit/data）',
+          _d12 == (api._resolve_data_dir() / 'tool_usage.json').resolve(),
+          'resolved=%s' % (_d12,))
+    with tempfile.TemporaryDirectory() as _tmp12:
+        _want12 = Path(_tmp12) / 'tool_usage.json'
+        os.environ['POE2_TOOL_USAGE_FILE'] = str(_want12)
+        _d12b = api._resolve_tool_usage_file()
+        check('12 运行期解析跟随 POE2_TOOL_USAGE_FILE（不锁死在 import 时的值）',
+              _d12b == _want12.resolve(),
+              'resolved=%s expect=%s' % (_d12b, _want12))
+        check('12 api._TOOL_USAGE_FILE 与解析函数一致（外部读法不返回陈旧常量）',
+              api._TOOL_USAGE_FILE == api._resolve_tool_usage_file(),
+              'attr=%s resolve=%s' % (api._TOOL_USAGE_FILE, api._resolve_tool_usage_file()))
+    with tempfile.TemporaryDirectory() as _tmp12b:
+        _ov12 = Path(_tmp12b) / 'tool_usage.json'
+        api.set_tool_usage_file_override(_ov12)
+        _ok12 = api._TOOL_USAGE_FILE == _ov12.resolve()
+        api.clear_tool_usage_file_override()
+        _back12 = api._TOOL_USAGE_FILE == api._resolve_tool_usage_file()
+        check('12 显式覆盖生效、清除后回到运行期解析',
+              _ok12 and _back12,
+              'override_ok=%s back_ok=%s' % (_ok12, _back12))
+finally:
+    api.clear_tool_usage_file_override()
+    if _env12_saved is None:
+        os.environ.pop('POE2_TOOL_USAGE_FILE', None)
+    else:
+        os.environ['POE2_TOOL_USAGE_FILE'] = _env12_saved
+
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)

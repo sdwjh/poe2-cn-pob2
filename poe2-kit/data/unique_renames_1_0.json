@@ -1,0 +1,70 @@
+{
+ "version": "1.0",
+ "generated_at": "2026-12-10",
+ "note": "1.0 的 Unique 改名映射（仅 EN 侧）。每条标 EN 侧待 CN 对齐：EN 已有新名、CN 侧仍需新样本确认，避免半边映射被误用。",
+ "source": "poe2-dev/VERSION-1.0-UNDERSTANDING.md §1.4 Unique 重做/改名表（来源：poe2db 版本页 us/Version_1.0.0 的 PN 正文 Unique Items 段尾改名清单）",
+ "fields": {
+  "en_old": "1.0 之前的 EN 名",
+  "en_new": "1.0 起的 EN 名",
+  "cn": "现有 CN 词典里查到的 CN 名（查不到为 null）",
+  "cn_status": "cn_pending_new_sample = CN 侧待新样本；cn_unknown = CN 侧未知",
+  "en_side": "固定 en_pending_cn_align：EN 侧待 CN 对齐",
+  "source": "改名依据出处"
+ },
+ "renames": [
+  {
+   "en_old": "Radiant Grief",
+   "en_new": "Runemastered Lace Hood",
+   "cn": "辉煌遗恨",
+   "cn_status": "cn_pending_new_sample",
+   "note": "1.0 前身 Runeforged Lace Hood；CN 侧现有词典仍是旧名",
+   "en_side": "en_pending_cn_align",
+   "source": "poe2-dev/VERSION-1.0-UNDERSTANDING.md §1.4 Unique 重做/改名表（来源：poe2db 版本页 us/Version_1.0.0 的 PN 正文 Unique Items 段尾改名清单）"
+  },
+  {
+   "en_old": "Aerisvane's Wings",
+   "en_new": "Pledge of Absolution",
+   "cn": "艾瑞斯维恩之翼",
+   "cn_status": "cn_pending_new_sample",
+   "note": "CN 侧现有词典仍是旧名",
+   "en_side": "en_pending_cn_align",
+   "source": "poe2-dev/VERSION-1.0-UNDERSTANDING.md §1.4 Unique 重做/改名表（来源：poe2db 版本页 us/Version_1.0.0 的 PN 正文 Unique Items 段尾改名清单）"
+  },
+  {
+   "en_old": "Keeper's Oblation",
+   "en_new": "Benevolence",
+   "cn": null,
+   "cn_status": "cn_unknown",
+   "note": "现有词典查不到该 unique，CN 侧无记录",
+   "en_side": "en_pending_cn_align",
+   "source": "poe2-dev/VERSION-1.0-UNDERSTANDING.md §1.4 Unique 重做/改名表（来源：poe2db 版本页 us/Version_1.0.0 的 PN 正文 Unique Items 段尾改名清单）"
+  },
+  {
+   "en_old": "Dead Ringer",
+   "en_new": "Graveturn Bell",
+   "cn": null,
+   "cn_status": "cn_unknown",
+   "note": "现有词典查不到该 unique，CN 侧无记录",
+   "en_side": "en_pending_cn_align",
+   "source": "poe2-dev/VERSION-1.0-UNDERSTANDING.md §1.4 Unique 重做/改名表（来源：poe2db 版本页 us/Version_1.0.0 的 PN 正文 Unique Items 段尾改名清单）"
+  },
+  {
+   "en_old": "Rod of Enervation",
+   "en_new": "Sable Edge",
+   "cn": null,
+   "cn_status": "cn_unknown",
+   "note": "现有词典查不到该 unique，CN 侧无记录",
+   "en_side": "en_pending_cn_align",
+   "source": "poe2-dev/VERSION-1.0-UNDERSTANDING.md §1.4 Unique 重做/改名表（来源：poe2db 版本页 us/Version_1.0.0 的 PN 正文 Unique Items 段尾改名清单）"
+  },
+  {
+   "en_old": "Feast of Entropy",
+   "en_new": "Vile Communion",
+   "cn": null,
+   "cn_status": "cn_unknown",
+   "note": "现有词典查不到该 unique，CN 侧无记录",
+   "en_side": "en_pending_cn_align",
+   "source": "poe2-dev/VERSION-1.0-UNDERSTANDING.md §1.4 Unique 重做/改名表（来源：poe2db 版本页 us/Version_1.0.0 的 PN 正文 Unique Items 段尾改名清单）"
+  }
+ ]
+}

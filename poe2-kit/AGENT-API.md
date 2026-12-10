@@ -208,6 +208,29 @@ python poe2-kit/market_probe.py --matrix --fetch         # 搜在售物品（经
 - **1 代 / 2 代严格隔离**：只用 `/api/trade2/`（realm=poe2）；G9 的 M0 闸门负责兜底
 
 
+## 9. 工具使用记录（mark_tool_used / capability_summary）
+
+工具使用时间表记录「哪个工具最近用过」，供 Agent 判断该先调哪个工具。
+
+| 工具 | 说明 |
+|---|---|
+| `mark_tool_used(tool_name)` | 标记刚用过某个工具（只认 capability_summary 清单里的工具）；落盘到工具使用表 |
+| `capability_summary()` | 能力清单；每个工具条目带 `last_used`（未用过为 null） |
+| `status_snapshot()` | 环境快照；`data_state.tool_usage_status` 透出使用表的读取状态 |
+| `set_tool_usage_file_override(path)` | 显式指定使用表路径（多角色场景把落盘目标指到别处）；传 null 取消 |
+| `clear_tool_usage_file_override()` | 取消路径覆盖，回到运行期解析 |
+
+使用表路径**运行期解析**（不再 import 时锁死）：
+
+1. 显式覆盖（`set_tool_usage_file_override`）
+2. 环境变量 `POE2_TOOL_USAGE_FILE`
+3. 当前角色产物目录下的 `tool_usage.json`
+4. `kit/data/tool_usage.json` 兜底
+
+读失败时 `last_used` 仍是 null（不抛异常），但 `capability_summary().data_boundaries.tool_usage_status`
+会给出读取状态，四值：`ok`（读到）/ `missing`（文件不存在）/ `corrupt`（JSON 解析失败或不是对象）/
+`unreadable`（权限等读不了）。这样 Agent 能区分「工具都没用过」和「使用记录读不出来」。
+
 ## Agent 工作流（硬性规则）
 
 1. **收到用户请求先调 `resolve_goal`**，按 kind 分流：high → `scan_for_goal`；
