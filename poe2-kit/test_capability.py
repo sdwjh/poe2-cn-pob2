@@ -247,6 +247,31 @@ try:
           and all((v or {}).get("last_used") is None
                   for v in (_sum95.get("tools") or {}).values()),
           "err=%s" % (_err95,))
+    # 9.5b tool_usage_status：读失败时留痕（区分「文件没有」和「文件坏了」）
+    _st94 = (_sum94.get("data_boundaries") or {}).get("tool_usage_status")
+    check("9.5b 文件缺失 -> tool_usage_status == missing",
+          _st94 == "missing", "status=%s" % (_st94,))
+    _st95 = (_sum95.get("data_boundaries") or {}).get("tool_usage_status")
+    check("9.5c 坏 JSON -> tool_usage_status == corrupt",
+          _st95 == "corrupt", "status=%s" % (_st95,))
+
+    # 9.5d 正常文件 -> tool_usage_status == ok
+    _p95d = _usage_tmp_path()
+    _p95d.write_text(json.dumps({"compare_build_to_ladder": "2026-12-10T00:00:00+08:00"}),
+                       encoding="utf-8")
+    api._TOOL_USAGE_FILE = _p95d
+    _sum95d = api.capability_summary()
+    _st95d = (_sum95d.get("data_boundaries") or {}).get("tool_usage_status")
+    _lu95d = ((_sum95d.get("tools") or {}).get("compare_build_to_ladder") or {}).get("last_used")
+    check("9.5d 正常文件 -> tool_usage_status == ok 且 last_used 有值",
+          _st95d == "ok" and _lu95d == "2026-12-10T00:00:00+08:00",
+          "status=%s last_used=%s" % (_st95d, _lu95d))
+
+    # 9.5e 状态透出到 status_snapshot（派生自 capability_summary）
+    _snap95e = api.status_snapshot()
+    _st95e = (_snap95e.get("data_state") or {}).get("tool_usage_status")
+    check("9.5e status_snapshot 带 tool_usage_status",
+          _st95e == "ok", "status=%s" % (_st95e,))
 
     # 9.6 写入失败（★ 父目录不存在）-> persisted=false、ok 仍为 true、不抛异常
     _p96 = Path(tempfile.mkdtemp()) / "no_such_dir" / "tool_usage.json"

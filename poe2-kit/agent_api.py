@@ -1237,22 +1237,59 @@ def _measured_variants(_scan=None):
 _TOOL_USAGE_FILE = Path(HERE) / "data" / "tool_usage.json"
 
 
-def _tool_usage_map():
-    """读工具使用时间表（★ 工具名 -> 时间戳字符串）。
+def _tool_usage_read():
+    """读工具使用时间表，返回 (映射, 状态)。
 
-    ★ **只读**：★ 绝不写文件。
-    ★ 任何异常（★ 文件不存在 / JSON 坏 / 权限问题 / 不是 dict）-> 一律返回 {}，★ **绝不抛异常**。
+    状态取值：
+      ok         读到且是 dict
+      missing    文件不存在
+      corrupt    JSON 解析失败，或内容不是 dict
+      unreadable 读不了（权限等 IO 错误）
+
+    读不到时映射是空 dict（行为与旧版一致），但**状态不留白**：
+    Agent 要能区分「文件没有」和「文件坏了」，否则 last_used 全空会被当成
+    「工具都没用过」而不是「工具使用记录读不出来」。
     """
+    _p = Path(_TOOL_USAGE_FILE)
     try:
-        _p = Path(_TOOL_USAGE_FILE)
+        if not _p.exists():
+            return {}, "missing"
         if not _p.is_file():
-            return {}
-        _data = json.loads(_p.read_text(encoding="utf-8"))
-    except Exception:
-        return {}
+            # 路径存在但不是普通文件（目录等）-> 读不到，但不是「没有」
+            return {}, "unreadable"
+    except OSError:
+        return {}, "unreadable"
+    try:
+        _raw = _p.read_text(encoding="utf-8")
+    except OSError:
+        return {}, "unreadable"
+    except UnicodeDecodeError:
+        return {}, "corrupt"
+    try:
+        _data = json.loads(_raw)
+    except ValueError:
+        return {}, "corrupt"
     if not isinstance(_data, dict):
-        return {}
-    return _data
+        return {}, "corrupt"
+    return _data, "ok"
+
+
+def _tool_usage_map():
+    """读工具使用时间表（工具名 -> 时间戳字符串）。
+
+    只读：绝不写文件。
+    任何异常（文件不存在 / JSON 坏 / 权限问题 / 不是 dict）-> 一律返回空 dict，
+    绝不抛异常。读不到的原因由 _tool_usage_status() 单独给出。
+    """
+    return _tool_usage_read()[0]
+
+
+def _tool_usage_status():
+    """工具使用时间表的读取状态（ok / missing / corrupt / unreadable）。
+
+    给 Agent 判断「last_used 为空」的真正原因用。
+    """
+    return _tool_usage_read()[1]
 
 
 def _tool_usage_write(name, ts):
@@ -1332,7 +1369,8 @@ def status_snapshot():
              "not_yet_used_count": len(_rn.get("not_yet_used") or [])}
     _data = {"same_archetype_sample": _db.get("same_archetype_sample"),
               "generic_reference_sample": _db.get("generic_reference_sample"),
-              "unavailable_dimensions": sorted(_un.keys())}
+              "unavailable_dimensions": sorted(_un.keys()),
+              "tool_usage_status": _db.get("tool_usage_status")}
     _sug = _rn.get("suggestion") or ""
     return {"ok": True,
             "environment": _env,
@@ -1480,10 +1518,10 @@ def capability_summary():
                            "★ git 命令失败时对应字段返回 null（★ 不抛异常）",
                            "★ 内容从 capability_summary() 派生（★ 不重复计算）"]},
     }
-    # ★ 工具清单：★ key 必须是**实际存在的公开函数**（★ 不列不存在的工具）
+    # 工具清单：key 必须是**实际存在的公开函数**（不列不存在的工具）
     _tools = {k: v for k, v in _CATALOG.items() if callable(globals().get(k))}
-    _usage = _tool_usage_map()
-    _tools = {k: dict(v, available=True, last_used=_usage.get(k)) for k, v in _tools.items()}   # ★ last_used：★ 供 Agent 标记「刚用过」（★ 默认 null）
+    _usage, _usage_status = _tool_usage_read()
+    _tools = {k: dict(v, available=True, last_used=_usage.get(k)) for k, v in _tools.items()}   # last_used：供 Agent 标记「刚用过」（默认 null）
     # ★ 不可用维度：★ 从**快照**读（★ ascendancy 是工具层恒定不可用）
     _snap = _ladder_read_json(Path(HERE) / "data" / "ladder_snapshot.json") or {}
     _un = {"ascendancy": _ASCENDANCY_UNAVAILABLE_REASON}
@@ -1498,8 +1536,10 @@ def capability_summary():
            "generic_reference_sample": int(_def.get("sample_size") or 0),
            "note": "同 BD 样本（%s）仅支撑 BD 身份占比；防御/辅助的具体中位数来源为通用参考（%s）"
                   % (_arch.get("sample_size"), _def.get("sample_size"))}
-    # ★ 已实测证据：★ 实测成功后记录数自然增长，★ capability_summary 只读统计自动反映
+    # 已实测证据：实测成功后记录数自然增长，capability_summary 只读统计自动反映
     _db["measured_variants"] = _measured_variants()
+    # 工具使用记录的读取状态：读不到时 last_used 全空，但状态说明是「没有」还是「坏了」
+    _db["tool_usage_status"] = _usage_status
     return {"ok": True, "tools": _tools,
             "unavailable_dimensions": _un,
             "data_boundaries": _db,

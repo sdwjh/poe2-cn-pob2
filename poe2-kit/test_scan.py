@@ -6,7 +6,7 @@ T2 已知偏差不触发失败判定（偏差特征值标注为"已知偏差，�
 T3 ws1/ws2 面板分别输出（每条记录必须两套面板都齐全且分列）
 另：T4 珠宝替换校验字段存在（conqueredBy/radiusIndex/allocatedNodes 进入记录）
 """
-import json, shutil, sys, tempfile
+import json, os, shutil, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -53,13 +53,12 @@ with tempfile.TemporaryDirectory() as tmp:
     fd = fixture_data(tmp, gate_red=True)
     sd = Path(tmp) / "scan"
     sd.mkdir()
-    old_data, old_scan = ms.DATA, ms.SCAN
-    ms.DATA, ms.SCAN = fd, sd
+    ms.set_data_dir_override(fd, sd)
     try:
         sys.argv = ["marginal_scan.py", "--ids", _CTRL_ID, "--tag", "t1", "--reuse"]
         rc = ms.main()
     finally:
-        ms.DATA, ms.SCAN = old_data, old_scan
+        ms.clear_data_dir_override()
     recs = list(sd.glob("records_t1*.jsonl"))
     check("T1 闸门红→驱动退出码2", rc == 2, "rc=%s" % rc)
     check("T1 拒绝时不产生任何记录", not recs or not any(
@@ -87,13 +86,12 @@ with tempfile.TemporaryDirectory() as tmp:
     vd.mkdir(parents=True)
     for f in ("pob2_output.json", "all_skill_dps.json", "verify_all.json", "char_data_alignment.json"):
         (vd / f).write_bytes((DATA / f).read_bytes())
-    old_data, old_scan = ms.DATA, ms.SCAN
-    ms.DATA, ms.SCAN = fd, sd
+    ms.set_data_dir_override(fd, sd)
     try:
         sys.argv = ["marginal_scan.py", "--ids", _CTRL_ID, "--tag", "t3", "--reuse"]
         rc = ms.main()
     finally:
-        ms.DATA, ms.SCAN = old_data, old_scan
+        ms.clear_data_dir_override()
     rec = json.loads((sd / "records_t3.jsonl").read_text(encoding="utf-8").splitlines()[-1])
     check("T3 驱动退出码0", rc == 0, "rc=%s" % rc)
     check("T3 记录含 ws1Panel/ws2Panel", "ws1Panel" in rec and "ws2Panel" in rec)
@@ -111,6 +109,45 @@ with tempfile.TemporaryDirectory() as tmp:
     check("T5 记录带 weaponSet", rec.get("weaponSet") == _STRUCTURE["main_damage_skill"]["weapon_set"],
           str(rec.get("weaponSet")))
     check("T5 复现命令带主组参数", "--ws1-group" in rec["repro"]["cmds"][0], rec["repro"]["cmds"][0])
+
+# ---------- T6 产物目录运行期解析（不再 import 时锁死） ----------
+# 场景：import 之后才设 POE2_DATA_DIR -> ms.DATA 必须跟着变。
+# 旧实现（import 时求值）会锁死在当时的目录，读到别的角色的产物（数据污染且不报错）。
+_env_saved = os.environ.get("POE2_DATA_DIR")
+# 当前角色目录取自 test_paths（与本文件其它用例同一套解析），不依赖命令行参数
+_role_a = Path(DATA).resolve()
+try:
+    os.environ.pop("POE2_DATA_DIR", None)
+    _d_env = ms._resolve_data_dir()
+    check("T6 无环境变量时走角色目录解析（不是 kit/data 平铺兜底）",
+          _d_env != (ms.HERE / "data").resolve(),
+          "resolved=%s" % (_d_env,))
+    if _role_a.is_dir():
+        os.environ["POE2_DATA_DIR"] = str(_role_a)
+        _d_env2 = ms._resolve_data_dir()
+        check("T6 运行期解析跟随 POE2_DATA_DIR（不锁死在 import 时的值）",
+              _d_env2 == _role_a, "resolved=%s expect=%s" % (_d_env2, _role_a))
+        check("T6 ms.DATA 与 _resolve_data_dir() 一致（外部读法不返回陈旧常量）",
+              ms.DATA == ms._resolve_data_dir(),
+              "ms.DATA=%s resolve=%s" % (ms.DATA, ms._resolve_data_dir()))
+        check("T6 ms.SCAN 指向 <产物目录>/scan",
+              ms.SCAN == _role_a / "scan", "scan=%s" % (ms.SCAN,))
+    # 显式覆盖：设置后生效、清除后回到运行期解析
+    with tempfile.TemporaryDirectory() as _tmp6:
+        _ov6 = Path(_tmp6) / "data"
+        _ov6.mkdir()
+        _old6 = ms.set_data_dir_override(_ov6)
+        _ok6 = ms.DATA == _ov6.resolve()
+        ms.clear_data_dir_override()
+        _back6 = ms.DATA == ms._resolve_data_dir()
+        check("T6 显式覆盖生效、清除后回到运行期解析",
+              _ok6 and _back6,
+              "override_ok=%s back_ok=%s" % (_ok6, _back6))
+finally:
+    if _env_saved is None:
+        os.environ.pop("POE2_DATA_DIR", None)
+    else:
+        os.environ["POE2_DATA_DIR"] = _env_saved
 
 print("\n=== 测试汇总: PASS %d / FAIL %d ===" % (len(PASS), len(FAIL)))
 sys.exit(1 if FAIL else 0)
