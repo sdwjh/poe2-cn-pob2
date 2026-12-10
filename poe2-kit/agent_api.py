@@ -9,7 +9,7 @@
   get_structure_summary()      结构层人可读摘要（主输出四元组/role 分布/archetype/机制依赖/unresolved）
   get_improvement_candidates() 边际收益扫描归因记录，按 effectKind / affectedRole 分组
   get_pareto()                 Pareto 前沿及每个组合的归因 contributions
-  explain_deviation(key)       三条已知偏差说明（归属 PoB2、不追、勿修）；不接受任何修正参数
+  explain_deviation(key)       四条已知偏差说明（归属 PoB2、不追、勿修）；不接受任何修正参数
 
 硬约束（静态核查见 test_agent_api.py）：
 - 本文件不直接 open() 管线产物（pob2_output / all_skill_dps 两个文件名不得出现在源码中）；
@@ -839,7 +839,7 @@ def get_pareto(scan_dir=None):
 
 # ---------------------------------------------------------------- 5. explain_deviation
 def explain_deviation(key, **kwargs):
-    """三条已知偏差说明：归属 PoB2、不追、勿修。不接受任何修正参数（传了直接报错）。"""
+    """四条已知偏差说明：归属 PoB2、不追、勿修。不接受任何修正参数（传了直接报错）。"""
     if kwargs:
         raise ValueError("explain_deviation 不接受修正参数（偏差归属 PoB2，不追、勿修）；"
                          "收到参数: %s" % sorted(kwargs))
@@ -889,7 +889,7 @@ PANEL_KEYWORDS = [
 _BRIDGE_CACHE = {}
 
 
-# 三条已知偏差字段（life / fireResist / dex）：差值含 PoB2 已知偏差，归属 PoB2，不追、勿修。
+# 四条已知偏差字段（life / fireResist / dex / evasion）：差值含 PoB2 已知偏差，归属 PoB2，不追、勿修。
 # 键与 marginal_scan.DEVIATION_SIGNATURE 一致；这里只做"目标模式输出标注"，不改归因层语义。
 # ★ 偏差必须**按当前角色实测**得出（PoB2 面板 vs 国服 API 面板，逐字段对比），
 #   不能把某个角色的结论写进代码 —— 换角色即失效。
@@ -1386,7 +1386,7 @@ def capability_summary():
         "crosscheck_panel": {
             "description": "国服 API 原值 vs PoB2 面板逐字段对照",
             "inputs": ["data_dir"],
-            "boundaries": ["三条已知偏差归属 PoB2，★ 不追勿修"]},
+            "boundaries": ["四条已知偏差归属 PoB2，★ 不追勿修"]},
         "quest_alignment": {
             "description": "任务奖励喂准情况",
             "inputs": ["char_data_path"],
@@ -1440,7 +1440,7 @@ def capability_summary():
             "inputs": ["scan_dir"],
             "boundaries": ["缺 pareto.json -> 标注未扫描"]},
         "explain_deviation": {
-            "description": "三条已知偏差说明（★ 归属 PoB2）",
+            "description": "四条已知偏差说明（★ 归属 PoB2）",
             "inputs": ["key"],
             "boundaries": ["★ 不接受任何修正参数，★ 偏差不追不修"]},
         "compare_build_to_ladder": {

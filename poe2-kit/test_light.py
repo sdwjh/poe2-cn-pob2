@@ -9,7 +9,7 @@ build_structure.json / records_full.jsonl / pareto.json）。
   L1 词典完整性（纯词典部分，不读 PoB2 的 Data/*.lua）
   L2 resolve_goal 定位逻辑（词典 + 关键词表 + 结构匹配；结构由 samples/minimal/char_data.json 推导）
   L3 归因规则合成数据单测（attribute_records 规则，不读真实产物）
-  L4 explain_deviation 三条偏差说明 + 不接受修正参数
+  L4 explain_deviation 四条偏差说明 + 不接受修正参数
   L5 静态核查（agent_api.py 不含管线产物文件名字面）
   L6 check_gates 对缺失产物的拒绝路径（临时空目录）
 

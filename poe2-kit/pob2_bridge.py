@@ -21,7 +21,7 @@
   skill-groups                19 个技能组及辅助宝石连接
   items                       装备（PoB2 英文口径）
   jewels                      珠宝（含天赋树影响标注）
-  deviations                  三条已知偏差（供回答面板差异时引用）
+  deviations                  四条已知偏差（供回答面板差异时引用）
   all                         以上全部（闸门红时只返回拒绝）
 """
 import argparse, json, re, sys
@@ -30,7 +30,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DEFAULT_DATA = HERE / "data"
 
-# 三条已知偏差（归属 PoB2，已定位、不追、勿修 —— 见 DEX-FINDING.md / DEVIATIONS.md）
+# 四条已知偏差（归属 PoB2，已定位、不追、勿修 —— ★ 推导与实验记录见 poe2-dev/ADAPTER-STATE.md）
 
 # 珠宝天赋树影响判定（按 GGG 原版措辞，数据驱动，不猜数值）
 TREE_IMPACT_PATTERNS = [
@@ -181,7 +181,7 @@ class Bridge:
                     "fireResist": pl.get("FireResist"), "coldResist": pl.get("ColdResist"),
                     "lightningResist": pl.get("LightningResist"),
                     "chaosResist": pl.get("ChaosResist")},
-                "note": "面板按武器组分列；三条已知偏差见 deviations 工具（生命+218/火抗+11/敏捷-10 均归属 PoB2，勿修）"}
+                "note": "面板按武器组分列；四条已知偏差见 deviations 工具（生命+218/火抗+11/敏捷-10/闪避-3005 均归属 PoB2，勿修）"}
 
     def get_skill_groups(self):
         bad = self._require_ready()
@@ -475,6 +475,40 @@ class Bridge:
                 "per_slot": True,
                 "note": ("PoB2 按槽位逐件转换（CalcDefence.lua），只覆盖当前计算环境在身的装备槽；"
                          "多武器组角色上另一武器组的装备不参与")}
+
+    # ---------- 已知偏差（★ 实测，★ 与结构层同源）----------
+    def get_known_deviations(self, data_dir=None):
+        """当前角色的已知偏差（★ 实测，★ 与结构层 known_deviations 同源）。
+
+        ★ 实测路径：panel_crosscheck.run（★ PoB2 面板 vs 国服 API 面板逐字段比）。
+        ★ 不用硬编码的偏差表 —— ★ 偏差必须按当前角色实测得出（★ 换角色即失效）。
+        ★ 返回形态与 build_structure.json 的 known_deviations 一致：
+        ★   {"count": N, "items": [...], "note": ..., "source_tool": "get_known_deviations()"}
+        """
+        try:
+            # ★ 函数内 import：panel_crosscheck 反过来 import 本模块（★ 模块级 import 会成环）
+            import panel_crosscheck
+            r = panel_crosscheck.run(data_dir=data_dir or self.data)
+        except Exception as e:
+            return {"ok": False, "count": 0, "items": [],
+                    "note": "偏差实测异常：%s" % str(e)[:100],
+                    "source_tool": "get_known_deviations()"}
+        items = []
+        for x in (r.get("rows") or []):
+            if x.get("weapon_set") != "ws1" or x.get("status") == "match":
+                continue
+            items.append({
+                "key": x.get("field"), "label": x.get("label"),
+                "cn": x.get("cn"), "pob2": x.get("pob2"), "delta": x.get("delta"),
+                "note": x.get("note") or "",
+                "deviation": "国服 %s · PoB2 %s（Δ %s）" % (x.get("cn"), x.get("pob2"), x.get("delta")),
+                "cause": x.get("note") or "（差异已定位到字段层，具体来源未定位）",
+                "owner": "PoB2 侧口径差异（按当前角色实测得出，非硬编码）",
+            })
+        return {"ok": bool(r.get("ok")), "count": len(items), "items": items,
+                "note": r.get("note") or "",
+                "source_tool": "get_known_deviations()"}
+
 
     def get_all(self):
         g = self.check_gates()

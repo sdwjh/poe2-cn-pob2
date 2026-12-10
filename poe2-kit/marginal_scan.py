@@ -6,7 +6,7 @@
 - 所有 PoB2 结果只经桥接层读取（import pob2_bridge.Bridge），不直接 open pob2_output.json
 - 变体 = 程序化修改 char_data.json（管线产物），再走 run_build.py / scan_all_dps.py 生成结果
 - 闸门/strict 失败即停：check_gates() 拒绝 → 立即终止并报告原因，exit 2
-- 每条记录带主 DPS 四元组 + ws1/ws2 面板分列；三条已知偏差标注"已知偏差，不计入替换失败"
+- 每条记录带主 DPS 四元组 + ws1/ws2 面板分列；四条已知偏差标注"已知偏差，不计入替换失败"
 - 珠宝替换后校验 conqueredBy / radiusIndex / allocatedNodes 未变
 - ★ 不硬编码任何组号：主输出组、扫描目标组、面板口径主组全部来自
   build_structure.json（build_structure.py 的输出，只经桥接层取数）
@@ -469,7 +469,7 @@ def build_variants(structure, include_ablation=False, char=None):
 
 PANEL_KEYS = ["life", "mana", "spirit", "energyShield", "evasion", "armour", "ward",
               "str", "dex", "int", "fireResist", "coldResist", "lightningResist", "chaosResist"]
-# 三条已知偏差的 PoB2 侧特征值（偏差归属 PoB2，禁止修正；出现即标注，不判失败）
+# ★ 已知偏差按当前角色实测得出（★ 见结构层 known_deviations）；★ 归属 PoB2、★ 禁止修正；★ 出现即标注、★ 不判失败
 
 
 def load_candidates():
