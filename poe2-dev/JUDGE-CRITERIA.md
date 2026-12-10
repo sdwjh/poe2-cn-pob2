@@ -72,9 +72,9 @@
 | J2-9 | HARD | 两套武器组 | ws1 与 ws2 各有一份完整面板（A4 → 必须两进程） | **真缺**（2026-12-10 落地 `check_layer2.py`） |
 | J2-10 | HARD | `char_data.jewels[]` | 每颗 `inventoryId == "PassiveJewels"`、`x` 唯一、有 `typeLine`/`explicitMods`（2026-12-10 按实测修正：x 是**独立字段**、不拼在 inventoryId 里） | **真缺**（2026-12-10 落地 `check_layer2.py`） |
 | J2-11 | SOFT | 暗金珠宝表 | 每颗在售暗金珠宝有「GGG 原版效果 + 对天赋树影响 + PoB2 支持状态」（★ 上游 `JEWELS-15.md` 已做 15 颗） | 上游已有 |
-| J2-12 | SOFT | 走 daemon/reload 的测量 | 产物显式标注可信维度（消融 16~94% 偏差） | **真缺**（2026-12-10 核查：代码库里**没有** daemon/reload 这个机制的实现，判据引用了一个不存在的机制；现有产物里的 `knownDeviations` 标的是**已知偏差**、不是「可信维度」） |
-| J2-13 | SOFT | 护符 | 未建模其效果的护符必须显式标注（例：「头狼之灵」只在 TradeSiteStats_CN） | **真缺**（2026-12-10 核查：声明机制是 `POB2-NOT-MODELED.md` 的 JSON 块、由 `pob2_not_modeled.py` 读；本角色护符（PoE2 的 Flask 即 Charm）效果已 100% 建模、声明清单为空，实现它等于重做 G2 的 B 域） |
-| J2-14 | SOFT | 面板类目标 | 走独立进程（A4 约束），不与批量共用 | **真缺**（2026-12-10 核查：产物里**没有**进程隔离的痕迹可观测，`sourceTools` 只记工具名） |
+| J2-12 | SOFT | 走 daemon/reload 的测量 | 产物显式标注可信维度（消融 16~94% 偏差） | 已落地（2026-12-10 落地 `check_layer2.py`；★ 载体是记录里的 `measurementPath`（daemon/batch/single）+ `trustedDimensions`；★ daemon 路径只验证过 DPS 行逐行一致，★ 面板受 A4 约束不可信） |
+| J2-13 | SOFT | 护符 | 未建模其效果的护符必须显式标注（★ 例：「头狼之灵」只在 TradeSiteStats_CN） | 已落地（2026-12-10 落地 `check_layer2.py`；★ 判定：PoB2 解析出的 mod 数 < char_data 的 explicitMod 数，★ 差额就是未建模的效果；★ 本角色 5 件护符共 13 条未建模，★ 需在 POB2-NOT-MODELED.md 声明） |
+| J2-14 | SOFT | 面板类目标 | 走独立进程（A4 约束），不与批量共用 | 已落地（2026-12-10 落地 `check_layer2.py`；★ 载体是目标扫描记录 `scan/records_goal_panel_stat.jsonl` 的 `targetKind` + `measurementPath`；★ 批量路径产不出 pob2_output.json，★ 面板差值根本拿不到） |
 
 ★ J2-1 的由来：★ 本轮 `market_gap` 的 Δ 恒为 0 有 **3 个不同根因**（基线取错组 / 按名字匹配 / 用了不存在的 `slot` 字段）；★ 而我后来加的 null 变体一次就测出 `dDPS = 0.0`（★ 12 秒）。
 
