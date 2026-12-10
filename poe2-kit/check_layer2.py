@@ -384,6 +384,42 @@ def violations_j2_10(char_data):
             out.append(("缺 explicitMods 字段", "x=%s" % _x))
     return out
 
+
+def violations_j2_5(structure, records):
+    """J2-5：结构层声明的主输出 group/ws == 变体测量所用 group/ws。
+
+    ★ 「变体测量所用」= 每条变体记录的 socketGroupId / weaponSet / mainRow
+    ★ （★ 变体**实测**的口径）；★ 不是 affectedGroupId（★ 那是「这次改动影响哪个组」，
+    ★ 本来就可以不是主输出组）。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    _m = (structure or {}).get("main_damage_skill") or {}
+    _q = _m.get("dps_quadruple") or {}
+    _g = _q.get("group") if _q.get("group") is not None else _m.get("socket_group_id")
+    _ws = _q.get("weaponSet") if _q.get("weaponSet") is not None else _m.get("weapon_set")
+    if _g is None or _ws is None:
+        out.append(("结构层没声明主输出 group/ws",
+                    "dps_quadruple.group=%r weaponSet=%r" % (_q.get("group"), _q.get("weaponSet"))))
+        return out
+    if not records:
+        out.append(("没有变体记录可判", "★ 扫描层没产出记录，★ 没法比对测量口径"))
+        return out
+    for _r in records:
+        _rid = _r.get("id")
+        _mr = _r.get("mainRow") or {}
+        if _r.get("socketGroupId") != _g or _r.get("weaponSet") != _ws:
+            out.append(("变体测量口径与结构层声明不一致",
+                        "%s socketGroupId=%s weaponSet=%s（★ 声明是 %s/%s）"
+                        % (_rid, _r.get("socketGroupId"), _r.get("weaponSet"), _g, _ws)))
+            continue
+        if _mr and (_mr.get("group") != _g or _mr.get("weaponSet") != _ws):
+            out.append(("变体实测行与结构层声明不一致",
+                        "%s mainRow=%s/%s（★ 声明是 %s/%s）"
+                        % (_rid, _mr.get("group"), _mr.get("weaponSet"), _g, _ws)))
+    return out
+
 def check(data_dir, rep):
     dd = Path(data_dir)
 
@@ -474,6 +510,35 @@ def check(data_dir, rep):
     _n10 = len(_cd.get("jewels") or [])
     rep.add("J2-10", "珠宝 inventoryId/x/typeLine/explicitMods 合契约",
             max(0, _n10 - len(_v10)), _n10)
+
+    # ---------- J2-5 结构层声明 vs 变体测量口径 ----------
+    _st5 = _load(dd / "build_structure.json") or {}
+    _recs5 = []
+    _rp5 = dd / "scan" / "records_full.jsonl"
+    if _rp5.is_file():
+        try:
+            for _ln in _rp5.read_text(encoding="utf-8").splitlines():
+                if not _ln.strip():
+                    continue
+                try:
+                    _recs5.append(json.loads(_ln))
+                except Exception:
+                    pass
+        except Exception:
+            _recs5 = []
+    _v5 = violations_j2_5(_st5, _recs5)
+    for _why, _detail in _v5:
+        rep.details.append(
+            ("[J2-5] 变体测量口径与结构层声明不一致\\n"
+             "  期望: 结构层声明的主输出 group/ws == 变体测量所用 group/ws\\n"
+             "  实际: %s —— %s\\n"
+             "  位置: %s -> scan/records_full.jsonl\\n"
+             "  建议: 变体实测要跟结构层声明的主输出口径一致，★ 不然 Δ 对不上口径")
+            % (_why, _detail, _rp5))
+    _n5 = len(_recs5) or 1
+    rep.add("J2-5", "变体测量口径 == 结构层声明的主输出 group/ws",
+            max(0, _n5 - len(_v5)), _n5)
+
 
     # ---------- J2-1 提升建议批次不含 null 变体 ----------
     rp = _find_report(dd)

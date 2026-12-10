@@ -194,6 +194,43 @@ _jw_bad3 = {"jewels": [{"inventoryId": "PassiveJewels", "x": 4, "typeLine": "Dia
 _vs10d = cl2.violations_j2_10(_jw_bad3)
 check("J2-10 故意违规（缺 explicitMods 字段）-> 判据点名", len(_vs10d) == 1, str(_vs10d)[:200])
 
+# ==================== J2-5 变体测量口径 vs 结构层声明 ====================
+_st_ok5 = {"main_damage_skill": {"socket_group_id": 11, "weapon_set": 2,
+                         "dps_quadruple": {"group": 11, "weaponSet": 2}}}
+_rec_ok5 = [{"id": "amulet_beacon", "socketGroupId": 11, "weaponSet": 2,
+              "mainRow": {"group": 11, "weaponSet": 2, "dps": 2529904.3},
+              "affectedGroupId": 11, "affectedWeaponSet": "both"},
+             {"id": "rune_x", "socketGroupId": 11, "weaponSet": 2,
+              "mainRow": {"group": 11, "weaponSet": 2, "dps": 1507355.7},
+              "affectedGroupId": 4, "affectedWeaponSet": "both"}]
+_v5 = cl2.violations_j2_5(_st_ok5, _rec_ok5)
+check("J2-5 测量口径与声明一致（★ affectedGroupId 不同不算）-> 无违规", not _v5, str(_v5)[:200])
+
+# 故意违规 A：变体的 socketGroupId 不是声明的组
+_rec_bad5 = [{"id": "x", "socketGroupId": 3, "weaponSet": 2,
+               "mainRow": {"group": 3, "weaponSet": 2}}]
+_v5a = cl2.violations_j2_5(_st_ok5, _rec_bad5)
+check("J2-5 故意违规（socketGroupId 不符）-> 判据点名", len(_v5a) == 1, str(_v5a)[:200])
+
+# 故意违规 B：变体的 weaponSet 不符
+_rec_bad5b = [{"id": "x", "socketGroupId": 11, "weaponSet": 1,
+                "mainRow": {"group": 11, "weaponSet": 1}}]
+_v5b = cl2.violations_j2_5(_st_ok5, _rec_bad5b)
+check("J2-5 故意违规（weaponSet 不符）-> 判据点名", len(_v5b) == 1, str(_v5b)[:200])
+
+# 故意违规 C：mainRow 的口径不符
+_rec_bad5c = [{"id": "x", "socketGroupId": 11, "weaponSet": 2,
+                "mainRow": {"group": 11, "weaponSet": 2}}]
+_st_bad5c = {"main_damage_skill": {"socket_group_id": 11, "weapon_set": 1,
+                             "dps_quadruple": {"group": 11, "weaponSet": 1}}}
+_v5c = cl2.violations_j2_5(_st_bad5c, _rec_bad5c)
+check("J2-5 故意违规（mainRow 口径不符）-> 判据点名", len(_v5c) == 1, str(_v5c)[:200])
+
+# 故意违规 D：结构层没声明 group/ws
+_v5d = cl2.violations_j2_5({"main_damage_skill": {"dps_quadruple": {}}}, _rec_ok5)
+check("J2-5 故意违规（结构层没声明）-> 判据点名", len(_v5d) == 1, str(_v5d)[:200])
+
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)

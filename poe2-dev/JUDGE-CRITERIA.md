@@ -64,17 +64,17 @@
 | J2-1 | HARD | 每批变体产物 | 该批含 1 个 null 变体（换回自己），其 \|ΔDPS\|<1e-6 且 \|ΔEHP\|<1e-6 | **真缺** |
 | J2-2 | HARD | 基线行 vs 变体行 | `group` 与 `weaponSet` 相同 | **真缺** |
 | J2-3 | HARD | 每个变体 | 产物带 `accepted:bool`；★ `accepted=false` 时必须有 `reason` | **真缺** |
-| J2-4 | HARD | `accepted=true` 的变体 | 其 char_data 与基线的差异 ≥1 个字段（★ 排除「什么都没换」） | **真缺** |
-| J2-5 | HARD | 结构层 vs 测量层 | 结构层声明的主输出 group/ws == 变体测量所用 group/ws | **真缺** |
+| J2-4 | HARD | `accepted=true` 的变体 | 其 char_data 与基线的差异 ≥1 个字段（★ 排除「什么都没换」） | **真缺**（★ 2026-12-10 核查：★ `market_swap.py` 的 `accepted` 是**硬编码 True**（★ 第 151 行，★ 注释说「换装是否真的生效」但代码没算）；★ 市场产物也不记录「char_data 与基线的差异」，★ 要如实断言得在测量层加这个字段） |
+| J2-5 | HARD | 结构层 vs 测量层 | 结构层声明的主输出 group/ws == 变体测量所用 group/ws | 已落地（2026-12-10 落地 `check_layer2.py`；★ 「变体测量所用」= 记录的 `socketGroupId`/`weaponSet`/`mainRow`，★ **不是** `affectedGroupId`——★ 那是「这次改动影响哪个组」，★ 本来就可以不是主输出组） |
 | J2-6 | HARD | `pob2_output.panels.{ws1,ws2}` | 各含 `main` 11 字段 + `player` 10 字段（★ 2026-12-10 按实测修正，★ 原文写 13 是旧版） | 上游已有 |
 | J2-7 | HARD | 抗性字段（`pob2_output.outputAll`） | 4 抗性 × {current,Total,OverCap,Missing} 齐（★ 2026-12-10 按实测修正：★ `ResistMax` 是引擎里的**计算中间量**、★ 不落产物，★ 四值齐即达标） | 上游已有 |
 | J2-8 | HARD | 异常抗（`pob2_output.outputAll`） | `AilmentThreshold` 与 `EnemyAilmentThreshold` 存在且非 null | 上游已有 |
 | J2-9 | HARD | 两套武器组 | ws1 与 ws2 各有一份完整面板（★ A4 → 必须两进程） | **真缺**（2026-12-10 落地 `check_layer2.py`） |
 | J2-10 | HARD | `char_data.jewels[]` | 每颗 `inventoryId == "PassiveJewels"`、★ `x` 唯一、★ 有 `typeLine`/`explicitMods`（★ 2026-12-10 按实测修正：★ x 是**独立字段**、★ 不拼在 inventoryId 里） | **真缺**（2026-12-10 落地 `check_layer2.py`） |
 | J2-11 | SOFT | 暗金珠宝表 | 每颗在售暗金珠宝有「GGG 原版效果 + 对天赋树影响 + PoB2 支持状态」（★ 上游 `JEWELS-15.md` 已做 15 颗） | 上游已有 |
-| J2-12 | SOFT | 走 daemon/reload 的测量 | 产物显式标注可信维度（★ 消融 16~94% 偏差） | **真缺** |
-| J2-13 | SOFT | 护符 | 未建模其效果的护符必须显式标注（★ 例：「头狼之灵」只在 TradeSiteStats_CN） | **真缺** |
-| J2-14 | SOFT | 面板类目标 | 走独立进程（A4 约束），不与批量共用 | **真缺** |
+| J2-12 | SOFT | 走 daemon/reload 的测量 | 产物显式标注可信维度（★ 消融 16~94% 偏差） | **真缺**（★ 2026-12-10 核查：★ 代码库里**没有** daemon/reload 这个机制的实现，★ 判据引用了一个不存在的机制；★ 现有产物里的 `knownDeviations` 标的是**已知偏差**、★ 不是「可信维度」） |
+| J2-13 | SOFT | 护符 | 未建模其效果的护符必须显式标注（★ 例：「头狼之灵」只在 TradeSiteStats_CN） | **真缺**（★ 2026-12-10 核查：★ 声明机制是 `POB2-NOT-MODELED.md` 的 JSON 块、★ 由 `pob2_not_modeled.py` 读；★ 本角色护符（PoE2 的 Flask 即 Charm）效果已 100% 建模、★ 声明清单为空，★ 实现它等于重做 G2 的 B 域） |
+| J2-14 | SOFT | 面板类目标 | 走独立进程（A4 约束），不与批量共用 | **真缺**（★ 2026-12-10 核查：★ 产物里**没有**进程隔离的痕迹可观测，★ `sourceTools` 只记工具名） |
 
 ★ J2-1 的由来：★ 本轮 `market_gap` 的 Δ 恒为 0 有 **3 个不同根因**（基线取错组 / 按名字匹配 / 用了不存在的 `slot` 字段）；★ 而我后来加的 null 变体一次就测出 `dDPS = 0.0`（★ 12 秒）。
 
