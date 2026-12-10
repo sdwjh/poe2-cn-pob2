@@ -1385,7 +1385,9 @@ def mark_tool_used(tool_name):
     """标记「刚用过这个工具」（★ Agent 调用后自己知道走过哪条路）。
 
     ★ 校验 tool_name 在 capability_summary 的工具清单里；★ 不在 -> 拒绝并给原因。
-    ★ ★ **会持久化**：★ 把使用时间写进 poe2-kit/data/tool_usage.json（★ 原子写，★ 失败不抛）；
+    ★ ★ **会持久化**：★ 把使用时间写进**运行期解析的**工具使用表路径
+    ★   （★ 默认 kit/data/tool_usage.json，★ 可用 set_tool_usage_file_override 或
+    ★   POE2_TOOL_USAGE_FILE 改到别处；★ 原子写，★ 失败不抛）；
     ★ 当前**单进程假设**（★ 多进程并发下不保证不丢更新，★ 但不会写出半截文件）。
     """
     _name = (tool_name or "").strip()
@@ -1564,10 +1566,10 @@ def capability_summary():
             "boundaries": ["★ 目标无法定位 -> ★ 先澄清",
                            "★ 跨武器组联动增益 PoB2 算不了 -> ★ 明说算不了"]},
         "mark_tool_used": {
-            "description": "标记「刚用过这个工具」（★ 返回状态，★ 并把使用时间持久化到 tool_usage.json）",
+            "description": "标记「刚用过这个工具」（★ 返回状态，★ 并把使用时间持久化到运行期解析的 tool_usage.json 路径，★ 默认 kit/data/tool_usage.json、★ 可被覆盖）",
             "inputs": ["tool_name"],
             "boundaries": ["★ 只认 capability_summary 清单里的工具",
-                           "★ **会持久化**：★ 原子写 data/tool_usage.json（★ 写失败不抛，★ persisted=false）"]},
+                           "★ **会持久化**：★ 原子写运行期解析的 tool_usage.json 路径（★ 写失败不抛，★ persisted=false）"]},
         "set_tool_usage_file_override": {
             "description": "显式指定工具使用时间表的路径（多角色场景把落盘目标指到别处）",
             "inputs": ["path"],
@@ -1589,7 +1591,8 @@ def capability_summary():
             "inputs": [],
             "boundaries": ["★ 只读不写（★ 不调 mark_tool_used、★ 不写 tool_usage.json）",
                            "★ git 命令失败时对应字段返回 null（★ 不抛异常）",
-                           "★ 内容从 capability_summary() 派生（★ 不重复计算）"]},
+                           "★ 内容从 capability_summary() 派生（★ 不重复计算）",
+                           "★ data_state.tool_usage_status 给出工具使用表的读取状态：★ ok / missing / corrupt / unreadable"]},
     }
     # 工具清单：key 必须是**实际存在的公开函数**（不列不存在的工具）
     _tools = {k: v for k, v in _CATALOG.items() if callable(globals().get(k))}

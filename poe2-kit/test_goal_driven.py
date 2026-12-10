@@ -209,7 +209,8 @@ def main():
         for ws in ("ws1", "ws2"):
             sd = (rec.get("panel_side_effects") or {}).get(ws) or {}
             for k, val in sd.items():
-                if k in ("life", "fireResist", "dex"):
+                # 与 T13c 的字段集合保持一致（四条，含闪避）
+                if k in ("life", "fireResist", "dex", "evasion"):
                     if not (isinstance(val, dict) and val.get("known_deviation") is True
                             and "value" in val and val.get("note")):
                         ok_fields = False
