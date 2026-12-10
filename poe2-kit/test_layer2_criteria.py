@@ -99,29 +99,6 @@ check("J2-2 失败信息含 ws1/ws2 数值与四段",
       and all(k in _vs2c[0]["text"] for k in ("期望:", "实际:", "位置:", "建议:")),
       (_vs2c[0]["text"][:200] if _vs2c else "无违规"))
 
-# ==================== J2-3 市场建议的 accepted 与深链 ====================
-_GOOD_URL = "https://poe.game.qq.com/trade2/search/%E5%91%A8%E5%B9%B4/abc-_-123"
-_mkt_ok = [("market_swap.json", {}, [{"id": "m1", "accepted": True, "url": _GOOD_URL},
-                                      {"id": "m2", "accepted": False, "url": _GOOD_URL}])]
-_vs3 = cl2.violations_j2_3(_mkt_ok, "", "synthetic")
-check("J2-3 正常市场记录 -> 无违规", not _vs3, str(_vs3)[:150])
-
-# 故意违规 A：accepted=true 但没有官方深链
-_mkt_bad1 = [("market_swap.json", {}, [{"id": "m3", "accepted": True, "url": None}])]
-_vs3a = cl2.violations_j2_3(_mkt_bad1, "", "synthetic")
-check("J2-3 故意违规（accepted=true 无深链）-> 判据点名", len(_vs3a) == 1, str(_vs3a)[:200])
-check("J2-3 点名的条目 id 正确",
-      _vs3a and _vs3a[0]["id"] == "m3", str(_vs3a)[:120])
-
-# 故意违规 B：accepted=null 出现在可购买小节
-_mkt_bad2 = [("market_find_ring.json", {}, [{"id": "m4", "accepted": None, "url": _GOOD_URL}])]
-_rep_bad = "## 在售市场\n\n- m4 | 某某戒指 | 价格 1 exalted\n"
-_vs3b = cl2.violations_j2_3(_mkt_bad2, _rep_bad, "synthetic")
-check("J2-3 故意违规（accepted=null 出现在可购买小节）-> 判据点名",
-      len(_vs3b) == 1, str(_vs3b)[:200])
-check("J2-3 失败信息含四段",
-      bool(_vs3b) and all(k in _vs3b[0]["text"] for k in ("期望:", "实际:", "位置:", "建议:")),
-      (_vs3b[0]["text"][:200] if _vs3b else "无违规"))
 # ==================== J2-6 面板字段集 ====================
 def _panel(flds):
     return dict((f, 1) for f in flds)
@@ -229,6 +206,47 @@ check("J2-5 故意违规（mainRow 口径不符）-> 判据点名", len(_v5c) ==
 # 故意违规 D：结构层没声明 group/ws
 _v5d = cl2.violations_j2_5({"main_damage_skill": {"dps_quadruple": {}}}, _rec_ok5)
 check("J2-5 故意违规（结构层没声明）-> 判据点名", len(_v5d) == 1, str(_v5d)[:200])
+
+
+# ==================== J2-3 / J2-4 扫描变体契约 ====================
+# 正常：变体带 accepted=true + charDataDiff 有差异
+_rec_ok = [{"id": "amulet_beacon", "accepted": True, "reason": "",
+            "charDataDiff": {"changed": True, "count": 13,
+                             "fields": ["char_data.equipment[12].explicitMods[len 6->4]"]}}]
+_v3 = cl2.violations_j2_3(_rec_ok)
+check("J2-3 正常（带 accepted）-> 无违规", not _v3, str(_v3)[:200])
+_v4 = cl2.violations_j2_4(_rec_ok)
+check("J2-4 正常（char_data 有差异）-> 无违规", not _v4, str(_v4)[:200])
+
+# 故意违规 A：缺 accepted
+_bad3a = [{"id": "x", "reason": ""}]
+_v3a = cl2.violations_j2_3(_bad3a)
+check("J2-3 故意违规（缺 accepted）-> 判据点名", len(_v3a) == 1, str(_v3a)[:200])
+
+# 故意违规 B：accepted=false 但没 reason
+_bad3b = [{"id": "x", "accepted": False, "reason": ""}]
+_v3b = cl2.violations_j2_3(_bad3b)
+check("J2-3 故意违规（accepted=false 无 reason）-> 判据点名", len(_v3b) == 1, str(_v3b)[:200])
+
+# 正常：accepted=false 且有 reason -> 无违规
+_ok3b = [{"id": "x", "accepted": False, "reason": "辅助不在词典"}]
+_v3c = cl2.violations_j2_3(_ok3b)
+check("J2-3 accepted=false 且有 reason -> 无违规", not _v3c, str(_v3c)[:200])
+
+# 故意违规 C：accepted=true 但没 charDataDiff
+_bad4a = [{"id": "x", "accepted": True, "reason": ""}]
+_v4a = cl2.violations_j2_4(_bad4a)
+check("J2-4 故意违规（缺 charDataDiff）-> 判据点名", len(_v4a) == 1, str(_v4a)[:200])
+
+# 故意违规 D：accepted=true 但 char_data 没变
+_bad4b = [{"id": "x", "accepted": True, "reason": "",
+            "charDataDiff": {"changed": False, "count": 0, "fields": []}}]
+_v4b = cl2.violations_j2_4(_bad4b)
+check("J2-4 故意违规（char_data 等于没换）-> 判据点名", len(_v4b) == 1, str(_v4b)[:200])
+
+# accepted=false 的记录不参与 J2-4（它没进实测）
+_v4c = cl2.violations_j2_4([{"id": "x", "accepted": False, "reason": "r"}])
+check("J2-4 accepted=false 的记录不判", not _v4c, str(_v4c)[:200])
 
 
 print()

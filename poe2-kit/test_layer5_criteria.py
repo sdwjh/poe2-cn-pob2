@@ -167,6 +167,31 @@ with tempfile.TemporaryDirectory() as _t5:
               str(_byd.get("J5-4"))[:180])
 
 
+# ==================== J5-2 市场行的 accepted 与官方深链 ====================
+_GOOD_URL = "https://poe.game.qq.com/trade2/search/%E5%91%A8%E5%B9%B4/abc-_-123"
+_mkt_ok = [("market_swap.json", {}, [{"id": "m1", "accepted": True, "url": _GOOD_URL},
+                                      {"id": "m2", "accepted": False, "url": _GOOD_URL}])]
+_vs52 = cl5.violations_j5_2(_mkt_ok, "", "synthetic")
+check("J5-2 正常市场记录 -> 无违规", not _vs52, str(_vs52)[:150])
+
+# 故意违规 A：accepted=true 但没有官方深链
+_mkt_bad1 = [("market_swap.json", {}, [{"id": "m3", "accepted": True, "url": None}])]
+_vs52a = cl5.violations_j5_2(_mkt_bad1, "", "synthetic")
+check("J5-2 故意违规（accepted=true 无深链）-> 判据点名", len(_vs52a) == 1, str(_vs52a)[:200])
+check("J5-2 点名的条目 id 正确",
+      _vs52a and _vs52a[0]["id"] == "m3", str(_vs52a)[:120])
+
+# 故意违规 B：accepted=null 出现在可购买小节
+_mkt_bad2 = [("market_find_ring.json", {}, [{"id": "m4", "accepted": None, "url": _GOOD_URL}])]
+_rep_bad = "## 在售市场" + chr(10) + chr(10) + "- m4 | 某某戒指 | 价格 1 exalted" + chr(10)
+_vs52b = cl5.violations_j5_2(_mkt_bad2, _rep_bad, "synthetic")
+check("J5-2 故意违规（accepted=null 出现在可购买小节）-> 判据点名",
+      len(_vs52b) == 1, str(_vs52b)[:200])
+check("J5-2 失败信息含四段",
+      bool(_vs52b) and all(k in _vs52b[0]["text"] for k in ("期望:", "实际:", "位置:", "建议:")),
+      (_vs52b[0]["text"][:200] if _vs52b else "无违规"))
+
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)

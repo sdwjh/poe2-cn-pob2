@@ -633,6 +633,42 @@ def apply_variants(base, variants, idx_map):
     return c
 
 
+def char_data_diff(base, var, max_paths=12):
+    """变体 char_data 与基线 char_data 的差异（★ 字段路径 + 计数）。
+
+    判据 J2-4：★ accepted=true 的变体，★ 其 char_data 与基线的差异必须 >= 1 个字段
+    ★ （★ 排除「什么都没换」——★ 换了等于没换的变体，★ 实测结果没有意义）。
+
+    返回 {"changed": bool, "count": int, "fields": [路径...]}。
+    """
+    _paths = []
+
+    def _walk(a, b, prefix):
+        if type(a) is not type(b):
+            _paths.append(prefix)
+            return
+        if isinstance(a, dict):
+            for _k in sorted(set(a) | set(b)):
+                if _k not in a or _k not in b:
+                    _paths.append(prefix + "." + str(_k))
+                    continue
+                _walk(a[_k], b[_k], prefix + "." + str(_k))
+            return
+        if isinstance(a, list):
+            if len(a) != len(b):
+                _paths.append(prefix + "[len %d->%d]" % (len(a), len(b)))
+            for _i in range(min(len(a), len(b))):
+                _walk(a[_i], b[_i], "%s[%d]" % (prefix, _i))
+            return
+        if a != b:
+            _paths.append(prefix)
+
+    _walk(base or {}, var or {}, "char_data")
+    return {"changed": bool(_paths), "count": len(_paths),
+            "fields": _paths[:max_paths],
+            "truncated": len(_paths) > max_paths}
+
+
 def apply_variant(base, v, idx_map):
     c = copy.deepcopy(base)
     if v["kind"] == "support":
@@ -1140,7 +1176,9 @@ def main():
                 "mainDps": {}, "mainRow": {}, "ws1Delta": {}, "ws2Delta": {},
                 "ws1Panel": {}, "ws2Panel": {}, "ws1Survival": None, "ws2Survival": None,
                 "knownDeviations": [], "knownDeviationNote": "", "allocatedNodes": None,
-                "jewelCheck": None, "sourceTools": ["变体构造校验"], "seconds": 0.0}
+                "jewelCheck": None, "sourceTools": ["变体构造校验"], "seconds": 0.0,
+                # ★ 被拒的变体没进 PoB2 实测 -> char_data 没被改（★ 差异为 0）
+                "charDataDiff": {"changed": False, "count": 0, "fields": [], "truncated": False}}
         with rec_file.open("a", encoding="utf-8") as _fh:
             _fh.write(json.dumps(_rec, ensure_ascii=False) + "\n")
         print("[%s] 变体构造被拒：%s" % (_v.get("id"), _v.get("reason")))
@@ -1151,6 +1189,8 @@ def main():
         vdir.mkdir(parents=True, exist_ok=True)
         try:
             vchar = apply_variant(base_char, v, idx_map)
+            # ★ 判据 J2-4：★ 先算 char_data 差异（★ 换了等于没换 -> 后面就知道这变体没意义）
+            _cdiff = char_data_diff(base_char, vchar)
         except RuntimeError as e:
             print("[%s] 变体构造失败: %s" % (v["id"], e))
             return 2
@@ -1263,6 +1303,11 @@ def main():
                                 % (ws1_group, ws2_group),
                                "scan_all_dps.py <变体> --out <目录>"],
                       "note": "主输出口径：组 %s / 武器组 %s（来自 build_structure.json）" % (main_id, main_ws)},
+            # ★ 判据 J2-3：★ 变体构造成功 -> accepted=true（★ 走到这里说明已进 PoB2 实测）
+            "accepted": True,
+            "reason": "",
+            # ★ 判据 J2-4：★ 变体 char_data 与基线的差异（★ 排除「什么都没换」）
+            "charDataDiff": _cdiff,
             "seconds": round(time.time() - t0, 1),
         }
         _vd = round(survival_score(v_p1["panel"]) - survival_score(baseline["ws1"]), 1)
