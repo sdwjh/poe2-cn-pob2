@@ -33,6 +33,66 @@ ST = {"skill_groups": [
        ],
       "known_deviations": {"items": [{"key": "life"}]}}
 
+# ==================== J3-1 主输出四元组 ====================
+_st_ok1 = {"main_damage_skill": {
+    "dps_quadruple": {"group": 11, "weaponSet": 2, "avgHit": 392697.6, "crit": 64.6},
+    "confidence": "high"}}
+_v1 = cl3.violations_j3_1(_st_ok1)
+check("J3-1 四元组齐且 confidence=high -> 无违规", not _v1, str(_v1)[:150])
+
+# 故意违规 A：四元组缺字段
+_st_bad1a = {"main_damage_skill": {
+    "dps_quadruple": {"group": 11, "weaponSet": 2}, "confidence": "high"}}
+_v1a = cl3.violations_j3_1(_st_bad1a)
+check("J3-1 故意违规（四元组缺 avgHit/crit）-> 判据点名", len(_v1a) == 1, str(_v1a)[:200])
+
+# 故意违规 B：confidence 是 low
+_st_bad1b = {"main_damage_skill": {
+    "dps_quadruple": {"group": 11, "weaponSet": 2, "avgHit": 1.0, "crit": 50.0},
+    "confidence": "low"}}
+_v1b = cl3.violations_j3_1(_st_bad1b)
+check("J3-1 故意违规（confidence=low）-> 判据点名", len(_v1b) == 1, str(_v1b)[:200])
+
+# ==================== J3-3 每组三要素 ====================
+_st_ok3 = {"skill_groups": [
+    {"id": 11, "role": "main_damage", "confidence": "high", "evidence": {"dps": 1}},
+    {"id": 2, "role": "utility", "confidence": "high", "evidence": {"gemType": "Buff"}}]}
+_v3 = cl3.violations_j3_3(_st_ok3)
+check("J3-3 每组三要素齐 -> 无违规", not _v3, str(_v3)[:150])
+
+# 故意违规：缺 evidence
+_st_bad3 = {"skill_groups": [
+    {"id": 11, "role": "main_damage", "confidence": "high", "evidence": {"dps": 1}},
+    {"id": 7, "role": "utility", "confidence": "high"}]}
+_v3b = cl3.violations_j3_3(_st_bad3)
+check("J3-3 故意违规（缺 evidence）-> 判据点名组 id",
+      len(_v3b) == 1 and _v3b[0][0] == 7, str(_v3b)[:200])
+
+# ==================== J3-4 computed 契约 ====================
+_st_ok4 = {"pob2_computation_boundaries": {"entries": [
+    {"group_id": 2, "computed": "true", "confidence": "high", "reason": "x"},
+    {"group_id": 7, "computed": None, "confidence": "low", "reason": "未验证（不猜）"}]}}
+_v4 = cl3.violations_j3_4(_st_ok4)
+check("J3-4 computed 合法（null 用真正的 JSON null）-> 无违规", not _v4, str(_v4)[:150])
+
+# 故意违规 A：computed 取值越界
+_st_bad4a = {"pob2_computation_boundaries": {"entries": [
+    {"group_id": 2, "computed": "maybe", "confidence": "high", "reason": "x"}]}}
+_v4a = cl3.violations_j3_4(_st_bad4a)
+check("J3-4 故意违规（computed 越界）-> 判据点名", len(_v4a) == 1, str(_v4a)[:200])
+
+# 故意违规 B：computed=null 但 confidence 不是 low
+_st_bad4b = {"pob2_computation_boundaries": {"entries": [
+    {"group_id": 7, "computed": None, "confidence": "high", "reason": "x"}]}}
+_v4b = cl3.violations_j3_4(_st_bad4b)
+check("J3-4 故意违规（null 但 confidence 非 low）-> 判据点名", len(_v4b) == 1, str(_v4b)[:200])
+
+# 故意违规 C：computed=null 但没有 reason
+_st_bad4c = {"pob2_computation_boundaries": {"entries": [
+    {"group_id": 7, "computed": None, "confidence": "low"}]}}
+_v4c = cl3.violations_j3_4(_st_bad4c)
+check("J3-4 故意违规（null 但无 reason）-> 判据点名", len(_v4c) == 1, str(_v4c)[:200])
+
 # ==================== J3-6 触发链 ====================
 _sec_ok = ("- 触发节点 | 组 10 | Cast on Elemental Ailment | role=trigger"
            " | 机制依据: skill_types=Triggers; tags=trigger | 触发对象: 组 11（Twister）")
