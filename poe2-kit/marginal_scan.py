@@ -633,6 +633,18 @@ def apply_variants(base, variants, idx_map):
     return c
 
 
+# ★ 本轮各变体走的测量路径（★ 判据 J2-12 / J2-14 用）。
+#   ★ daemon：★ PoB2 常驻进程 + 虚拟替换（★ pob2_daemon.py 的 reload 路径）
+#   ★ batch：★ 一次性批量进程（★ measure_variants_batch.run_batch）
+#   ★ single：★ 单变体独立进程（★ run_build + scan_all_dps，★ 面板类目标走这条）
+_MEASURE_PATHS = {}
+
+
+def _path_of(vid):
+    """某个变体这次走的测量路径。"""
+    return _MEASURE_PATHS.get(vid, "single")
+
+
 def char_data_diff(base, var, max_paths=12):
     """变体 char_data 与基线 char_data 的差异（★ 字段路径 + 计数）。
 
@@ -1081,6 +1093,8 @@ def main():
         print("批量：变体 %d 个（可批量 %d 个，跳过 %d 个）" % (len(_bvars), len(_ops), len(_skipped)), flush=True)
         _dres = _mvb.run_batch_daemon(data_dir, _ops, None)
         _done = set(v["id"] for v in ((_dres or {}).get("variants") or []) if v.get("ok"))
+        # ★ 判据 J2-12：★ 记住哪些变体是走 daemon/reload 路径测的（★ 那条路径数值可信维度有限）
+        _daemon_ids = set(_done)
         _rest = [v for v in _ops if v["id"] not in _done]
         _bres = _mvb.run_batch(data_dir, _rest, None, main_id) if _rest else {
             "base": (_dres or {}).get("base") or {"rows": []}, "variants": []}
@@ -1093,6 +1107,13 @@ def main():
         _trust, _distrust = _mvb.self_check(_bres)
         _mvb.write_products(scan_dir, _bres, set(_trust))
         _batch_ids = set(_trust)
+        # ★ 判据 J2-12：★ 逐变体标路径（★ daemon 的单独标，★ 其余批量路径的是 batch）
+        for _vid in _daemon_ids:
+            _MEASURE_PATHS[_vid] = "daemon"
+        for _vid in _batch_ids:
+            if _vid not in _MEASURE_PATHS:
+                _MEASURE_PATHS[_vid] = "batch"
+
         # ★ --batch 模式**接管**记录文件（★ 幂等）：★ 先清空，★ 本轮记录全部来自本次扫描
         #   （★ 否则重复跑会把同一变体写两遍 -> ★ 归因断言按 id 计数就会翻倍）
         rec_file.write_text("", encoding="utf-8")
@@ -1305,6 +1326,15 @@ def main():
                       "note": "主输出口径：组 %s / 武器组 %s（来自 build_structure.json）" % (main_id, main_ws)},
             # ★ 判据 J2-3：★ 变体构造成功 -> accepted=true（★ 走到这里说明已进 PoB2 实测）
             "accepted": True,
+            # ★ 判据 J2-12 / J2-14：★ 这次测量走的是哪条路径。
+            #   daemon  = PoB2 常驻进程 + 虚拟替换（★ 快 11 倍，★ 但 reload 路径面板不可信）
+            #   batch   = 一次性批量进程（★ 一个进程跑完所有变体，★ 自检不过会回退）
+            #   single  = 单变体独立进程（★ 最保守，★ 面板类目标走这条）
+            "measurementPath": _path_of(v["id"]),
+            # ★ 可信维度：★ daemon 路径只验证过 DPS 行逐行一致（★ 实测 14/14），
+            #   ★ 面板受 A4 约束（同进程武器组切换会污染面板）-> ★ 不标 panels。
+            "trustedDimensions": (["dpsRows"] if _path_of(v["id"]) == "daemon"
+                                  else ["dpsRows", "panels"]),
             "reason": "",
             # ★ 判据 J2-4：★ 变体 char_data 与基线的差异（★ 排除「什么都没换」）
             "charDataDiff": _cdiff,

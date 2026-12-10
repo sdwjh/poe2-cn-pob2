@@ -249,6 +249,57 @@ _v4c = cl2.violations_j2_4([{"id": "x", "accepted": False, "reason": "r"}])
 check("J2-4 accepted=false 的记录不判", not _v4c, str(_v4c)[:200])
 
 
+# ==================== J2-12 测量路径与可信维度 ====================
+_rec_ok12 = [{"id": "v1", "accepted": True, "measurementPath": "single",
+              "trustedDimensions": ["dpsRows", "panels"]}]
+_v12 = cl2.violations_j2_12(_rec_ok12)
+check("J2-12 正常（single 路径）-> 无违规", not _v12, str(_v12)[:200])
+_rec_ok12b = [{"id": "v2", "accepted": True, "measurementPath": "daemon",
+               "trustedDimensions": ["dpsRows"]}]
+_v12b = cl2.violations_j2_12(_rec_ok12b)
+check("J2-12 daemon 路径标了可信维度 -> 无违规", not _v12b, str(_v12b)[:200])
+_bad12a = [{"id": "v3", "accepted": True}]
+_v12a = cl2.violations_j2_12(_bad12a)
+check("J2-12 故意违规（缺 measurementPath）-> 判据点名", len(_v12a) == 1, str(_v12a)[:200])
+_bad12b = [{"id": "v4", "accepted": True, "measurementPath": "daemon"}]
+_v12b2 = cl2.violations_j2_12(_bad12b)
+check("J2-12 故意违规（daemon 缺可信维度）-> 判据点名", len(_v12b2) == 1, str(_v12b2)[:200])
+_bad12c = [{"id": "v5", "accepted": True, "measurementPath": "daemon",
+            "trustedDimensions": ["dpsRows", "panels"]}]
+_v12c = cl2.violations_j2_12(_bad12c)
+check("J2-12 故意违规（daemon 标了 panels 可信）-> 判据点名", len(_v12c) == 1, str(_v12c)[:200])
+
+# ==================== J2-14 面板类目标独立进程 ====================
+_ok14 = [{"variant_id": "v1", "targetKind": "panel_stat", "measurementPath": "single"}]
+_v14 = cl2.violations_j2_14(_ok14)
+check("J2-14 面板类目标走 single -> 无违规", not _v14, str(_v14)[:200])
+_bad14 = [{"variant_id": "v2", "targetKind": "panel_stat", "measurementPath": "batch"}]
+_v14a = cl2.violations_j2_14(_bad14)
+check("J2-14 故意违规（面板类目标走 batch）-> 判据点名", len(_v14a) == 1, str(_v14a)[:200])
+_v14b = cl2.violations_j2_14([{"variant_id": "v3", "targetKind": "skill_dps",
+                                "measurementPath": "batch"}])
+check("J2-14 技能类目标不受约束", not _v14b, str(_v14b)[:200])
+
+# ==================== J2-13 护符未建模效果要声明 ====================
+_cd_charm = {"equipment": [
+    {"inventoryId": "Flask", "typeLine": "Golden Charm",
+     "explicitMods": [{"description": "a"}, {"description": "b"}]}]}
+_po_ok = {"items": [{"baseName": "Golden Charm", "slot": "Charm 1",
+                     "modNames": ["Multiplier:QualityOnCharm", "FreezeImmune"]}]}
+_v13 = cl2.violations_j2_13(_cd_charm, _po_ok, {"entries": [{}]})
+check("J2-13 有未建模效果 -> 判据点名（需声明）", len(_v13) >= 1, str(_v13)[:200])
+_po_full = {"items": [{"baseName": "Golden Charm", "slot": "Charm 1",
+                       "modNames": ["Multiplier:QualityOnCharm", "A", "B"]}]}
+_v13b = cl2.violations_j2_13(_cd_charm, _po_full, {"entries": [{}]})
+check("J2-13 全部已建模 -> 无违规", not _v13b, str(_v13b)[:200])
+_cd_gloves = {"equipment": [{"inventoryId": "Gloves", "typeLine": "Secured Wraps",
+                             "explicitMods": [{"description": "x"}]}]}
+_po_gloves = {"items": [{"baseName": "Secured Wraps", "slot": "Gloves",
+                         "modNames": ["Speed"]}]}
+_v13c = cl2.violations_j2_13(_cd_gloves, _po_gloves, {"entries": [{}]})
+check("J2-13 非护符装备不判", not _v13c, str(_v13c)[:200])
+
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)

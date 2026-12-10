@@ -25,6 +25,13 @@ BATCH_HEADING = "## 边际收益 Top 10（带归因）"
 
 # J2-3 / J2-4：扫描变体记录（scan/records_full.jsonl 里的每条变体）
 SCAN_RECORDS = "scan/records_full.jsonl"
+# J2-12：测量路径（★ 产物必须记「这次测量走哪条路径」）
+MEASURE_PATHS = ("daemon", "batch", "single")
+DAEMON_TRUSTED_DIMS = ("dpsRows",)
+
+# J2-14：目标扫描的记录文件（★ 目标驱动扫描的记录不与扫描层混）
+GOAL_RECORDS = "scan/records_goal_%s.jsonl"
+
 
 # ★ 市场产物文件名（★ 角色目录下的市场快照）
 MARKET_ARTIFACTS = ("market_swap.json", "market_gap.json",
@@ -68,6 +75,23 @@ def _find_report(dd):
         if _p.is_file():
             return _p
     return dd / "bd_report.md"
+
+def _load_declarations():
+    """读 POB2-NOT-MODELED.md 的 JSON 声明块（★ 没有就当空清单）。"""
+    _p = HERE.parent / "poe2-dev" / "POB2-NOT-MODELED.md"
+    try:
+        _t = _p.read_text(encoding="utf-8")
+    except Exception:
+        return {}
+    _m = re.search(r"```json\s*([\s\S]*?)```", _t)
+    if not _m:
+        return {}
+    try:
+        return json.loads(_m.group(1))
+    except Exception:
+        return {}
+
+
 
 class Report(object):
     def __init__(self):
@@ -392,6 +416,113 @@ def violations_j2_4(records):
 
 
 
+def violations_j2_12(records):
+    """J2-12：走 daemon/reload 的测量，产物必须显式标注可信维度。
+
+    ★ daemon 路径（PoB2 常驻进程 + 虚拟替换）只验证过 DPS 行逐行一致，
+    ★ 面板受 A4 约束（同进程武器组切换会污染面板）-> ★ 标注里不能含 panels。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    for _r in records:
+        _path = _r.get("measurementPath")
+        _rid = _r.get("id") or _r.get("variant_id") or "?"
+        if _path is None:
+            out.append(("缺 measurementPath",
+                        "%s：没记这次测量走的是哪条路径（★ daemon/batch/single）" % _rid))
+            continue
+        if _path not in MEASURE_PATHS:
+            out.append(("measurementPath 取值非法",
+                        "%s：%r（★ 只能是 daemon/batch/single）" % (_rid, _path)))
+            continue
+        if _path != "daemon":
+            continue
+        _dims = _r.get("trustedDimensions")
+        if not isinstance(_dims, list) or not _dims:
+            out.append(("daemon 路径缺可信维度标注",
+                        "%s：★ reload 路径数值可信维度有限，★ 必须显式标注" % _rid))
+            continue
+        for _d in _dims:
+            if _d not in DAEMON_TRUSTED_DIMS:
+                out.append(("daemon 路径把不可信维度标成可信",
+                            "%s：trustedDimensions 含 %r（★ daemon 路径面板不可信）"
+                            % (_rid, _d)))
+    return out
+
+
+def violations_j2_14(goal_records):
+    """J2-14：面板类目标必须走独立进程（A4 约束），不与批量共用。
+
+    判定：targetKind == panel_stat 的记录 -> measurementPath 必须是 single。
+    ★ 批量路径产不出 pob2_output.json -> ★ 面板差值根本拿不到。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    for _r in goal_records:
+        if _r.get("targetKind") != "panel_stat":
+            continue
+        _rid = _r.get("variant_id") or "?"
+        _path = _r.get("measurementPath")
+        if _path != "single":
+            out.append(("面板类目标没走独立进程",
+                        "%s：measurementPath=%r（★ A4 约束：★ 同进程武器组切换会污染面板，★ 面板类目标必须独立进程）"
+                        % (_rid, _path)))
+    return out
+
+
+
+def violations_j2_13(char_data, pob2_output, declarations):
+    """J2-13：未建模其效果的护符必须显式标注。
+
+    判定：★ 护符/药剂的每条 explicitMod，★ PoB2 解析出来的 mod 数（★ modNames 减去隐含品质词缀）
+    ★ 少于 char_data 里的条数 -> ★ 差额就是「PoB2 建模不了的效果」。
+    ★ 这些必须在声明清单（POB2-NOT-MODELED.md）里有对应条目。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    _cd = char_data or {}
+    _items = (pob2_output or {}).get("items") or []
+    _by_base = {}
+    for _it in _items:
+        _by_base.setdefault(_it.get("baseName"), []).append(_it)
+    _decl = declarations or {}
+    _decl_n = len(_decl.get("entries") or [])
+    for _e in _cd.get("equipment") or []:
+        _mods = _e.get("explicitMods") or []
+        if not _mods:
+            continue
+        _tl = str(_e.get("typeLine") or "")
+        if not re.search(r"charm|flask", _tl, re.I):
+            continue
+        _cands = _by_base.get(_tl) or []
+        if not _cands:
+            out.append(("护符没有 PoB2 产物",
+                        "%s（%s）：★ 找不到对应面板，★ 没法判断哪些效果未建模"
+                        % (_tl, _e.get("inventoryId"))))
+            continue
+        _pob = _cands[0]
+        _names = _pob.get("modNames") or []
+        # ★ 隐含品质词缀（★ PoB2 自己加的，★ 不是玩家的 explicitMod）
+        _implicit = len([n for n in _names if str(n).startswith("Multiplier:QualityOn")])
+        _modeled = max(0, len(_names) - _implicit)
+        _unmodeled = len(_mods) - _modeled
+        if _unmodeled <= 0:
+            continue
+        if _decl_n <= 0:
+            out.append(("护符有未建模效果但没有声明",
+                        "%s（%s）：★ %d 条 explicitMod 未被 PoB2 建模，★ 声明清单为空"
+                        % (_tl, _e.get("inventoryId"), _unmodeled)))
+        else:
+            out.append(("护符有未建模效果",
+                        "%s（%s）：★ %d 条 explicitMod 未被 PoB2 建模，★ 需在 POB2-NOT-MODELED.md 声明"
+                        % (_tl, _e.get("inventoryId"), _unmodeled)))
+    return out
+
+
+
 def check(data_dir, rep):
     dd = Path(data_dir)
 
@@ -561,6 +692,62 @@ def check(data_dir, rep):
     _n5 = len(_recs5) or 1
     rep.add("J2-5", "变体测量口径 == 结构层声明的主输出 group/ws",
             max(0, _n5 - len(_v5)), _n5)
+
+
+    # ---------- J2-12 / J2-13 / J2-14 ----------
+    _recs12 = _recs3  # ★ 扫描层记录（★ 上一段已读）
+    _v12 = violations_j2_12(_recs12)
+    for _why, _detail in _v12:
+        rep.details.append(
+            ('[J2-12] 测量路径或可信维度没标' + chr(10) +
+             '  期望: 每条记录带 measurementPath；★ daemon 路径还要带 trustedDimensions' + chr(10) +
+             '  实际: %s —— %s' + chr(10) +
+             '  位置: %s -> scan/records_full.jsonl' + chr(10) +
+             '  建议: 在扫描层把测量路径写进记录；★ reload 路径的面板不可信，★ 别标成可信')
+            % (_why, _detail, _recs_path))
+    rep.add('J2-12', '测量路径已标，daemon 路径标了可信维度',
+            max(0, len(_recs12) - len(_v12)), len(_recs12))
+
+    # J2-13 护符未建模效果必须声明
+    _v13 = violations_j2_13(_cd, _po, _load_declarations())
+    for _why, _detail in _v13:
+        rep.details.append(
+            ('[J2-13] 护符有 PoB2 建模不了的效果但没声明' + chr(10) +
+             '  期望: 未建模的护符效果必须在 POB2-NOT-MODELED.md 里显式声明' + chr(10) +
+             '  实际: %s —— %s' + chr(10) +
+             '  位置: %s -> char_data.json equipment[]（★ PoB2 侧 %s）' + chr(10) +
+             '  建议: 在 POB2-NOT-MODELED.md 补声明（★ 要写 PoB2 源码依据）')
+            % (_why, _detail, _cd_path, 'pob2_output.json items[].modNames'))
+    _ch13 = len([e for e in (_cd.get("equipment") or [])
+                 if re.search(r"charm|flask", str(e.get("typeLine") or ""), re.I)
+                 and (e.get("explicitMods") or [])])
+    rep.add('J2-13', '护符未建模效果已显式声明',
+            max(0, _ch13 - len(_v13)), _ch13)
+
+    # J2-14 面板类目标必须独立进程
+    _goal14 = []
+    for _k in ("panel_stat", "skill_dps"):
+        _gp = dd / (GOAL_RECORDS % _k)
+        if not _gp.is_file():
+            continue
+        try:
+            for _ln in _gp.read_text(encoding="utf-8").splitlines():
+                if _ln.strip():
+                    _goal14.append(json.loads(_ln))
+        except Exception:
+            pass
+    _v14 = violations_j2_14(_goal14)
+    for _why, _detail in _v14:
+        rep.details.append(
+            ('[J2-14] 面板类目标没走独立进程' + chr(10) +
+             '  期望: 面板类目标走独立进程（A4 约束），★ 不与批量共用' + chr(10) +
+             '  实际: %s —— %s' + chr(10) +
+             '  位置: %s -> scan/records_goal_panel_stat.jsonl' + chr(10) +
+             '  建议: 批量路径产不出面板，★ 面板类目标必须逐变体独立跑')
+            % (_why, _detail, dd))
+    _pn14 = len([r for r in _goal14 if r.get("targetKind") == "panel_stat"])
+    rep.add('J2-14', '面板类目标走独立进程',
+            max(0, _pn14 - len(_v14)), _pn14)
 
 
     # ---------- J2-1 提升建议批次不含 null 变体 ----------

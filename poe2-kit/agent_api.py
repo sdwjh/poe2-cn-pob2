@@ -2252,6 +2252,9 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
 
     records = []
     for v in variants:
+        # ★ 判据 J2-14：★ 面板类目标必须走独立进程（★ A4 约束：★ 同进程武器组切换会污染面板）。
+        #   ★ 批量路径产不出 pob2_output.json -> ★ 面板差值拿不到 -> ★ 面板类目标一律走 single。
+        _mpath = "batch" if (v.get("id") in _batch_ids) else "single"
         if v.get("id") in skip_ids:
             continue
         vdir = SCAN / v["id"]
@@ -2273,6 +2276,7 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
                     import solver as _solver
                     if not _solver.variant_belongs_to(vdir, _char):
                         records.append({"variant_id": v["id"], "original": v.get("old"),
+                                        "targetKind": kind, "measurementPath": _mpath,
                                         "replacement": v.get("new"), "target": None,
                                         "target_delta": None, "panel_side_effects": {},
                                         "confidence": "low", "pob2_boundary_note": None,
@@ -2284,6 +2288,7 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
             _in_batch = v.get("id") in _batch_ids
             if not ((vdir / _DPS_ROWS).is_file() or _in_batch):
                 records.append({"variant_id": v["id"], "original": v.get("old"),
+                    "targetKind": kind, "measurementPath": _mpath,
                                 "replacement": v.get("new"), "target": None,
                                 "target_delta": None, "panel_side_effects": {},
                                 "confidence": "low", "pob2_boundary_note": None,
@@ -2322,6 +2327,7 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
                         delta, conf = round(vr["dps"] - base_val, 4), "high"
                 side_ann, dev_fields = _annotate_known_deviation(side)
                 records.append({"variant_id": v["id"], "original": v.get("old"),
+                    "targetKind": kind, "measurementPath": _mpath,
                                 "replacement": v.get("new"), "target": t,
                                 "target_delta": delta, "panel_side_effects": side_ann,
                                 "known_deviation_fields": dev_fields,
@@ -2341,6 +2347,7 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
                         deltas["ws%d" % ws] = round(b - a, 2)
                 side_ann, dev_fields = _annotate_known_deviation(side)
                 records.append({"variant_id": v["id"], "original": v.get("old"),
+                    "targetKind": kind, "measurementPath": _mpath,
                                 "replacement": v.get("new"), "target": t,
                                 "target_delta": deltas, "panel_side_effects": side_ann,
                                 "known_deviation_fields": dev_fields,
@@ -2348,6 +2355,7 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
                                 "pob2_boundary_note": "；".join(notes) if notes else None})
         except RuntimeError as e:
             records.append({"variant_id": v["id"], "original": v.get("old"),
+                "targetKind": kind, "measurementPath": _mpath,
                             "replacement": v.get("new"), "target": None,
                             "target_delta": None, "panel_side_effects": {},
                             "confidence": "low", "pob2_boundary_note": None,
@@ -2359,6 +2367,18 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
             vals = [x for x in d.values() if x is not None]
             d = max(vals) if vals else None
         return (d is None, -(d or 0))
+
+    # ★ 落盘目标扫描的记录（★ 判据 J2-14 要从产物验证「面板类目标走独立进程」）。
+    #   ★ 文件名带目标类型，★ 不与扫描层的 records_full.jsonl 混（★ 两者口径不同）。
+    try:
+        _gdir = SCAN
+        _gdir.mkdir(parents=True, exist_ok=True)
+        _gfile = _gdir / ("records_goal_%s.jsonl" % (kind or "none"))
+        with _gfile.open("w", encoding="utf-8") as _gf:
+            for _rec in records:
+                _gf.write(json.dumps(_rec, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
 
     records.sort(key=_sortkey)
     return {"ok": True, "kind": kind, "goal": goal_text, "target": target,
