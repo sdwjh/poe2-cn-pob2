@@ -21,12 +21,102 @@ sys.path.insert(0, str(HERE))
 from pob2_bridge import Bridge  # noqa: E402  桥接层（唯一 PoB2 结果读取通道）
 
 PY = sys.executable
-# ★ 产物目录：默认 here/data；可用环境变量 POE2_DATA_DIR 指向**别的角色目录**。
-#   角色隔离（每个角色一个产物目录）靠它生效 —— 整条链的模块都得认同一个目录，
-#   否则某个模块读了别的角色的产物，就是**数据污染**（症状常常是"缺小节"而不是报错）。
-DATA = Path(os.environ.get("POE2_DATA_DIR") or (HERE / "data")).resolve()
-SCAN = DATA / "scan"
 STRUCTURE_FILE = HERE / "build_structure.json"
+
+# 显式覆盖的产物目录（None = 按运行期解析）
+_DATA_DIR_OVERRIDE = None
+
+# 候选池缓存（按扫描目录）
+_CAND_CACHE = {}
+
+
+def _resolve_data_dir():
+    """当前角色产物目录（运行期解析）。
+
+    解析顺序与 agent_api._resolve_data_dir() 一致：
+    1) 环境变量 POE2_DATA_DIR
+    2) test_paths.resolve_role_data()（与所有测试同一套角色目录解析）
+    3) kit/data 兜底
+
+    角色隔离（每个角色一个产物目录）靠它生效 —— 整条链的模块都得认同一个目录，
+    否则某个模块读了别的角色的产物，就是数据污染（症状常常是「缺小节」而不是报错）。
+
+    必须运行期解析：import 时环境变量可能还没设、角色目录也可能后来才创建，
+    import 时求值会把产物目录锁死成 kit/data（结果可能不对但不报错）。
+    """
+    if _DATA_DIR_OVERRIDE is not None:
+        return _DATA_DIR_OVERRIDE[0]
+    _env = os.environ.get("POE2_DATA_DIR")
+    if _env:
+        return Path(_env).resolve()
+    try:
+        import test_paths
+        return Path(test_paths.resolve_role_data()).resolve()
+    except Exception:
+        return (HERE / "data").resolve()
+
+
+def _resolve_scan_dir(data_dir=None):
+    """扫描产物目录（运行期解析）：<产物目录>/scan。
+
+    data_dir 为 None 时按 _resolve_data_dir() 解析。
+    """
+    if _DATA_DIR_OVERRIDE is not None:
+        # 显式覆盖优先：覆盖时 scan 目录由调用方单独指定（可能不是 <data_dir>/scan）
+        return _DATA_DIR_OVERRIDE[1]
+    if data_dir is not None:
+        return Path(data_dir).resolve() / "scan"
+    return _resolve_data_dir() / "scan"
+
+
+def __getattr__(name):
+    """模块属性兜底：DATA / SCAN 每次访问都运行期解析。
+
+    这两个名字历史上是 import 时求值的模块级常量，外部代码（solver.py、
+    pareto_scan.py）按 ms.DATA / ms.SCAN 访问，这里保持同名可用，
+    但取值改成运行期解析，避免 import 时锁死。
+
+    注意：模块内代码不要直接用全局 DATA/SCAN，要用 _resolve_data_dir() /
+    _resolve_scan_dir()（本模块 __getattr__ 对模块内全局名查找不生效）。
+
+    显式改产物目录请用 set_data_dir_override()，不要直接给 ms.DATA 赋值：
+    赋值会写进模块字典并永久遮蔽这里的运行期解析。
+    """
+    if name == "DATA":
+        return _resolve_data_dir()
+    if name == "SCAN":
+        return _resolve_scan_dir()
+    if name == "CAND_EQ":
+        # 候选池也按运行期解析（原来 import 时读一次就锁死）
+        return _candidates()[0]
+    if name == "CAND_JW":
+        return _candidates()[1]
+    raise AttributeError("module %r has no attribute %r" % (__name__, name))
+
+
+def set_data_dir_override(data_dir, scan_dir=None):
+    """显式覆盖产物目录（测试/库式调用用），返回旧值以便还原。
+
+    data_dir=None 表示取消覆盖、回到运行期解析。
+    scan_dir 单独指定扫描目录（默认 <data_dir>/scan）。
+    """
+    global _DATA_DIR_OVERRIDE
+    old = _DATA_DIR_OVERRIDE
+    if data_dir is None:
+        _DATA_DIR_OVERRIDE = None
+    else:
+        _d = Path(data_dir).resolve()
+        _s = Path(scan_dir).resolve() if scan_dir else (_d / "scan")
+        _DATA_DIR_OVERRIDE = (_d, _s)
+    return old
+
+
+def clear_data_dir_override():
+    """取消产物目录覆盖，回到运行期解析。"""
+    global _DATA_DIR_OVERRIDE
+    old = _DATA_DIR_OVERRIDE
+    _DATA_DIR_OVERRIDE = None
+    return old
 
 # ---------- 变体配置（由 build_structure.json 驱动，不硬编码组号） ----------
 # kind: support / equip / jewel_remove / jewel_swap
@@ -88,8 +178,9 @@ def build_item_variants(char, equip_candidates=None, jewel_candidates=None, max_
     候选替换物来自扫描层候选池（scan/candidates.json：装备与珠宝的候选集）。
     """
     out = []
-    eq_cands = equip_candidates if equip_candidates is not None else list((CAND_EQ or {}).values())
-    jw_cands = jewel_candidates if jewel_candidates is not None else list((CAND_JW or {}).values())
+    _cand_eq, _cand_jw = _candidates()
+    eq_cands = equip_candidates if equip_candidates is not None else list((_cand_eq or {}).values())
+    jw_cands = jewel_candidates if jewel_candidates is not None else list((_cand_jw or {}).values())
     have = {str(e.get("name") or "") for e in (char.get("equipment") or [])}
     # 装备：每个在身的槽位，换成候选池里同槽位基底的候选
     by_slot = {}
@@ -304,7 +395,7 @@ def _build_equip_change(ch):
         return {"accepted": False, "reason": "装备替换缺槽位"}
     if not ch.get("item_name"):
         return {"accepted": False, "reason": "装备替换缺物品名"}
-    if CAND_EQ.get(ch.get("item_name")) is None:
+    if _candidates()[0].get(ch.get("item_name")) is None:
         return {"accepted": False, "reason": "候选池里没有 %s" % ch.get("item_name")}
     return {"accepted": True, "reason": ""}
 
@@ -472,12 +563,29 @@ PANEL_KEYS = ["life", "mana", "spirit", "energyShield", "evasion", "armour", "wa
 # ★ 已知偏差按当前角色实测得出（★ 见结构层 known_deviations）；★ 归属 PoB2、★ 禁止修正；★ 出现即标注、★ 不判失败
 
 
-def load_candidates():
-    j = json.loads((SCAN / "candidates.json").read_text(encoding="utf-8"))
+def load_candidates(data_dir=None):
+    """读候选池 scan/candidates.json。
+
+    data_dir 为 None 时按运行期解析的产物目录取；不再用 import 时求值的全局 SCAN。
+    """
+    _scan = _resolve_scan_dir(data_dir)
+    j = json.loads((_scan / "candidates.json").read_text(encoding="utf-8"))
     return ({e["name"]: e for e in j["equip"]}, {e["name"]: e for e in j["jewels"]})
 
 
-CAND_EQ, CAND_JW = load_candidates()
+def _candidates(data_dir=None):
+    """候选池（运行期解析 + 按目录缓存）。
+
+    原来在 import 时读一次并锁成 CAND_EQ/CAND_JW：换角色目录后仍用旧候选池。
+    这里改成每次按当前产物目录取，并按目录缓存（同一目录内不重复读盘）。
+    """
+    _scan = _resolve_scan_dir(data_dir)
+    _key = str(_scan)
+    _cached = _CAND_CACHE.get(_key)
+    if _cached is None:
+        _cached = load_candidates(data_dir)
+        _CAND_CACHE[_key] = _cached
+    return _cached
 
 
 def group_skill_index(base_bridge, char, group, skill_name=None):
@@ -594,7 +702,7 @@ def apply_variant(base, v, idx_map):
             if it.get("inventoryId") == v["slot"]:
                 parts = v["new"].split(", ", 1)
                 base_ = parts[1] if len(parts) > 1 else parts[0]
-                cand = CAND_EQ.get(v["new"])
+                cand = _candidates()[0].get(v["new"])
                 if cand is None:
                     raise RuntimeError("候选池里没有装备 %s" % v["new"])
                 # 名字保留完整 "Beacon of Azis, Solar Amulet"（PoB2 的 item title 形态）
@@ -645,7 +753,7 @@ def apply_variant(base, v, idx_map):
     elif v["kind"] == "jewel_swap":
         for j in c["jewels"]:
             if j.get("x") == v["x"]:
-                cand = CAND_JW.get(v["new"])
+                cand = _candidates()[1].get(v["new"])
                 if cand is None:
                     raise RuntimeError("候选池里没有珠宝 %s" % v["new"])
                 # 名字保留完整 "Voices, Sapphire"（PoB2 的 item title 形态），基底单列
@@ -830,12 +938,11 @@ def main():
     ap.add_argument("--combined", action="append", default=[],
                     help="组合变更：内联 JSON（★ {\"changes\":[...]}）或 @文件路径；★ 变动项上限 10")
     a = ap.parse_args()
-    # ★ 角色隔离：产物目录必须跟着 --data-dir 走，否则会读到**别的角色**的
-    #   闸门报告/基线产物（数据污染，且症状是"缺小节"而不是报错，极难查）。
-    global DATA, SCAN
-    if a.data_dir:
-        DATA = Path(a.data_dir).resolve()
-        SCAN = DATA / "scan"
+    # 角色隔离：产物目录必须跟着 --data-dir 走，否则会读到别的角色的
+    #   闸门报告/基线产物（数据污染，且症状是「缺小节」而不是报错，极难查）。
+    # 全部走运行期解析：--data-dir 优先，其次环境变量 / 角色目录解析，最后 kit/data 兜底。
+    data_dir = Path(a.data_dir).resolve() if a.data_dir else _resolve_data_dir()
+    scan_dir = _resolve_scan_dir(data_dir)
 
     # 结构层：主输出组 / 扫描目标组全部来自 build_structure.json（不硬编码组号）
     try:
@@ -863,7 +970,7 @@ def main():
           % (main_id, main_skill, main_ws, len(variants)))
 
     # 闸门/strict：失败即停
-    base_bridge = Bridge(DATA)
+    base_bridge = Bridge(data_dir)
     gates = base_bridge.check_gates()
     if not gates.get("ok"):
         print("闸门拒绝，终止扫描：%s" % gates.get("reason"))
@@ -904,13 +1011,13 @@ def main():
         print("结构层缺 weapon_set_usage 主组，终止")
         return 2
 
-    base_char = json.loads((DATA / "char_data.json").read_text(encoding="utf-8"))
+    base_char = json.loads((data_dir / "char_data.json").read_text(encoding="utf-8"))
     # 组号 -> skills 下标映射（仅 support 变体需要；经桥接层签名匹配）
     idx_map = {}
     for v in variants:
         if v["kind"] == "support" and v["group"] not in idx_map:
             idx_map[v["group"]] = group_skill_index(base_bridge, base_char, v["group"])
-    rec_file = SCAN / ("records_%s.jsonl" % a.tag)
+    rec_file = scan_dir / ("records_%s.jsonl" % a.tag)
     # ★ 批量优先（★ --batch）：★ 先用批量路径算出变体产物，★ 再由**同一段**记录逻辑建记录
     #   （★ 记录格式天然一致，★ 因为建记录用的就是同一套 attribute_records + 桥接层读产物）
     #   自检不过（★ 数值与基线相同 -> ★ 编辑未生效）的变体**回退慢路径**单独重算。
@@ -918,7 +1025,7 @@ def main():
     if a.batch:
         import measure_variants_batch as _mvb
         _bchar = json.loads(json.dumps(base_char))
-        _bchar["_data_dir"] = str(DATA)
+        _bchar["_data_dir"] = str(data_dir)
         # ★ 变体集合 = 静态表 + 按当前角色动态生成（★ 与批量路径同一套构造器，★ 不新增变体类型）
         _orig_ids = set(x["id"] for x in variants)
         _bvars = list(variants)
@@ -936,10 +1043,10 @@ def main():
                     pass
         _ops, _skipped = _mvb.build_ops(_bvars, _bchar, idx_map, sys.modules[__name__], structure)
         print("批量：变体 %d 个（可批量 %d 个，跳过 %d 个）" % (len(_bvars), len(_ops), len(_skipped)), flush=True)
-        _dres = _mvb.run_batch_daemon(DATA, _ops, None)
+        _dres = _mvb.run_batch_daemon(data_dir, _ops, None)
         _done = set(v["id"] for v in ((_dres or {}).get("variants") or []) if v.get("ok"))
         _rest = [v for v in _ops if v["id"] not in _done]
-        _bres = _mvb.run_batch(DATA, _rest, None, main_id) if _rest else {
+        _bres = _mvb.run_batch(data_dir, _rest, None, main_id) if _rest else {
             "base": (_dres or {}).get("base") or {"rows": []}, "variants": []}
         if _dres:
             _bres.setdefault("variants", []).extend(
@@ -948,7 +1055,7 @@ def main():
             print("批量失败：%s" % _bres.get("error"))
             return 2
         _trust, _distrust = _mvb.self_check(_bres)
-        _mvb.write_products(SCAN, _bres, set(_trust))
+        _mvb.write_products(scan_dir, _bres, set(_trust))
         _batch_ids = set(_trust)
         # ★ --batch 模式**接管**记录文件（★ 幂等）：★ 先清空，★ 本轮记录全部来自本次扫描
         #   （★ 否则重复跑会把同一变体写两遍 -> ★ 归因断言按 id 计数就会翻倍）
@@ -1040,7 +1147,7 @@ def main():
 
     for v in variants:
         t0 = time.time()
-        vdir = SCAN / v["id"]
+        vdir = scan_dir / v["id"]
         vdir.mkdir(parents=True, exist_ok=True)
         try:
             vchar = apply_variant(base_char, v, idx_map)
@@ -1050,7 +1157,7 @@ def main():
         (vdir / "char_data.json").write_text(json.dumps(vchar, ensure_ascii=False), encoding="utf-8")
         # 闸门产物随目录复制（桥接层 _require_ready 依赖）
         for f in ("verify_all.json", "char_data_alignment.json"):
-            (vdir / f).write_bytes((DATA / f).read_bytes())
+            (vdir / f).write_bytes((data_dir / f).read_bytes())
         # 管线产物生成路径：run_build（面板）→ scan_all_dps（DPS 行）
         reuse = (a.reuse or v["id"] in _batch_ids) and (vdir / "pob2_output.json").is_file() and (vdir / "all_skill_dps.json").is_file()
         if not reuse:
