@@ -34,7 +34,7 @@ python run_all_tests.py
 
 生命 **+218** / 火抗 **+11** / 敏捷 **−10** 归属 **PoB2**，本项目**不追、不修**。
 
-- 这三条的完整推导见 [poe2-dev/DEVIATIONS.md](poe2-dev/DEVIATIONS.md)
+- 这四条��完整推导见 [poe2-dev/DEVIATIONS.md](poe2-dev/DEVIATIONS.md)
 - 背景与决策记录见交接文档 HANDOFF §37（开发文档，见 poe2-dev/）
 - 根因在 PoB2 本体（把美德壁垒的 Mote 数近似成“当前技能组宝石个数”），**本项目没有修正入口**
 

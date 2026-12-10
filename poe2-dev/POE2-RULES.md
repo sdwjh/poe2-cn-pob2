@@ -105,7 +105,7 @@
 
 ## 4. 本项目已知的 PoB2 未建模/未对齐项
 
-> 面板层面的已知偏差与归因见 `poe2-dev/PANEL-DEVIATIONS.md`（含 quest 加成的处置结论）。
+> 面板层面的已知偏差与归因见 `poe2-dev/DEVIATIONS.md`（四条偏差的根因推导）；★ 适配层补丁与实验记录见 `poe2-dev/ADAPTER-STATE.md`（含 quest 加成的处置结论）。
 
 这些不是规则，而是**PoB2 侧的实际缺口**，每条都可用 `poe2-kit/ground.py` 查证：
 
