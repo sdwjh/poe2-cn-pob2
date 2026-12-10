@@ -691,10 +691,11 @@ DPS_ROLES = ("main_damage", "secondary_damage", "trigger")
 #   ★ ★ **判定不以这里为准**：★ 实际判定源是**结构层的 known_deviations.items[].key**
 #   （★ 桥接层/结构层的唯一口径）；★ 这里只作为「已知偏差长什么样」的公开签名，
 #   ★ 供测试与文档引用（★ agent_api 的目标模式标注也引用它）。
-#   ★ 闪避（第 4 条）：★ 受控实验实测 —— ★ 国服闪避 = PoB2 闪避 × 1.30
-#     （★ 两个角色实测比值都是 1.3000 精确：★ 13021/10016 与 16835/12950），
-#     ★ 是**角色无关**的乘性因子（★ 与「未上限抗性转闪避」无关，★ 后者按角色抗性不同）。
-#     ★ PoB2 侧缺这条的具体来源待查（★ 见 ADAPTER-STATE.md 的 A7 受控实验记录）。
+#   ★ 闪避（第 4 条）：★ **根因待定案** —— ★ 只测到「国服闪避 = PoB2 闪避 × 1.30」
+#     在 poe2-cn-wegame 一个角色上成立（★ 13021/10016 = 1.29998）；★ 两个候选机制
+#     （★ 未上限抗性转闪避 / 敏捷转闪避）已被受控实验排除（★ 见 ADAPTER-STATE.md 的 A7 行）。
+#     ★ ★ char2 是**不同 BD**、★ 不可比，★ 不能拿它当「两个角色都成立」的论据
+#     （★ 见 HARD-CONSTRAINTS.md §6.1/§6.3）；★ 推导见 poe2-dev/DEVIATIONS.md §4。
 DEVIATION_SIGNATURE = ("life", "fireResist", "dex", "evasion")
 
 def deviation_flags(panel, structure=None):
