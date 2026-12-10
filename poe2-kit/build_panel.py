@@ -327,7 +327,14 @@ def main():
             (outdir / "index.html").write_text("\n".join(idx), encoding="utf-8")
             print("索引页: %s" % (outdir / "index.html"))
         return 0
-    dd = a.data_dir or (role_dirs.first_product() or (HERE / "data" / "roles" / "poe2-cn-wegame"))
+    # 角色产物目录：显式 --data-dir 优先，否则动态发现；★ 不兜底到写死的角色名。
+    dd = a.data_dir
+    if not dd:
+        _prod = role_dirs.first_product()
+        if _prod is None:
+            print("无角色产物目录（data/roles/ 下没有可用角色，★ 先跑一次管线或用 --data-dir 指定）")
+            return 1
+        dd = _prod
     if not Path(dd).is_dir():
         print("找不到角色产物目录: %s" % dd)
         return 1
