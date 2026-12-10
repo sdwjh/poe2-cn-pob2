@@ -409,9 +409,16 @@ try:
     os.environ.pop('POE2_TOOL_USAGE_FILE', None)
     api.clear_tool_usage_file_override()
     _d12 = api._resolve_tool_usage_file()
-    check('12 无环境变量时跟随角色目录解析（不锁死在 kit/data）',
-          _d12 == (api._resolve_data_dir() / 'tool_usage.json').resolve(),
+    check('12 无环境变量时固定落到 kit/data（不跟随角色目录）',
+          _d12 == (api.HERE / 'data' / 'tool_usage.json').resolve(),
           'resolved=%s' % (_d12,))
+    # 设了 POE2_DATA_DIR 也不该改落点（使用记录是会话级元数据，不是角色产物）
+    _role_dir12 = api._resolve_data_dir()
+    if (_role_dir12 / 'tool_usage.json').parent.is_dir():
+        check('12 设了 POE2_DATA_DIR 仍落到 kit/data（不写角色目录）',
+              api._resolve_tool_usage_file()
+              == (api.HERE / 'data' / 'tool_usage.json').resolve(),
+              'role=%s resolved=%s' % (_role_dir12, api._resolve_tool_usage_file()))
     with tempfile.TemporaryDirectory() as _tmp12:
         _want12 = Path(_tmp12) / 'tool_usage.json'
         os.environ['POE2_TOOL_USAGE_FILE'] = str(_want12)

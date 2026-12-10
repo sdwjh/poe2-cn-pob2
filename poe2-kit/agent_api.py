@@ -1241,27 +1241,24 @@ _TOOL_USAGE_PATH_OVERRIDE = None
 def _resolve_tool_usage_file():
     """工具使用时间表路径（运行期解析）。
 
-    解析顺序与 _resolve_data_dir() 一致：
+    解析顺序：
     1) 显式覆盖（set_tool_usage_file_override）
     2) 环境变量 POE2_TOOL_USAGE_FILE
-    3) 当前角色产物目录下的 tool_usage.json
-    4) kit/data/tool_usage.json 兜底
+    3) kit/data/tool_usage.json（固定落点）
+
+    落点是固定的，**不跟随角色产物目录**：tool_usage.json 记的是
+    「这个 Agent 会话里用过哪些工具」，是会话级元数据，不是角色产物。
+    换角色不该丢使用记录，所以各角色目录下的 tool_usage.json 只是历史文件，
+    不读不写（要改落点用 set_tool_usage_file_override 或环境变量）。
 
     必须运行期解析：import 时环境变量可能还没设，
-    import 时求值会把路径锁死成 kit/data（多角色场景下写错文件）。
+    import 时求值会把路径锁死，多场景下写错文件且不报错。
     """
     if _TOOL_USAGE_PATH_OVERRIDE is not None:
         return Path(_TOOL_USAGE_PATH_OVERRIDE).resolve()
     _env = os.environ.get("POE2_TOOL_USAGE_FILE")
     if _env:
         return Path(_env).resolve()
-    try:
-        _d = _resolve_data_dir()
-        _cand = _d / "tool_usage.json"
-        if _cand.parent.is_dir():
-            return _cand.resolve()
-    except Exception:
-        pass
     return (HERE / "data" / "tool_usage.json").resolve()
 
 
