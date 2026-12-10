@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 TRIGGER_HEADING = "## 触发链"
 DAMAGE_HEADING = "## 伤害结构"
 DEFENSE_HEADING = "## 防御画像"
-DEVIATION_HEADING = "## 三条已知偏差"
+DEVIATION_HEADING = "## 四条已知偏差"
 
 # ★ 防御画像必须覆盖的字段（★ 生命/护甲/闪避/护盾/四抗/精魂）
 DEFENSE_FIELDS = ("life", "armour", "evasion", "energyShield",

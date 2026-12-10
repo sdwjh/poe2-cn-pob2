@@ -7,7 +7,7 @@
 - 所有分类/判定/枚举值由本文件的确定性规则表产出；LLM 不参与任何 role/archetype 判定。
 - 判定依据只用 PoB2 自身的原生标签（gemType / gem tags / grantedEffect.skillTypes），
   绝不用技能名硬编码。
-- 三条已知偏差（生命+218 / 火抗+11 / 敏捷-10）归属 PoB2，输出中只标注不修。
+- 四条已知偏差（生命+218 / 火抗+11 / 敏捷-10 / 闪避-3005）归属 PoB2，输出中只标注不修。
 
 输出 build_structure.json：
   main_damage_skill   主输出技能（四元组 + 来自哪个桥接工具）
@@ -1160,7 +1160,7 @@ def main():
         "known_deviations": {
             "count": len(devs.get("deviations") or []),
             "items": devs.get("deviations") or [],
-            "note": "三条偏差归属 PoB2（不追、勿修）；结构层只标注，不据此做任何判定",
+            "note": "四条偏差归属 PoB2（不追、勿修）：生命+218 / 火抗+11 / 敏捷-10 / 闪避-3005；结构层只标注，不据此做任何判定",
             "source_tool": "get_known_deviations()",
         },
         # unknown_mechanics 已随 deps.extend 进入 deps，这里只从 deps 派生，不重复拼接

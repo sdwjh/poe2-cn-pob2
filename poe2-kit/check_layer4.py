@@ -32,7 +32,7 @@ MARKET_ARTIFACTS = ("market_swap.json", "market_gap.json", "market_find_ring.jso
 REQUIRED_SECTIONS = (
     "## 闸门状态", "## 主输出四元组", "## 技能组 role 分布", "## archetype",
     "## 机制依赖", "## unresolved 项", "## 边际收益 Top", "## Pareto 前沿",
-    "## 三条已知偏差", "## 触发链", "## 伤害结构", "## 防御画像",
+    "## 四条已知偏差", "## 触发链", "## 伤害结构", "## 防御画像",
     "## 在售市场", "## 在售珠宝", "## 按构筑缺口去市集找装备",
 )
 

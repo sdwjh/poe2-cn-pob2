@@ -647,7 +647,7 @@ def build_report(res, cand, par, summary):
                     it.get("id"), it.get("affectedRole"), it.get("affectedGroupId"),
                     it.get("affectedWeaponSet"), it.get("effectKind"), it.get("affectedDeltaDps")))
     L.append("")
-    L.append("## 三条已知偏差（归属 PoB2，不追、勿修）")
+    L.append("## 四条已知偏差（归属 PoB2，不追、勿修）")
     L.append("")
     for d in res["deviations"]:
         L.append("- %s（%s）| 国服 %s | PoB2 %s | Δ %s" % (d.get("label"), d.get("key"),
