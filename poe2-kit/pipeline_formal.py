@@ -13,8 +13,10 @@
   8 提升方向        —— PoB2 逐项边际计算，得出该改哪里最赚
 
 用法:
-    python poe2/pipeline_formal.py <share_code> [--samples <dir>]
+    python poe2-kit/pipeline_formal.py <share_code> [--samples <dir>]
+    python poe2-kit/pipeline_formal.py --help      只打印用法，不联网抓取
 """
+import argparse
 import json
 import _proc  # noqa: E402  (无弹窗子进程)
 import shutil
@@ -107,13 +109,31 @@ def step6_skills(chardata):
     return {"groups": groups, "skill_level_mods": lvl_mods}
 
 
+def build_parser():
+    """命令行参数。
+
+    --help 打印用法后以 0 退出，不触发任何抓取。之前没有 argparse，
+    --help 被当成 share_code 真的去联网，12 个端点全失败。
+    """
+    p = argparse.ArgumentParser(
+        prog="pipeline_formal.py",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("share_code", nargs="?", help="国服分享码")
+    p.add_argument("--samples", default="poe2-cn-wegame-single",
+                   help="samples/ 下的原始样本目录名")
+    p.add_argument("--strict", action="store_true",
+                   help="透传严格模式给转换器")
+    return p
+
+
 def main():
-    if len(sys.argv) < 2:
+    args = build_parser().parse_args()
+    if not args.share_code:
         print(__doc__)
         return 1
-    share = sys.argv[1]
-    sdir = ROOT / "samples" / (sys.argv[sys.argv.index("--samples") + 1]
-                               if "--samples" in sys.argv else "poe2-cn-wegame-single")
+    share = args.share_code
+    sdir = ROOT / "samples" / args.samples
     # ★ 角色隔离：产物目录可能不是 kit/data（POE2_DATA_DIR 指向别处），
     #   而共享词典（基础类型/词缀/技能…）住在 kit/data -> 先复制过去，
     #   否则转换器会因「找不到 base_types_cn_en.json」失败（实测踩过）。
@@ -138,7 +158,7 @@ def main():
 
     print("=== 步骤 2+3：转换 + 分类 ===")
     # ★ --out 必须是 DATA 下的绝对路径：产物目录可能是 POE2_DATA_DIR 指向的别处，
-    _strict = "--strict" in sys.argv
+    _strict = args.strict
     _proc.run([sys.executable, str(HERE / "wegame_to_char_data.py"),
                "--samples", str(sdir), "--out", str(DATA / "char_data.json")]
               + (["--strict"] if _strict else []), check=True)

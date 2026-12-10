@@ -52,6 +52,90 @@ def _run(args, cwd=None, timeout=900):
     return r
 
 
+def _scan_artifact_paths(data_dir):
+    """列出某产物目录 scan/ 下的产物：顶层文件 + 变体子目录。
+
+    顶层文件是扫描层的结果（records_full.jsonl / pareto.json 等）；
+    变体子目录是逐变体的实测产物（重算一次要几十分钟）。
+    """
+    scan = Path(data_dir) / "scan"
+    if not scan.is_dir():
+        return [], []
+    files = sorted(p for p in scan.iterdir() if p.is_file())
+    dirs = sorted(p for p in scan.iterdir() if p.is_dir())
+    return files, dirs
+
+
+def _backup_scan_artifacts(data_dirs):
+    """隔离前把 scan 产物备份到临时目录。
+
+    返回 (backup_dir, manifest)；备份失败不阻塞回归，调用方只打印警告。
+    manifest 是 [(原路径, 备份路径, 是否目录), ...]。
+    """
+    files, dirs = [], []
+    for d in data_dirs:
+        _f, _d = _scan_artifact_paths(d)
+        files.extend(_f)
+        dirs.extend(_d)
+    if not files and not dirs:
+        return None, []
+    bdir = None
+    manifest = []
+    try:
+        bdir = Path(tempfile.mkdtemp(prefix="poe2_regress_scan_backup_"))
+    except Exception as e:
+        print("  [隔离] 备份目录创建失败（不阻塞回归）: %s" % str(e)[:120], flush=True)
+        return None, []
+    for i, p in enumerate(files):
+        try:
+            dst = bdir / ("file_%03d_%s" % (i, p.name))
+            shutil.copy2(str(p), str(dst))
+            manifest.append((p, dst, False))
+        except Exception as e:
+            print("  [隔离] 备份 %s 失败（不阻塞回归）: %s" % (p.name, str(e)[:100]), flush=True)
+    for i, p in enumerate(dirs):
+        try:
+            dst = bdir / ("dir_%03d_%s" % (i, p.name))
+            shutil.copytree(str(p), str(dst))
+            manifest.append((p, dst, True))
+        except Exception as e:
+            print("  [隔离] 备份 %s 失败（不阻塞回归）: %s" % (p.name, str(e)[:100]), flush=True)
+    if not manifest:
+        shutil.rmtree(str(bdir), ignore_errors=True)
+        return None, []
+    return bdir, manifest
+
+
+def _restore_scan_artifacts(manifest):
+    """把备份的 scan 产物补回原位。
+
+    只补缺失的：新一轮跑出来的有效产物优先，不覆盖。
+    返回 (还原成功数, 还原失败数)。
+    """
+    if not manifest:
+        return 0, 0
+    ok = 0
+    bad = 0
+    for orig, src, is_dir in manifest:
+        try:
+            if is_dir:
+                if orig.is_dir():
+                    continue
+                orig.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copytree(str(src), str(orig))
+                ok += 1
+            else:
+                if orig.exists() and orig.stat().st_size > 0:
+                    continue
+                orig.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(str(src), str(orig))
+                ok += 1
+        except Exception as e:
+            bad += 1
+            print("  [隔离] 还原 %s 失败: %s" % (orig.name, str(e)[:100]), flush=True)
+    return ok, bad
+
+
 def run_one(sample_dir, with_report=True):
     """跑一个角色的完整链路，返回各项检查结果。"""
     sample = Path(sample_dir)
@@ -310,7 +394,13 @@ def main():
     if not samples:
         print("没有可跑的样本（samples/ 下没有角色目录）")
         return 2
-    # ★ 角色数据隔离：先清掉上一个角色的产物，避免数据污染
+    # 角色数据隔离：先清掉上一个角色的产物，避免数据污染。
+    # 隔离会连带清掉 scan/ 里的产物（records_full.jsonl / pareto.json），
+    # 重扫一次要几十分钟，所以先备份、跑完再补回缺失的。
+    _isolate_dirs = [HERE / "data" / "roles" / s.name for s in samples]
+    _bk_dir, _bk_manifest = _backup_scan_artifacts(_isolate_dirs)
+    if _bk_manifest:
+        print("  [隔离] 已备份 %d 项 scan 产物 -> %s" % (len(_bk_manifest), _bk_dir), flush=True)
     try:
         import clean_workspace
         _c = clean_workspace.clean(apply=True)
@@ -318,32 +408,42 @@ def main():
     except Exception as e:
         print("  [隔离] 清理失败: %s" % str(e)[:100])
     results = []
-    for s in samples:
-        print("=== %s ===" % s.name, flush=True)
-        r = run_one(s)
-        results.append(r)
-        for c in r["checks"]:
-            print("   %-4s %-22s %s" % ("OK" if c["ok"] else "FAIL", c["name"], c["detail"][:70]))
-        # ★ 市场层判据明细（J5-*）
-        for _mi in (r.get("market_items") or []):
-            print("      %-5s %-26s %d/%d = %.1f%%" % ("OK" if _mi.get("pass") else "FAIL",
-                                               _mi.get("tag", ""), _mi.get("ok", 0),
-                                               _mi.get("total", 0), _mi.get("pct", 0)))
-        # ★ 层 2 判据明细（J2-*）
-        for _li in (r.get("layer2_items") or []):
-            print("      %-5s %-26s %d/%d = %.1f%%" % ("OK" if _li.get("pass") else "FAIL",
-                                               _li.get("tag", ""), _li.get("ok", 0),
-                                               _li.get("total", 0), _li.get("pct", 0)))
-        # ★ 层 3 判据明细（J3-*）
-        for _l3i in (r.get("layer3_items") or []):
-            print("      %-5s %-26s %d/%d = %.1f%%" % ("OK" if _l3i.get("pass") else "FAIL",
-                                               _l3i.get("tag", ""), _l3i.get("ok", 0),
-                                               _l3i.get("total", 0), _l3i.get("pct", 0)))
-        # ★ 层 4 判据明细（J4-*）
-        for _l4i in (r.get("layer4_items") or []):
-            print("      %-5s %-26s %d/%d = %.1f%%" % ("OK" if _l4i.get("pass") else "FAIL",
-                                               _l4i.get("tag", ""), _l4i.get("ok", 0),
-                                               _l4i.get("total", 0), _l4i.get("pct", 0)))
+    try:
+        for s in samples:
+            print("=== %s ===" % s.name, flush=True)
+            r = run_one(s)
+            results.append(r)
+            for c in r["checks"]:
+                print("   %-4s %-22s %s" % ("OK" if c["ok"] else "FAIL", c["name"], c["detail"][:70]))
+            # ★ 市场层判据明细（J5-*）
+            for _mi in (r.get("market_items") or []):
+                print("      %-5s %-26s %d/%d = %.1f%%" % ("OK" if _mi.get("pass") else "FAIL",
+                                                   _mi.get("tag", ""), _mi.get("ok", 0),
+                                                   _mi.get("total", 0), _mi.get("pct", 0)))
+            # ★ 层 2 判据明细（J2-*）
+            for _li in (r.get("layer2_items") or []):
+                print("      %-5s %-26s %d/%d = %.1f%%" % ("OK" if _li.get("pass") else "FAIL",
+                                                   _li.get("tag", ""), _li.get("ok", 0),
+                                                   _li.get("total", 0), _li.get("pct", 0)))
+            # ★ 层 3 判据明细（J3-*）
+            for _l3i in (r.get("layer3_items") or []):
+                print("      %-5s %-26s %d/%d = %.1f%%" % ("OK" if _l3i.get("pass") else "FAIL",
+                                                   _l3i.get("tag", ""), _l3i.get("ok", 0),
+                                                   _l3i.get("total", 0), _l3i.get("pct", 0)))
+            # ★ 层 4 判据明细（J4-*）
+            for _l4i in (r.get("layer4_items") or []):
+                print("      %-5s %-26s %d/%d = %.1f%%" % ("OK" if _l4i.get("pass") else "FAIL",
+                                                   _l4i.get("tag", ""), _l4i.get("ok", 0),
+                                                   _l4i.get("total", 0), _l4i.get("pct", 0)))
+    finally:
+        # 还原被隔离清掉的 scan 产物：只补缺失或空的，新跑出来的优先
+        if _bk_manifest:
+            _ok, _bad = _restore_scan_artifacts(_bk_manifest)
+            print("  [隔离] 还原 scan 产物 %d 项（失败 %d）" % (_ok, _bad), flush=True)
+            if _bad == 0:
+                shutil.rmtree(str(_bk_dir), ignore_errors=True)
+            else:
+                print("  [隔离] 备份保留在 %s" % _bk_dir, flush=True)
     allok = all(r["ok"] for r in results)
     nskip = sum(1 for r in results if r.get("skipped"))
     if as_json:

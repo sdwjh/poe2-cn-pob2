@@ -27,7 +27,7 @@
 | 1.0 支持 | ★ **待更新** —— ★ 当前引擎远低于 1.0，★ 走 Step 1 前必须先升级 PoB2（★ 含 TreeData）★ |
 | 新版 share_code | ★ **待获取** —— ★ 仓库里只有旧版角色的 share（★ `test_agent_api.py:254`）★ |
 
-★ **`pipeline_formal.py --help` 不能用来探活**：★ 该脚本没有 argparse，★ `--help` 被当成 share_code 直接去抓数据（★ 步骤1 的 12 个端点全失败、★ 脚本 return 1、★ 不写任何文件）。★ 探活请用**无参数**形式（★ 会打印用法）★。
+**`pipeline_formal.py --help` 已可用来探活**（2026-12-10 修）：该脚本现在有 argparse，`--help` 打印用法并 exit 0，不联网抓取（之前 `--help` 被当成 share_code 直接去抓数据，步骤1 的 12 个端点全失败、脚本 return 1、不写任何文件）。无参数形式仍打印用法、exit 1。
 
 ---
 
@@ -49,7 +49,7 @@ git status                      # ★ 必须是干净的（★ 不干净就先�
 python poe2-kit/upgrade_check.py     # ★ 一条命令列"升级后哪些结论需要复查"
 
 # 3) 确认 share_code 可用（★ 拿新版本的）
-python poe2-kit/pipeline_formal.py --help
+python poe2-kit/pipeline_formal.py --help    # 打印用法，exit 0，不联网抓取
 ```
 
 **预期**：`upgrade_check.py` exit 0；★ git 有一个 `pre-<版本号>` 锚点；★ 引擎与样本就绪。
@@ -100,6 +100,8 @@ python poe2-kit/scan_all_dps.py poe2-kit/data/roles/<角色>/char_data.json   # 
 
 python poe2-kit/run_all_tests.py        # ★ 全量（--share 网络用例自动跳过，★ 计入 skipped）
 python poe2-kit/regress.py --sample poe2-cn-wegame    # ★ 跨角色端到端回归
+regress 跑前会备份角色的 scan/ 产物（records_full.jsonl / pareto.json / 变体目录），跑完还原；
+备份失败只打印警告、不阻塞回归（2026-12-10 修：之前隔离会连角色目录一起删掉，扫描产物不保）。
 ```
 
 **预期**：全量断言全过；★ 判据层全绿：
