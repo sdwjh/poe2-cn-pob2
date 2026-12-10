@@ -37,6 +37,26 @@ REQUIRED_SECTIONS = (
 )
 
 
+def _find_report(dd):
+    """找报告文件（判据读的是**产物实际在哪**，不是约定在哪）。
+
+    候选顺序：角色目录下的 bd_report.md / regress_report.md，
+    再回退到 kit 目录的同名文件。
+
+    报告的产出者是 run_e2e.py（普通模式写 bd_report.md、
+    regress.py 的 goal 模式写 regress_report.md），路径由调用方决定，
+    所以判据按「找到就用」而不是写死一个路径。
+    """
+    dd = Path(dd)
+    cands = []
+    for _base in (dd, HERE):
+        for _name in ("bd_report.md", "regress_report.md"):
+            cands.append(_base / _name)
+    for _p in cands:
+        if _p.is_file():
+            return _p
+    return dd / "bd_report.md"
+
 class Report(object):
     def __init__(self):
         self.items = []
@@ -338,7 +358,7 @@ def violations_j4_5(report_text, structure):
 
 def check(data_dir, rep):
     dd = Path(data_dir)
-    rp = dd / "bd_report.md"
+    rp = _find_report(dd)
     if not rp.is_file():
         for _t, _lb in (("J4-2", "市场三小节齐全且记录带 accepted/url/league"),):
             _m = ("[%s] 报告缺失，无法判定\n"

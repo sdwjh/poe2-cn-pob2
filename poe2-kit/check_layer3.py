@@ -32,6 +32,26 @@ DEFENSE_FIELDS = ("life", "armour", "evasion", "energyShield",
 DAMAGE_ROLES = ("main_damage", "secondary_damage", "trigger")
 
 
+def _find_report(dd):
+    """找报告文件（判据读的是**产物实际在哪**，不是约定在哪）。
+
+    候选顺序：角色目录下的 bd_report.md / regress_report.md，
+    再回退到 kit 目录的同名文件。
+
+    报告的产出者是 run_e2e.py（普通模式写 bd_report.md、
+    regress.py 的 goal 模式写 regress_report.md），路径由调用方决定，
+    所以判据按「找到就用」而不是写死一个路径。
+    """
+    dd = Path(dd)
+    cands = []
+    for _base in (dd, HERE):
+        for _name in ("bd_report.md", "regress_report.md"):
+            cands.append(_base / _name)
+    for _p in cands:
+        if _p.is_file():
+            return _p
+    return dd / "bd_report.md"
+
 class Report(object):
     def __init__(self):
         self.items = []
@@ -262,7 +282,7 @@ def violations_j3_9(section_text, deviation_keys):
 
 def check(data_dir, rep):
     dd = Path(data_dir)
-    rp = dd / "bd_report.md"
+    rp = _find_report(dd)
     _labels = (("J3-6", "触发链节点有机制依据"),
                ("J3-8", "伤害结构覆盖全部伤害组且带口径"),
                ("J3-9", "防御画像字段齐全且已知偏差已标注"))

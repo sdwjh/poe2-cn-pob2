@@ -34,6 +34,26 @@ MARKET_ARTIFACTS = ("market_swap.json", "market_gap.json",
 PURCHASABLE_HEADINGS = ("## 在售市场", "### 在售市场", "## 可购买", "### 可购买")
 
 
+def _find_report(dd):
+    """找报告文件（判据读的是**产物实际在哪**，不是约定在哪）。
+
+    候选顺序：角色目录下的 bd_report.md / regress_report.md，
+    再回退到 kit 目录的同名文件。
+
+    报告的产出者是 run_e2e.py（普通模式写 bd_report.md、
+    regress.py 的 goal 模式写 regress_report.md），路径由调用方决定，
+    所以判据按「找到就用」而不是写死一个路径。
+    """
+    dd = Path(dd)
+    cands = []
+    for _base in (dd, HERE):
+        for _name in ("bd_report.md", "regress_report.md"):
+            cands.append(_base / _name)
+    for _p in cands:
+        if _p.is_file():
+            return _p
+    return dd / "bd_report.md"
+
 class Report(object):
     def __init__(self):
         self.items = []
@@ -255,7 +275,7 @@ def check(data_dir, rep):
     dd = Path(data_dir)
 
     # ---------- J2-1 提升建议批次不含 null 变体 ----------
-    rp = dd / "bd_report.md"
+    rp = _find_report(dd)
     if not rp.is_file():
         rep.add("J2-1", "提升建议批次不含 no_effect 变体", 0, 0,
                 "[J2-1] 报告缺失，无法判定提升建议批次\n"
@@ -324,8 +344,8 @@ def check(data_dir, rep):
                 '  期望: 至少 1 个市场产物\n'
                 '  实际: 0 个（%s）\n'
                 '  位置: %s\n'
-                '  建议: 先跑 market_find/market_swap 出市场快照',
-                ', '.join(MARKET_ARTIFACTS), dd)
+                '  建议: 先跑 market_find/market_swap 出市场快照'
+                % (', '.join(MARKET_ARTIFACTS), dd))
     else:
         _v3 = violations_j2_3(_arts, _txt, dd)
         for _x in _v3:

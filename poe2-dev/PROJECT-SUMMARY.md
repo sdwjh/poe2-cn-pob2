@@ -24,6 +24,7 @@
 | 层 | 职责 | 判据 | 已落地成代码 |
 |---|---|---|---|
 | ★ 层 1 | 国服连接 → PoB2 数据层 | 12 条 | ★ 闸门 G1~G9（`verify_all.py`）|
+| ★ 层 1 | 国服连接 → PoB2 数据层 | 12 条 | ★ `check_layer1.py`（J1-2/J1-11）|
 | ★ 层 2 | PoB2 计算层 | 14 条 | ★ `check_layer2.py`（J2-1/J2-2/J2-3）|
 | ★ 层 3 | BD 核心玩法 / 伤害结构 / 生存防御 | 11 条 | ★ `check_layer3.py`（J3-6/J3-8/J3-9）|
 | ★ 层 4 | 结算结果与玩家交互 | 9 条 | ★ `check_layer4.py`（J4-2/J4-3/J4-4/J4-5）|
@@ -131,7 +132,7 @@ poe2-cn-pob2/
 │   ├─ run_e2e.py             ★ 端到端 → bd_report.md
 │   ├─ build_structure.py     ★ 结构层
 │   ├─ marginal_scan.py       ★ 边际收益扫描与归因
-│   ├─ check_market.py / check_layer2.py / check_layer3.py / check_layer4.py
+│   ├─ check_market.py / check_layer1.py / check_layer2.py / check_layer3.py / check_layer4.py
 │   │                          ★ 四层可执行判据
 │   ├─ test_*.py              ★ 334 项断言 + 反向对照测试
 │   └─ data/                  ★ 词典等源文件（★ 产物不进仓库）
@@ -165,6 +166,7 @@ python poe2-kit/marginal_scan.py --ids "" --support-swap "11:Garukhan's Resolve=
 #    ★ --ids 留空 = 只跑 CLI 指定的形态变体；★ 规格：GROUP:REMOVE=ADD[:LV[:Q]] / ADD,REMOVE(hash)
 
 # 单跑某层的判据
+python poe2-kit/check_layer1.py --data-dir <角色产物目录>
 python poe2-kit/check_layer2.py --data-dir <角色产物目录>
 
 # 市场：国服官方在售 → 逐件装上实测
