@@ -63,8 +63,8 @@
 |---|---|---|---|---|
 | J2-1 | HARD | 每批变体产物 | 该批含 1 个 null 变体（换回自己），其 \|ΔDPS\|<1e-6 且 \|ΔEHP\|<1e-6 | **真缺** |
 | J2-2 | HARD | 基线行 vs 变体行 | `group` 与 `weaponSet` 相同 | **真缺** |
-| J2-3 | HARD | 每个变体 | 产物带 `accepted:bool`；★ `accepted=false` 时必须有 `reason` | **真缺** |
-| J2-4 | HARD | `accepted=true` 的变体 | 其 char_data 与基线的差异 ≥1 个字段（排除「什么都没换」） | **真缺**（2026-12-10 核查：`market_swap.py` 的 `accepted` 是**硬编码 True**（第 151 行，注释说「换装是否真的生效」但代码没算）；市场产物也不记录「char_data 与基线的差异」，要如实断言得在测量层加这个字段） |
+| J2-3 | HARD | 每个变体 | 产物带 `accepted:bool`；`accepted=false` 时必须有 `reason` | 已落地（2026-12-10 落地 `check_layer2.py`；载体是 `scan/records_full.jsonl` 的每条变体，`marginal_scan.py` 已把变体构造结果写进记录） |
+| J2-4 | HARD | `accepted=true` 的变体 | 其 char_data 与基线的差异 ≥1 个字段（排除「什么都没换」） | 已落地（2026-12-10 落地 `check_layer2.py`；载体是记录里的 `charDataDiff`（字段路径 + 计数），`marginal_scan.py` 新增 `char_data_diff()` 计算它） |
 | J2-5 | HARD | 结构层 vs 测量层 | 结构层声明的主输出 group/ws == 变体测量所用 group/ws | 已落地（2026-12-10 落地 `check_layer2.py`；「变体测量所用」= 记录的 `socketGroupId`/`weaponSet`/`mainRow`，**不是** `affectedGroupId`——那是「这次改动影响哪个组」，本来就可以不是主输出组） |
 | J2-6 | HARD | `pob2_output.panels.{ws1,ws2}` | 各含 `main` 11 字段 + `player` 10 字段（2026-12-10 按实测修正，原文写 13 是旧版） | 上游已有 |
 | J2-7 | HARD | 抗性字段（`pob2_output.outputAll`） | 4 抗性 × {current,Total,OverCap,Missing} 齐（2026-12-10 按实测修正：`ResistMax` 是引擎里的**计算中间量**、不落产物，四值齐即达标） | 上游已有 |
@@ -127,7 +127,7 @@
 | ID | 级 | 检查对象 | 判据 | 来源 |
 |---|---|---|---|---|
 | J5-1 | HARD | 每次市场搜索 | `league == char_data.character.leagueName`（★ 禁「永久」区） | **真缺** |
-| J5-2 | HARD | 每条市场结果 | 带 `accepted`（承 J2-3） | **真缺** |
+| J5-2 | HARD | 每条市场结果 | 带 `accepted`（承 J2-3）；`accepted=true` 必须有官方深链 | 已落地（2026-12-10 落地 `check_market.py` 的 `violations_j5_2`；市场层的 accepted 与变体层的是两个概念：这里管「换装是否真的生效」，变体层管「变体能不能构造」） |
 | J5-3 | HARD | 某批次 Δ 全为 0 | 报告必须给出原因（★ 「真 0」与「没生效」必须分开写） | **真缺** |
 | J5-4 | HARD | 币种折算表 | 实测出现的每个币种都在表里；★ 机会币等无确知比例的 **不折算**（不猜） | **真缺** |
 | J5-5 | HARD | 每个购买链接 | 形态与官网一致且**实测可打开**（★ 候选：PoB2 自产的 `/trade2/search/<league>/<B64Gzip>`） | **真缺** |

@@ -22,8 +22,9 @@ HERE = Path(__file__).resolve().parent
 # ★ 「提升建议批次」在报告里的小节标题（★ 批次 = 这一节列出的归因记录）
 BATCH_HEADING = "## 边际收益 Top 10（带归因）"
 
-# ★ 官方交易深链形态（★ PoB2 官方的交易搜索深链，★ 见 TradeQuery.lua:1398）
-CANONICAL_URL = re.compile(r"^https://poe\.game\.qq\.com/trade2/search/[^/]+/[A-Za-z0-9_\-]+$")
+
+# J2-3 / J2-4：扫描变体记录（scan/records_full.jsonl 里的每条变体）
+SCAN_RECORDS = "scan/records_full.jsonl"
 
 # ★ 市场产物文件名（★ 角色目录下的市场快照）
 MARKET_ARTIFACTS = ("market_swap.json", "market_gap.json",
@@ -46,8 +47,6 @@ RESIST_FIELDS = ("Resist", "ResistTotal", "ResistOverCap")
 # J2-8：异常抗字段
 AILMENT_FIELDS = ("AilmentThreshold", "EnemyAilmentThreshold")
 
-# ★ 报告里「在售市场 / 可购买」小节标题（★ 用于判 accepted=null 不得出现在可购买小节）
-PURCHASABLE_HEADINGS = ("## 在售市场", "### 在售市场", "## 可购买", "### 可购买")
 
 
 def _find_report(dd):
@@ -220,74 +219,6 @@ def violations_j2_2(records, scan_dir, source):
     return out
 
 
-def _purchasable_ids(report_text):
-    """★ 报告里「在售市场 / 可购买」小节提到的条目 id（★ 用于判 accepted=null 不得进可购买小节）。"""
-    ids = set()
-    lines = (report_text or "").replace("\r\n", "\n").split("\n")
-    inside = False
-    for line in lines:
-        if line.startswith("#"):
-            inside = any(line.startswith(h) for h in PURCHASABLE_HEADINGS)
-            continue
-        if not inside or not line.strip().startswith("- "):
-            continue
-        first = line.strip()[2:].split(" | ")[0].strip()
-        if first:
-            ids.add(first)
-    return ids
-
-
-def violations_j2_3(arts, report_text, source):
-    """★ J2-3：★ 市场建议必须带 accepted（true/false/null）；
-
-    ★ accepted=true 必须有**官方深链**；★ accepted=null 不得出现在可购买小节。
-
-    arts：★ [(产物名, 产物对象, 行数组)]；★ report_text：★ 报告全文。
-    """
-    out = []
-    _purch = _purchasable_ids(report_text)
-    for name, art, rows in arts or []:
-        for i, r in enumerate(rows or []):
-            if not isinstance(r, dict):
-                continue
-            acc = r.get("accepted", "__MISSING__")
-            url = r.get("url")
-            rid = r.get("id") or r.get("name") or ("rows[%d]" % i)
-            if acc == "__MISSING__":
-                _m = ("[J2-3] 市场条目 %s 缺 accepted 字段\n"
-                      "  期望: accepted ∈ {true, false, null}\n"
-                      "  实际: 字段不存在\n"
-                      "  位置: %s -> rows[%d]\n"
-                      "  建议: 在测量层回写 accepted（★ 区分「真 0」与「没生效」）")
-                out.append({"id": rid, "text": _m % (rid, name, i)})
-                continue
-            if acc not in (True, False, None):
-                _m = ("[J2-3] 市场条目 %s 的 accepted 取值非法\n"
-                      "  期望: accepted ∈ {true, false, null}\n"
-                      "  实际: accepted=%r\n"
-                      "  位置: %s -> rows[%d]\n"
-                      "  建议: accepted 只能是布尔或 null（★ null = 尚未判定）")
-                out.append({"id": rid, "text": _m % (rid, acc, name, i)})
-                continue
-            if acc is True and not (url and CANONICAL_URL.match(str(url))):
-                _m = ("[J2-3] 市场条目 %s accepted=true 但没有官方深链\n"
-                      "  期望: accepted=true 必须带官方深链（poe.game.qq.com/trade2/search/...）\n"
-                      "  实际: url=%r\n"
-                      "  位置: %s -> rows[%d]\n"
-                      "  建议: 用官方交易搜索深链（★ TradeQuery.lua 的 B64GzipEncode 形态）")
-                out.append({"id": rid, "text": _m % (rid, url, name, i)})
-                continue
-            if acc is None and rid in _purch:
-                _m = ("[J2-3] 市场条目 %s accepted=null 却出现在可购买小节\n"
-                      "  期望: accepted=null 不得出现在可购买/在售小节\n"
-                      "  实际: accepted=null 且出现在报告的在售市场小节\n"
-                      "  位置: %s -> rows[%d]\n"
-                      "  建议: accepted=null 的条目移出可购买小节（★ 或先判定再列入）")
-                out.append({"id": rid, "text": _m % (rid, name, i)})
-    return out
-
-
-
 def violations_j2_6(panels):
     """J2-6：ws1/ws2 各有 main 11 字段 + player 10 字段。
 
@@ -420,6 +351,47 @@ def violations_j2_5(structure, records):
                         % (_rid, _mr.get("group"), _mr.get("weaponSet"), _g, _ws)))
     return out
 
+def violations_j2_3(records):
+    """J2-3：每个变体产物带 accepted:bool；accepted=false 时必须有 reason。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    for _r in records:
+        _rid = _r.get('id') or '?'
+        if not isinstance(_r.get('accepted'), bool):
+            out.append(('缺 accepted 标记',
+                        '%s：accepted 不是 bool（变体构造成功与否要显式记录）' % _rid))
+            continue
+        if _r.get('accepted') is False:
+            if not str(_r.get('reason') or '').strip():
+                out.append(('accepted=false 但没有 reason',
+                            '%s：必须说清为什么这个变体没被接受' % _rid))
+    return out
+
+
+def violations_j2_4(records):
+    """J2-4：accepted=true 的变体，其 char_data 与基线的差异 >= 1 个字段。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    for _r in records:
+        if _r.get('accepted') is not True:
+            continue
+        _rid = _r.get('id') or '?'
+        _d = _r.get('charDataDiff')
+        if not isinstance(_d, dict):
+            out.append(('缺 char_data 差异证据',
+                        '%s：accepted=true 但没记 charDataDiff（排除「什么都没换」）' % _rid))
+            continue
+        if not _d.get('changed') or not (_d.get('count') or 0):
+            out.append(('char_data 与基线无差异',
+                        '%s：accepted=true 但 char_data 一个字段都没变（等于没换）' % _rid))
+    return out
+
+
+
 def check(data_dir, rep):
     dd = Path(data_dir)
 
@@ -511,6 +483,57 @@ def check(data_dir, rep):
     rep.add("J2-10", "珠宝 inventoryId/x/typeLine/explicitMods 合契约",
             max(0, _n10 - len(_v10)), _n10)
 
+    # ---------- J2-3 / J2-4 扫描变体契约 ----------
+    _recs_path = dd / SCAN_RECORDS
+    _recs3 = []
+    if _recs_path.is_file():
+        try:
+            for _ln in _recs_path.read_text(encoding='utf-8').splitlines():
+                if not _ln.strip():
+                    continue
+                try:
+                    _recs3.append(json.loads(_ln))
+                except Exception:
+                    pass
+        except Exception:
+            _recs3 = []
+    if not _recs_path.is_file():
+        rep.details.append(
+            ('[J2-3] 扫描记录缺失，无法判定变体契约' + chr(10) +
+             '  期望: 有 scan/records_full.jsonl' + chr(10) +
+             '  实际: %s 不存在' + chr(10) +
+             '  位置: %s' + chr(10) +
+             '  建议: 先跑 marginal_scan.py --tag full')
+            % (_recs_path, dd))
+        rep.add('J2-3', '每个变体带 accepted，accepted=false 有 reason', 0, 0)
+        rep.add('J2-4', 'accepted=true 的变体 char_data 与基线有差异', 0, 0)
+    else:
+        _v3 = violations_j2_3(_recs3)
+        for _why, _detail in _v3:
+            rep.details.append(
+                ('[J2-3] 变体记录不合契约' + chr(10) +
+                 '  期望: 每条带 accepted:bool；accepted=false 时必须有 reason' + chr(10) +
+                 '  实际: %s —— %s' + chr(10) +
+                 '  位置: %s' + chr(10) +
+                 '  建议: 在扫描层把变体构造结果写进记录')
+                % (_why, _detail, _recs_path))
+        _n3 = len(_recs3)
+        rep.add('J2-3', '每个变体带 accepted，accepted=false 有 reason',
+                max(0, _n3 - len(_v3)), _n3)
+        _v4 = violations_j2_4(_recs3)
+        for _why, _detail in _v4:
+            rep.details.append(
+                ('[J2-4] 变体等于没换' + chr(10) +
+                 '  期望: accepted=true 的变体，char_data 与基线差异 >= 1 个字段' + chr(10) +
+                 '  实际: %s —— %s' + chr(10) +
+                 '  位置: %s' + chr(10) +
+                 '  建议: 记录 charDataDiff；换等于没换的变体没有实测意义')
+                % (_why, _detail, _recs_path))
+        # 分母只算 accepted=true 的记录（没有这种记录时是 0，不是「全过」）
+        _n4 = len([r for r in _recs3 if r.get('accepted') is True])
+        rep.add('J2-4', 'accepted=true 的变体 char_data 与基线有差异',
+                max(0, _n4 - len(_v4)), _n4)
+
     # ---------- J2-5 结构层声明 vs 变体测量口径 ----------
     _st5 = _load(dd / "build_structure.json") or {}
     _recs5 = []
@@ -596,29 +619,6 @@ def check(data_dir, rep):
 
     # ---------- J2-3 市场建议的 accepted 与深链 ----------
     _arts = []
-    for _an in MARKET_ARTIFACTS:
-        _ap = dd / _an
-        if not _ap.is_file():
-            continue
-        _a = _load(_ap)
-        if _a is None:
-            continue
-        _arts.append((_an, _a, _rows_of(_a)))
-    if not _arts:
-        rep.add('J2-3', '市场建议带 accepted 且 accepted=true 有深链', 0, 0,
-                '[J2-3] 无市场产物，无法判定 accepted\n'
-                '  期望: 至少 1 个市场产物\n'
-                '  实际: 0 个（%s）\n'
-                '  位置: %s\n'
-                '  建议: 先跑 market_find/market_swap 出市场快照'
-                % (', '.join(MARKET_ARTIFACTS), dd))
-    else:
-        _v3 = violations_j2_3(_arts, _txt, dd)
-        for _x in _v3:
-            rep.details.append(_x['text'])
-        _n3 = sum(len(_rows) for _n, _a, _rows in _arts)
-        rep.add('J2-3', '市场建议带 accepted 且 accepted=true 有深链',
-                max(0, _n3 - len(_v3)), _n3)
 
     return rep
 
