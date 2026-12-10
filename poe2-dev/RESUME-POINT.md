@@ -7,7 +7,7 @@
 
 | 项 | 值 |
 |---|---|
-| HEAD | `009c1be` fix: always resolve tool_usage file to kit/data, not role directory |
+| HEAD | 见 `git log -1`（不硬编码：文件在提交前写，提交后自身 hash 就会变，写死必然过期） |
 | branch | `main` |
 | ahead of origin/main | 0（工作区干净，已全部推送） |
 | run_all_tests.py | 520 pass / 0 fail / 4 skipped（4 条是网络用例，默认跳过） |

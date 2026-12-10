@@ -994,9 +994,14 @@ def main():
         diff_fields = []
     ws_usage["panel_diff_fields"] = diff_fields
     ws_usage["panel_diff_note"] = ("ws1 与 ws2 面板不同的字段（桥接层 get_panel_by_weapon_set 双读）")
+    # 已知偏差字段：从**实测**的 known_deviations 派生（与顶层同源，不再写死三条）。
+    # 之前这里是常量 ["life", "fireResist", "dex"]，但 source_tool 标着
+    # get_known_deviations() —— 常量冒充实测来源；实测里四条时它就少一条。
+    _dev_fields = [d.get("key") for d in (devs.get("deviations") or []) if d.get("key")]
     ws_usage["known_deviations"] = {
-        "fields": ["life", "fireResist", "dex"],
-        "note": "以上字段含 PoB2 已知偏差（生命+218 / 火抗+11 / 敏捷-10），归属 PoB2，不修、不据此判定",
+        "fields": _dev_fields,
+        "count": len(_dev_fields),
+        "note": "当前角色实测到的 PoB2 已知偏差字段（与顶层 known_deviations 同源）；归属 PoB2，不修、不据此判定",
         "source_tool": "get_known_deviations()",
     }
 
