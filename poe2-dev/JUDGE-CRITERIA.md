@@ -147,10 +147,10 @@
 
 | ID | 级 | 检查对象 | 判据 | 来源 |
 |---|---|---|---|---|
-| JX-1 | HARD | `regress.py` 的换装自检 | 宽容额度 `len(_bad) <= 4` 必须换成**具名白名单**（★ 现为 `Jewel 32763`/`Ring 2`） | **真缺** |
-| JX-2 | HARD | `run_all_tests.py` | 能对 `data/roles/<角色>/` 布局运行（★ 现在硬编码平面布局 → 失联） | **真缺** |
-| JX-3 | SOFT | 性能 | 单测 < 2 秒；全量回归 < 15 分钟 | 上游已有 |
-| JX-4 | HARD | 判据自身 | 任一判据失败时输出必须含 期望/实际/位置/建议动作 四段（★ 否则 agent 仍需读 stdout） | **真缺** |
+| JX-1 | HARD | `regress.py` 的换装自检 | 宽容额度 `len(_bad) <= 4` 必须换成**具名白名单**（★ 现为 `Jewel 32763`/`Ring 2`） | 已落地（2026-12-10 落地 `check_crosslayer.py`；★ `_KNOWN_SELFCHECK_BAD` 具名白名单、★ 当前为空） |
+| JX-2 | HARD | `run_all_tests.py` | 能对 `data/roles/<角色>/` 布局运行（★ 现在硬编码平面布局 → 失联） | 已落地（2026-12-10：★ runner 加 `--data-dir`、★ 通过 `POE2_DATA_DIR` 透传给子进程；★ 落地 `check_crosslayer.py`） |
+| JX-3 | SOFT | 性能 | 单测 < 2 秒；全量回归 < 15 分钟 | 上游已有（2026-12-10 落地 `check_perf.py`，★ 测量型、★ 单独跑） |
+| JX-4 | HARD | 判据自身 | 任一判据失败时输出必须含 期望/实际/位置/建议动作 四段（★ 否则 agent 仍需读 stdout） | 已落地（2026-12-10 落地 `check_crosslayer.py`，★ 扫六个判据脚本） |
 
 ---
 
