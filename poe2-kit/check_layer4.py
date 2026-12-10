@@ -29,6 +29,13 @@ MARKET_ARTIFACTS = ("market_swap.json", "market_gap.json", "market_find_ring.jso
                    "market_jewel.json")
 
 # ★ 报告必需小节（★ J4-4：★ 结算结果要能被玩家看懂）
+
+# J4-7：多候选目标词（★ 会命中多个面板字段，★ 用来验「不自动挑」）
+MULTI_CANDIDATE_GOAL = "火焰抗性"
+
+# J4-7：命中多候选时必须满足的契约
+CLARIFY_CONTRACT = ("needs_clarification", "candidates", "target", "confidence", "question")
+
 REQUIRED_SECTIONS = (
     "## 闸门状态", "## 主输出四元组", "## 技能组 role 分布", "## archetype",
     "## 机制依赖", "## unresolved 项", "## 边际收益 Top", "## Pareto 前沿",
@@ -356,6 +363,48 @@ def violations_j4_5(report_text, structure):
     return out
 
 
+
+def violations_j4_1(report_text):
+    """J4-1：报告小节齐全（15 个 REQUIRED_SECTIONS，含市场三小节）。
+
+    与 J4-4 的区别：J4-4 查「小节非空」，★ 这里只查「小节在不在」——
+    报告结构完整性（J4-1）与内容饱满度（J4-4）是两件事。
+
+    返回 [(缺失小节, 说明)]。
+    """
+    out = []
+    for _sec in REQUIRED_SECTIONS:
+        if _sec not in (report_text or ""):
+            out.append((_sec, "报告里没有这个小节"))
+    return out
+
+
+def violations_j4_7(goal_result):
+    """J4-7：多候选时 needs_clarification=true + 列出候选 + 不自动挑。
+
+    goal_result：resolve_goal 的返回值。
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    _r = goal_result or {}
+    _cands = _r.get("candidates") or []
+    if _r.get("needs_clarification") is not True:
+        out.append(("needs_clarification 不是 true",
+                    "多候选时必须让用户选，★ 不自动挑（needs_clarification=%s）"
+                    % _r.get("needs_clarification")))
+    if not _cands:
+        out.append(("candidates 为空", "多候选时必须把候选列出来给用户选"))
+    if _r.get("target") is not None:
+        out.append(("多候选时仍有 target",
+                    "target=%s（★ 多候选时不能自动挑一个，★ target 应为 null）"
+                    % json.dumps(_r.get("target"), ensure_ascii=False)[:80]))
+    if str(_r.get("confidence") or "") != "low":
+        out.append(("多候选时 confidence 不是 low",
+                    "confidence=%s（★ 猜不准就该说猜不准）" % _r.get("confidence")))
+    if not (_r.get("question") or "").strip():
+        out.append(("缺 question", "多候选时要有一句问用户选哪个的话"))
+    return out
+
 def check(data_dir, rep):
     dd = Path(data_dir)
     rp = _find_report(dd)
@@ -391,6 +440,20 @@ def check(data_dir, rep):
 
     txt = rp.read_text(encoding="utf-8")
 
+    # ---------- J4-1 报告小节齐全（★ 与 J4-4 分开：★ 这里只查「在不在」）----------
+    _v41 = violations_j4_1(txt)
+    for _sec, _why in _v41:
+        rep.details.append(
+            ("[J4-1] 报告缺小节\\n"
+             "  期望: 报告含 %d 个小节（★ 含市场三小节）\\n"
+             "  实际: 缺「%s」—— %s\\n"
+             "  位置: %s\\n"
+             "  建议: 补该小节（★ 没有数据就写「当前无…」，★ 不要静默缺失）")
+            % (len(REQUIRED_SECTIONS), _sec, _why, rp))
+    _n41 = len(REQUIRED_SECTIONS)
+    rep.add("J4-1", "报告 %d 个小节齐全（含市场三小节）" % _n41,
+            max(0, _n41 - len(_v41)), _n41)
+
     # ---------- J4-2 市场三小节 ----------
     _arts = []
     for _an in MARKET_ARTIFACTS:
@@ -422,6 +485,32 @@ def check(data_dir, rep):
     _n5 = len(_report_group_skill_pairs(txt)) or 1
     rep.add("J4-5", "报告的组号/技能名与结构层一致",
             max(0, _n5 - len(_v5)), _n5)
+
+    # ---------- J4-7 多候选目标不自动挑 ----------
+    try:
+        import agent_api as _api
+        _r47 = _api.resolve_goal(MULTI_CANDIDATE_GOAL)
+    except Exception as _e:
+        _r47 = None
+        rep.details.append(
+            ("[J4-7] resolve_goal 调用失败，无法判定\\n"
+             "  期望: resolve_goal 能跑通\\n"
+             "  实际: %s\\n"
+             "  位置: agent_api.resolve_goal\\n"
+             "  建议: 先修 resolve_goal")
+            % str(_e)[:140])
+    if _r47 is not None:
+        _v47 = violations_j4_7(_r47)
+        for _why, _detail in _v47:
+            rep.details.append(
+                ("[J4-7] 多候选目标没有正确交回用户选\\n"
+                 "  期望: needs_clarification=true + candidates 非空 + target=null + confidence=low + question\\n"
+                 "  实际: %s —— %s\\n"
+                 "  位置: agent_api.resolve_goal（目标词 %s）\\n"
+                 "  建议: 多候选时不自动挑，★ 把候选和一句问话交回去")
+                % (_why, _detail, MULTI_CANDIDATE_GOAL))
+        rep.add("J4-7", "多候选目标 -> needs_clarification + 列候选 + 不自动挑",
+                1 if not _v47 else 0, 1)
 
     return rep
 

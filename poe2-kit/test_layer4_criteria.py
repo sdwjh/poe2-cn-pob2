@@ -24,6 +24,59 @@ def check(name, cond, detail=""):
         print("FAIL %s %s" % (name, detail))
 
 
+# ==================== J4-1 报告小节齐全 ====================
+_rep_ok41 = "# 报告\n"
+for _s in cl4.REQUIRED_SECTIONS:
+    _rep_ok41 += "\n" + _s + "\n\n- 有内容\n"
+_v41 = cl4.violations_j4_1(_rep_ok41)
+check("J4-1 小节齐全 -> 无违规", not _v41, str(_v41)[:200])
+
+# 故意违规：去掉一个小节
+_rep_bad41 = _rep_ok41.replace(cl4.REQUIRED_SECTIONS[0], "## 别的")
+_v41b = cl4.violations_j4_1(_rep_bad41)
+check("J4-1 故意违规（缺一个小节）-> 判据点名", len(_v41b) == 1, str(_v41b)[:200])
+check("J4-1 点名的小节正确",
+      _v41b and _v41b[0][0] == cl4.REQUIRED_SECTIONS[0], str(_v41b)[:150])
+
+# ==================== J4-7 多候选不自动挑 ====================
+# 正常：多候选时交回用户选
+_ok47 = {"ok": True, "kind": "panel_stat", "target": None,
+         "candidates": [{"stat_key": "火抗", "panel_field": "fireResist"}],
+         "confidence": "low", "needs_clarification": True,
+         "question": "提升哪一个？"}
+_v47 = cl4.violations_j4_7(_ok47)
+check("J4-7 多候选正确交回用户 -> 无违规", not _v47, str(_v47)[:200])
+
+# 故意违规 A：自动挑了一个（target 非 null）
+_bad47a = dict(_ok47)
+_bad47a["target"] = {"panel_field": "fireResist"}
+_v47a = cl4.violations_j4_7(_bad47a)
+check("J4-7 故意违规（自动挑了 target）-> 判据点名", len(_v47a) == 1, str(_v47a)[:200])
+
+# 故意违规 B：needs_clarification 不为 true
+_bad47b = dict(_ok47)
+_bad47b["needs_clarification"] = False
+_v47b = cl4.violations_j4_7(_bad47b)
+check("J4-7 故意违规（不要求澄清）-> 判据点名", len(_v47b) == 1, str(_v47b)[:200])
+
+# 故意违规 C：candidates 为空
+_bad47c = dict(_ok47)
+_bad47c["candidates"] = []
+_v47c = cl4.violations_j4_7(_bad47c)
+check("J4-7 故意违规（candidates 为空）-> 判据点名", len(_v47c) == 1, str(_v47c)[:200])
+
+# 故意违规 D：confidence 不是 low
+_bad47d = dict(_ok47)
+_bad47d["confidence"] = "high"
+_v47d = cl4.violations_j4_7(_bad47d)
+check("J4-7 故意违规（confidence 非 low）-> 判据点名", len(_v47d) == 1, str(_v47d)[:200])
+
+# 故意违规 E：没有 question
+_bad47e = dict(_ok47)
+_bad47e["question"] = ""
+_v47e = cl4.violations_j4_7(_bad47e)
+check("J4-7 故意违规（缺 question）-> 判据点名", len(_v47e) == 1, str(_v47e)[:200])
+
 # ==================== J4-2 市场三小节 ====================
 _REPORT_OK = ("## 在售市场（国服官方交易站 + 换装实测）\n\n"
               "| 物品 | 槽位 | ΔDPS | 去哪找 |\n"

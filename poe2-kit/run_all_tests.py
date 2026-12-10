@@ -24,7 +24,7 @@ LAYERS = [
     ("dictionary",  ["test_unique_renames.py"]),
     ("scan",        ["test_scan.py", "test_variant_types.py"]),
     ("criteria",    ["test_layer1_criteria.py", "test_layer2_criteria.py",
-                      "test_layer3_criteria.py"]),
+                      "test_layer3_criteria.py", "test_layer4_criteria.py"]),
     ("structure",   ["test_structure.py", "test_structure_fixtures.py",
                      "test_structure_weapon_sets.py"]),
     ("attribution", ["test_attribution.py"]),
