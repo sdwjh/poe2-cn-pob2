@@ -122,6 +122,78 @@ check("J2-3 故意违规（accepted=null 出现在可购买小节）-> 判据点
 check("J2-3 失败信息含四段",
       bool(_vs3b) and all(k in _vs3b[0]["text"] for k in ("期望:", "实际:", "位置:", "建议:")),
       (_vs3b[0]["text"][:200] if _vs3b else "无违规"))
+# ==================== J2-6 面板字段集 ====================
+def _panel(flds):
+    return dict((f, 1) for f in flds)
+
+
+_pan_ok = {}
+for _ws in ("ws1", "ws2"):
+    _pan_ok[_ws] = {"main": _panel(cl2.PANEL_MAIN_FIELDS),
+                   "player": _panel(cl2.PANEL_PLAYER_FIELDS)}
+_vs6 = cl2.violations_j2_6(_pan_ok)
+check("J2-6 面板字段齐全 -> 无违规", not _vs6, str(_vs6)[:150])
+_pan_bad = {"ws1": {"main": {"Life": 1}, "player": {}},
+             "ws2": {"main": {}, "player": {}}}
+_vs6b = cl2.violations_j2_6(_pan_bad)
+check("J2-6 故意违规（字段缺）-> 判据点名两个武器组", len(_vs6b) == 2, str(_vs6b)[:200])
+
+# ==================== J2-7 抗性四值 ====================
+_oa_ok = {}
+for _e in cl2.RESIST_ELEMS:
+    _oa_ok[_e + "Resist"] = 80
+    _oa_ok[_e + "ResistTotal"] = 118
+    _oa_ok[_e + "ResistOverCap"] = 38
+    _oa_ok["Missing" + _e + "Resist"] = 0
+_vs7 = cl2.violations_j2_7(_oa_ok)
+check("J2-7 抗性四值齐 -> 无违规", not _vs7, str(_vs7)[:150])
+_oa_bad = dict(_oa_ok)
+del _oa_bad["FireResistOverCap"]
+del _oa_bad["MissingChaosResist"]
+_vs7b = cl2.violations_j2_7(_oa_bad)
+check("J2-7 故意违规（缺 OverCap/Missing）-> 判据点名两个抗性",
+      len(_vs7b) == 2, str(_vs7b)[:200])
+
+# ==================== J2-8 异常抗 ====================
+_vs8 = cl2.violations_j2_8({"AilmentThreshold": 1337, "EnemyAilmentThreshold": 71303})
+check("J2-8 异常抗字段齐全 -> 无违规", not _vs8, str(_vs8)[:150])
+_vs8b = cl2.violations_j2_8({"AilmentThreshold": None, "EnemyAilmentThreshold": 1})
+check("J2-8 故意违规（值为 null）-> 判据点名", len(_vs8b) == 1, str(_vs8b)[:200])
+_vs8c = cl2.violations_j2_8({})
+check("J2-8 两个字段都缺 -> 判据点名两条", len(_vs8c) == 2, str(_vs8c)[:200])
+
+# ==================== J2-9 两套武器组 ====================
+_vs9 = cl2.violations_j2_9(_pan_ok)
+check("J2-9 两套武器组齐全 -> 无违规", not _vs9, str(_vs9)[:150])
+_vs9b = cl2.violations_j2_9({
+    "ws1": {"main": {"Life": 1}, "player": {"Str": 1}},
+    "ws2": {},
+})
+
+check("J2-9 故意违规（ws2 缺）-> 判据点名 ws2",
+      len(_vs9b) == 1 and _vs9b[0][0] == "ws2", str(_vs9b)[:200])
+
+# ==================== J2-10 珠宝契约 ====================
+_jw_ok = {"jewels": [{"inventoryId": "PassiveJewels", "x": 4, "typeLine": "Diamond",
+                       "explicitMods": ["x"]},
+                      {"inventoryId": "PassiveJewels", "x": 5, "typeLine": "Ruby",
+                       "explicitMods": []}]}
+_vs10 = cl2.violations_j2_10(_jw_ok)
+check("J2-10 珠宝合契约（explicitMods 空数组合法）-> 无违规", not _vs10, str(_vs10)[:180])
+_jw_bad = {"jewels": [{"inventoryId": "PassiveJewels", "x": 4, "typeLine": "Diamond",
+                        "explicitMods": ["x"]},
+                       {"inventoryId": "PassiveJewels", "x": 4, "typeLine": "Ruby",
+                        "explicitMods": []}]}
+_vs10b = cl2.violations_j2_10(_jw_bad)
+check("J2-10 故意违规（x 不唯一）-> 判据点名", len(_vs10b) == 1, str(_vs10b)[:200])
+_jw_bad2 = {"jewels": [{"inventoryId": "Jewel", "x": 4, "typeLine": "Diamond",
+                         "explicitMods": []}]}
+_vs10c = cl2.violations_j2_10(_jw_bad2)
+check("J2-10 故意违规（inventoryId 错）-> 判据点名", len(_vs10c) == 1, str(_vs10c)[:200])
+_jw_bad3 = {"jewels": [{"inventoryId": "PassiveJewels", "x": 4, "typeLine": "Diamond"}]}
+_vs10d = cl2.violations_j2_10(_jw_bad3)
+check("J2-10 故意违规（缺 explicitMods 字段）-> 判据点名", len(_vs10d) == 1, str(_vs10d)[:200])
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)

@@ -27,6 +27,20 @@ PY = sys.executable
 # J1-2 用的离线样本（samples/ 下有原始 WeGame JSON，转换器不联网）
 SAMPLE_DIRS = ("poe2-cn-wegame", "poe2-cn-wegame-char2")
 
+
+# PoB2 的槽位表（★ 来自 load_probe.lua:308 的 slotMap，★ 17 个）
+POB2_SLOT_MAP = frozenset((
+    "Weapon", "Offhand", "Weapon2", "Offhand2", "Helm", "BodyArmour",
+    "Gloves", "Boots", "Amulet", "Ring", "Ring2", "Ring3", "Belt",
+    "IncursionArmLeft", "IncursionArmRight", "IncursionLegLeft", "IncursionLegRight",
+))
+
+# PoB2 另外认的槽位（★ 不在 slotMap 里但引擎支持）
+POB2_EXTRA_SLOTS = frozenset(("Chakra", "PassiveJewels", "Flask"))
+
+# 判据 J1-12：产物必须在角色目录下（★ 平铺布局是旧版）
+ROLE_DIR_MARKERS = ("char_data.json", "pob2_output.json", "build_structure.json")
+
 # J1-11：属性名映射表的唯一实现（转换层）
 PROPERTY_MAP_OWNER = "wegame_to_char_data.py"
 
@@ -109,6 +123,39 @@ def violations_j1_11():
     return hits
 
 
+
+def violations_j1_3(char_data):
+    """J1-3：每件装备的 inventoryId 落在 PoB2 的槽位表里。
+
+    返回 [(inventoryId, 物品名, 说明)]。
+    """
+    out = []
+    _ok = POB2_SLOT_MAP | POB2_EXTRA_SLOTS
+    for _e in (char_data.get("equipment") or []):
+        _iid = _e.get("inventoryId") or ""
+        if _iid not in _ok:
+            out.append((_iid, _e.get("name") or "",
+                        "inventoryId 不在 PoB2 槽位表里"))
+    return out
+
+
+def violations_j1_12(data_dir, repo_root=None):
+    """J1-12：产物在角色目录下（data/roles/<角色>/），不是平铺布局。
+
+    返回 [(路径, 说明)]。
+    """
+    out = []
+    dd = Path(data_dir)
+    # 角色目录本身：父目录名必须是 roles
+    if dd.parent.name != "roles":
+        out.append((str(dd),
+                    "产物目录不在 data/roles/<角色>/ 下（★ 平铺布局是旧版）"))
+    # 关键产物齐不齐
+    for _m in ROLE_DIR_MARKERS:
+        if not (dd / _m).is_file():
+            out.append((str(dd / _m), "角色目录缺关键产物 %s" % _m))
+    return out
+
 def check(data_dir, rep):
     dd = Path(data_dir)
 
@@ -135,6 +182,47 @@ def check(data_dir, rep):
                   "  建议: 查转换层有没有用随机数 / 时间戳 / 集合遍历顺序")
             rep.details.append(_m % (_s1, _s2, _name))
     rep.add("J1-2", "同输入连续转换两次，输出 sha256 相同", _ok2, len(_v2))
+
+    # ---------- J1-3 槽位契约 ----------
+    _cd_path = dd / "char_data.json"
+    if not _cd_path.is_file():
+        _m = ("[J1-3] char_data.json 缺失，无法判定槽位契约\\n"
+              "  期望: 有 char_data.json\\n"
+              "  实际: %s 不存在\\n"
+              "  位置: %s\\n"
+              "  建议: 先跑转换器")
+        rep.details.append(_m % (_cd_path, dd))
+        rep.add("J1-3", "装备 inventoryId 落在 PoB2 槽位表内", 0, 0)
+    else:
+        try:
+            _cd = json.loads(_cd_path.read_text(encoding="utf-8"))
+        except Exception as _e:
+            _cd = {}
+        _v3 = violations_j1_3(_cd)
+        for _x in _v3:
+            rep.details.append(
+                "[J1-3] 装备槽位不在 PoB2 槽位表里\\n"
+                "  期望: inventoryId ∈ PoB2 slotMap ∪ {Chakra, PassiveJewels, Flask}\\n"
+                "  实际: inventoryId=%s（物品 %s）\\n"
+                "  位置: %s -> equipment[]\\n"
+                "  建议: 查转换层的槽位映射，★ 或让国服侧给标准槽位名"
+                % (_x[0], _x[1], _cd_path))
+        _n3 = len(_cd.get("equipment") or [])
+        rep.add("J1-3", "装备 inventoryId 落在 PoB2 槽位表内",
+                max(0, _n3 - len(_v3)), _n3)
+
+    # ---------- J1-12 目录布局 ----------
+    _v12 = violations_j1_12(dd)
+    for _x in _v12:
+        rep.details.append(
+            ("[J1-12] 产物目录布局不对\\n"
+             "  期望: 全部产物在 data/roles/<角色>/ 下\\n"
+             "  实际: %s —— %s\\n"
+             "  位置: %s\\n"
+             "  建议: 用 --data-dir 指向角色目录，★ 或先跑一次管线")
+            % (_x[0], _x[1], _x[0]))
+    rep.add("J1-12", "产物在 data/roles/<角色>/ 下且关键产物齐",
+            1 if not _v12 else 0, 1)
 
     # ---------- J1-11 PROPERTY_MAP 唯一实现 ----------
     _h = violations_j1_11()

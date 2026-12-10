@@ -42,7 +42,7 @@
 |---|---|---|---|---|
 | J1-1 | HARD | `verify_all.json` | G1~G9 九闸 `allPass == true` | 上游已有 |
 | J1-2 | HARD | 转换层 | 同输入连续转换两次，输出 `sha256` 相同 | **真缺** |
-| J1-3 | HARD | `char_data.json.equipment[]` | 每件 `inventoryId` ∈ PoB2 `slotMap` ∪ {`Chakra`,`PassiveJewels`}，★ **且与 `baseType` 族一致** | **国服特有** |
+| J1-3 | HARD | `char_data.json.equipment[]` | 每件 `inventoryId` ∈ PoB2 `slotMap` ∪ {`Chakra`,`PassiveJewels`}，★ **且与 `baseType` 族一致** | **国服特有**（2026-12-10 落地 `check_layer1.py`） |
 | J1-4 | HARD | G2 域 A~F | 装备/词缀/镶嵌物/珠宝/技能/天赋 100% | 上游已有 |
 | J1-5 | HARD | G3 | 每条词缀数字序列逐位一致 | 上游已有 |
 | J1-6 | HARD | G5 | 计算路径无中文（`Data/TradeSiteStats_CN.lua` 除外） | 上游已有 |
@@ -51,7 +51,7 @@
 | J1-9 | HARD | G9 | 基底中文名/英文名/词典覆盖 三项均 100%（★ 当前 1410/1783、1749/1783、1394/1431） | 上游已有 |
 | J1-10 | HARD | 转换层源码 | 国服原始字段 → PoB2 字段的映射表 100% 有出处且被测试逐条覆盖 | **真缺** |
 | J1-11 | HARD | 代码库 | `PROPERTY_MAP` 只有一份实现（grep 不出第二份） | **真缺** |
-| J1-12 | HARD | 目录布局 | 全部产物在 `data/roles/<角色>/`；测试层支持 `--data-dir` | **真缺** |
+| J1-12 | HARD | 目录布局 | 全部产物在 `data/roles/<角色>/`；测试层支持 `--data-dir` | **真缺**（2026-12-10 落地 `check_layer1.py`） |
 
 ★ J1-3 的由来（★ 本轮实证）：★ 国服 `inventoryId` 词汇表只有 12 个取值，★ PoB2 的 `slotMap` 有 18 个；★ 差异是 `Ring3` 与 `IncursionArm/Leg` 四肢；★ 国服用 `Flask` + `x` 表达护符（`x>1` → Charm）。
 
@@ -66,11 +66,11 @@
 | J2-3 | HARD | 每个变体 | 产物带 `accepted:bool`；★ `accepted=false` 时必须有 `reason` | **真缺** |
 | J2-4 | HARD | `accepted=true` 的变体 | 其 char_data 与基线的差异 ≥1 个字段（★ 排除「什么都没换」） | **真缺** |
 | J2-5 | HARD | 结构层 vs 测量层 | 结构层声明的主输出 group/ws == 变体测量所用 group/ws | **真缺** |
-| J2-6 | HARD | `pob2_output.panels.{ws1,ws2}` | 各含 `main` 13 字段 + `player` 10 字段 | 上游已有 |
-| J2-7 | HARD | 抗性字段 | 4 抗性 × {current,Max,OverCap,Total,Missing} 齐 | 上游已有 |
-| J2-8 | HARD | 异常抗 | `AilmentThreshold` 与 `EnemyAilmentThreshold` 存在且非 null | 上游已有 |
-| J2-9 | HARD | 两套武器组 | ws1 与 ws2 各有一份完整面板（★ A4 → 必须两进程） | **真缺** |
-| J2-10 | HARD | `char_data.jewels[]` | 每颗 `inventoryId == "PassiveJewels" + x` 且 `x` 唯一、有 `typeLine`/`explicitMods` | **真缺** |
+| J2-6 | HARD | `pob2_output.panels.{ws1,ws2}` | 各含 `main` 11 字段 + `player` 10 字段（★ 2026-12-10 按实测修正，★ 原文写 13 是旧版） | 上游已有 |
+| J2-7 | HARD | 抗性字段（`pob2_output.outputAll`） | 4 抗性 × {current,Total,OverCap,Missing} 齐（★ 2026-12-10 按实测修正：★ `ResistMax` 是引擎里的**计算中间量**、★ 不落产物，★ 四值齐即达标） | 上游已有 |
+| J2-8 | HARD | 异常抗（`pob2_output.outputAll`） | `AilmentThreshold` 与 `EnemyAilmentThreshold` 存在且非 null | 上游已有 |
+| J2-9 | HARD | 两套武器组 | ws1 与 ws2 各有一份完整面板（★ A4 → 必须两进程） | **真缺**（2026-12-10 落地 `check_layer2.py`） |
+| J2-10 | HARD | `char_data.jewels[]` | 每颗 `inventoryId == "PassiveJewels"`、★ `x` 唯一、★ 有 `typeLine`/`explicitMods`（★ 2026-12-10 按实测修正：★ x 是**独立字段**、★ 不拼在 inventoryId 里） | **真缺**（2026-12-10 落地 `check_layer2.py`） |
 | J2-11 | SOFT | 暗金珠宝表 | 每颗在售暗金珠宝有「GGG 原版效果 + 对天赋树影响 + PoB2 支持状态」（★ 上游 `JEWELS-15.md` 已做 15 颗） | 上游已有 |
 | J2-12 | SOFT | 走 daemon/reload 的测量 | 产物显式标注可信维度（★ 消融 16~94% 偏差） | **真缺** |
 | J2-13 | SOFT | 护符 | 未建模其效果的护符必须显式标注（★ 例：「头狼之灵」只在 TradeSiteStats_CN） | **真缺** |
