@@ -9,7 +9,7 @@
 > ★ **12 号版本更新前的现状快照（★ 2026-12-08）**：
 > - 四条已知偏差：生命 +218 / 火抗 +11 / 敏捷 −10 / 闪避 −3005（★ 归属 PoB2，不追、勿修；★ ★ **闪避那条根因待定案**：★ 只测到「国服 = PoB2 × 1.30」在 poe2-cn-wegame 一个角色上成立）
 > - `POB2-NOT-MODELED.md` 6 条声明（★ 每条带 PoB2 源码文件+行号依据）
-> - 判据清单：JUDGE-CRITERIA.md（★ 层 1~5，★ 落地在 check_market.py / check_layer2.py / check_layer3.py / check_layer4.py）
+> - 判据清单：JUDGE-CRITERIA.md（★ 层 1~5，★ 落地在 check_market.py / check_layer1.py / check_layer2.py / check_layer3.py / check_layer4.py）
 > - 本清单写的是「版本变了怎么查」，★ **不预判新版会怎样**（★ 不猜）
 
 ---

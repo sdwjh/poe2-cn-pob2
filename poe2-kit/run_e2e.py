@@ -269,11 +269,15 @@ def _render_facts_and_swap(L, res):
 
     # --- 按缺口找装备（上游 README 承诺的那件事）---
     _mg = _load_json(d, "market_gap.json")
-    if _mg and (_mg.get("rows") or []):
-        L.append("")
-
-        L.append("### 按构筑缺口去市集找装备（缺口来自 PoB2 实测）")
-        L.append("")
+    L.append("")
+    L.append("### 按构筑缺口去市集找装备（缺口来自 PoB2 实测）")
+    L.append("")
+    if not _mg or not (_mg.get("rows") or []):
+        # 产物缺失时**显式标注**（与上面两个市场小节同款降级）：
+        # 判据 J4-2 允许「当前无 / 未跑 / 不视为失败」这类标注，只有「缺失且未标注」才红。
+        L.append("- （无 market_gap.json —— 未跑按缺口找装备，不视为失败）")
+        L.append("- 跑法：`python poe2-kit/market_gap.py --data-dir <角色产物目录>`")
+    else:
         L.append("- 缺口计划 %d 条（抗性缺口 + 超上限浪费）" % len(_mg.get("plans") or []))
         for _pl in (_mg.get("plans") or []):
             L.append("  - `%s`（%s）-> %s" % (_pl.get("attr"), _pl.get("mode"), _pl.get("why")))
