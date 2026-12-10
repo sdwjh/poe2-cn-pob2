@@ -42,13 +42,13 @@
 |---|---|---|---|---|
 | J1-1 | HARD | `verify_all.json` | G1~G9 九闸 `allPass == true` | 上游已有（2026-12-10 落地 `check_layer1.py`） |
 | J1-2 | HARD | 转换层 | 同输入连续转换两次，输出 `sha256` 相同 | **真缺** |
-| J1-3 | HARD | `char_data.json.equipment[]` | 每件 `inventoryId` ∈ PoB2 `slotMap` ∪ {`Chakra`,`PassiveJewels`}，★ **且与 `baseType` 族一致** | **国服特有**（2026-12-10 落地 `check_layer1.py`） |
-| J1-4 | HARD | G2 域 A~F | 装备/词缀/镶嵌物/珠宝/技能/天赋 100% | 上游已有（2026-12-10 落地 `check_layer1.py`；★ 顺带修 `verify_data_complete.py`：★ 天赋域 F 原来印成「国服 N -> char_data N」、★ `verify_all.parse()` 抓不到、★ 汇总里**看不见**，★ 现改成同款「N/N = Z%」） |
+| J1-3 | HARD | `char_data.json.equipment[]` | 每件 `inventoryId` ∈ PoB2 `slotMap` ∪ {`Chakra`,`PassiveJewels`}，**且与 `baseType` 族一致** | **国服特有**（2026-12-10 落地 `check_layer1.py`） |
+| J1-4 | HARD | G2 域 A~F | 装备/词缀/镶嵌物/珠宝/技能/天赋 100% | 上游已有（2026-12-10 落地 `check_layer1.py`；顺带修 `verify_data_complete.py`：天赋域 F 原来印成「国服 N -> char_data N」、`verify_all.parse()` 抓不到、汇总里**看不见**，现改成同款「N/N = Z%」） |
 | J1-5 | HARD | G3 | 每条词缀数字序列逐位一致 | 上游已有（2026-12-10 落地 `check_layer1.py`） |
 | J1-6 | HARD | G5 | 计算路径无中文（`Data/TradeSiteStats_CN.lua` 除外） | 上游已有（2026-12-10 落地 `check_layer1.py`） |
 | J1-7 | HARD | G6 | 装备基底/技能宝石/辅助宝石/天赋节点/插槽物全部落在 PoB2 表里 | 上游已有（2026-12-10 落地 `check_layer1.py`） |
 | J1-8 | HARD | G7 | PoB 原生 `.build` 可导出且被接受 | 上游已有（2026-12-10 落地 `check_layer1.py`） |
-| J1-9 | HARD | G9 | 市场权威判定通过 + 基底中文名/英文名/词典覆盖三项覆盖率**被记录** + `M3` stat id 100% | 上游已有（2026-12-10 落地 `check_layer1.py`；★ 2026-12-10 按实测修正：★ 原文写「三项均 100%」做不到也不该做 —— ★ G9 真正强制的是 `M0`（1 代隔离）与 `M3`（stat id 100%），★ `M1`/`M2`/`M6` 是**报告指标**、★ 缺口归 PoB2 引擎未收录或 1 代标记清单） |
+| J1-9 | HARD | G9 | 市场权威判定通过 + 基底中文名/英文名/词典覆盖三项覆盖率**被记录** + `M3` stat id 100% | 上游已有（2026-12-10 落地 `check_layer1.py`；2026-12-10 按实测修正：原文写「三项均 100%」做不到也不该做 —— G9 真正强制的是 `M0`（1 代隔离）与 `M3`（stat id 100%），`M1`/`M2`/`M6` 是**报告指标**、缺口归 PoB2 引擎未收录或 1 代标记清单） |
 | J1-10 | HARD | 转换层源码 | 国服原始字段 → PoB2 字段的映射表 100% 有出处且被测试逐条覆盖 | **真缺** |
 | J1-11 | HARD | 代码库 | `PROPERTY_MAP` 只有一份实现（grep 不出第二份） | **真缺** |
 | J1-12 | HARD | 目录布局 | 全部产物在 `data/roles/<角色>/`；测试层支持 `--data-dir` | **真缺**（2026-12-10 落地 `check_layer1.py`） |
@@ -64,17 +64,17 @@
 | J2-1 | HARD | 每批变体产物 | 该批含 1 个 null 变体（换回自己），其 \|ΔDPS\|<1e-6 且 \|ΔEHP\|<1e-6 | **真缺** |
 | J2-2 | HARD | 基线行 vs 变体行 | `group` 与 `weaponSet` 相同 | **真缺** |
 | J2-3 | HARD | 每个变体 | 产物带 `accepted:bool`；★ `accepted=false` 时必须有 `reason` | **真缺** |
-| J2-4 | HARD | `accepted=true` 的变体 | 其 char_data 与基线的差异 ≥1 个字段（★ 排除「什么都没换」） | **真缺**（★ 2026-12-10 核查：★ `market_swap.py` 的 `accepted` 是**硬编码 True**（★ 第 151 行，★ 注释说「换装是否真的生效」但代码没算）；★ 市场产物也不记录「char_data 与基线的差异」，★ 要如实断言得在测量层加这个字段） |
-| J2-5 | HARD | 结构层 vs 测量层 | 结构层声明的主输出 group/ws == 变体测量所用 group/ws | 已落地（2026-12-10 落地 `check_layer2.py`；★ 「变体测量所用」= 记录的 `socketGroupId`/`weaponSet`/`mainRow`，★ **不是** `affectedGroupId`——★ 那是「这次改动影响哪个组」，★ 本来就可以不是主输出组） |
-| J2-6 | HARD | `pob2_output.panels.{ws1,ws2}` | 各含 `main` 11 字段 + `player` 10 字段（★ 2026-12-10 按实测修正，★ 原文写 13 是旧版） | 上游已有 |
-| J2-7 | HARD | 抗性字段（`pob2_output.outputAll`） | 4 抗性 × {current,Total,OverCap,Missing} 齐（★ 2026-12-10 按实测修正：★ `ResistMax` 是引擎里的**计算中间量**、★ 不落产物，★ 四值齐即达标） | 上游已有 |
+| J2-4 | HARD | `accepted=true` 的变体 | 其 char_data 与基线的差异 ≥1 个字段（排除「什么都没换」） | **真缺**（2026-12-10 核查：`market_swap.py` 的 `accepted` 是**硬编码 True**（第 151 行，注释说「换装是否真的生效」但代码没算）；市场产物也不记录「char_data 与基线的差异」，要如实断言得在测量层加这个字段） |
+| J2-5 | HARD | 结构层 vs 测量层 | 结构层声明的主输出 group/ws == 变体测量所用 group/ws | 已落地（2026-12-10 落地 `check_layer2.py`；「变体测量所用」= 记录的 `socketGroupId`/`weaponSet`/`mainRow`，**不是** `affectedGroupId`——那是「这次改动影响哪个组」，本来就可以不是主输出组） |
+| J2-6 | HARD | `pob2_output.panels.{ws1,ws2}` | 各含 `main` 11 字段 + `player` 10 字段（2026-12-10 按实测修正，原文写 13 是旧版） | 上游已有 |
+| J2-7 | HARD | 抗性字段（`pob2_output.outputAll`） | 4 抗性 × {current,Total,OverCap,Missing} 齐（2026-12-10 按实测修正：`ResistMax` 是引擎里的**计算中间量**、不落产物，四值齐即达标） | 上游已有 |
 | J2-8 | HARD | 异常抗（`pob2_output.outputAll`） | `AilmentThreshold` 与 `EnemyAilmentThreshold` 存在且非 null | 上游已有 |
-| J2-9 | HARD | 两套武器组 | ws1 与 ws2 各有一份完整面板（★ A4 → 必须两进程） | **真缺**（2026-12-10 落地 `check_layer2.py`） |
-| J2-10 | HARD | `char_data.jewels[]` | 每颗 `inventoryId == "PassiveJewels"`、★ `x` 唯一、★ 有 `typeLine`/`explicitMods`（★ 2026-12-10 按实测修正：★ x 是**独立字段**、★ 不拼在 inventoryId 里） | **真缺**（2026-12-10 落地 `check_layer2.py`） |
+| J2-9 | HARD | 两套武器组 | ws1 与 ws2 各有一份完整面板（A4 → 必须两进程） | **真缺**（2026-12-10 落地 `check_layer2.py`） |
+| J2-10 | HARD | `char_data.jewels[]` | 每颗 `inventoryId == "PassiveJewels"`、`x` 唯一、有 `typeLine`/`explicitMods`（2026-12-10 按实测修正：x 是**独立字段**、不拼在 inventoryId 里） | **真缺**（2026-12-10 落地 `check_layer2.py`） |
 | J2-11 | SOFT | 暗金珠宝表 | 每颗在售暗金珠宝有「GGG 原版效果 + 对天赋树影响 + PoB2 支持状态」（★ 上游 `JEWELS-15.md` 已做 15 颗） | 上游已有 |
-| J2-12 | SOFT | 走 daemon/reload 的测量 | 产物显式标注可信维度（★ 消融 16~94% 偏差） | **真缺**（★ 2026-12-10 核查：★ 代码库里**没有** daemon/reload 这个机制的实现，★ 判据引用了一个不存在的机制；★ 现有产物里的 `knownDeviations` 标的是**已知偏差**、★ 不是「可信维度」） |
-| J2-13 | SOFT | 护符 | 未建模其效果的护符必须显式标注（★ 例：「头狼之灵」只在 TradeSiteStats_CN） | **真缺**（★ 2026-12-10 核查：★ 声明机制是 `POB2-NOT-MODELED.md` 的 JSON 块、★ 由 `pob2_not_modeled.py` 读；★ 本角色护符（PoE2 的 Flask 即 Charm）效果已 100% 建模、★ 声明清单为空，★ 实现它等于重做 G2 的 B 域） |
-| J2-14 | SOFT | 面板类目标 | 走独立进程（A4 约束），不与批量共用 | **真缺**（★ 2026-12-10 核查：★ 产物里**没有**进程隔离的痕迹可观测，★ `sourceTools` 只记工具名） |
+| J2-12 | SOFT | 走 daemon/reload 的测量 | 产物显式标注可信维度（消融 16~94% 偏差） | **真缺**（2026-12-10 核查：代码库里**没有** daemon/reload 这个机制的实现，判据引用了一个不存在的机制；现有产物里的 `knownDeviations` 标的是**已知偏差**、不是「可信维度」） |
+| J2-13 | SOFT | 护符 | 未建模其效果的护符必须显式标注（例：「头狼之灵」只在 TradeSiteStats_CN） | **真缺**（2026-12-10 核查：声明机制是 `POB2-NOT-MODELED.md` 的 JSON 块、由 `pob2_not_modeled.py` 读；本角色护符（PoE2 的 Flask 即 Charm）效果已 100% 建模、声明清单为空，实现它等于重做 G2 的 B 域） |
+| J2-14 | SOFT | 面板类目标 | 走独立进程（A4 约束），不与批量共用 | **真缺**（2026-12-10 核查：产物里**没有**进程隔离的痕迹可观测，`sourceTools` 只记工具名） |
 
 ★ J2-1 的由来：★ 本轮 `market_gap` 的 Δ 恒为 0 有 **3 个不同根因**（基线取错组 / 按名字匹配 / 用了不存在的 `slot` 字段）；★ 而我后来加的 null 变体一次就测出 `dDPS = 0.0`（★ 12 秒）。
 
@@ -87,16 +87,16 @@
 | ID | 级 | 检查对象 | 判据 | 来源 |
 |---|---|---|---|---|
 | J3-1 | HARD | `build_structure.main_damage_skill` | 四元组齐（group/weaponSet/avgHit/crit）+ `confidence != "low"` | 上游已有（2026-12-10 落地 `check_layer3.py`） |
-| J3-2 | HARD | 结构层 | 显式声明「本次测量的 group/ws」，★ 且与层 2 一致 | 已落地（2026-12-10 落地 `check_layer3.py`；★ 「显式声明」= `main_damage_skill.dps_quadruple.{group,weaponSet}` + `socket_group_id`/`weapon_set`；★ 「与层 2 一致」= 与 `all_skill_dps.json` 里 DPS 最大的那行一致、★ 且 avgHit/crit 也对得上） |
+| J3-2 | HARD | 结构层 | 显式声明「本次测量的 group/ws」，且与层 2 一致 | 已落地（2026-12-10 落地 `check_layer3.py`；「显式声明」= `main_damage_skill.dps_quadruple.{group,weaponSet}` + `socket_group_id`/`weapon_set`；「与层 2 一致」= 与 `all_skill_dps.json` 里 DPS 最大的那行一致、且 avgHit/crit 也对得上） |
 | J3-3 | HARD | `skill_groups[]` | 每组有 `role` + `confidence` + `evidence` | 上游已有（2026-12-10 落地 `check_layer3.py`） |
-| J3-4 | HARD | `pob2_computation_boundaries.entries[]` | 每组 `computed ∈ {true,false,partial,null}`；★ `null` 必须 `confidence=low` 且有 `reason` | 上游已有（2026-12-10 落地 `check_layer3.py`；★ `null` 是**真正的 JSON null**、★ 不是字符串 `"null"`） |
-| J3-5 | SOFT | `unresolved[]` | 每条有 `unresolved_reason` + **收敛判据**（缺哪个 PoB2 机制 / 能否本地判定） | 已落地（2026-12-10 落地 `check_layer3.py`；★ 收敛判据 = `mechanisms`/`declaredOnlyMechanisms` 说清缺哪个机制 + `evidence` 可核对 + `source_tool` 说清谁判的） |
+| J3-4 | HARD | `pob2_computation_boundaries.entries[]` | 每组 `computed ∈ {true,false,partial,null}`；`null` 必须 `confidence=low` 且有 `reason` | 上游已有（2026-12-10 落地 `check_layer3.py`；`null` 是**真正的 JSON null**、不是字符串 `"null"`） |
+| J3-5 | SOFT | `unresolved[]` | 每条有 `unresolved_reason` + **收敛判据**（缺哪个 PoB2 机制 / 能否本地判定） | 已落地（2026-12-10 落地 `check_layer3.py`；收敛判据 = `mechanisms`/`declaredOnlyMechanisms` 说清缺哪个机制 + `evidence` 可核对 + `source_tool` 说清谁判的） |
 | J3-6 | HARD | 触发链 | 存在 `trigger_chain` 表达：能列出「组 A 的效果 → 组 B → 主输出」的边 | **真缺**（★ 本层最难） |
-| J3-7 | HARD | 光环/祝福/护符/药水 | 每个对主输出有 ΔDPS，★ 或显式 `null + reason` | 已落地（2026-12-10 落地 `check_layer3.py`；★ 判 `role ∈ {aura,herald,utility,trigger}` 的组：★ 要么 `evidence.dps` 有值，★ 要么在 `output_source_audit.zero_output_groups` 里有条目且 `verdict`+`message` 都非空） |
+| J3-7 | HARD | 光环/祝福/护符/药水 | 每个对主输出有 ΔDPS，或显式 `null + reason` | 已落地（2026-12-10 落地 `check_layer3.py`；判 `role ∈ {aura,herald,utility,trigger}` 的组：要么 `evidence.dps` 有值，要么在 `output_source_audit.zero_output_groups` 里有条目且 `verdict`+`message` 都非空） |
 | J3-8 | HARD | 伤害结构 | 存在 `damage_structure`：乘区 × 贡献 × 出处 | **真缺**（上游 `FORMULA.md` 可参考） |
 | J3-9 | HARD | 防御画像 | `fact_card.gaps` 含 resists 四项 + survival 四项 + pools；★ 且能指出短板 | 上游已有（缺口计算）+ **真缺**（画像） |
-| J3-10 | SOFT | 护符/药水 | 每个能归到主输出技能，★ 或标「无主输出贡献」+ 原因 | **真缺**（2026-12-10 落地 `check_layer3.py`，★ 当前**判红**：★ `swap_advice.json` 的 42 条护符/药水建议（Charm 1/2/3 + Flask 1/2）★ ΔDPS/ΔEHP 全为 0、★ `gradeDims` 全空、★ 也没有「无主输出贡献 + 原因」说明——★ 药剂效果需触发却没写明） |
-| J3-11 | HARD | role 判定 | 每个 `role=utility` 的组有独立 reason（★ 不接受「非 aura/…」这种硬排除） | 已落地（2026-12-10 落地 `check_layer3.py`；★ 按**实质**判定：★ (1) 每组要有**正面命中**的特征（`matchedSkillTypes`/`gemType=Buff`）、★ 不是靠排除；★ (2) 不许是 `fallback_unclassified` 兜底；★ (3) 各组依据不能**完全一样**（★ 一样就等于一条通用规则打发所有组）） |
+| J3-10 | SOFT | 护符/药水 | 每个能归到主输出技能，或标「无主输出贡献」+ 原因 | **真缺**（2026-12-10 落地 `check_layer3.py`，当前**判红**：`swap_advice.json` 的 42 条护符/药水建议（Charm 1/2/3 + Flask 1/2）ΔDPS/ΔEHP 全为 0、`gradeDims` 全空、也没有「无主输出贡献 + 原因」说明——药剂效果需触发却没写明） |
+| J3-11 | HARD | role 判定 | 每个 `role=utility` 的组有独立 reason（不接受「非 aura/…」这种硬排除） | 已落地（2026-12-10 落地 `check_layer3.py`；按**实质**判定：(1) 每组要有**正面命中**的特征（`matchedSkillTypes`/`gemType=Buff`）、不是靠排除；(2) 不许是 `fallback_unclassified` 兜底；(3) 各组依据不能**完全一样**（一样就等于一条通用规则打发所有组）） |
 
 ★ J3-2 的由来：★ 本轮换装/梯度实测在 **ws1**（222,890），而主输出在 **ws2**（1,507,355）→ ★ 相对排序可用、绝对值不可用。
 
@@ -108,13 +108,13 @@
 
 | ID | 级 | 检查对象 | 判据 | 来源 |
 |---|---|---|---|---|
-| J4-1 | HARD | 报告小节 | 18 小节 + **市场三小节**（在售市场 / 在售珠宝 / 按构筑缺口去市集找装备）齐全 | 已落地（2026-12-10 补 `check_layer4.py` 的 J4-1 独立断言，★ 15 个小节） |
+| J4-1 | HARD | 报告小节 | 18 小节 + **市场三小节**（在售市场 / 在售珠宝 / 按构筑缺口去市集找装备）齐全 | 已落地（2026-12-10 补 `check_layer4.py` 的 J4-1 独立断言，15 个小节） |
 | J4-2 | HARD | 报告每个表 | 行数>0；★ **每行列数一致**；★ **无重复行**；有数据来源与抓取时间 | **真缺** |
 | J4-3 | HARD | 报告里每个市场数字 | 带「快照 + 抓取时间 + 下单前自己确认」 | **真缺** |
 | J4-4 | HARD | 面板对照小节 | 国服 API 原值 vs PoB2 面板 逐字段有值 | 上游已有 |
 | J4-5 | HARD | 强弱项表 | 每个提升方案同时给 DPS 与生存代价（★ 让玩家自己权衡） | **真缺** |
 | J4-6 | SOFT | 报告数字 | 每个结论可点回「产物文件 + 字段路径」 | **真缺** |
-| J4-7 | HARD | `resolve_goal` | 多候选 → `needs_clarification:true` + candidates（★ 不自动挑） | 上游已有（2026-12-10 落地 `check_layer4.py`，★ 另验 target=null / confidence=low / 有 question） |
+| J4-7 | HARD | `resolve_goal` | 多候选 → `needs_clarification:true` + candidates（不自动挑） | 上游已有（2026-12-10 落地 `check_layer4.py`，另验 target=null / confidence=low / 有 question） |
 | J4-8 | HARD | 报告全部数字 | ★ **每个数字都能追到某个产物字段**（★ 模型不产出数字） | **真缺**（★ 最核心的一条） |
 | J4-9 | SOFT | 交互 | `needs_clarification` 时由模型接管提问（★ 只提问，不给数） | **真缺** |
 
@@ -133,8 +133,8 @@
 | J5-5 | HARD | 每个购买链接 | 形态与官网一致且**实测可打开**（★ 候选：PoB2 自产的 `/trade2/search/<league>/<B64Gzip>`） | **真缺** |
 | J5-6 | HARD | 市场产物 | 带抓取时间戳 | **真缺** |
 | J5-7 | HARD | 市场数据来源 | 全部来自 GGG 官方 `trade2`（★ 不混用词典/推测值） | 上游已有 |
-| J5-8 | HARD | `advice.live[]` | 每条 `reason` 指向实测产物（★ 非推断） | 上游已有（2026-12-10 落地 `check_market.py`，★ 另验每条带 `source`） |
-| J5-9 | HARD | 缺口来源 | 来自 `fact_card.gaps`（PoB2 实测）★ 非估计 | 上游已有（2026-12-10 落地 `check_market.py`，★ 另验 `source` 标明「不推算」且缺口有实测值） |
+| J5-8 | HARD | `advice.live[]` | 每条 `reason` 指向实测产物（非推断） | 上游已有（2026-12-10 落地 `check_market.py`，另验每条带 `source`） |
+| J5-9 | HARD | 缺口来源 | 来自 `fact_card.gaps`（PoB2 实测）非估计 | 上游已有（2026-12-10 落地 `check_market.py`，另验 `source` 标明「不推算」且缺口有实测值） |
 | J5-10 | HARD | 闭环 | 玩家目标 → 建议 → 市场在售 → 逐件实测 Δ → 购买位置，★ 一条链跑完 | **真缺** |
 
 ★ J5-1 的由来：★ 之前一直搜「永久」区（无赛季区，玩家当前赛季买不到）；★ 实测同件装备「永久 1 regal vs 当前赛季 1 exalted」→ ★ **价差 20 倍**。
@@ -147,10 +147,10 @@
 
 | ID | 级 | 检查对象 | 判据 | 来源 |
 |---|---|---|---|---|
-| JX-1 | HARD | `regress.py` 的换装自检 | 宽容额度 `len(_bad) <= 4` 必须换成**具名白名单**（★ 现为 `Jewel 32763`/`Ring 2`） | 已落地（2026-12-10 落地 `check_crosslayer.py`；★ `_KNOWN_SELFCHECK_BAD` 具名白名单、★ 当前为空） |
-| JX-2 | HARD | `run_all_tests.py` | 能对 `data/roles/<角色>/` 布局运行（★ 现在硬编码平面布局 → 失联） | 已落地（2026-12-10：★ runner 加 `--data-dir`、★ 通过 `POE2_DATA_DIR` 透传给子进程；★ 落地 `check_crosslayer.py`） |
-| JX-3 | SOFT | 性能 | 单测 < 2 秒；全量回归 < 15 分钟 | 上游已有（2026-12-10 落地 `check_perf.py`，★ 测量型、★ 单独跑） |
-| JX-4 | HARD | 判据自身 | 任一判据失败时输出必须含 期望/实际/位置/建议动作 四段（★ 否则 agent 仍需读 stdout） | 已落地（2026-12-10 落地 `check_crosslayer.py`，★ 扫六个判据脚本） |
+| JX-1 | HARD | `regress.py` 的换装自检 | 宽容额度 `len(_bad) <= 4` 必须换成**具名白名单**（现为 `Jewel 32763`/`Ring 2`） | 已落地（2026-12-10 落地 `check_crosslayer.py`；`_KNOWN_SELFCHECK_BAD` 具名白名单、当前为空） |
+| JX-2 | HARD | `run_all_tests.py` | 能对 `data/roles/<角色>/` 布局运行（现在硬编码平面布局 → 失联） | 已落地（2026-12-10：runner 加 `--data-dir`、通过 `POE2_DATA_DIR` 透传给子进程；落地 `check_crosslayer.py`） |
+| JX-3 | SOFT | 性能 | 单测 < 2 秒；全量回归 < 15 分钟 | 上游已有（2026-12-10 落地 `check_perf.py`，测量型、单独跑） |
+| JX-4 | HARD | 判据自身 | 任一判据失败时输出必须含 期望/实际/位置/建议动作 四段（否则 agent 仍需读 stdout） | 已落地（2026-12-10 落地 `check_crosslayer.py`，扫六个判据脚本） |
 
 ---
 
@@ -310,10 +310,10 @@
 ```
 新增 poe2-kit/check_layer1.py（层 1 判据，之前层 1 没有独立判据脚本）：
   J1-2  同输入连续转换两次 -> char_data.json 的 sha256 相同
-        （用 samples/ 下的原始 JSON 离线跑转换器两次，★ 不联网）
-  J1-11 PROPERTY_MAP 只有一份实现（★ 转换层是唯一事实源）
+        （用 samples/ 下的原始 JSON 离线跑转换器两次，不联网）
+  J1-11 PROPERTY_MAP 只有一份实现（转换层是唯一事实源）
 
-配套 poe2-kit/test_layer1_criteria.py（8 条断言，★ 含故意违规的反向验证）。
+配套 poe2-kit/test_layer1_criteria.py（8 条断言，含故意违规的反向验证）。
 两条都验证过「能红」：往转换层注入时间戳 -> J1-2 转红；
 造第二份 PROPERTY_MAP -> J1-11 转红。
 ```
@@ -387,7 +387,7 @@
 ### 层 2 三条核心判据的完整定义（J2-1 / J2-2 / J2-3，★ 2026-12-08 落地）
 
 ```
-★ 落地入口：★ poe2-kit/check_layer1.py（层 1）/ check_layer2.py（层 2）（★ 只读产物 + 断言，★ 不做任何计算/转换）；
+落地入口：poe2-kit/check_layer1.py（层 1）/ check_layer2.py（层 2）（只读产物 + 断言，不做任何计算/转换）；
    ★ poe2-kit/test_layer2_criteria.py（★ 合成 fixture 的测试用例，★ 不依赖网络）；
    ★ poe2-kit/regress.py 自动跑（★ 无报告/无归因记录 -> 跳过，★ 不判红）。
 
