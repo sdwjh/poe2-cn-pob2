@@ -25,6 +25,15 @@ DEFENSE_HEADING = "## 防御画像"
 DEVIATION_HEADING = "## 四条已知偏差"
 
 
+
+# J3-7：光环/旗帜/工具/触发类组（★ 这几类不直接产出伤害，★ 但要对主输出有交代）
+SUPPORT_ROLES = ("aura", "herald", "utility", "trigger")
+
+# J3-10：护符/药水（★ PoB2 的 Charm/Flask 槽位）
+CHARM_SLOT_PREFIXES = ("Charm", "Flask")
+CHARM_ATTRIBUTION_FIELD = "gradeDims"      # ★ 归到主输出：改善了哪些实测维度
+CHARM_NO_CONTRIB_FIELD = "mainOutputNote"  # ★ 无主输出贡献 + 原因
+
 # J3-11：utility 组的正面判定特征（★ 「非 aura/…」这种硬排除不算判定依据）
 UTILITY_POSITIVE_SKILL_TYPES = ("Buff", "HasReservation", "OngoingSkill",
                                  "Persistent", "Duration", "Cooldown",
@@ -453,6 +462,90 @@ def violations_j3_11(structure):
                     % (len(_groups), list(_sigs.keys())[0] if _sigs else "(空)")))
     return out
 
+
+def violations_j3_5(structure):
+    """J3-5：unresolved[] 每条有 unresolved_reason + 收敛判据。
+
+    收敛判据 = 能回答「缺哪个 PoB2 机制」（★ mechanisms / declaredOnlyMechanisms）
+    ★ + 有可核对的 evidence + 说清是谁判的（★ source_tool）。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    for _u in ((structure or {}).get("unresolved") or []):
+        _typ = _u.get("type") or _u.get("source") or "?"
+        if not str(_u.get("unresolved_reason") or "").strip():
+            out.append(("缺 unresolved_reason", "%s：★ 没说清为什么没结论" % _typ))
+        _mech = _u.get("mechanisms") or []
+        _decl = _u.get("declaredOnlyMechanisms") or []
+        if not _mech and not _decl:
+            out.append(("缺收敛判据",
+                        "%s：★ 没写缺哪个 PoB2 机制（★ mechanisms / declaredOnlyMechanisms 都空）" % _typ))
+        if not (_u.get("evidence") or {}):
+            out.append(("缺 evidence", "%s：★ 没有可核对的依据" % _typ))
+        if not str(_u.get("source_tool") or "").strip():
+            out.append(("缺 source_tool", "%s：★ 没说清这条是谁判的" % _typ))
+    return out
+
+
+def violations_j3_7(structure):
+    """J3-7：光环/旗帜/工具/触发类组，每个对主输出有 ΔDPS 或显式 null + reason。
+
+    「有 ΔDPS」：结构层 evidence.dps 有值（★ 实测出来的）。
+    「显式 null + reason」：output_source_audit.zero_output_groups 里有这一组，
+    ★ 且 verdict + message 都非空（★ 说清为什么是 0）。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    _groups = ((structure or {}).get("skill_groups") or [])
+    _zmap = {}
+    for _z in (((structure or {}).get("output_source_audit") or {}).get("zero_output_groups") or []):
+        _zmap[_z.get("group_id")] = _z
+    for _g in _groups:
+        if _g.get("role") not in SUPPORT_ROLES:
+            continue
+        _gid = _g.get("id")
+        _ev = _g.get("evidence") or {}
+        if _ev.get("dps") is not None:
+            continue
+        _z = _zmap.get(_gid)
+        if not _z:
+            out.append(("既没有 ΔDPS 也没显式说明",
+                        "组%s（role=%s）★ 既没实测 DPS、★ 也没进 zero_output_groups"
+                        % (_gid, _g.get("role"))))
+            continue
+        if not str(_z.get("verdict") or "").strip():
+            out.append(("缺 verdict", "组%s 的 zero_output_groups 条目没有 verdict" % _gid))
+        if not str(_z.get("message") or "").strip():
+            out.append(("缺原因说明",
+                        "组%s 的 zero_output_groups 条目没有 message（★ 说清为什么是 0）" % _gid))
+    return out
+
+
+def violations_j3_10(swap_advice):
+    """J3-10：护符/药水建议，每个能归到主输出技能或标「无主输出贡献」+ 原因。
+
+    「归到主输出」：gradeDims 非空（★ 改善了哪些实测维度）。
+    「无主输出贡献 + 原因」：mainOutputNote 非空。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    for _r in ((swap_advice or {}).get("rows") or []):
+        _slot = str(_r.get("slot") or "")
+        if not _slot.startswith(CHARM_SLOT_PREFIXES):
+            continue
+        _who = "%s（%s）" % (_r.get("cn") or _r.get("en") or "?", _slot)
+        if _r.get(CHARM_ATTRIBUTION_FIELD):
+            continue
+        if str(_r.get(CHARM_NO_CONTRIB_FIELD) or "").strip():
+            continue
+        out.append(("既没归到主输出、也没标无贡献",
+                    "%s ★ 没有 %s 归因、★ 也没有 %s 说明"
+                    % (_who, CHARM_ATTRIBUTION_FIELD, CHARM_NO_CONTRIB_FIELD)))
+    return out
+
 def check(data_dir, rep):
     dd = Path(data_dir)
     rp = _find_report(dd)
@@ -513,6 +606,52 @@ def check(data_dir, rep):
                 % (_why, _detail, dd))
         rep.add("J3-2", "结构层声明的本次测量 group/ws 与层 2 实测一致",
                 1 if not _v2 else 0, 1)
+
+        # J3-5 unresolved 的收敛判据
+        _v5 = violations_j3_5(_st)
+        for _why, _detail in _v5:
+            rep.details.append(
+                ("[J3-5] unresolved 条目缺收敛判据\\n"
+                 "  期望: 每条有 unresolved_reason + 收敛判据（★ 缺哪个 PoB2 机制 / 能否本地判定）\\n"
+                 "  实际: %s —— %s\\n"
+                 "  位置: %s -> unresolved[]\\n"
+                 "  建议: 说清缺哪个机制、★ 有没有可核对的依据")
+                % (_why, _detail, _st_path))
+        _n5 = len(_st.get("unresolved") or [])
+        rep.add("J3-5", "unresolved 每条有 unresolved_reason + 收敛判据",
+                max(0, _n5 - len(_v5)), _n5)
+
+        # J3-7 光环/工具类组对主输出有交代
+        _v7 = violations_j3_7(_st)
+        for _why, _detail in _v7:
+            rep.details.append(
+                ("[J3-7] 光环/工具类组对主输出没有交代\\n"
+                 "  期望: 每个光环/旗帜/工具/触发组要么有实测 ΔDPS、★ 要么显式 null + reason\\n"
+                 "  实际: %s —— %s\\n"
+                 "  位置: %s -> skill_groups[] + output_source_audit.zero_output_groups[]\\n"
+                 "  建议: 消融测一下，★ 或者显式写清为什么不是输出源")
+                % (_why, _detail, _st_path))
+        _sp7 = len([g for g in (_st.get("skill_groups") or [])
+                    if g.get("role") in SUPPORT_ROLES])
+        rep.add("J3-7", "光环/工具类组有 ΔDPS 或显式 null + reason",
+                max(0, _sp7 - len(_v7)), _sp7)
+
+        # J3-10 护符/药水的归因
+        _sa = _load(dd / "swap_advice.json") or {}
+        _v10 = violations_j3_10(_sa)
+        for _why, _detail in _v10:
+            rep.details.append(
+                ("[J3-10] 护符/药水建议没有主输出归因\\n"
+                 "  期望: 每个能归到主输出技能（%s），★ 或标「无主输出贡献」+ 原因（%s）\\n"
+                 "  实际: %s —— %s\\n"
+                 "  位置: %s -> rows[]\\n"
+                 "  建议: 药剂效果需触发时，★ 显式写「无主输出贡献 + 原因」，★ 别只留一个 0")
+                % (CHARM_ATTRIBUTION_FIELD, CHARM_NO_CONTRIB_FIELD, _why, _detail,
+                   dd / "swap_advice.json"))
+        _ch10 = len([r for r in (_sa.get("rows") or [])
+                     if str(r.get("slot") or "").startswith(CHARM_SLOT_PREFIXES)])
+        rep.add("J3-10", "护符/药水建议有主输出归因或无贡献说明",
+                max(0, _ch10 - len(_v10)), _ch10)
 
         # J3-11 utility 组要有独立依据
         _v11 = violations_j3_11(_st)
