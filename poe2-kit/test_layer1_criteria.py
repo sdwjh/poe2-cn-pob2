@@ -103,6 +103,134 @@ check("J1-12 目录不在 roles 下 -> 判据报出", len(_v112) >= 1, str(_v112
 _v112b = cl1.violations_j1_12(HERE / "data" / "roles" / "__no_such_role__")
 check("J1-12 角色目录缺关键产物 -> 判据报出", len(_v112b) >= 1, str(_v112b)[:150])
 
+# ==================== J1-1 / J1-4~J1-9 闸门对齐 ====================
+# 造一份全绿的汇总（★ 用真实产物里的形状）
+def _gate(gid, items=None, ok=True):
+    return {"gate": gid, "name": gid, "script": gid, "exit": 0 if ok else 1,
+            "pass": ok, "items": items or []}
+
+
+def _va_ok():
+    _items2 = []
+    for _d in cl1.G2_DOMAINS:
+        _items2.append({"tag": _d, "label": "域" + _d, "ok": 10, "total": 10,
+                        "pct": 100.0, "pass": True})
+    _items3 = [{"tag": "", "label": "数值完全一致", "ok": 10, "total": 10,
+                 "pct": 100.0, "pass": True}]
+    _items9 = []
+    for _m in cl1.G9_COVERAGE_METRICS:
+        _items9.append({"tag": _m, "label": "指标" + _m, "ok": 8, "total": 10,
+                        "pct": 80.0, "pass": True})
+    for _m in cl1.G9_ENFORCED_METRICS:
+        _items9.append({"tag": _m, "label": "指标" + _m, "ok": 10, "total": 10,
+                        "pct": 100.0, "pass": True})
+    return {"gates": [_gate("G1"),
+                     _gate("G2", _items2),
+                     _gate("G3", _items3),
+                     _gate("G4"), _gate("G5"), _gate("G6"), _gate("G7"),
+                     _gate("G8"), _gate("G9", _items9)],
+            "allPass": True}
+
+
+_va = _va_ok()
+_v1 = cl1.violations_j1_1(_va)
+check("J1-1 九闸全过 -> 无违规", not _v1, str(_v1)[:200])
+_v4 = cl1.violations_j1_4(_va)
+check("J1-4 G2 各域 100% -> 无违规", not _v4, str(_v4)[:200])
+_v5 = cl1.violations_j1_5(_va)
+check("J1-5 G3 数值一致 -> 无违规", not _v5, str(_v5)[:200])
+_v9 = cl1.violations_j1_9(_va)
+check("J1-9 G9 合格 -> 无违规", not _v9, str(_v9)[:200])
+
+# 故意违规 A：缺一道闸门 -> J1-1 点名
+_va_bad1 = dict(_va)
+_va_bad1["gates"] = [g for g in _va["gates"] if g["gate"] != "G5"]
+_v1a = cl1.violations_j1_1(_va_bad1)
+check("J1-1 故意违规（缺 G5）-> 判据点名", len(_v1a) == 1, str(_v1a)[:200])
+
+# 故意违规 B：某闸门没过 -> J1-1 点名
+_va_bad1b = dict(_va)
+_va_bad1b["gates"] = [dict(g) for g in _va["gates"]]
+for _g in _va_bad1b["gates"]:
+    if _g["gate"] == "G7":
+        _g["pass"] = False
+        _g["exit"] = 1
+_v1b = cl1.violations_j1_1(_va_bad1b)
+check("J1-1 故意违规（G7 没过）-> 判据点名", len(_v1b) == 1, str(_v1b)[:200])
+
+# 故意违规 C：allPass 不是 true
+_va_bad1c = dict(_va)
+_va_bad1c["allPass"] = False
+_v1c = cl1.violations_j1_1(_va_bad1c)
+check("J1-1 故意违规（allPass=False）-> 判据点名", len(_v1c) == 1, str(_v1c)[:200])
+
+# 故意违规 D：G2 少一个域（★ 特别是天赋域 F）
+_va_bad4 = dict(_va)
+_va_bad4["gates"] = [dict(g) for g in _va["gates"]]
+for _g in _va_bad4["gates"]:
+    if _g["gate"] == "G2":
+        _g["items"] = [it for it in _g["items"] if it["tag"] != "F"]
+_v4a = cl1.violations_j1_4(_va_bad4)
+check("J1-4 故意违规（缺天赋域 F）-> 判据点名", len(_v4a) == 1, str(_v4a)[:200])
+
+# 故意违规 E：G2 某域不到 100%
+_va_bad4b = dict(_va)
+_va_bad4b["gates"] = [dict(g) for g in _va["gates"]]
+for _g in _va_bad4b["gates"]:
+    if _g["gate"] == "G2":
+        _g["items"] = [dict(it) for it in _g["items"]]
+        for it in _g["items"]:
+            if it["tag"] == "B":
+                it["pass"] = False
+                it["ok"] = 9
+_v4b = cl1.violations_j1_4(_va_bad4b)
+check("J1-4 故意违规（B 域不到 100%）-> 判据点名", len(_v4b) == 1, str(_v4b)[:200])
+
+# 故意违规 F：G3 数值不一致
+_va_bad5 = dict(_va)
+_va_bad5["gates"] = [dict(g) for g in _va["gates"]]
+for _g in _va_bad5["gates"]:
+    if _g["gate"] == "G3":
+        _g["items"] = [{"tag": "", "label": "数值完全一致", "ok": 9, "total": 10,
+                         "pct": 90.0, "pass": False}]
+_v5a = cl1.violations_j1_5(_va_bad5)
+check("J1-5 故意违规（G3 数值不一致）-> 判据点名", len(_v5a) == 1, str(_v5a)[:200])
+
+# 故意违规 G：G9 少一个覆盖率指标
+_va_bad9 = dict(_va)
+_va_bad9["gates"] = [dict(g) for g in _va["gates"]]
+for _g in _va_bad9["gates"]:
+    if _g["gate"] == "G9":
+        _g["items"] = [it for it in _g["items"] if it["tag"] != "M6"]
+_v9a = cl1.violations_j1_9(_va_bad9)
+check("J1-9 故意违规（缺覆盖率指标 M6）-> 判据点名", len(_v9a) == 1, str(_v9a)[:200])
+
+# 故意违规 H：G9 的 stat id 不满 100%
+_va_bad9b = dict(_va)
+_va_bad9b["gates"] = [dict(g) for g in _va["gates"]]
+for _g in _va_bad9b["gates"]:
+    if _g["gate"] == "G9":
+        _g["items"] = [dict(it) for it in _g["items"]]
+        for it in _g["items"]:
+            if it["tag"] == "M3":
+                it["pass"] = False
+                it["ok"] = 99
+_v9b = cl1.violations_j1_9(_va_bad9b)
+check("J1-9 故意违规（stat id 不满 100%）-> 判据点名", len(_v9b) == 1, str(_v9b)[:200])
+
+# 故意违规 I：整闸门没过（G5/G6/G7 走同一条路径）
+_vg = cl1.violations_j1_gate_pass(_va, "G6", "标识符要落在 PoB2 表里")
+check("J1-7 正常（G6 通过）-> 无违规", not _vg, str(_vg)[:200])
+_va_badg = dict(_va)
+_va_badg["gates"] = [dict(g) for g in _va["gates"]]
+for _g in _va_badg["gates"]:
+    if _g["gate"] == "G6":
+        _g["pass"] = False
+        _g["exit"] = 1
+_vgb = cl1.violations_j1_gate_pass(_va_badg, "G6", "标识符要落在 PoB2 表里")
+check("J1-7 故意违规（G6 没过）-> 判据点名", len(_vgb) == 1, str(_vgb)[:200])
+
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)

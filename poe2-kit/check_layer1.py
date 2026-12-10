@@ -41,6 +41,18 @@ POB2_EXTRA_SLOTS = frozenset(("Chakra", "PassiveJewels", "Flask"))
 # 判据 J1-12：产物必须在角色目录下（★ 平铺布局是旧版）
 ROLE_DIR_MARKERS = ("char_data.json", "pob2_output.json", "build_structure.json")
 
+
+# J1-1 / J1-4~J1-9：闸门对齐（★ 读 verify_all.json 汇总）
+GATE_IDS = ("G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9")
+
+# J1-4：G2 的六个域 + 天赋域（★ E2 是辅助宝石的独立域）
+G2_DOMAINS = ("A", "B", "C", "D", "E", "E2", "F")
+
+# J1-9：G9 的覆盖率指标（★ M1/M2/M6 是**报告指标**、★ 不是通过条件；
+#   ★ 真正强制的只有 M0（1 代隔离）与 M3（stat id 100%））
+G9_COVERAGE_METRICS = ("M1", "M2", "M6")
+G9_ENFORCED_METRICS = ("M3",)
+
 # J1-11：属性名映射表的唯一实现（转换层）
 PROPERTY_MAP_OWNER = "wegame_to_char_data.py"
 
@@ -156,6 +168,126 @@ def violations_j1_12(data_dir, repo_root=None):
             out.append((str(dd / _m), "角色目录缺关键产物 %s" % _m))
     return out
 
+
+def _gates_of(verify_all):
+    """verify_all.json 里的闸门表（★ 按 gate id 索引）。"""
+    _out = {}
+    for _g in ((verify_all or {}).get("gates") or []):
+        _out[_g.get("gate")] = _g
+    return _out
+
+
+def _items_of(gate):
+    """某道闸门的检查项（★ 按 tag 索引；★ 没 tag 的用空串）。"""
+    _out = {}
+    for _it in ((gate or {}).get("items") or []):
+        _out[_it.get("tag") or ""] = _it
+    return _out
+
+
+def violations_j1_1(verify_all):
+    """J1-1：verify_all.json 里 G1~G9 九闸 allPass == true。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    _va = verify_all or {}
+    _gs = _gates_of(_va)
+    for _gid in GATE_IDS:
+        if _gid not in _gs:
+            out.append(("缺闸门", "%s 不在汇总里" % _gid))
+            continue
+        if not _gs[_gid].get("pass"):
+            out.append(("闸门没过", "%s exit=%s" % (_gid, _gs[_gid].get("exit"))))
+    if _va.get("allPass") is not True:
+        out.append(("allPass 不是 true", "allPass=%r" % _va.get("allPass")))
+    return out
+
+
+def violations_j1_4(verify_all):
+    """J1-4：G2 的 A~F 六个域 + 天赋域全部 100%。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    _gs = _gates_of(verify_all)
+    if "G2" not in _gs:
+        out.append(("缺闸门", "G2 不在汇总里"))
+        return out
+    _items = _items_of(_gs["G2"])
+    for _d in G2_DOMAINS:
+        if _d not in _items:
+            out.append(("缺数据域", "G2 没有 %s 域（★ 天赋域 F 也必须在，★ 否则汇总看不见）" % _d))
+            continue
+        _it = _items[_d]
+        if not _it.get("pass"):
+            out.append(("数据域没到 100%", "%s %s/%s" % (_d, _it.get("ok"), _it.get("total"))))
+    return out
+
+
+def violations_j1_5(verify_all):
+    """J1-5：G3 每条词缀数字序列逐位一致（★ 全部 100%）。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    _gs = _gates_of(verify_all)
+    if "G3" not in _gs:
+        out.append(("缺闸门", "G3 不在汇总里"))
+        return out
+    _items = _items_of(_gs["G3"])
+    if not _items:
+        out.append(("没有检查项", "G3 汇总里一条数值一致项都没有"))
+    for _tag, _it in sorted(_items.items()):
+        if not _it.get("pass"):
+            out.append(("数值不一致", "%s %s/%s" % (_tag or _it.get("label", "")[:20],
+                                                 _it.get("ok"), _it.get("total"))))
+    return out
+
+
+def violations_j1_gate_pass(verify_all, gate_id, what):
+    """某道「无分项、只看整体」的闸门必须存在且通过。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    _gs = _gates_of(verify_all)
+    if gate_id not in _gs:
+        out.append(("缺闸门", "%s 不在汇总里" % gate_id))
+        return out
+    if not _gs[gate_id].get("pass"):
+        out.append(("闸门没过", "%s exit=%s（★ %s）" % (gate_id, _gs[gate_id].get("exit"), what)))
+    return out
+
+
+def violations_j1_9(verify_all):
+    """J1-9：G9 市场权威 —— 判定通过 + 三项覆盖率被记录 + stat id 100%。
+
+    ★ M1/M2/M6 的缺口归 PoB2 引擎未收录 / 1 代标记清单（★ 闸门设计上不追），
+    ★ 真正强制的只有 M3（我们的 stat id 必须 100% 命中官方）。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    _gs = _gates_of(verify_all)
+    if "G9" not in _gs:
+        out.append(("缺闸门", "G9 不在汇总里"))
+        return out
+    if not _gs["G9"].get("pass"):
+        out.append(("闸门没过", "G9 exit=%s" % _gs["G9"].get("exit")))
+    _items = _items_of(_gs["G9"])
+    for _m in G9_COVERAGE_METRICS:
+        if _m not in _items:
+            out.append(("缺覆盖率指标", "G9 没有 %s（★ 覆盖率必须被记录下来，★ 不能只跑不报）" % _m))
+    for _m in G9_ENFORCED_METRICS:
+        if _m not in _items:
+            out.append(("缺强制指标", "G9 没有 %s" % _m))
+            continue
+        if not _items[_m].get("pass"):
+            out.append(("强制指标没到 100%", "%s %s/%s" % (_m, _items[_m].get("ok"),
+                                                     _items[_m].get("total"))))
+    return out
+
 def check(data_dir, rep):
     dd = Path(data_dir)
 
@@ -182,6 +314,103 @@ def check(data_dir, rep):
                   "  建议: 查转换层有没有用随机数 / 时间戳 / 集合遍历顺序")
             rep.details.append(_m % (_s1, _s2, _name))
     rep.add("J1-2", "同输入连续转换两次，输出 sha256 相同", _ok2, len(_v2))
+
+    # ---------- J1-1 / J1-4~J1-9 闸门对齐（★ 读 verify_all.json 汇总）----------
+    _va_path = dd / "verify_all.json"
+    _va = None
+    if not _va_path.is_file():
+        _m = ("[J1-1] verify_all.json 缺失，无法判定闸门\\n"
+              "  期望: 有 verify_all.json（G1~G9 九闸汇总）\\n"
+              "  实际: %s 不存在\\n"
+              "  位置: %s\\n"
+              "  建议: 先跑 verify_all.py --data-dir <角色产物目录>")
+        rep.details.append(_m % (_va_path, dd))
+        for _t, _lb in (("J1-1", "G1~G9 九闸 allPass == true"),
+                         ("J1-4", "G2 域 A~F + 天赋域全部 100%"),
+                         ("J1-5", "G3 每条词缀数字序列逐位一致"),
+                         ("J1-6", "G5 计算路径无中文"),
+                         ("J1-7", "G6 标识符全部落在 PoB2 表里"),
+                         ("J1-8", "G7 PoB 原生 build 可导出且被接受"),
+                         ("J1-9", "G9 市场权威判定通过且覆盖率被记录")):
+            rep.add(_t, _lb, 0, 0)
+    else:
+        try:
+            _va = json.loads(_va_path.read_text(encoding="utf-8"))
+        except Exception:
+            _va = {}
+
+        # J1-1 九闸全过
+        _v1 = violations_j1_1(_va)
+        for _why, _detail in _v1:
+            rep.details.append(
+                ("[J1-1] 闸门汇总没过\\n"
+                 "  期望: G1~G9 九闸都在，★ 且 allPass == true\\n"
+                 "  实际: %s —— %s\\n"
+                 "  位置: %s -> gates[]\\n"
+                 "  建议: 跑 verify_all.py 看是哪道闸门红的")
+                % (_why, _detail, _va_path))
+        rep.add("J1-1", "G1~G9 九闸 allPass == true",
+                1 if not _v1 else 0, 1)
+
+        # J1-4 G2 各域 100%
+        _v4 = violations_j1_4(_va)
+        for _why, _detail in _v4:
+            rep.details.append(
+                ("[J1-4] G2 数据域没到 100%\\n"
+                 "  期望: A/B/C/D/E/E2/F 六个域 + 天赋域全部 100%\\n"
+                 "  实际: %s —— %s\\n"
+                 "  位置: %s -> gates[G2].items[]\\n"
+                 "  建议: 跑 verify_data_complete.py 看哪个域没对齐")
+                % (_why, _detail, _va_path))
+        _n4 = len(G2_DOMAINS)
+        rep.add("J1-4", "G2 域 A~F + 天赋域全部 100%",
+                max(0, _n4 - len(_v4)), _n4)
+
+        # J1-5 G3 数值逐位一致
+        _v5 = violations_j1_5(_va)
+        for _why, _detail in _v5:
+            rep.details.append(
+                ("[J1-5] 词缀数值不一致\\n"
+                 "  期望: 每条词缀数字序列逐位一致（★ 全部 100%）\\n"
+                 "  实际: %s —— %s\\n"
+                 "  位置: %s -> gates[G3].items[]\\n"
+                 "  建议: 跑 verify_mod_values.py 看是哪条词缀对不上")
+                % (_why, _detail, _va_path))
+        _g3 = _gates_of(_va).get("G3") or {}
+        _n5 = len(_items_of(_g3)) or 1
+        rep.add("J1-5", "G3 每条词缀数字序列逐位一致",
+                max(0, _n5 - len(_v5)), _n5)
+
+        # J1-6 / J1-7 / J1-8 整闸门通过
+        for _t, _gid, _what, _lb in (
+                ("J1-6", "G5", "计算路径不允许有中文", "G5 计算路径无中文"),
+                ("J1-7", "G6", "标识符要落在 PoB2 表里", "G6 标识符全部落在 PoB2 表里"),
+                ("J1-8", "G7", "PoB 原生 build 要能导出并被接受", "G7 PoB 原生 build 可导出且被接受")):
+            _vg = violations_j1_gate_pass(_va, _gid, _what)
+            for _why, _detail in _vg:
+                rep.details.append(
+                    ("[%s] 闸门没过\\n"
+                     "  期望: %s 通过（★ %s）\\n"
+                     "  实际: %s —— %s\\n"
+                     "  位置: %s -> gates[%s]\\n"
+                     "  建议: 跑 %s 看失败项")
+                    % (_t, _gid, _what, _why, _detail, _va_path, _gid, _gid))
+            rep.add(_t, _lb, 1 if not _vg else 0, 1)
+
+        # J1-9 G9 市场权威
+        _v9 = violations_j1_9(_va)
+        for _why, _detail in _v9:
+            rep.details.append(
+                ("[J1-9] 市场权威校验不合格\\n"
+                 "  期望: G9 判定通过 + 三项覆盖率被记录 + stat id 100%\\n"
+                 "  实际: %s —— %s\\n"
+                 "  位置: %s -> gates[G9]\\n"
+                 "  建议: 跑 verify_market.py；★ stat id 必须 100%% 命中官方")
+                % (_why, _detail, _va_path))
+        _g9 = _gates_of(_va).get("G9") or {}
+        _n9 = len(G9_COVERAGE_METRICS) + len(G9_ENFORCED_METRICS)
+        rep.add("J1-9", "G9 市场权威判定通过且覆盖率被记录",
+                max(0, _n9 - len(_v9)), _n9)
 
     # ---------- J1-3 槽位契约 ----------
     _cd_path = dd / "char_data.json"
