@@ -28,6 +28,15 @@ DEVIATION_HEADING = "## 四条已知偏差"
 DEFENSE_FIELDS = ("life", "armour", "evasion", "energyShield",
                  "fireResist", "coldResist", "lightningResist", "chaosResist", "spirit")
 
+
+# J3-1：主输出四元组的字段与口径
+QUAD_FIELDS = ("group", "weaponSet", "avgHit", "crit")
+
+# J3-4：computed 的合法取值
+#   产物里 computed 是**字符串** true/false/partial，或**真正的 JSON null**（Python None）。
+#   注意：不是字符串 "null" —— 判据要能区分「未判定」和「判定为 null 字面量」。
+COMPUTED_VALUES = ("true", "false", "partial")
+
 # ★ 伤害类角色（★ 伤害结构必须覆盖这些组）
 DAMAGE_ROLES = ("main_damage", "secondary_damage", "trigger")
 
@@ -280,12 +289,128 @@ def violations_j3_9(section_text, deviation_keys):
             out.append({"id": k, "text": _m % (k, k, DEFENSE_HEADING)})
     return out
 
+
+def violations_j3_1(structure):
+    """J3-1：主输出四元组齐 + confidence 不是 low。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    _m = (structure or {}).get("main_damage_skill") or {}
+    _q = _m.get("dps_quadruple") or {}
+    _miss = [f for f in QUAD_FIELDS if _q.get(f) is None]
+    if _miss:
+        out.append(("四元组字段缺失", "缺 %s" % ", ".join(_miss)))
+    if str(_m.get("confidence") or "") == "low":
+        out.append(("主输出 confidence 是 low",
+                    "confidence=low（★ 低置信的主输出不能当作测量口径）"))
+    if not (_m.get("confidence") or "").strip():
+        out.append(("主输出缺 confidence", "confidence 为空"))
+    return out
+
+
+def violations_j3_3(structure):
+    """J3-3：每个技能组都有 role + confidence + evidence。
+
+    返回 [(组 id, 说明)]。
+    """
+    out = []
+    for _g in ((structure or {}).get("skill_groups") or []):
+        _gid = _g.get("id")
+        if not (_g.get("role") or "").strip():
+            out.append((_gid, "缺 role"))
+        if not (_g.get("confidence") or "").strip():
+            out.append((_gid, "缺 confidence"))
+        if not (_g.get("evidence") or {}):
+            out.append((_gid, "缺 evidence（★ role 判定不能没有依据）"))
+    return out
+
+
+def violations_j3_4(structure):
+    """J3-4：computed 在四值内；computed=null 时 confidence=low 且有 reason。
+
+    返回 [(组 id, 说明)]。
+    """
+    out = []
+    _ents = ((structure or {}).get("pob2_computation_boundaries") or {}).get("entries") or []
+    for _e in _ents:
+        _gid = _e.get("group_id")
+        _raw = _e.get("computed")
+        _is_null = _raw is None
+        _c = str(_raw)
+        if not _is_null and _c not in COMPUTED_VALUES:
+            out.append((_gid, "computed=%s 不在 %s/null 里" % (_c, "/".join(COMPUTED_VALUES))))
+            continue
+        if _is_null:
+            if str(_e.get("confidence") or "") != "low":
+                out.append((_gid, "computed=null 但 confidence=%s（★ null 必须 low）"
+                            % _e.get("confidence")))
+            if not (_e.get("reason") or "").strip():
+                out.append((_gid, "computed=null 但没有 reason（★ 不猜）"))
+    return out
+
 def check(data_dir, rep):
     dd = Path(data_dir)
     rp = _find_report(dd)
     _labels = (("J3-6", "触发链节点有机制依据"),
                ("J3-8", "伤害结构覆盖全部伤害组且带口径"),
                ("J3-9", "防御画像字段齐全且已知偏差已标注"))
+    # ---------- J3-1 / J3-3 / J3-4 结构层契约（★ 不依赖报告）----------
+    _st_path = dd / "build_structure.json"
+    _st = _load(_st_path) or {}
+    if not _st_path.is_file():
+        for _tag, _lb in (("J3-1", "主输出四元组齐且 confidence 不为 low"),
+                         ("J3-3", "每个技能组有 role/confidence/evidence"),
+                         ("J3-4", "computed 四值合法且 null 有 confidence=low 与 reason")):
+            rep.details.append(
+                ("[%s] 结构层产物缺失，无法判定\\n"
+                 "  期望: 有 build_structure.json\\n"
+                 "  实际: %s 不存在\\n"
+                 "  位置: %s\\n"
+                 "  建议: 先跑 build_structure.py")
+                % (_tag, _st_path, dd))
+            rep.add(_tag, _lb, 0, 0)
+    else:
+        # J3-1 主输出四元组
+        _v1 = violations_j3_1(_st)
+        for _why, _detail in _v1:
+            rep.details.append(
+                ("[J3-1] 主输出四元组不合契约\\n"
+                 "  期望: group/weaponSet/avgHit/crit 四个值都在，★ 且 confidence 不是 low\\n"
+                 "  实际: %s —— %s\\n"
+                 "  位置: %s -> main_damage_skill\\n"
+                 "  建议: 查结构层的主输出判定，★ 低置信时不要把它当测量口径")
+                % (_why, _detail, _st_path))
+        rep.add("J3-1", "主输出四元组齐且 confidence 不为 low",
+                1 if not _v1 else 0, 1)
+        # J3-3 每组三要素
+        _v3 = violations_j3_3(_st)
+        for _gid, _why in _v3:
+            rep.details.append(
+                ("[J3-3] 技能组要素缺失\\n"
+                 "  期望: 每组都有 role + confidence + evidence\\n"
+                 "  实际: 组%s %s\\n"
+                 "  位置: %s -> skill_groups[]\\n"
+                 "  建议: role 判定必须留依据，★ 没有 evidence 就等于没判定")
+                % (_gid, _why, _st_path))
+        _n3 = len(_st.get("skill_groups") or [])
+        rep.add("J3-3", "每个技能组有 role/confidence/evidence",
+                max(0, _n3 - len(_v3)), _n3)
+        # J3-4 computed 契约
+        _v4 = violations_j3_4(_st)
+        for _gid, _why in _v4:
+            rep.details.append(
+                ("[J3-4] 计算边界条目不合契约\\n"
+                 "  期望: computed ∈ {true,false,partial,null}；★ computed=null 时 confidence=low 且有 reason\\n"
+                 "  实际: 组%s %s\\n"
+                 "  位置: %s -> pob2_computation_boundaries.entries[]\\n"
+                 "  建议: 算不了就标 null + reason，★ 别猜成 true/false")
+                % (_gid, _why, _st_path))
+        _ents = ((_st.get("pob2_computation_boundaries") or {}).get("entries") or [])
+        _n4 = len(_ents)
+        rep.add("J3-4", "computed 四值合法且 null 有 confidence=low 与 reason",
+                max(0, _n4 - len(_v4)), _n4)
+
     if not rp.is_file():
         for _tag, _lb in _labels:
             _m = ("[%s] 报告缺失，无法判定\n"
