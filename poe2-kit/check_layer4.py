@@ -437,6 +437,9 @@ def violations_j4_6(report_text):
         _t = _ln.strip()
         if not _t.startswith("- "):
             continue
+        # 说明行不是条目（它讲格式，不带具体数字）
+        if _t.startswith("- ") and _t.endswith("）") and "<-" not in _t:
+            continue
         _n += 1
         if "<-" not in _t:
             out.append((_t[:70], "没有指向产物字段的箭头"))

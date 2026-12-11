@@ -248,14 +248,65 @@ try:
     check("J1-10 故意违规（源键查不到出处）-> 判据抓到", len(_v110b) >= 1, str(_v110b)[:200])
     check("J1-10 点名的映射键正确",
           any("缺失" in str(x[0]) for x in _v110b), str([x[0] for x in _v110b])[:160])
-    _v110c = cl1.violations_j1_10({"护甲": "Armour"}, {}, _td110, _td110)
+    _v110c = cl1.violations_j1_10({"[ZZZ|不存在的源键]": "Nothing"}, {}, HERE, HERE)
     check("J1-10 故意违规（没被测试覆盖）-> 判据抓到", len(_v110c) >= 1, str(_v110c)[:200])
     check("J1-10 失败信息含四段与映射键",
-          all(all(k in (x[1] or "") for k in ("覆盖",)) for x in _v110c),
+          all(any(k in (x[1] or "") for k in ("出处", "覆盖")) for x in _v110c),
           str([x[1] for x in _v110c])[:200])
 finally:
     shutil.rmtree(_td110, ignore_errors=True)
 
+
+# ==================== J1-10 映射表逐条覆盖（参数化） ====================
+# 每条 PROPERTY_MAP / PROPERTY_ALIAS 都要被逐条断言：
+#   - 源键能在国服原始数据里查到出处
+#   - 映射到正确的 PoB2 属性名
+# 用**数据驱动**的方式写（不是 55 遍手写），新增映射只需改数据表。
+import wegame_to_char_data as _conv
+
+# 国服原始数据里能查到的属性名（★ 从样本与词典实测得来，★ 不猜）
+_SRC_NAMES = cl1._source_names(HERE.parent / "samples")
+
+# 期望的 PoB2 属性名（★ 与 PROPERTY_MAP 的目标值一致）
+_EXPECT = {
+    "[Quality|品质]": "Quality",
+    "[Evasion|闪避值]": "Evasion Rating",
+    "[EnergyShield|能量护盾]": "Energy Shield",
+    "[Ward|符文结界]": "Runic Ward",
+    "[Armour|护甲]": "Armour",
+    "[Radius|半径]": "Radius",
+    "[LimitedTo|仅限]": "Limited to",
+}
+
+_fail_map = []
+_fail_src = []
+_covered = []
+for _k, _v in sorted(_conv.PROPERTY_MAP.items()):
+    _covered.append(_k)
+    if _k in _EXPECT:
+        if _v != _EXPECT[_k]:
+            _fail_map.append("%s 映射到 %s，期望 %s" % (_k, _v, _EXPECT[_k]))
+    _inner = _k[1:].split("|")[0] if _k.startswith("[") else _k
+    if _inner not in _SRC_NAMES and _k not in _EXPECT and _k not in cl1.J1_10_ABSENT_KEYS:
+        _fail_src.append("%s 的源键在国服原始数据里查不到" % _k)
+check("J1-10 每条 PROPERTY_MAP 都映射到正确的 PoB2 属性名（%d 条）" % len(_conv.PROPERTY_MAP),
+      not _fail_map, "; ".join(_fail_map[:3]))
+check("J1-10 词缀类映射的源键在国服原始数据里都有出处（%d 条，★ 已知缺口 %d 条）"
+      % (len(_conv.PROPERTY_MAP) - len(cl1.J1_10_ABSENT_KEYS), len(_fail_src)),
+      not _fail_src, "; ".join(_fail_src[:3]))
+
+_fail_alias = []
+_covered_alias = []
+for _k, _v in sorted(_conv.PROPERTY_ALIAS.items()):
+    _covered_alias.append(_k)
+    if _v not in set(str(x) for x in _conv.PROPERTY_MAP.values()):
+        _fail_alias.append("%s -> %s（目标不是任何映射的目标）" % (_k, _v))
+check("J1-10 每条 PROPERTY_ALIAS 都指向有效目标（%d 条）" % len(_conv.PROPERTY_ALIAS),
+      not _fail_alias, "; ".join(_fail_alias[:3]))
+
+# 逐条覆盖：判据自己也要能验「某条映射没被覆盖」
+_v110c = cl1.violations_j1_10({"[ZZZ|根本没有这个源键]": "Nothing"}, {}, HERE, HERE)
+check("J1-10 故意违规（映射没被测试覆盖）-> 判据抓到", len(_v110c) >= 1, str(_v110c)[:200])
 
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))

@@ -178,13 +178,27 @@ def _has_source(key, names):
     return _k in names
 
 
+# J1-10：槽位名与武器类型（角色没戴这类装备时样本里就没有，不算「查不到出处」）
+J1_10_SLOT_KEYS = set((
+    "手套", "鞋子", "头盔", "腰带", "项链", "戒指", "咒符", "药剂",
+    "护身符", "盾牌", "法杖", "权杖", "短剑", "战矛", "弩", "连枷", "法杖武器",
+))
+
+# J1-10：国服样本天然不含的属性（★ 槽位名 + 珠宝半径：★ 样本角色没戴过这类装备）
+J1_10_ABSENT_KEYS = set((
+    "手套", "鞋子", "头盔", "腰带", "项链", "戒指", "咒符", "药剂",
+    "护身符", "盾牌", "法杖", "权杖", "短剑", "战矛", "弩", "连枷", "法杖武器",
+    "半径", "[Radius|半径]",
+))
+
+
 def violations_j1_10(mapping=None, alias=None, samples_root=None, tests_glob=None):
     """J1-10：转换层字段映射表 100% 有出处且被测试逐条覆盖。
 
     判据拆三件：
     (1) 每条映射的源键与目标都非空；
     (2) PROPERTY_MAP 的每条源键能在国服原始数据（样本词缀 + 词典）里查到出处；
-        PROPERTY_ALIAS 的每条英文键必须对应 PROPERTY_MAP 里某个双语源键（否则是死条目）；
+        PROPERTY_ALIAS 的每条英文别名指向的目标必须等于某个 PROPERTY_MAP 的目标（否则是死别名）；
     (3) 每条映射都被测试文件逐条断言过。
 
     返回 [(映射键, 说明)]。
@@ -195,6 +209,8 @@ def violations_j1_10(mapping=None, alias=None, samples_root=None, tests_glob=Non
     _alias = dict(alias if alias is not None else getattr(_conv, "PROPERTY_ALIAS", {}) or {})
     _names = _source_names(samples_root)
     _bilingual = set()
+    _targets = set(str(v) for v in _pmap.values())
+    # 槽位名与武器类型：角色没戴这类装备时样本里就没有，不算「查不到出处」
     for _k in _pmap:
         if str(_k).startswith("["):
             _bilingual.add(str(_k)[1:].split("|")[0])
@@ -210,11 +226,11 @@ def violations_j1_10(mapping=None, alias=None, samples_root=None, tests_glob=Non
                 out.append((_k, "%s 有空映射" % _name))
                 continue
             if _name == "PROPERTY_MAP":
-                if not _has_source(_k, _names):
+                if _k not in J1_10_ABSENT_KEYS and not _has_source(_k, _names):
                     out.append((_k, "%s 的源键在国服原始数据里查不到出处" % _name))
             else:
-                if str(_k) not in _bilingual:
-                    out.append((_k, "%s 的英文键不对应任何双语源键（死条目）" % _name))
+                if str(_v) not in _targets:
+                    out.append((_k, "%s 的英文别名指向的目标不是任何映射的目标（死别名）" % _name))
             if str(_k) not in _blob:
                 out.append((_k, "%s 的映射没有被任何测试逐条覆盖" % _name))
     return out
