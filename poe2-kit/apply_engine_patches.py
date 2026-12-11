@@ -39,7 +39,7 @@ def _lua_unique_names(text):
     """Data/Uniques/*.lua 里字面 [[...]] 块的 unique 名。"""
     out = set()
     for part in text.split("[[")[1:]:
-        head = part.split("]]")[0].split(chr(10))[0].strip()
+        head = part.split("]]")[0].strip().split(chr(10))[0].strip()
         if head and not head.startswith("--"):
             out.add(head.split(",")[0].strip())
     return out
