@@ -43,7 +43,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 PY = sys.executable
 
-# 判据脚本（★ 全跑，★ 报告给完整画面）
+# 判据脚本（全跑，报告给完整画面）
 CRITERIA_SCRIPTS = ("check_layer1.py", "check_layer2.py", "check_layer3.py",
                     "check_layer4.py", "check_market.py", "check_crosslayer.py")
 
@@ -55,26 +55,77 @@ def build_parser():
         formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--role", help="角色目录名（相对 poe2-kit/data/roles/）")
     p.add_argument("--samples", default=None,
-                   help="samples/ 下的原始样本目录名（★ 离线转换，★ 不联网）")
+                   help="samples/ 下的原始样本目录名（离线转换，不联网）")
     p.add_argument("--share", default=None,
-                   help="国服 share_code（★ 走 pipeline_formal.py 联网抓取，★ 必须显式给出）")
+                   help="国服 share_code（走 pipeline_formal.py 联网抓取，必须显式给出）")
     p.add_argument("--skip-convert", action="store_true",
                    help="跳过转换（用角色目录里已有的 char_data.json）")
     p.add_argument("--skip-scan", action="store_true",
-                   help="跳过变体扫描（★ 最慢的一步，★ 20-40 分钟）")
+                   help="跳过变体扫描（最慢的一步，20-40 分钟）")
     p.add_argument("--skip-facts", action="store_true", help="跳过事实层三件套")
-    p.add_argument("--dry-run", action="store_true", help="只打印步骤，★ 不执行")
+    p.add_argument("--allow-partial", action="store_true",
+                   help="允许扫描步骤部分完成（有些变体构造不出来，例如本地化技能名解析不到，扫描会提前退出但已测出的记录仍在）。默认关：失败即停")
+    p.add_argument("--reuse-scan", action="store_true",
+                   help="复用变体目录里已有的实测产物（不重测），幂等重跑快很多")
+    p.add_argument("--shard-size", type=int, default=20,
+                   help="scan_slow 每片的变体数（默认 20，单变体慢路径约 24 秒，一片约 8 分钟）")
+    p.add_argument("--only-batch", action="store_true", help="只跑 scan_batch 这一步")
+    p.add_argument("--only-slow", action="store_true", help="只跑 scan_slow 分片这一步")
+    p.add_argument("--dry-run", action="store_true", help="只打印步骤，不执行")
     p.add_argument("--json", action="store_true", help="输出 JSON 摘要")
     return p
 
 
 def role_dir(name):
-    """角色产物目录（★ 默认 poe2-kit/data/roles/<name>）。"""
+    """角色产物目录（默认 poe2-kit/data/roles/<name>）。"""
     return (HERE / "data" / "roles" / name).resolve()
 
 
+def variant_ids(dd, structure_path, char_path):
+    """变体清单 -> (全部, 可 --ids 的, 只能批量的)。
+
+    marginal_scan 的 --ids 只能引用 by_id 里的变体，
+    而 by_id = build_variants(structure)（不带 char、不带消融）。
+    物品替换变体（eq_*/jrm_*/jsw_*，来自 build_item_variants(char)）
+    和消融变体（abl_*）都不在 by_id 里，传 --ids 会 exit 2，
+    只能由 --batch 自动补充覆盖。
+    """
+    import marginal_scan as ms
+    _st = json.loads(Path(structure_path).read_text(encoding="utf-8"))
+    _ch = json.loads(Path(char_path).read_text(encoding="utf-8"))
+    _by_id = [v.get("id") for v in ms.build_variants(_st) if v.get("id")]
+    _all = [v.get("id") for v in ms.build_variants(_st, char=_ch, include_ablation=True) if v.get("id")]
+    _seen = set(_by_id)
+    for _i in _all:
+        if _i not in _seen:
+            _by_id.append(_i)
+            _seen.add(_i)
+    _batch_only = [i for i in _all if i not in set(ms.build_variants(_st) and
+                                                  [v.get("id") for v in ms.build_variants(_st)] or [])]
+    return _all, _by_id, _batch_only
+
+
+def has_products(dd, vid):
+    """该变体是否已有实测产物（两个文件都在才算齐）。"""
+    _d = Path(dd) / "scan" / vid
+    return (_d / "pob2_output.json").is_file() and (_d / "all_skill_dps.json").is_file()
+
+
+def partition_variants(dd, ids):
+    """按产物齐全度分两半：已有产物的 / 还缺产物的。"""
+    _have, _miss = [], []
+    for _v in ids:
+        (_have if has_products(dd, _v) else _miss).append(_v)
+    return _have, _miss
+
+
+def chunks(seq, size):
+    """按 size 切片（每片独立可跑，中途被杀不丢已完成的）。"""
+    _n = max(1, size)
+    return [seq[_i:_i + _n] for _i in range(0, len(seq), _n)]
+
 def run_step(name, argv, env, dry, results):
-    """跑一步。失败即停（★ 不静默继续）。返回 (ok, 耗时秒)。"""
+    """跑一步。失败即停（不静默继续）。返回 (ok, 耗时秒)。"""
     _disp = " ".join([Path(str(a)).name if str(a).endswith(".py") else str(a) for a in argv])
     if dry:
         print("  [dry] %-13s %s" % (name, _disp), flush=True)
@@ -147,7 +198,7 @@ def main():
         print(__doc__)
         return 1
     if args.share and args.samples:
-        print("--share 与 --samples 只能给一个（★ --share 会联网抓取）")
+        print("--share 与 --samples 只能给一个（--share 会联网抓取）")
         return 2
     dd = role_dir(args.role)
     if not args.dry_run and not dd.is_dir():
@@ -155,11 +206,11 @@ def main():
         return 2
     dd.mkdir(parents=True, exist_ok=True)
 
-    # 角色隔离：★ 全部子进程带 POE2_DATA_DIR（★ 模块按运行期解析取目录）
+    # 角色隔离：全部子进程带 POE2_DATA_DIR（模块按运行期解析取目录）
     env = dict(os.environ)
     env["POE2_DATA_DIR"] = str(dd)
     env["PYTHONIOENCODING"] = "utf-8"
-    # 本脚本自己也走同一套解析（★ 不硬编码路径）
+    # 本脚本自己也走同一套解析（不硬编码路径）
     try:
         import marginal_scan as ms
         ms.set_data_dir_override(dd)
@@ -178,7 +229,7 @@ def main():
         print("--- 步骤 convert --- 跳过（用已有 char_data.json）", flush=True)
         results.append({"step": "convert", "ok": True, "skipped": "--skip-convert", "seconds": 0.0})
     elif args.share:
-        # 联网路径：★ pipeline_formal 自己会抓 12 个端点并覆盖 samples 目录
+        # 联网路径：pipeline_formal 自己会抓 12 个端点并覆盖 samples 目录
         ok, _ = run_step("convert",
                          [PY, str(HERE / "pipeline_formal.py"), args.share,
                           "--samples", args.role],
@@ -198,13 +249,13 @@ def main():
         if not ok:
             return 2
     else:
-        print("--- 步骤 convert --- 跳过（没给 --samples / --share，★ 用已有 char_data.json）",
+        print("--- 步骤 convert --- 跳过（没给 --samples / --share，用已有 char_data.json）",
               flush=True)
         results.append({"step": "convert", "ok": True, "skipped": "no source", "seconds": 0.0})
 
     _cd = dd / "char_data.json"
     if not args.dry_run and not _cd.is_file():
-        print("char_data.json 不存在：%s（★ 转换步骤没产出）" % _cd)
+        print("char_data.json 不存在：%s（转换步骤没产出）" % _cd)
         return 2
 
     # 2) PoB2 计算
@@ -222,36 +273,6 @@ def main():
     if not ok:
         return 2
 
-    # 4) 变体扫描（★ 最慢；★ 跑之前备份 scan 产物）
-    if args.skip_scan:
-        print("--- 步骤 scan_variants --- 跳过（--skip-scan）", flush=True)
-        results.append({"step": "scan_variants", "ok": True, "skipped": "--skip-scan", "seconds": 0.0})
-    else:
-        _manifest = []
-        if not args.dry_run:
-            try:
-                import regress as _rg
-                _bdir, _manifest = _rg._backup_scan_artifacts([str(dd)])
-                if _manifest:
-                    print("    已备份 scan 产物 %d 项（★ 跑完补回缺失项）" % len(_manifest), flush=True)
-            except Exception as _e:
-                print("    scan 产物备份失败（不阻塞）：%s" % str(_e)[:120], flush=True)
-        ok, _ = run_step("scan_variants",
-                         [PY, str(HERE / "marginal_scan.py"),
-                          "--ids", "*", "--batch", "--tag", "full",
-                          "--data-dir", str(dd)],
-                         env, args.dry_run, results)
-        if _manifest:
-            try:
-                import regress as _rg
-                _ok, _bad = _rg._restore_scan_artifacts(_manifest)
-                print("    scan 产物补回：成功 %d 项 / 失败 %d 项" % (_ok, _bad), flush=True)
-            except Exception as _e:
-                print("    scan 产物补回失败：%s" % str(_e)[:120], flush=True)
-        if not ok:
-            return 2
-
-    # 5) 结构层
     ok, _ = run_step("structure",
                      [PY, str(HERE / "build_structure.py"),
                       "--data-dir", str(dd),
@@ -259,6 +280,82 @@ def main():
                      env, args.dry_run, results)
     if not ok:
         return 2
+    # 4) 变体扫描：拆成 scan_batch（快路径）+ scan_slow（慢路径分片）
+    #
+    #   为什么拆：marginal_scan 的 --batch 阶段**必重测**所有批量变体（--reuse 管不到它），
+    #     而主记录循环里「产物缺失」的变体会走慢路径（每个约 24 秒）-> 一次跑完可能几十分钟。
+    #   所以：scan_batch 只把「已有产物」的变体交给它（主循环走复用分支，不重测），
+    #     缺产物的变体交给 scan_slow 按片跑（每片有界，中途被杀不丢已完成的部分）。
+    #   消融变体（abl_*）不能走 --ids（不在 by_id 里，传了会 exit 2），
+    #     只能由 --batch 自动补充 -> 它们留在 scan_batch 里。
+    if args.skip_scan:
+        print("--- 步骤 scan_variants --- 跳过（--skip-scan）", flush=True)
+        results.append({"step": "scan_variants", "ok": True, "skipped": "--skip-scan", "seconds": 0.0})
+    else:
+        _ids_all, _ids_pass, _ids_batch_only = variant_ids(dd, dd / "build_structure.json", dd / "char_data.json")
+        _have, _miss = partition_variants(dd, _ids_all)
+        print("    变体 %d 个：已有产物 %d 个 / 缺产物 %d 个" % (len(_ids_all), len(_have), len(_miss)), flush=True)
+        # ---------- scan_batch：快路径 ----------
+        if not args.only_slow:
+            # 只把「可分片且已有产物」的变体交给 --ids：主循环走复用分支（不重测），
+            # 批量可覆盖的其余变体由 --batch 自动补充覆盖。
+            # 只传「可 --ids 且已有产物」的变体：★ 主循环走复用分支（★ 不重测）；
+            #   ★ 只能批量覆盖的变体（★ 物品替换 / 消融）不在 by_id 里，★ --ids 传了会 exit 2，
+            #   ★ 它们由 --batch 自动补充。
+            _bids = ",".join([v for v in _have if v in set(_ids_pass) and v not in set(_ids_batch_only)])
+            if not _bids:
+                print("--- 步骤 scan_batch --- 没有可复用的变体（全部缺产物，交给 scan_slow）", flush=True)
+                results.append({"step": "scan_batch", "ok": True, "skipped": "no reusable variant", "seconds": 0.0})
+            else:
+                _manifest = []
+                if not args.dry_run:
+                    try:
+                        import regress as _rg
+                        _bdir, _manifest = _rg._backup_scan_artifacts([str(dd)])
+                        if _manifest:
+                            print("    已备份 scan 产物 %d 项（跑完补回缺失项）" % len(_manifest), flush=True)
+                    except Exception as _e:
+                        print("    scan 产物备份失败（不阻塞）：%s" % str(_e)[:120], flush=True)
+                _bargv = [PY, str(HERE / "marginal_scan.py"),
+                         "--ids", _bids, "--batch", "--tag", "full",
+                         "--data-dir", str(dd),
+                         # 结构层必须指角色目录（默认读 kit 级那份，多角色会串）
+                         "--structure", str(dd / "build_structure.json")]
+                if args.reuse_scan:
+                    _bargv.append("--reuse")
+                ok, _ = run_step("scan_batch", _bargv, env, args.dry_run, results)
+                if _manifest:
+                    try:
+                        import regress as _rg
+                        _ok, _bad = _rg._restore_scan_artifacts(_manifest)
+                        print("    scan 产物补回：成功 %d 项 / 失败 %d 项" % (_ok, _bad), flush=True)
+                    except Exception as _e:
+                        print("    scan 产物补回失败：%s" % str(_e)[:120], flush=True)
+                if not ok and not args.allow_partial:
+                    return 2
+        # ---------- scan_slow：慢路径分片 ----------
+        if not args.only_batch:
+            # 批量阶段可能已经补上部分产物（批量可覆盖的变体），所以这里重新算一次缺哪些
+            _ids_all2, _ids_pass2, _ids_batch_only2 = variant_ids(dd, dd / "build_structure.json", dd / "char_data.json")
+            _have2, _miss2 = partition_variants(dd, _ids_all2)
+            # 消融变体不能走 --ids（传了 marginal_scan 会 exit 2），只能由 scan_batch 的 --batch 覆盖
+            _miss_slow = [v for v in _miss2 if v in set(_ids_pass2) and v not in set(_ids_batch_only2)]
+            _shards = chunks(_miss_slow, args.shard_size)
+            print("    慢路径：还缺产物 %d 个（其中 %d 个只能由 --batch 覆盖），可分片 %d 个，分 %d 片（每片 %d 个）"
+                  % (len(_miss2), len([v for v in _miss2 if v not in set(_ids_pass2)]), len(_miss_slow), len(_shards), args.shard_size), flush=True)
+            for _si, _sh in enumerate(_shards):
+                _sargv = [PY, str(HERE / "marginal_scan.py"),
+                          "--ids", ",".join(_sh), "--tag", "full",
+                          "--data-dir", str(dd),
+                          "--structure", str(dd / "build_structure.json")]
+                if args.reuse_scan:
+                    _sargv.append("--reuse")
+                ok, _ = run_step("scan_slow[%d/%d]" % (_si + 1, len(_shards)), _sargv,
+                                 env, args.dry_run, results)
+                if not ok and not args.allow_partial:
+                    return 2
+
+    # 5) 结构层
 
     # 6) 九道闸门
     ok, _ = run_step("gates",

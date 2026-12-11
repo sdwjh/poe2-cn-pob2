@@ -100,18 +100,30 @@ check("Q1 回答含 DPS 数值（日志自洽）",
 c = api.get_improvement_candidates(scan_dir=DATA / "scan")
 recs = [r for roles in c["groups"].values() for rr in roles.values() for r in rr
         if r["id"] == "amulet_beacon" and r["affectedRole"] == "main_damage"]
-# ★ 记录**内部自洽**：★ affectedDeltaDps == 记录里的变体主输出 DPS - 基线主输出 DPS
-#   （★ 不写死数值；★ 数值来自当前产物）
-# ★ 记录**内部自洽**：★ 变体主输出 DPS - 基线主输出 DPS == affectedDeltaDps
-#   （★ 不写死数值；★ 基线取当前角色的桥接层口径）
+# ★ 记录**内部自洽**：★ 变体主输出 DPS - 基线主输出 DPS == 该主武器组的记录 Δ
+#   （★ 记录里 affectedDeltaDps 是「该组绑定武器组上的 Δ 之和」，★
+#   ★ 分口径值在 deltaByWeaponSet 里；★ 主输出行落在主武器组 ws 上，★ 所以逐口径比）
+#   （★ 数值不写死；★ 基线取当前角色的桥接层口径）
 _base_main_dps = (_mg.get("dps") if isinstance(_mg, dict) else None)
+_main_ws = str(_mg.get("weaponSet")) if isinstance(_mg, dict) else None
+_rec0 = recs[0] if recs else {}
+_byws = _rec0.get("deltaByWeaponSet") or {}
+_rec_main_delta = _byws.get(_main_ws) if _main_ws else None
 check("Q2A 工具数据 beacon 主输出记录", len(recs) == 1
       and recs[0]["effectKind"] == "dps_change"
       and recs[0]["affectedRole"] == "main_damage"
       and recs[0].get("mainDps") and _base_main_dps is not None
-      and round(recs[0]["mainDps"]["dps"] - _base_main_dps, 1) == round(recs[0]["affectedDeltaDps"], 1),
-      "mainDps=%s base=%s delta=%s" % (recs[0].get("mainDps", {}).get("dps") if recs else None,
-                                        _base_main_dps, recs[0].get("affectedDeltaDps") if recs else None))
+      and _rec_main_delta is not None
+      and round(recs[0]["mainDps"]["dps"] - _base_main_dps, 1) == round(_rec_main_delta, 1),
+      "mainDps=%s base=%s 主武器组ws=%s 该口径Δ=%s affectedDeltaDps=%s" % (
+          _rec0.get("mainDps", {}).get("dps"), _base_main_dps, _main_ws,
+          _rec_main_delta, _rec0.get("affectedDeltaDps")))
+# 汇总口径自洽：affectedDeltaDps == 各武器组 Δ 之和
+check("Q2A1 受影响组的 Δ 等于各武器组 Δ 之和",
+      bool(_byws) and _rec0.get("affectedDeltaDps") is not None
+      and round(sum(_byws.values()), 1) == round(_rec0["affectedDeltaDps"], 1),
+      "各口径之和=%s affectedDeltaDps=%s" % (sum(_byws.values()) if _byws else None,
+                                         _rec0.get("affectedDeltaDps")))
 check("Q2A2 记录含生存字段", recs and recs[0].get("ws1Survival") is not None
       and recs[0].get("ws2Survival") is not None)
 # Q2A3/A4：基线生存值从 get_pareto().combos.baseline 直读（契约修订后），并核差值
