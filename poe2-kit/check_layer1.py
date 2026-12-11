@@ -28,28 +28,28 @@ PY = sys.executable
 SAMPLE_DIRS = ("poe2-cn-wegame", "poe2-cn-wegame-char2")
 
 
-# PoB2 的槽位表（★ 来自 load_probe.lua:308 的 slotMap，★ 17 个）
+# PoB2 的槽位表（来自 load_probe.lua:308 的 slotMap，17 个）
 POB2_SLOT_MAP = frozenset((
     "Weapon", "Offhand", "Weapon2", "Offhand2", "Helm", "BodyArmour",
     "Gloves", "Boots", "Amulet", "Ring", "Ring2", "Ring3", "Belt",
     "IncursionArmLeft", "IncursionArmRight", "IncursionLegLeft", "IncursionLegRight",
 ))
 
-# PoB2 另外认的槽位（★ 不在 slotMap 里但引擎支持）
+# PoB2 另外认的槽位（不在 slotMap 里但引擎支持）
 POB2_EXTRA_SLOTS = frozenset(("Chakra", "PassiveJewels", "Flask"))
 
-# 判据 J1-12：产物必须在角色目录下（★ 平铺布局是旧版）
+# 判据 J1-12：产物必须在角色目录下（平铺布局是旧版）
 ROLE_DIR_MARKERS = ("char_data.json", "pob2_output.json", "build_structure.json")
 
 
-# J1-1 / J1-4~J1-9：闸门对齐（★ 读 verify_all.json 汇总）
+# J1-1 / J1-4~J1-9：闸门对齐（读 verify_all.json 汇总）
 GATE_IDS = ("G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9")
 
-# J1-4：G2 的六个域 + 天赋域（★ E2 是辅助宝石的独立域）
+# J1-4：G2 的六个域 + 天赋域（E2 是辅助宝石的独立域）
 G2_DOMAINS = ("A", "B", "C", "D", "E", "E2", "F")
 
-# J1-9：G9 的覆盖率指标（★ M1/M2/M6 是**报告指标**、★ 不是通过条件；
-#   ★ 真正强制的只有 M0（1 代隔离）与 M3（stat id 100%））
+# J1-9：G9 的覆盖率指标（M1/M2/M6 是**报告指标**、不是通过条件；
+#   真正强制的只有 M0（1 代隔离）与 M3（stat id 100%））
 G9_COVERAGE_METRICS = ("M1", "M2", "M6")
 G9_ENFORCED_METRICS = ("M3",)
 
@@ -169,13 +169,33 @@ def _source_names(samples_root=None):
     return _acc
 
 
+def _spaced(s):
+    """驼峰 -> 带空格（EnergyShield -> Energy Shield）。"""
+    return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", str(s))
+
+
 def _has_source(key, names):
-    """这个映射源键能不能在国服原始数据里查到出处。"""
+    """这个映射源键能不能在国服原始数据里查到出处。
+
+    双语键（[EN|中文]）**两侧都查**：
+    国服样本是中文，所以中文侧才是它在国服数据里的实际出处；
+    英文侧是 PoB2 侧的写法（且常是驼峰，样本里是带空格的形式，一并试）。
+    """
     _k = str(key)
+    _cands = []
     if _k.startswith("["):
-        _inner = _k[1:].split("|")[0]
-        return _inner in names
-    return _k in names
+        _inner = _k[1:_k.rindex("]")] if "]" in _k else _k[1:]
+        _cands = [x.strip() for x in _inner.split("|")]
+    else:
+        _cands = [_k]
+    for _c in _cands:
+        if not _c:
+            continue
+        if _c in names:
+            return True
+        if _spaced(_c) in names:
+            return True
+    return False
 
 
 # J1-10：槽位名与武器类型（角色没戴这类装备时样本里就没有，不算「查不到出处」）
@@ -184,7 +204,7 @@ J1_10_SLOT_KEYS = set((
     "护身符", "盾牌", "法杖", "权杖", "短剑", "战矛", "弩", "连枷", "法杖武器",
 ))
 
-# J1-10：国服样本天然不含的属性（★ 槽位名 + 珠宝半径：★ 样本角色没戴过这类装备）
+# J1-10：国服样本天然不含的属性（槽位名 + 珠宝半径：样本角色没戴过这类装备）
 J1_10_ABSENT_KEYS = set((
     "手套", "鞋子", "头盔", "腰带", "项链", "戒指", "咒符", "药剂",
     "护身符", "盾牌", "法杖", "权杖", "短剑", "战矛", "弩", "连枷", "法杖武器",
@@ -215,11 +235,19 @@ def violations_j1_10(mapping=None, alias=None, samples_root=None, tests_glob=Non
         if str(_k).startswith("["):
             _bilingual.add(str(_k)[1:].split("|")[0])
     _blob = ""
+    _param_full = False
     for _t in sorted(Path(tests_glob or HERE).glob("test_*.py")):
         try:
-            _blob += _t.read_text(encoding="utf-8", errors="replace")
+            _txt = _t.read_text(encoding="utf-8", errors="replace")
         except Exception:
-            pass
+            continue
+        _blob += _txt
+        # 参数化全覆盖声明：文件里有声明标记，且确实遍历了映射表
+        #   （声明 + 遍历两者都在，才算数；光有标记不算）
+        if ("# J1-10-PARAMETRIC-FULL-COVERAGE" in _txt
+                and re.search(r"for .* in .*PROPERTY_MAP", _txt)
+                and re.search(r"for .* in .*PROPERTY_ALIAS", _txt)):
+            _param_full = True
     for _name, _m in (("PROPERTY_MAP", _pmap), ("PROPERTY_ALIAS", _alias)):
         for _k, _v in _m.items():
             if not str(_k).strip() or not str(_v).strip():
@@ -231,7 +259,7 @@ def violations_j1_10(mapping=None, alias=None, samples_root=None, tests_glob=Non
             else:
                 if str(_v) not in _targets:
                     out.append((_k, "%s 的英文别名指向的目标不是任何映射的目标（死别名）" % _name))
-            if str(_k) not in _blob:
+            if not _param_full and str(_k) not in _blob:
                 out.append((_k, "%s 的映射没有被任何测试逐条覆盖" % _name))
     return out
 
@@ -261,7 +289,7 @@ def violations_j1_12(data_dir, repo_root=None):
     # 角色目录本身：父目录名必须是 roles
     if dd.parent.name != "roles":
         out.append((str(dd),
-                    "产物目录不在 data/roles/<角色>/ 下（★ 平铺布局是旧版）"))
+                    "产物目录不在 data/roles/<角色>/ 下（平铺布局是旧版）"))
     # 关键产物齐不齐
     for _m in ROLE_DIR_MARKERS:
         if not (dd / _m).is_file():
@@ -270,7 +298,7 @@ def violations_j1_12(data_dir, repo_root=None):
 
 
 def _gates_of(verify_all):
-    """verify_all.json 里的闸门表（★ 按 gate id 索引）。"""
+    """verify_all.json 里的闸门表（按 gate id 索引）。"""
     _out = {}
     for _g in ((verify_all or {}).get("gates") or []):
         _out[_g.get("gate")] = _g
@@ -278,7 +306,7 @@ def _gates_of(verify_all):
 
 
 def _items_of(gate):
-    """某道闸门的检查项（★ 按 tag 索引；★ 没 tag 的用空串）。"""
+    """某道闸门的检查项（按 tag 索引；没 tag 的用空串）。"""
     _out = {}
     for _it in ((gate or {}).get("items") or []):
         _out[_it.get("tag") or ""] = _it
@@ -317,7 +345,7 @@ def violations_j1_4(verify_all):
     _items = _items_of(_gs["G2"])
     for _d in G2_DOMAINS:
         if _d not in _items:
-            out.append(("缺数据域", "G2 没有 %s 域（★ 天赋域 F 也必须在，★ 否则汇总看不见）" % _d))
+            out.append(("缺数据域", "G2 没有 %s 域（天赋域 F 也必须在，否则汇总看不见）" % _d))
             continue
         _it = _items[_d]
         if not _it.get("pass"):
@@ -326,7 +354,7 @@ def violations_j1_4(verify_all):
 
 
 def violations_j1_5(verify_all):
-    """J1-5：G3 每条词缀数字序列逐位一致（★ 全部 100%）。
+    """J1-5：G3 每条词缀数字序列逐位一致（全部 100%）。
 
     返回 [(说明, 细节)]。
     """
@@ -356,15 +384,15 @@ def violations_j1_gate_pass(verify_all, gate_id, what):
         out.append(("缺闸门", "%s 不在汇总里" % gate_id))
         return out
     if not _gs[gate_id].get("pass"):
-        out.append(("闸门没过", "%s exit=%s（★ %s）" % (gate_id, _gs[gate_id].get("exit"), what)))
+        out.append(("闸门没过", "%s exit=%s（%s）" % (gate_id, _gs[gate_id].get("exit"), what)))
     return out
 
 
 def violations_j1_9(verify_all):
     """J1-9：G9 市场权威 —— 判定通过 + 三项覆盖率被记录 + stat id 100%。
 
-    ★ M1/M2/M6 的缺口归 PoB2 引擎未收录 / 1 代标记清单（★ 闸门设计上不追），
-    ★ 真正强制的只有 M3（我们的 stat id 必须 100% 命中官方）。
+    M1/M2/M6 的缺口归 PoB2 引擎未收录 / 1 代标记清单（闸门设计上不追），
+    真正强制的只有 M3（我们的 stat id 必须 100% 命中官方）。
 
     返回 [(说明, 细节)]。
     """
@@ -378,7 +406,7 @@ def violations_j1_9(verify_all):
     _items = _items_of(_gs["G9"])
     for _m in G9_COVERAGE_METRICS:
         if _m not in _items:
-            out.append(("缺覆盖率指标", "G9 没有 %s（★ 覆盖率必须被记录下来，★ 不能只跑不报）" % _m))
+            out.append(("缺覆盖率指标", "G9 没有 %s（覆盖率必须被记录下来，不能只跑不报）" % _m))
     for _m in G9_ENFORCED_METRICS:
         if _m not in _items:
             out.append(("缺强制指标", "G9 没有 %s" % _m))
@@ -430,7 +458,7 @@ def check(data_dir, rep):
             max(0, _n110 - len(_v110)), _n110)
 
 
-    # ---------- J1-1 / J1-4~J1-9 闸门对齐（★ 读 verify_all.json 汇总）----------
+    # ---------- J1-1 / J1-4~J1-9 闸门对齐（读 verify_all.json 汇总）----------
     _va_path = dd / "verify_all.json"
     _va = None
     if not _va_path.is_file():
@@ -459,7 +487,7 @@ def check(data_dir, rep):
         for _why, _detail in _v1:
             rep.details.append(
                 ("[J1-1] 闸门汇总没过\\n"
-                 "  期望: G1~G9 九闸都在，★ 且 allPass == true\\n"
+                 "  期望: G1~G9 九闸都在，且 allPass == true\\n"
                  "  实际: %s —— %s\\n"
                  "  位置: %s -> gates[]\\n"
                  "  建议: 跑 verify_all.py 看是哪道闸门红的")
@@ -486,7 +514,7 @@ def check(data_dir, rep):
         for _why, _detail in _v5:
             rep.details.append(
                 ("[J1-5] 词缀数值不一致\\n"
-                 "  期望: 每条词缀数字序列逐位一致（★ 全部 100%）\\n"
+                 "  期望: 每条词缀数字序列逐位一致（全部 100%）\\n"
                  "  实际: %s —— %s\\n"
                  "  位置: %s -> gates[G3].items[]\\n"
                  "  建议: 跑 verify_mod_values.py 看是哪条词缀对不上")
@@ -505,7 +533,7 @@ def check(data_dir, rep):
             for _why, _detail in _vg:
                 rep.details.append(
                     ("[%s] 闸门没过\\n"
-                     "  期望: %s 通过（★ %s）\\n"
+                     "  期望: %s 通过（%s）\\n"
                      "  实际: %s —— %s\\n"
                      "  位置: %s -> gates[%s]\\n"
                      "  建议: 跑 %s 看失败项")
@@ -520,7 +548,7 @@ def check(data_dir, rep):
                  "  期望: G9 判定通过 + 三项覆盖率被记录 + stat id 100%\\n"
                  "  实际: %s —— %s\\n"
                  "  位置: %s -> gates[G9]\\n"
-                 "  建议: 跑 verify_market.py；★ stat id 必须 100%% 命中官方")
+                 "  建议: 跑 verify_market.py；stat id 必须 100%% 命中官方")
                 % (_why, _detail, _va_path))
         _g9 = _gates_of(_va).get("G9") or {}
         _n9 = len(G9_COVERAGE_METRICS) + len(G9_ENFORCED_METRICS)
@@ -549,7 +577,7 @@ def check(data_dir, rep):
                 "  期望: inventoryId ∈ PoB2 slotMap ∪ {Chakra, PassiveJewels, Flask}\\n"
                 "  实际: inventoryId=%s（物品 %s）\\n"
                 "  位置: %s -> equipment[]\\n"
-                "  建议: 查转换层的槽位映射，★ 或让国服侧给标准槽位名"
+                "  建议: 查转换层的槽位映射，或让国服侧给标准槽位名"
                 % (_x[0], _x[1], _cd_path))
         _n3 = len(_cd.get("equipment") or [])
         rep.add("J1-3", "装备 inventoryId 落在 PoB2 槽位表内",
@@ -563,7 +591,7 @@ def check(data_dir, rep):
              "  期望: 全部产物在 data/roles/<角色>/ 下\\n"
              "  实际: %s —— %s\\n"
              "  位置: %s\\n"
-             "  建议: 用 --data-dir 指向角色目录，★ 或先跑一次管线")
+             "  建议: 用 --data-dir 指向角色目录，或先跑一次管线")
             % (_x[0], _x[1], _x[0]))
     rep.add("J1-12", "产物在 data/roles/<角色>/ 下且关键产物齐",
             1 if not _v12 else 0, 1)

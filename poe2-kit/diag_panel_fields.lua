@@ -72,6 +72,8 @@ local calcs = require("Modules.Calcs")
 local calcFunc = calcs.getMiscCalculator(build)
 local function rd(o, s) return data.powerStatList.GetFromOutput(o, { stat = s }) end
 build.mainSocketGroup = 11
+-- 1.0 起武器组是数值型
+build.itemsTab.activeItemSet.weaponSet = 1
 build.itemsTab.activeItemSet.useSecondWeaponSet = false
 local o = calcFunc({ mainSocketGroup = 11 }, true)
 local out = {}

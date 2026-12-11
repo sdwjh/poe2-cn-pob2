@@ -90,6 +90,8 @@ out.targetType = type(target)
 out.targetName = (type(target) == "table") and target.name or tostring(target)
 -- 基线
 build.mainSocketGroup = 11
+-- 1.0 起武器组是数值型
+build.itemsTab.activeItemSet.weaponSet = 1
 build.itemsTab.activeItemSet.useSecondWeaponSet = false
 local o0 = calcFunc({ mainSocketGroup = 11 }, true)
 out.base = o0 and rd(o0, "TotalDPS") or -1

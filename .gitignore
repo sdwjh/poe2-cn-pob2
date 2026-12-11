@@ -68,3 +68,5 @@ poe2-kit/data/panels/
 
 # ★ 工具使用时间（★ 运行时产物：★ mark_tool_used 原子写入；★ 不进仓库）
 poe2-kit/data/tool_usage.json
+poe2-dev/HEALTH-REPORT.md
+poe2-kit/data/health_check.json

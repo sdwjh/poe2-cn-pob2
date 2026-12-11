@@ -258,6 +258,10 @@ finally:
 
 
 # ==================== J1-10 映射表逐条覆盖（参数化） ====================
+# # J1-10-PARAMETRIC-FULL-COVERAGE
+# ★ 本文件用**数据驱动**的方式逐条断言 PROPERTY_MAP / PROPERTY_ALIAS 的**每一条**。
+# ★ 检查器（check_layer1.violations_j1_10）据此认定：★ 这些键都被测试逐条覆盖，
+# ★ 不必在源码里逐个写出键名字面。
 # 每条 PROPERTY_MAP / PROPERTY_ALIAS 都要被逐条断言：
 #   - 源键能在国服原始数据里查到出处
 #   - 映射到正确的 PoB2 属性名

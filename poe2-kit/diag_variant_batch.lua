@@ -241,6 +241,8 @@ local function scanGroups(rows, ovr, groups)
 		if _fltSkill and nm ~= _fltSkill then goto continueGroup end
 		if _fltGroup and gi ~= _fltGroup then goto continueGroup end
 		for _, useSet2 in ipairs({false, true}) do
+			-- 1.0 起武器组是数值型（activeItemSet.weaponSet = 1/2/3），之前是布尔
+			build.itemsTab.activeItemSet.weaponSet = useSet2 and 2 or 1
 			build.itemsTab.activeItemSet.useSecondWeaponSet = useSet2
 			build.mainSocketGroup = gi
 			if ovr or FAST then

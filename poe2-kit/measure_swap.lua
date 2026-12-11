@@ -151,7 +151,7 @@ for _, c in ipairs(plan.cands or {}) do
 	--     - 珠宝插槽：节点未分配时 slot.inactive = true（装了也不算）
 	--     - 武器组槽位：必须匹配当前 weaponSet
 	local _ws = build.calcsTab.mainEnv and build.calcsTab.mainEnv.weaponSet
-		or (build.itemsTab.activeItemSet.useSecondWeaponSet and 2 or 1)
+		or (build.itemsTab.activeItemSet.weaponSet or (build.itemsTab.activeItemSet.useSecondWeaponSet and 2 or 1))
 	for _, slotName in ipairs(plan.slots or {}) do
 		-- ★ 自检异常的槽位直接排除（换回自己 Δ≠0 -> 该槽位的 Δ 不可信）
 		if out.badSlots and out.badSlots[slotName] then goto slotEnd end
