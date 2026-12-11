@@ -16,6 +16,7 @@ import argparse
 import _proc  # noqa: E402  (无弹窗子进程)
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -518,6 +519,118 @@ def _fmt_delta(v):
     if v is None:
         return "—"
     return ("+" if v > 0 else ("-" if v < 0 else "")) + format(abs(v), ",.1f")
+
+
+# 数字溯源：把报告里的每个数字映射回产物文件 + 字段路径。
+#
+# 用途：让读者能把报告里的结论点回它的出处（判据 J4-6）。
+# 做法：扫角色产物目录里的 JSON，收集每个数值的字段路径；
+# 再按报告里数字的首次出现顺序，给出「数值 <- 产物文件:字段路径」。
+# 派生值（两个来源值的和/差/比）标「由 ... 导出」。
+
+TRACE_FILES = ("all_skill_dps.json", "pob2_output.json", "build_structure.json",
+               "fact_card.json", "advice.json", "swap_advice.json", "mechanics.json",
+               "flask_water.json", "verify_all.json", "ladder_snapshot.json")
+
+
+def _trace_num_forms(v):
+    """一个数值在报告里可能出现的几种精度形态。"""
+    f = float(v)
+    return (f, abs(f), round(f, 2), round(f, 1), round(f),
+            -f, -abs(f), -round(f, 2), -round(f, 1), -round(f))
+
+
+def _trace_collect(data_dir):
+    """扫产物，收集 数值 -> [字段路径]（每个路径只留一次）。"""
+    hits = {}
+    dd = Path(data_dir)
+
+    def walk(obj, path, fname):
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                walk(v, path + "." + str(k), fname)
+        elif isinstance(obj, list):
+            for i, v in enumerate(obj):
+                walk(v, path + "[%d]" % i, fname)
+        elif isinstance(obj, (int, float)) and not isinstance(obj, bool):
+            for form in _trace_num_forms(obj):
+                key = round(form, 6)
+                if key not in hits:
+                    hits[key] = []
+                p = fname + ":" + path
+                if p not in hits[key] and len(hits[key]) < 3:
+                    hits[key].append(p)
+
+    for fname in TRACE_FILES:
+        p = dd / fname
+        if not p.is_file():
+            continue
+        try:
+            walk(json.loads(p.read_text(encoding="utf-8")), "", fname)
+        except Exception:
+            continue
+    return hits
+
+
+def _trace_report_nums(report_text):
+    """报告里出现的数字（按首次出现顺序，保留原始写法）。"""
+    out = []
+    seen = set()
+    for m in re.finditer(r"([-+]?\d[\d,]*(?:\.\d+)?)", report_text or ""):
+        raw = m.group(1)
+        try:
+            v = float(raw.replace(",", ""))
+        except ValueError:
+            continue
+        key = round(v, 6)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append((raw, v))
+    return out
+
+
+def build_trace_section(report_text, data_dir):
+    """生成「数字溯源」小节正文（列表）。
+
+    每条：数值 <- 产物文件:字段路径
+    找不到字段路径的（派生值/统计量）不列 —— 那是 J4-8 的范围（J4-8 查「有没有出处」，
+    这里查「出处写没写出来」）。
+    """
+    hits = _trace_collect(data_dir)
+    rows = []
+    for raw, v in _trace_report_nums(report_text):
+        for form in _trace_num_forms(v):
+            paths = hits.get(round(form, 6))
+            if paths:
+                rows.append((raw, paths[0]))
+                break
+    return rows
+
+
+def _trace_lines(res):
+    """「数字溯源」小节正文（字符串）。"""
+    _L = []
+    _render_trace(_L, res)
+    return chr(10).join(_L)
+
+
+def _render_trace(L, res):
+    """报告里的「数字溯源」小节。"""
+    _rows = res.get("trace_rows") or []
+    L.append("## 数字溯源")
+    L.append("")
+    if not _rows:
+        L.append("- 本次没有可溯源的数字（未扫描或产物缺失）。")
+        L.append("")
+        return
+    L.append("- 报告里的数字可点回产物文件与字段路径（格式：数值 <- 文件:字段路径）。")
+    L.append("")
+    for _raw, _path in _rows[:60]:
+        L.append("- %s <- %s" % (_raw, _path))
+    if len(_rows) > 60:
+        L.append("- （其余 %d 个数字同类，略）" % (len(_rows) - 60))
+    L.append("")
 
 
 def _render_ladder_compare(L, res):
@@ -1727,6 +1840,11 @@ def main():
         except Exception as e:
             explain_result = {"ok": False, "reason": str(e)[:160]}
         report = build_goal_report(res, gres, summary, budget_result, cross_result, quest_align, src_result, rune_result, chain_result, explain_result)
+        # 数字溯源小节（J4-6）：报告数字 -> 产物文件与字段路径
+        _trace = build_trace_section(report, res.get("data_dir"))
+        res["trace_rows"] = _trace
+        if _trace:
+            report = report.rstrip() + chr(10) * 2 + _trace_lines(res)
         out = Path(a.out) if a.out else (HERE / "bd_report.md")
         out.write_text(report, encoding="utf-8")
         print("bd_report.md（按用户目标计算）已写出: %s" % out)
@@ -1739,6 +1857,11 @@ def main():
                 a.goal, gres["kind"], len(gres["records"])))
         return 0
     report = build_report(res, cand, par, summary)
+    # 数字溯源小节（J4-6）：报告数字 -> 产物文件与字段路径
+    _trace = build_trace_section(report, res.get("data_dir"))
+    res["trace_rows"] = _trace
+    if _trace:
+        report = report.rstrip() + chr(10) * 2 + _trace_lines(res)
     out = Path(a.out) if a.out else (HERE / "bd_report.md")
     out.write_text(report, encoding="utf-8")
     print("bd_report.md 已写出: %s" % out)

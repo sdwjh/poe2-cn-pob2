@@ -49,7 +49,7 @@
 | J1-7 | HARD | G6 | 装备基底/技能宝石/辅助宝石/天赋节点/插槽物全部落在 PoB2 表里 | 上游已有（2026-12-10 落地 `check_layer1.py`） |
 | J1-8 | HARD | G7 | PoB 原生 `.build` 可导出且被接受 | 上游已有（2026-12-10 落地 `check_layer1.py`） |
 | J1-9 | HARD | G9 | 市场权威判定通过 + 基底中文名/英文名/词典覆盖三项覆盖率**被记录** + `M3` stat id 100% | 上游已有（2026-12-10 落地 `check_layer1.py`；2026-12-10 按实测修正：原文写「三项均 100%」做不到也不该做 —— G9 真正强制的是 `M0`（1 代隔离）与 `M3`（stat id 100%），`M1`/`M2`/`M6` 是**报告指标**、缺口归 PoB2 引擎未收录或 1 代标记清单） |
-| J1-10 | HARD | 转换层源码 | 国服原始字段 → PoB2 字段的映射表 100% 有出处且被测试逐条覆盖 | **真缺**（2026-12-11 落地 `check_layer1.py` 的 `violations_j1_10`：★ 每条映射要有国服原始出处且被测试逐条覆盖） |
+| J1-10 | HARD | 转换层源码 | 国服原始字段 → PoB2 字段的映射表 100% 有出处且被测试逐条覆盖 | **真缺**（2026-12-11 落地 `check_layer1.py` 的 `violations_j1_10`：每条映射要有国服原始出处且被测试逐条覆盖；`J1_10_ABSENT_KEYS` 列出槽位名与珠宝半径这类样本天然不含的键） |
 | J1-11 | HARD | 代码库 | `PROPERTY_MAP` 只有一份实现（grep 不出第二份） | **真缺** |
 | J1-12 | HARD | 目录布局 | 全部产物在 `data/roles/<角色>/`；测试层支持 `--data-dir` | **真缺**（2026-12-10 落地 `check_layer1.py`） |
 
@@ -71,7 +71,7 @@
 | J2-8 | HARD | 异常抗（`pob2_output.outputAll`） | `AilmentThreshold` 与 `EnemyAilmentThreshold` 存在且非 null | 上游已有 |
 | J2-9 | HARD | 两套武器组 | ws1 与 ws2 各有一份完整面板（A4 → 必须两进程） | **真缺**（2026-12-10 落地 `check_layer2.py`） |
 | J2-10 | HARD | `char_data.jewels[]` | 每颗 `inventoryId == "PassiveJewels"`、`x` 唯一、有 `typeLine`/`explicitMods`（2026-12-10 按实测修正：x 是**独立字段**、不拼在 inventoryId 里） | **真缺**（2026-12-10 落地 `check_layer2.py`） |
-| J2-11 | SOFT | 暗金珠宝表 | 每颗在售暗金珠宝有「GGG 原版效果 + 对天赋树影响 + PoB2 支持状态」（★ 上游 `JEWELS-15.md` 已做 15 颗） | 上游已有（2026-12-11 落地 `check_layer2.py` 的 `violations_j2_11`：★ 每颗暗金珠宝要有 GGG 原版效果 + 对天赋树影响 + PoB2 支持状态） |
+| J2-11 | SOFT | 暗金珠宝表 | 每颗在售暗金珠宝有「GGG 原版效果 + 对天赋树影响 + PoB2 支持状态」（★ 上游 `JEWELS-15.md` 已做 15 颗） | 上游已有（2026-12-11 落地 `check_layer2.py` 的 `violations_j2_11`；同时把 `JEWELS-15.md` 的效果与树影响回填进 `jewel_unique_cn_en.json`） |
 | J2-12 | SOFT | 走 daemon/reload 的测量 | 产物显式标注可信维度（消融 16~94% 偏差） | 已落地（2026-12-10 落地 `check_layer2.py`；★ 载体是记录里的 `measurementPath`（daemon/batch/single）+ `trustedDimensions`；★ daemon 路径只验证过 DPS 行逐行一致，★ 面板受 A4 约束不可信） |
 | J2-13 | SOFT | 护符 | 未建模其效果的护符必须显式标注（★ 例：「头狼之灵」只在 TradeSiteStats_CN） | 已落地（2026-12-10 落地 `check_layer2.py`；★ 判定：PoB2 解析出的 mod 数 < char_data 的 explicitMod 数，★ 差额就是未建模的效果；★ 本角色 5 件护符共 13 条未建模，★ 需在 POB2-NOT-MODELED.md 声明） |
 | J2-14 | SOFT | 面板类目标 | 走独立进程（A4 约束），不与批量共用 | 已落地（2026-12-10 落地 `check_layer2.py`；★ 载体是目标扫描记录 `scan/records_goal_panel_stat.jsonl` 的 `targetKind` + `measurementPath`；★ 批量路径产不出 pob2_output.json，★ 面板差值根本拿不到） |
@@ -113,7 +113,7 @@
 | J4-3 | HARD | 报告里每个市场数字 | 带「快照 + 抓取时间 + 下单前自己确认」 | **真缺** |
 | J4-4 | HARD | 面板对照小节 | 国服 API 原值 vs PoB2 面板 逐字段有值 | 上游已有 |
 | J4-5 | HARD | 强弱项表 | 每个提升方案同时给 DPS 与生存代价（★ 让玩家自己权衡） | **真缺** |
-| J4-6 | SOFT | 报告数字 | 每个结论可点回「产物文件 + 字段路径」 | **真缺**（2026-12-11 落地 `check_layer4.py` 的 `violations_j4_6`：★ 报告要有「数字溯源」小节，每条给出产物文件 + 字段路径） |
+| J4-6 | SOFT | 报告数字 | 每个结论可点回「产物文件 + 字段路径」 | **真缺**（2026-12-11 落地 `check_layer4.py` 的 `violations_j4_6`，并在 `run_e2e.py` 生成「数字溯源」小节：数值 <- 产物文件:字段路径） |
 | J4-7 | HARD | `resolve_goal` | 多候选 → `needs_clarification:true` + candidates（不自动挑） | 上游已有（2026-12-10 落地 `check_layer4.py`，另验 target=null / confidence=low / 有 question） |
 | J4-8 | HARD | 报告全部数字 | ★ **每个数字都能追到某个产物字段**（★ 模型不产出数字） | **真缺**（2026-12-11 落地 `check_layer4.py` 的 `violations_j4_8`：★ 报告里的每个数字都要能追到某个产物字段（★ 直接命中或由两个产物值导出），★ 失败输出期望/实际/位置/建议动作四段） |
 | J4-9 | SOFT | 交互 | `needs_clarification` 时由模型接管提问（★ 只提问，不给数） | **真缺**（2026-12-11 落地 `check_layer4.py` 的 `violations_j4_9`：★ 多候选澄清时模型只提问不给数） |
@@ -163,7 +163,7 @@
 来源分布：
   上游已有   ≈ 21 条  → ★ 直接复用，★ 不写代码
   国服特有   ≈ 4 条   → ★ 只做国服适配
-  真缺       ≈ 31 条  → ★ 需要新写（★ 多数是「加断言」而非「写功能」）
+  真缺       ≈ 30 条  → ★ 需要新写（★ 多数是「加断言」而非「写功能」）
 
 级别分布：HARD 50 条 / SOFT 12 条
 ```

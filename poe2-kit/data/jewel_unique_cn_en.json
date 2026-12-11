@@ -1,98 +1,146 @@
 [
- {
-  "cn": "浮华",
-  "en": "The Adorned",
-  "asset": "TheAdorned",
-  "pob2": true
- },
- {
-  "cn": "可控变形",
-  "en": "Controlled Metamorphosis",
-  "asset": "BreachJewel",
-  "pob2": true
- },
- {
-  "cn": "聚光之石",
-  "en": "Grand Spectrum",
-  "asset": "GrandSpectrum",
-  "pob2": true
- },
- {
-  "cn": "人格分裂",
-  "en": "Split Personality",
-  "asset": "SplitPersonality",
-  "pob2": true
- },
- {
-  "cn": "英雄的悲歌",
-  "en": "Heroic Tragedy",
-  "asset": "HeroicTragedy",
-  "pob2": true
- },
- {
-  "cn": "不朽之恨",
-  "en": "Undying Hate",
-  "asset": "UndyingHate",
-  "pob2": true
- },
- {
-  "cn": "天神之音",
-  "en": "Voices",
-  "asset": "Voices",
-  "pob2": true
- },
- {
-  "cn": "信念的棱镜",
-  "en": "Prism of Belief",
-  "asset": "PrismOfBelief",
-  "pob2": false
- },
- {
-  "cn": "血肉玄炉",
-  "en": "Flesh Crucible",
-  "asset": "FleshCrucible",
-  "pob2": false
- },
- {
-  "cn": "抗衡黑暗",
-  "en": "Against the Darkness",
-  "asset": "AgainstTheDarkness",
-  "pob2": false
- },
- {
-  "cn": "无根之源",
-  "en": "Ritual Jewel",
-  "asset": "RitualJewel",
-  "pob2": false
- },
- {
-  "cn": "妄想症",
-  "en": "Delirium Jewel",
-  "asset": "DeliriumJewel",
-  "pob2": false
- },
- {
-  "cn": "泉井之心",
-  "en": "Apostates Heart",
-  "asset": "ApostatesHeart",
-  "pob2": false
- },
- {
-  "cn": "灵魂光泽",
-  "en": "Special Emerald Jewel",
-  "asset": "SpecialEmeraldJewel",
-  "pob2": false
- },
- {
-  "cn": "迷途流银",
-  "en": "Special Emerald Jewel",
-  "asset": "SpecialEmeraldJewel",
-  "pob2": false
- },
- {
-  "cn": "荣耀 之眼",
-  "en": "Special Emerald Jewel",
-  "asset": "SpecialEmeraldJewel",
-  "pob2": false
- }
+  {
+    "cn": "浮华",
+    "en": "The Adorned",
+    "asset": "TheAdorned",
+    "pob2": true,
+    "effect": "(0-150)% 增强插槽内雕纹/宝石效果",
+    "treeImpact": "间接(放大其它宝石)",
+    "pob2Status": "已支持"
+  },
+  {
+    "cn": "可控变形",
+    "en": "Controlled Metamorphosis",
+    "asset": "BreachJewel",
+    "pob2": true,
+    "effect": "半径可变(8档)；范围内天赋点可脱离树连接分配；-(20-5)% 元素抗性",
+    "treeImpact": "★★★ 直接改变天赋点分配",
+    "pob2Status": "已支持"
+  },
+  {
+    "cn": "聚光之石",
+    "en": "Grand Spectrum",
+    "asset": "GrandSpectrum",
+    "pob2": true,
+    "effect": "每颗：+2% 最大生命",
+    "treeImpact": "间接(受其它 Spectrum 数量影响)",
+    "pob2Status": "已支持"
+  },
+  {
+    "cn": "人格分裂",
+    "en": "Split Personality",
+    "asset": "SplitPersonality",
+    "pob2": true,
+    "effect": "可从其它职业(Mercenary/Ranger/Shadow/Sorceress/Templar/Warrior)的起点分配天赋点",
+    "treeImpact": "★★★ 改天赋点来源",
+    "pob2Status": "已支持"
+  },
+  {
+    "cn": "英雄的悲歌",
+    "en": "Heroic Tragedy",
+    "asset": "HeroicTragedy",
+    "pob2": true,
+    "effect": "Remembrancing (100-8000) songworthy deeds by the line of Vorana/Medved/Olroth；范围内天赋点被 Kalguur 征服(改写数值)",
+    "treeImpact": "★★★★★ 把范围内天赋点的数值改写成 Kalguur 对应值(最高8000)",
+    "pob2Status": "已支持"
+  },
+  {
+    "cn": "不朽之恨",
+    "en": "Undying Hate",
+    "asset": "UndyingHate",
+    "pob2": true,
+    "effect": "Glorifying the defilement of (100-8000) souls in tribute to Amanamu/Kulemak/Kurgal/Tecrod/Ulaman；范围内天赋点被 Abyssals 征服(改写数值)",
+    "treeImpact": "★★★★★ 同英雄的悲歌，Abyssals 版",
+    "pob2Status": "已支持"
+  },
+  {
+    "cn": "天神之音",
+    "en": "Voices",
+    "asset": "Voices",
+    "pob2": true,
+    "effect": "分配 2/3/4 个 Sinister(漆黑)宝石插槽",
+    "treeImpact": "★★★ 改宝石槽位数",
+    "pob2Status": "已支持"
+  },
+  {
+    "cn": "信念的棱镜",
+    "en": "Prism of Belief",
+    "asset": "PrismOfBelief",
+    "pob2": false,
+    "effect": "+1~3 所有技能等级",
+    "treeImpact": "无",
+    "pob2Status": "需确认"
+  },
+  {
+    "cn": "血肉玄炉",
+    "en": "Flesh Crucible",
+    "asset": "FleshCrucible",
+    "pob2": false,
+    "effect": "随机 1 个 keystone 被动 + 1 条随机词缀",
+    "treeImpact": "★★★ keystone 直接改树",
+    "pob2Status": "需确认"
+  },
+  {
+    "cn": "抗衡黑暗",
+    "en": "Against the Darkness",
+    "asset": "AgainstTheDarkness",
+    "pob2": false,
+    "effect": "2 个随机珠宝词缀（Random Jewel Modifiers ×2）",
+    "treeImpact": "视随机词缀",
+    "pob2Status": "需确认"
+  },
+  {
+    "cn": "无根之源",
+    "en": "Ritual Jewel",
+    "asset": "RitualJewel",
+    "pob2": false,
+    "effect": "共鸣(Resonance)范围内的天赋点可脱离树连接分配",
+    "treeImpact": "★★★ 直接改变天赋点分配",
+    "pob2Status": "需确认"
+  },
+  {
+    "cn": "妄想症",
+    "en": "Delirium Jewel",
+    "asset": "DeliriumJewel",
+    "pob2": false,
+    "effect": "Delirium 系（随机词缀）",
+    "treeImpact": "视词缀",
+    "pob2Status": "需确认"
+  },
+  {
+    "cn": "泉井之心",
+    "en": "Apostates Heart",
+    "asset": "ApostatesHeart",
+    "pob2": false,
+    "effect": "+14% 火 / +16% 雷 额外伤害；击杀回蓝2%；额外异常阈值=10% 护盾上限",
+    "treeImpact": "无",
+    "pob2Status": "需确认"
+  },
+  {
+    "cn": "灵魂光泽",
+    "en": "Special Emerald Jewel",
+    "asset": "SpecialEmeraldJewel",
+    "pob2": false,
+    "effect": "+12% increased Critical Damage Bonus with Spears；+3% increased Projectile Speed；+2% increased Attack Speed",
+    "treeImpact": "无",
+    "pob2Status": "需确认"
+  },
+  {
+    "cn": "迷途流银",
+    "en": "Special Emerald Jewel",
+    "asset": "SpecialEmeraldJewel",
+    "pob2": false,
+    "effect": "+12% increased Critical Damage Bonus with Spears；+3% increased Projectile Speed；+2% increased Attack Speed",
+    "treeImpact": "无",
+    "pob2Status": "需确认"
+  },
+  {
+    "cn": "荣耀 之眼",
+    "en": "Special Emerald Jewel",
+    "asset": "SpecialEmeraldJewel",
+    "pob2": false,
+    "effect": "+12% increased Critical Damage Bonus with Spears；+3% increased Projectile Speed；+2% increased Attack Speed",
+    "treeImpact": "无",
+    "pob2Status": "需确认"
+  }
 ]
