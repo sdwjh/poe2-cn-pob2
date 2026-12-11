@@ -10,26 +10,26 @@
 | HEAD | 见 `git log -1`（不硬编码：文件在提交前写，提交后自身 hash 就会变，写死必然过期） |
 | branch | `main` |
 | ahead of origin/main | 0（工作区干净，已全部推送） |
-| run_all_tests.py | 527 pass / 0 fail / 4 skipped（4 条是网络用例，默认跳过） |
+| run_all_tests.py | 702 pass / 0 fail / 2 skipped（2 条是前提不满足的显式跳过，见第五节；网络用例 T10 仍跳过） |
 | pre-1.0.0 tag | 指向 `b4d0ded`（1.0 更新前最后一个绿状态，回滚锚点） |
-| 其他 tag | `pre-2026-12-08` -> `78f4240`；`v0.1.0` -> `1e5feee` |
-| 代码规模 | `poe2-kit/` 108 个 py 文件；`poe2-dev/` 21 个 md 文档 |
+| 其他 tag | `pre-2026-12-08` -> `78f4240`；`v0.1.0` -> `9bcfe7f` |
+| 代码规模 | `poe2-kit/` 115 个 py 文件；`poe2-dev/` 22 个 md 文档 |
 | 产物 | 在 `poe2-kit/data/roles/<角色>/`，gitignored，不进版本库 |
 
 ## 二、已完成（最近 10 个 commit）
 
 | commit | 做了什么 |
 |---|---|
-| `78f5b30` | 三个读扫描产物的函数（`get_improvement_candidates` / `get_variant_records` / `get_pareto`）在产物存在但 JSON 损坏时不再抛异常，改返回 `status=corrupt` 加 reason，缺产物的行为不变；同时去掉 agent_api 与 build_panel 里写死的 `poe2-cn-wegame` 兜底，找不到角色产物目录时给明确报错 |
-| `529d6b9` | 修复盘发现的四处不一致：`ws_usage.known_deviations` 从实测派生（原先写死三条却标着实测来源）、T13b 补上闪避字段、RESUME-POINT 的 HEAD 不再硬编码、`_CATALOG` 里 `mark_tool_used` 与 `status_snapshot` 的描述同步到「运行期解析的路径」 |
-| `009c1be` | 工具使用表路径固定落到 `kit/data/tool_usage.json`：去掉「跟随角色目录」那一步。它是会话级元数据，换角色不该丢使用记录；角色目录下的旧文件变成历史文件，不读不写 |
-| `c8c81d5` | 补 1.0 的 EN 侧唯一装备改名映射（6 条，新文件 `data/unique_renames_1_0.json`，每条标来源与「EN 侧待 CN 对齐」）；`_TOOL_USAGE_FILE` 改运行期解析并加覆盖接口 |
-| `3be0a66` | `marginal_scan` 的 DATA/SCAN 改运行期解析（原来 import 时求值会锁死目录），候选池也改成按当前目录读；`_tool_usage_map` 读失败留痕，给出 ok/missing/corrupt/unreadable 四值 |
-| `796de21` | `pipeline_formal.py --help` 不再被当成 share_code 去联网抓数（加 argparse）；`regress.py` 隔离前备份角色 scan 产物、跑完还原，备份失败只警告不阻塞 |
-| `17335d8` | 新增 `DEVIATIONS.md`（四条偏差的证据链与口径）；修掉悬空文档引用；补缺失的 docstring |
-| `600d083` | 实现 `pob2_bridge.get_known_deviations`（原先调它会 AttributeError）；全仓同步「四条偏差」措辞 |
-| `dec5b64` | `test_paths.role_dirs` 改名为 `role_candidates`，消除与 `role_dirs` 模块的同名歧义 |
-| `8743e77` | 写死偏差定案方法：单角色受控实验 + 同 BD 边界（跨角色比较不能替代在目标角色上定位） |
+| `3c181d2` | 刷新国服官方交易行快照 `data/market_cn/items.json` 与 `stats.json`：`stats.json` 新增 1 条 crafted 词条「配置 刚毅决心」，另有 8 个组条目集合相同但上游返回顺序变了。不规范化顺序（改 `market_cn.py` 落盘逻辑属于数据管线，留到以后） |
+| `37e8945` | 编排脚本把扫描拆成 `scan_batch`（快路径，复用已有产物）与 `scan_slow`（缺产物的变体按 `--ids` 分片，每片有界）。同时修 `test_agent_qa.py` 的 Q2A 断言（改为比对主武器组的记录 Δ，并新增「各口径之和 == affectedDeltaDps」一条）与 `test_attribution.py` 的珠宝筛选（按维度筛，不再按 id 前缀） |
+| `6ac8b6b` | 新增 `poe2-kit/run_role_pipeline.py` 编排脚本：把转换、构建、DPS 扫描、结构层、变体扫描、闸门、事实层、建议层、报告、判据串成一条链，产物落角色目录，每步失败即停并打印原因 |
+| `35ef6dc` | 扫描记录新增 `measurementPath`（daemon / batch / single）、`trustedDimensions` 与判据 J2-12 / J2-13 / J2-14；补齐护符未建模效应的声明入口 |
+| `f760957` | 扫描记录新增 `accepted`、`reason` 与 `charDataDiff`；判据 J2-3 / J2-4 改成扫描层语义，J5-2 独立出来 |
+| `dd079a0` | 清掉判据文档改动行里的装饰符号，只清理真正改动的行 |
+| `9fcab06` | 判据 J3-8 / J3-9 / J3-10：未解析归因、辅助角色、护符建议的归属要求 |
+| `46788c5` | 判据 J2 测量一致性一组，并盘点判据覆盖缺口 |
+| `fb792c5` | 判据 J3 测量一致性与工具组证据 |
+| `62a657a` | 判据 J1 闸门一组，闸门摘要里透出被动域 |
 
 ## 三、待办
 
@@ -57,11 +57,11 @@
 
    ```bash
    cd poe2-kit && python run_all_tests.py
-   # 期望 527 pass / 0 fail / 4 skipped
+   # 期望 702 pass / 0 fail / 2 skipped
    ```
 
    若计数不同，先 `git log --oneline -5` 与 `git status` 确认工作区状态，再判断是环境问题还是基线变了。
-3. 按第三节的优先级接：默认先做低优先级的两项（都不碰数据管线、不需要网络、不重建产物）；要动外部条件相关的任何一项，先确认条件是否已具备。
+3. 按第三节的优先级接：默认先做低优先级的两项（都不碰数据管线、不需要网络、不重建产物）；要动外部条件相关的任何一项，先确认条件是否已具备。第五节记录了本轮已确认的两项，不必重查。
 4. 动手前的硬约束（每轮都适用）：不碰数据管线、不拉网络、不发 release、不跑 run_e2e、不重建产物、不查 evasion ×1.30 来源、不改 DEVIATION_SIGNATURE。产物在 `poe2-kit/data/roles/<角色>/`，重建要几十分钟且不可逆。
 
 
@@ -78,7 +78,39 @@
 | 硬约束 | `poe2-dev/HARD-CONSTRAINTS.md` |
 | 判据清单 | `poe2-dev/JUDGE-CRITERIA.md` |
 
-## 五、复盘结论（2026-12-10）
+## 五、本轮两项确认（2026-12-11）
+
+只做确认，没改代码、没改测试、没重建产物、没拉网络。下次接手不用重做这两项。
+
+### 5.1 skipped 从 4 降到 2 的原因
+
+`run_all_tests.py` 的计数规则是逐行扫子进程输出，行首空白 strip 后以 `SKIP ` 开头的行每行算 1 个 skipped。全量套件里只有两处 SKIP 输出点：`test_agent_api.py` 的网络用例 T10，和 `test_goal_driven.py` 的 `skip()` 辅助函数（有 4 个调用点）。
+
+| 用例 | 状态 | 原因 |
+|---|---|---|
+| T10 `--share` 网络 smoke | 仍跳过 | runner 未带 `--include-network` 时给 `test_agent_api.py` 传 `--offline` |
+| T7b 组13 delta 降序 | 仍跳过 | 目标扫描记录 `scan/records_goal_skill_dps.jsonl` 里组 13 相关记录为 0 条，需要跑一次针对组 13 的目标扫描 |
+| T2b 候选带当前 DPS | 从跳过转为通过 | 前提是扫描产物覆盖候选组 3 与 4 |
+| T12c 候选带当前 DPS 供用户选 | 从跳过转为通过 | 同上 |
+
+转成通过的原因是产品前提恢复了，不是跳过判断失效：`agent_api._group_current_dps` 走桥接层读角色目录的 `all_skill_dps.json`，候选组没有 DPS 行就返回 None。编排把角色目录重算成 `mode=full`、覆盖组 1 到 20 之后，前提就满足了。跳过信息里本来就写着恢复方式：「跑全组扫描后恢复」。`test_goal_driven.py` 的跳过判断本身没有改动过。
+
+数字守恒：基线 699 pass + 4 skipped = 703 条断言，现在 702 pass + 2 skipped = 704 条。差额 +1 是 `test_agent_qa.py` 新增的 Q2A1 断言（各武器组 Δ 之和等于 `affectedDeltaDps`），另外 +2 是 T2b 与 T12c 从跳过转为通过。没有任何断言被删。
+
+### 5.2 市场快照文件已提交
+
+`poe2-kit/data/market_cn/` 下的 JSON 是词典与数据源，不是产物，应该提交，不该 gitignore。
+
+- `.gitignore` 从未出现 market 或 snapshot 相关条目，`git check-ignore` 也确认这两个文件未被任何规则覆盖
+- 仓库约定是「词典等源文件仍被跟踪，只有运行产物才 ignore」，同一目录下的 `lexicon.json` / `cn_en_map.json` / `stat_i18n.json` / `data/scan/candidates.json` 都是跟踪状态
+- `market_candidates.py` 用 `data/market_cn/stats.json` 反查 GGG stat id 的中文名，缺了它市场候选出不来描述
+- `verify_market.py` 没有官方快照时直接跳过市场权威校验
+- README 的「产物不进仓库」清单里没有 market_cn，README 也没有把它当数据源章节，说明它一直属于仓库的一部分
+
+本次刷新（commit `3c181d2`）的内容：`stats.json` 新增 1 条 crafted 词条「配置 刚毅决心」，另有 8 个组条目集合完全相同、只是上游返回顺序变了。`items.json` 的 `weapon` 组 488 条也是集合相同、顺序不同。条目顺序没有规范化，那要改 `market_cn.py` 的落盘逻辑，属于数据管线范围，留到以后处理。
+
+
+## 六、复盘结论（2026-12-10）
 
 做了一轮只读复盘（不改代码、不跑管线），查出六项不一致，**已全部修完，无遗留**。
 下次接手**不用重做这轮复盘**。
