@@ -179,6 +179,26 @@ check("J4-5 点名的组号正确且含两侧技能名",
       bool(_v5a) and "11" in _v5a[0]["text"] and "别的技能" in _v5a[0]["text"]
       and "Twister" in _v5a[0]["text"], str(_v5a)[:200])
 
+# ==================== J4-8 报告数字都要有产物出处 ====================
+_d48a = {'dps': 1507355.7407086, 'dex': 171.0, 'groups': 20}
+_d48b = {'rows': [{'dps': 1507355.7407086, 'avgHit': 392697.6}]}
+_src48 = str(_d48a) + ' ' + str(_d48b)
+_rep48_ok = '# 报告' + chr(10) + '- 主输出 DPS 1507355.74 / 敏捷 171.0 / 共 20 组' + chr(10)
+_v48 = cl4.violations_j4_8(_rep48_ok, _src48)
+check('J4-8 正常报告（数字都有产物出处）-> 无违规', not _v48, str(_v48)[:200])
+
+# 故意违规：换一个没有出处的数字 -> 判据必须抓到并点名
+_rep48_bad = '# 报告' + chr(10) + '- 主输出 DPS 123456.78' + chr(10)
+_v48b = cl4.violations_j4_8(_rep48_bad, _src48)
+check('J4-8 故意违规（数字无产物出处）-> 判据抓到', len(_v48b) >= 1, str(_v48b)[:200])
+check('J4-8 点名的数字正确',
+      any(abs(float(x.get('id')) - 123456.78) < 1e-6 for x in _v48b),
+      str([x.get('id') for x in _v48b])[:160])
+check('J4-8 失败信息含四段与产物字段',
+      all(all(k in (x.get('text') or '') for k in ('期望:', '实际:', '位置:', '建议:'))
+          for x in _v48b),
+      str([(x.get('text') or '')[:80] for x in _v48b])[:200])
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)

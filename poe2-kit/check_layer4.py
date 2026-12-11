@@ -43,6 +43,41 @@ REQUIRED_SECTIONS = (
     "## 在售市场", "## 在售珠宝", "## 按构筑缺口去市集找装备",
 )
 
+# J4-8：报告数字的来源产物（★ 报告里每个数字都要能追到其中某个字段）
+J4_8_SOURCE_FILES = (
+    "pob2_output.json", "all_skill_dps.json", "build_structure.json",
+    "fact_card.json", "advice.json", "swap_advice.json", "mechanics.json",
+    "flask_water.json", "ladder_snapshot.json", "verify_all.json", "pareto.json",
+)
+
+
+def _j4_8_source_text(dd):
+    """把角色目录里报告引用到的产物拼成一段文本（★ 数字来源集合的原料）。"""
+    dd = Path(dd)
+    _parts = []
+    for _name in J4_8_SOURCE_FILES:
+        _p = dd / _name
+        if _p.is_file():
+            try:
+                _parts.append(_p.read_text(encoding="utf-8", errors="replace"))
+            except Exception:
+                pass
+    _scan = dd / "scan"
+    if _scan.is_dir():
+        for _p in sorted(_scan.glob("records_*.jsonl")):
+            try:
+                _parts.append(_p.read_text(encoding="utf-8", errors="replace"))
+            except Exception:
+                pass
+        for _p in sorted(_scan.glob("*/all_skill_dps.json")):
+            try:
+                _parts.append(_p.read_text(encoding="utf-8", errors="replace"))
+            except Exception:
+                pass
+    return "\n".join(_parts)
+
+
+
 
 def _find_report(dd):
     """找报告文件（判据读的是**产物实际在哪**，不是约定在哪）。
@@ -405,6 +440,88 @@ def violations_j4_7(goal_result):
         out.append(("缺 question", "多候选时要有一句问用户选哪个的话"))
     return out
 
+def _source_value_sets(text):
+    """来源值的几种精度形态（直接命中用）。
+
+    报告里的数字会按不同精度打印（DPS 两位、面板一位、计数零位），
+    所以来源值也要按同几种精度收一遍。
+    """
+    vals = set()
+    for v, _sfx in _nums(text):
+        vals.add(v)
+    s2 = set(); s1 = set(); s0 = set()
+    for v in vals:
+        s2.add(round(v, 2)); s1.add(round(v, 1)); s0.add(round(v))
+        s2.add(round(abs(v), 2)); s1.add(round(abs(v), 1)); s0.add(round(abs(v)))
+    return vals, s2, s1, s0
+
+
+def _precision_of(n):
+    """这个数字在文本里写了几位小数（用于挑同精度的来源集合）。"""
+    _t = repr(float(n))
+    if "." not in _t:
+        return 0
+    return min(2, len(_t.split(".")[1].rstrip("0")))
+
+
+def _exportable(n, vals, uni):
+    """n 能不能由两个来源值导出（和 / 差 / 比）。
+
+    报告里大量数字是派生值（基线减变体、每单位收益、占比），
+    它们不在任何字段里，但能从两个来源值算出来——那种算有出处。
+    """
+    for a in vals:
+        b = n - a
+        if b in uni and a * b > 0:
+            return True
+    if abs(n) >= 1:
+        for a in vals:
+            b = a - n
+            if b in uni and a * b > 0 and abs(a) >= 1 and abs(b) >= 1:
+                return True
+            b = a + n
+            if b in uni and a * b > 0 and abs(a) >= 1 and abs(b) >= 1:
+                return True
+    if abs(n) > 1e-9:
+        for a in vals:
+            b = a / n
+            if b in uni:
+                return True
+    return False
+
+
+def violations_j4_8(report_text, source_text):
+    """J4-8：报告里的每个数字都能追到某个产物字段。
+
+    判定方向（照 J4-3 的做法，别搞反）：先把产物里的数值收成来源集合，
+    再看报告里出现的每个数字是否落在来源集合里，或能由两个来源值导出
+    （和 / 差 / 比）。落在外面的就是无出处的数字。
+    """
+    out = []
+    if not report_text:
+        return out
+    vals, s2, s1, s0 = _source_value_sets(source_text or "")
+    if not vals:
+        return out
+    uni = set(vals) | s2 | s1 | s0
+    for n, sfx in _nums(report_text):
+        if sfx:
+            continue
+        _hit = (n in vals or n in s2 or n in s1 or n in s0
+                or (-n) in vals or (-n) in s2 or (-n) in s1 or (-n) in s0
+                or round(n, 2) in s2 or round(n, 1) in s1 or round(n) in s0)
+        if _hit:
+            continue
+        if _exportable(n, vals, uni):
+            continue
+        _m = ("[J4-8] 报告里的数字 %s 没有产物出处\n"
+              "  期望: 每个数字都能追到某个产物字段（或由两个产物值导出）\n"
+              "  实际: %s 不在来源值集合里，也不是两个来源值的和/差/比\n"
+              "  位置: 报告 -> 数字 %s\n"
+              "  建议: 删掉这个数或改成引用产物字段（模型不产出数字）")
+        out.append({"id": n, "text": _m % (n, n, n)})
+    return out
+
 def check(data_dir, rep):
     dd = Path(data_dir)
     rp = _find_report(dd)
@@ -439,6 +556,14 @@ def check(data_dir, rep):
                 max(0, _n3 - len(_v3)), _n3)
 
     txt = rp.read_text(encoding="utf-8")
+
+    # ---------- J4-8 报告里的每个数字都能追到产物字段 ----------
+    _v48 = violations_j4_8(txt, _j4_8_source_text(dd))
+    for _x48 in _v48:
+        rep.details.append(_x48["text"])
+    _n48 = len(_nums(txt)) or 1
+    rep.add("J4-8", "报告里的每个数字都能追到某个产物字段",
+            max(0, _n48 - len(_v48)), _n48)
 
     # ---------- J4-1 报告小节齐全（★ 与 J4-4 分开：★ 这里只查「在不在」）----------
     _v41 = violations_j4_1(txt)

@@ -192,6 +192,34 @@ check("J5-2 失败信息含四段",
       (_vs52b[0]["text"][:200] if _vs52b else "无违规"))
 
 
+# ==================== J5-3 Δ 全为 0 的批次要说明原因 ====================
+_recs53_ok = [{'id': 'sup_1', 'accepted': True, 'deltaDps': 0.0,
+                'levelNote': '加入的辅助未指定等级，按 0 级计算'}]
+_v53 = cl5.violations_j5_3(_recs53_ok, '')
+check('J5-3 正常（Δ=0 但有原因说明）-> 无违规', not _v53, str(_v53)[:200])
+
+# 故意违规：Δ=0 却没写原因 -> 判据必须抓到
+_recs53_bad = [{'id': 'sup_1', 'accepted': True, 'deltaDps': 0.0}]
+_v53b = cl5.violations_j5_3(_recs53_bad, '')
+check('J5-3 故意违规（Δ=0 无原因说明）-> 判据抓到', len(_v53b) >= 1, str(_v53b)[:200])
+check('J5-3 点名的记录 id 正确',
+      any(x.get('id') == 'sup_1' for x in _v53b),
+      str([x.get('id') for x in _v53b])[:160])
+check('J5-3 失败信息含四段与真 0 / 没生效的区分',
+      all(all(k in (x.get('text') or '') for k in ('期望:', '实际:', '位置:', '建议:'))
+          for x in _v53b),
+      str([(x.get('text') or '')[:80] for x in _v53b])[:200])
+
+# 报告层：形态变更实测小节里 Δ=0 的行必须写出原因
+_rep53_bad = ('## 形态变更实测' + chr(10) + chr(10) +
+              '1. 组 11：移除 Verglas，加入 Physical Mastery → ΔDPS 0.0（accepted=true）' + chr(10))
+_v53c = cl5.violations_j5_3([], _rep53_bad)
+check('J5-3 故意违规（报告里 Δ=0 的行没写原因）-> 判据抓到', len(_v53c) >= 1, str(_v53c)[:200])
+_rep53_ok = ('## 形态变更实测' + chr(10) + chr(10) +
+            '1. 组 11：移除 Verglas，加入 Physical Mastery（未指定等级） → ΔDPS 0.0（accepted=true）' + chr(10))
+_v53d = cl5.violations_j5_3([], _rep53_ok)
+check('J5-3 正常（报告里 Δ=0 的行写了原因）-> 无违规', not _v53d, str(_v53d)[:200])
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)

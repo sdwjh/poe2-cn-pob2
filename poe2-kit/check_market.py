@@ -433,6 +433,128 @@ def violations_j5_2(arts, report_text, source):
 
 
 
+def _rec_delta(r):
+    """这条变体记录的 ΔDPS（记录层几种写法都认）。"""
+    for _k in ("deltaDps", "delta_dps", "affectedDeltaDps"):
+        _v = r.get(_k)
+        if isinstance(_v, (int, float)) and not isinstance(_v, bool):
+            return float(_v)
+    return None
+
+
+def _rec_reason(r):
+    """这条记录带的原因说明（真 0 / 没生效 的区分）。"""
+    for _k in ("levelNote", "reason", "unresolvedReason", "note"):
+        _v = r.get(_k)
+        if _v and str(_v).strip():
+            return str(_v).strip()
+    return ""
+
+
+def _md_section_body(text, keyword):
+    """取 markdown 小节正文（到下一个二级标题为止）。"""
+    _out = []
+    _on = False
+    for _ln in (text or "").split("\n"):
+        if _ln.startswith("## "):
+            if _on:
+                break
+            if keyword in _ln:
+                _on = True
+            continue
+        if _on:
+            _out.append(_ln)
+    return "\n".join(_out)
+
+
+def _zero_line_has_reason(line):
+    """报告里这行 Δ=0 有没有写出原因。
+
+    形态变更实测的行形如：
+      组 11：移除 Verglas，加入 Physical Mastery（未指定等级） -> ΔDPS 0.0（accepted=true）
+    原因写在描述部分的括号里；没有括号就是没给原因。
+    """
+    _desc = line.split("→")[0].split("->")[0]
+    _i = _desc.find("（")
+    _j = _desc.rfind("）")
+    if _i < 0 or _j <= _i + 1:
+        return False
+    return bool(_desc[_i + 1:_j].strip())
+
+
+def _j5_3_zero_records(records):
+    """accepted 且 ΔDPS=0 的变体记录（★ 这批是「必须给原因」的对象）。"""
+    _out = []
+    for r in (records or []):
+        if not isinstance(r, dict):
+            continue
+        if r.get("accepted") is True and _rec_delta(r) == 0:
+            _out.append(r)
+    return _out
+
+
+def violations_j5_3(records, report_text=""):
+    """J5-3：Δ 全为 0 的批次，报告必须给出原因。
+
+    判定（两层）：
+    (1) 记录层：accepted 且 ΔDPS=0 的变体记录，必须带原因说明；
+    (2) 报告层：报告若含「形态变更实测」小节，其中的 Δ=0 行必须写出原因。
+
+    「真 0」与「没生效」必须分开写：一个是数值恰好为零，
+    一个是这次替换根本没被施加（辅助没插上 / 效果没被 PoB2 计入）。
+    两者混在一起，读者会把「没生效」当成「没收益」。
+
+    返回 [{"kind": "记录"/"报告", "id": ..., "text": 四段式}]。
+    """
+    out = []
+    _zero = _j5_3_zero_records(records)
+    for r in _zero:
+        if _rec_reason(r):
+            continue
+        _dim = r.get("dimension") or r.get("variant_type") or "未标维度"
+        _m = ("[J5-3] Δ 为 0 的变体记录没写原因" + "\n"
+              "  期望: 每条 Δ=0 的变体都写明是「真 0」还是「没生效」" + "\n"
+              "  实际: 记录 %s（维度 %s）没有原因说明" + "\n"
+              "  位置: scan/records_*.jsonl -> 记录 %s" + "\n"
+              "  建议: 给这批记录补原因说明（别让读者把「没生效」当成「没收益」）")
+        out.append({"kind": "记录", "id": r.get("id"),
+                    "text": _m % (r.get("id"), _dim, r.get("id"))})
+    if report_text:
+        _body = _md_section_body(report_text, "形态变更实测")
+        for _ln in _body.split("\n"):
+            _t = _ln.strip()
+            if "ΔDPS 0" not in _t and "ΔDPS +0" not in _t:
+                continue
+            if _zero_line_has_reason(_t):
+                continue
+            _m2 = ("[J5-3] 报告里 Δ=0 的行没写原因" + "\n"
+                   "  期望: Δ=0 的行写明是「真 0」还是「没生效」" + "\n"
+                   "  实际: %s" + "\n"
+                   "  位置: 报告 -> 形态变更实测小节" + "\n"
+                   "  建议: 这一行补上原因说明")
+            out.append({"kind": "报告", "id": _t[:40], "text": _m2 % _t[:120]})
+    return out
+
+def _variant_records(dd):
+    """读角色目录的变体扫描记录（★ J5-3 用）。"""
+    _out = []
+    _scan = Path(dd) / "scan"
+    if not _scan.is_dir():
+        return _out
+    for _p in sorted(_scan.glob("records_*.jsonl")):
+        try:
+            for _ln in _p.read_text(encoding="utf-8", errors="replace").splitlines():
+                if not _ln.strip():
+                    continue
+                try:
+                    _out.append(json.loads(_ln))
+                except Exception:
+                    pass
+        except Exception:
+            pass
+    return _out
+
+
 def check(data_dir, rep):
 
     dd = Path(data_dir)
@@ -545,6 +667,74 @@ def check(data_dir, rep):
 
         rep.add("J5-9", "缺口来自 fact_card.gaps（PoB2 实测）", 0, 0)
 
+    # ---------- J5-3 \u771f 0 vs \u6ca1\u751f\u6548 ----------
+
+    ok = 0
+
+    total = 0
+
+    for name, art, rows in arts:
+
+        if not rows:
+
+            continue
+
+        total += 1
+
+        ds = [r.get("dpsDelta") for r in rows if isinstance(r, dict)]
+
+        ds = [d for d in ds if isinstance(d, (int, float))]
+
+        if not ds:
+
+            ok += 1
+
+            continue
+
+        if any(abs(d) > 1e-9 for d in ds):
+
+            ok += 1
+
+            continue
+
+        why = art.get("zeroReason") or art.get("allZeroReason")
+
+        if why:
+
+            ok += 1
+
+        else:
+
+            rep.details.append(
+
+                "[J5-3] \u5168\u6279 \u0394=0 \u4f46\u6ca1\u8bf4\u660e\u539f\u56e0\n"
+
+                "  \u671f\u671b: \u4ea7\u7269\u5e26 zeroReason\uff08\u533a\u5206\u300c\u771f 0\u300d\u4e0e\u300c\u672a\u751f\u6548\u300d\uff09\n"
+
+                "  \u5b9e\u9645: \u65e0 zeroReason\uff0c\u4e14 %d \u884c \u7684\u0394DPS \u5168\u4e3a 0\n  \u4f4d\u7f6e: %s\n"
+
+                "  \u5efa\u8bae: \u533a\u5206\u5e76\u5199\u660e\uff08\u5982\u300c\u57fa\u5e95\u7c7b\u578b\u4e0d\u5339\u914d\u300d\uff09"
+
+                % (len(ds), name))
+
+
+    # 变体扫描批次：accepted 且 Δ=0 的记录必须带原因说明
+    _recs53 = _variant_records(dd)
+    _v53 = violations_j5_3(_recs53, _txt)
+    _zero53 = _j5_3_zero_records(_recs53)
+    _bad53 = len([x for x in _v53 if x.get("kind") == "记录"])
+    ok += len(_zero53) - _bad53
+    total += len(_zero53)
+    for _x53 in _v53:
+        rep.details.append(_x53["text"])
+
+    if total:
+
+        rep.add("J5-3", "\u5168 0 \u65f6\u5fc5\u987b\u8bf4\u660e\u539f\u56e0", ok, total)
+
+
+
+
     else:
 
         _fc = _load(_fc_path) or {}
@@ -634,62 +824,6 @@ def check(data_dir, rep):
     _n52 = sum(len(_rows) for _n, _a, _rows in arts)
     rep.add('J5-2', '每行带 accepted，且 accepted=true 有官方深链',
             max(0, _n52 - len(_v52)), _n52)
-
-
-
-    # ---------- J5-3 \u771f 0 vs \u6ca1\u751f\u6548 ----------
-
-    ok = 0
-
-    total = 0
-
-    for name, art, rows in arts:
-
-        if not rows:
-
-            continue
-
-        total += 1
-
-        ds = [r.get("dpsDelta") for r in rows if isinstance(r, dict)]
-
-        ds = [d for d in ds if isinstance(d, (int, float))]
-
-        if not ds:
-
-            ok += 1
-
-            continue
-
-        if any(abs(d) > 1e-9 for d in ds):
-
-            ok += 1
-
-            continue
-
-        why = art.get("zeroReason") or art.get("allZeroReason")
-
-        if why:
-
-            ok += 1
-
-        else:
-
-            rep.details.append(
-
-                "[J5-3] \u5168\u6279 \u0394=0 \u4f46\u6ca1\u8bf4\u660e\u539f\u56e0\n"
-
-                "  \u671f\u671b: \u4ea7\u7269\u5e26 zeroReason\uff08\u533a\u5206\u300c\u771f 0\u300d\u4e0e\u300c\u672a\u751f\u6548\u300d\uff09\n"
-
-                "  \u5b9e\u9645: \u65e0 zeroReason\uff0c\u4e14 %d \u884c \u7684\u0394DPS \u5168\u4e3a 0\n  \u4f4d\u7f6e: %s\n"
-
-                "  \u5efa\u8bae: \u533a\u5206\u5e76\u5199\u660e\uff08\u5982\u300c\u57fa\u5e95\u7c7b\u578b\u4e0d\u5339\u914d\u300d\uff09"
-
-                % (len(ds), name))
-
-    if total:
-
-        rep.add("J5-3", "\u5168 0 \u65f6\u5fc5\u987b\u8bf4\u660e\u539f\u56e0", ok, total)
 
 
 
