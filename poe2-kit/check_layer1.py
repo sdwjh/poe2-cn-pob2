@@ -136,6 +136,90 @@ def violations_j1_11():
 
 
 
+def _collect_text(obj, acc):
+    """把 JSON 里所有字符串值收进集合（当作「国服原始数据里出现过的文本」）。"""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if isinstance(v, str):
+                acc.add(v)
+            else:
+                _collect_text(v, acc)
+    elif isinstance(obj, list):
+        for x in obj:
+            _collect_text(x, acc)
+
+
+def _source_names(samples_root=None):
+    """国服原始数据里出现过的文本集合（样本词缀 + 词典）。"""
+    _acc = set()
+    if samples_root:
+        for _d in sorted(Path(samples_root).glob("*/")):
+            for _f in _d.glob("*.json"):
+                try:
+                    _collect_text(json.loads(_f.read_text(encoding="utf-8", errors="replace")), _acc)
+                except Exception:
+                    pass
+    for _lex in ("cn_en_map.json", "lexicon.json"):
+        _p = HERE / "data" / _lex
+        if _p.is_file():
+            try:
+                _collect_text(json.loads(_p.read_text(encoding="utf-8", errors="replace")), _acc)
+            except Exception:
+                pass
+    return _acc
+
+
+def _has_source(key, names):
+    """这个映射源键能不能在国服原始数据里查到出处。"""
+    _k = str(key)
+    if _k.startswith("["):
+        _inner = _k[1:].split("|")[0]
+        return _inner in names
+    return _k in names
+
+
+def violations_j1_10(mapping=None, alias=None, samples_root=None, tests_glob=None):
+    """J1-10：转换层字段映射表 100% 有出处且被测试逐条覆盖。
+
+    判据拆三件：
+    (1) 每条映射的源键与目标都非空；
+    (2) PROPERTY_MAP 的每条源键能在国服原始数据（样本词缀 + 词典）里查到出处；
+        PROPERTY_ALIAS 的每条英文键必须对应 PROPERTY_MAP 里某个双语源键（否则是死条目）；
+    (3) 每条映射都被测试文件逐条断言过。
+
+    返回 [(映射键, 说明)]。
+    """
+    import wegame_to_char_data as _conv
+    out = []
+    _pmap = dict(mapping if mapping is not None else getattr(_conv, "PROPERTY_MAP", {}) or {})
+    _alias = dict(alias if alias is not None else getattr(_conv, "PROPERTY_ALIAS", {}) or {})
+    _names = _source_names(samples_root)
+    _bilingual = set()
+    for _k in _pmap:
+        if str(_k).startswith("["):
+            _bilingual.add(str(_k)[1:].split("|")[0])
+    _blob = ""
+    for _t in sorted(Path(tests_glob or HERE).glob("test_*.py")):
+        try:
+            _blob += _t.read_text(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+    for _name, _m in (("PROPERTY_MAP", _pmap), ("PROPERTY_ALIAS", _alias)):
+        for _k, _v in _m.items():
+            if not str(_k).strip() or not str(_v).strip():
+                out.append((_k, "%s 有空映射" % _name))
+                continue
+            if _name == "PROPERTY_MAP":
+                if not _has_source(_k, _names):
+                    out.append((_k, "%s 的源键在国服原始数据里查不到出处" % _name))
+            else:
+                if str(_k) not in _bilingual:
+                    out.append((_k, "%s 的英文键不对应任何双语源键（死条目）" % _name))
+            if str(_k) not in _blob:
+                out.append((_k, "%s 的映射没有被任何测试逐条覆盖" % _name))
+    return out
+
+
 def violations_j1_3(char_data):
     """J1-3：每件装备的 inventoryId 落在 PoB2 的槽位表里。
 
@@ -314,6 +398,21 @@ def check(data_dir, rep):
                   "  建议: 查转换层有没有用随机数 / 时间戳 / 集合遍历顺序")
             rep.details.append(_m % (_s1, _s2, _name))
     rep.add("J1-2", "同输入连续转换两次，输出 sha256 相同", _ok2, len(_v2))
+    # ---------- J1-10 转换层映射表有出处且被测试逐条覆盖 ----------
+    _v110 = violations_j1_10(samples_root=REPO / "samples", tests_glob=HERE)
+    _ok110 = 0
+    for _k110, _why110 in _v110:
+        rep.details.append(
+            ("[J1-10] 转换层映射表缺出处或缺测试覆盖\n"
+             "  期望: 每条映射都有国服原始出处，且被测试逐条断言\n"
+             "  实际: %s —— %s\n"
+             "  位置: wegame_to_char_data.py -> %s\n"
+             "  建议: 给这条映射补出处（样本/词典里能查到），并在测试里逐条断言")
+            % (_k110, _why110, _k110))
+    _n110 = len(_v110)
+    rep.add("J1-10", "转换层映射表 100% 有出处且被测试逐条覆盖",
+            max(0, _n110 - len(_v110)), _n110)
+
 
     # ---------- J1-1 / J1-4~J1-9 闸门对齐（★ 读 verify_all.json 汇总）----------
     _va_path = dd / "verify_all.json"

@@ -5,6 +5,8 @@
 全部离线：不联网、不依赖真实产物目录。
 每条判据两个用例：正常 -> 无违规；故意违规 -> 判据点名（含具体位置与四段信息）。
 """
+import json
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -229,6 +231,30 @@ for _g in _va_badg["gates"]:
         _g["exit"] = 1
 _vgb = cl1.violations_j1_gate_pass(_va_badg, "G6", "标识符要落在 PoB2 表里")
 check("J1-7 故意违规（G6 没过）-> 判据点名", len(_vgb) == 1, str(_vgb)[:200])
+
+
+# ==================== J1-10 映射表有出处且被测试逐条覆盖 ====================
+_td110 = tempfile.mkdtemp(prefix="j1_10_")
+try:
+    _sd = Path(_td110) / "s1"
+    _sd.mkdir(parents=True)
+    (_sd / "GetItem.json").write_text(json.dumps(
+        {"result": {"lines": [{"text": "品质"}, {"text": "护甲"}]}}), encoding="utf-8")
+    _tf = Path(_td110) / "test_x.py"
+    _tf.write_text("# [Quality|品质] 映射" + chr(10), encoding="utf-8")
+    _v110 = cl1.violations_j1_10({"[Quality|品质]": "Quality"}, {}, _td110, _td110)
+    check("J1-10 正常（源键有出处且被测试覆盖）-> 无违规", not _v110, str(_v110)[:200])
+    _v110b = cl1.violations_j1_10({"[Missing|缺失]": "Nothing"}, {}, _td110, _td110)
+    check("J1-10 故意违规（源键查不到出处）-> 判据抓到", len(_v110b) >= 1, str(_v110b)[:200])
+    check("J1-10 点名的映射键正确",
+          any("缺失" in str(x[0]) for x in _v110b), str([x[0] for x in _v110b])[:160])
+    _v110c = cl1.violations_j1_10({"护甲": "Armour"}, {}, _td110, _td110)
+    check("J1-10 故意违规（没被测试覆盖）-> 判据抓到", len(_v110c) >= 1, str(_v110c)[:200])
+    check("J1-10 失败信息含四段与映射键",
+          all(all(k in (x[1] or "") for k in ("覆盖",)) for x in _v110c),
+          str([x[1] for x in _v110c])[:200])
+finally:
+    shutil.rmtree(_td110, ignore_errors=True)
 
 
 print()

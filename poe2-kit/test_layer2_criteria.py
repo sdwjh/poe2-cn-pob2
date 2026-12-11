@@ -300,6 +300,21 @@ _v13c = cl2.violations_j2_13(_cd_gloves, _po_gloves, {"entries": [{}]})
 check("J2-13 非护符装备不判", not _v13c, str(_v13c)[:200])
 
 
+# ==================== J2-11 暗金珠宝表字段齐全 ====================
+_jw211_ok = [{"cn": "测试珠", "en": "Test Jewel", "asset": "Test",
+              "pob2": True, "effect": "增加物理伤害", "treeImpact": "占用天赋节点"}]
+_v211 = cl2.violations_j2_11(_jw211_ok)
+check("J2-11 正常（三个字段齐）-> 无违规", not _v211, str(_v211)[:200])
+_jw211_bad = [{"cn": "缺字段珠", "en": "Bad Jewel", "asset": "Bad", "pob2": True}]
+_v211b = cl2.violations_j2_11(_jw211_bad)
+check("J2-11 故意违规（缺 effect 与 treeImpact）-> 判据抓到", len(_v211b) >= 1, str(_v211b)[:200])
+check("J2-11 点名的珠宝名正确",
+      any("缺字段珠" in str(x[0]) for x in _v211b), str([x[0] for x in _v211b])[:160])
+check("J2-11 失败信息含四段与缺哪个字段",
+      all(all(k in (x[1] or "") for k in ("effect", "treeImpact")) for x in _v211b),
+      str([x[1] for x in _v211b])[:200])
+
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)

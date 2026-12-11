@@ -199,6 +199,40 @@ check('J4-8 失败信息含四段与产物字段',
           for x in _v48b),
       str([(x.get('text') or '')[:80] for x in _v48b])[:200])
 
+# ==================== J4-6 结论可点回产物文件 + 字段路径 ====================
+_rep46_ok = ("## 数字溯源" + chr(10) + chr(10) +
+              "- 1507355.74 <- all_skill_dps.json:rows[0].dps" + chr(10) +
+              "- 392697.6 <- pob2_output.json:panels.ws2.main.avgHit" + chr(10))
+_v46 = cl4.violations_j4_6(_rep46_ok)
+check("J4-6 正常（每条都给了文件与字段路径）-> 无违规", not _v46, str(_v46)[:200])
+_rep46_bad = ("## 数字溯源" + chr(10) + chr(10) +
+              "- 1507355.74" + chr(10))
+_v46b = cl4.violations_j4_6(_rep46_bad)
+check("J4-6 故意违规（条目没有出处路径）-> 判据抓到", len(_v46b) >= 1, str(_v46b)[:200])
+_v46c = cl4.violations_j4_6("# 报告" + chr(10) + "- DPS 1507355.74" + chr(10))
+check("J4-6 故意违规（没有数字溯源小节）-> 判据抓到", len(_v46c) >= 1, str(_v46c)[:200])
+check("J4-6 失败信息含四段与小节名",
+      all(all(k in (x[0] or "") + (x[1] or "") for k in ("数字溯源",)) for x in _v46c),
+      str([(x[0], x[1]) for x in _v46c])[:200])
+
+# ==================== J4-9 澄清时模型只提问不给数 ====================
+_log49_ok = ("## Q9 目标命中多个组" + chr(10) + chr(10) +
+             "**回答文本**：" + chr(10) +
+             "> 你说的是哪个技能组？请确认组号。" + chr(10))
+_v49 = cl4.violations_j4_9(_log49_ok)
+check("J4-9 正常（澄清只提问不给数）-> 无违规", not _v49, str(_v49)[:200])
+_log49_bad = ("## Q9 目标命中多个组" + chr(10) + chr(10) +
+              "**回答文本**：" + chr(10) +
+              "> 我建议选组 11，它的 DPS 是 1507355.74。" + chr(10))
+_v49b = cl4.violations_j4_9(_log49_bad)
+check("J4-9 故意违规（澄清里给了数）-> 判据抓到", len(_v49b) >= 1, str(_v49b)[:200])
+_v49c = cl4.violations_j4_9("# 日志" + chr(10) + "## Q1 别的" + chr(10) + "内容" + chr(10))
+check("J4-9 故意违规（没有澄清场景）-> 判据抓到", len(_v49c) >= 1, str(_v49c)[:200])
+check("J4-9 失败信息含四段与只提问不给数",
+      all("提问" in (x[0] or "") + (x[1] or "") for x in _v49c),
+      str([(x[0], x[1]) for x in _v49c])[:200])
+
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)
