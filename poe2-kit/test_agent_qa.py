@@ -83,7 +83,7 @@ _lg_i = [int(x) for x in _lg] if len(_lg) >= 2 else []
 check("Q1 回答含日志引用字段里的主输出组号与武器组（日志自洽）",
       len(_lg_i) >= 2 and ("组 %d" % _lg_i[0]) in t1
       and (("武器组 %d" % _lg_i[1]) in t1 or ("ws%d" % _lg_i[1]) in t1),
-      "日志引用 group=%s weaponSet=%s" % tuple(_lg_i[:2]))
+      "日志引用 group=%s weaponSet=%s" % (_lg_i[0] if len(_lg_i) > 0 else 0, _lg_i[1] if len(_lg_i) > 1 else 0))
 _avg_ref = log_num(r"avgHit[:：]\s*([\d.]+)")
 _avg_ans = log_num(r"每次命中\s*\*\*([\d,\.]+)\*\*")
 check("Q1 回答含四元组数值（日志自洽）",

@@ -207,7 +207,7 @@ def test_attribution_rules():
 def test_explain_deviation():
     print("--- L4 explain_deviation（静态偏差表，不依赖产物）---")
     import agent_api as api
-    # ★ 不硬编码具体字段（那些是某个角色的实测结论，会随角色/版本变）。
+    # 不硬编码具体字段（那些是某个角色的实测结论，会随角色/版本变）。
     #   改为：对**当前角色实测到的**每个偏差字段，explain_deviation 都能给出说明。
     _devs = api._current_deviations()
     _fields = [x.get("key") for x in (_devs.get("deviations") or []) if x.get("key")]
@@ -280,6 +280,31 @@ def test_gate_refusal():
         check("L6.2 拒绝原因明确", bool(g.get("reason")), str(g)[:80])
 
 
+def test_tree_version():
+    # 天赋树版本：1.0 起引擎的树只有 tree.lua，1.0 之前的版本有 tree.json
+    import engine_data as _ed
+
+    _TREE_VERSIONS = ("0_1", "0_2", "0_3", "0_4", "0_5")
+    _mismatch = []
+    for _v in _TREE_VERSIONS:
+        _lua = _ed._tree_nodes_from_lua(_ed.engine_dir() / "TreeData" / _v / "tree.lua")
+        _json = _ed.tree_nodes(version=_v)
+        if not _lua or _lua != _json:
+            _mismatch.append("%s: lua %d vs json %d" % (_v, len(_lua), len(_json)))
+    check("天赋树 tree.lua 与 tree.json 的节点集一致（%d 个版本）" % len(_TREE_VERSIONS),
+          not _mismatch, "; ".join(_mismatch[:3]))
+
+    _10 = _ed.tree_nodes(version="1_0")
+    check("1.0 的树能从 tree.lua 提取节点（1.0 没有 tree.json）",
+          len(_10) > 0, "1_0 提取到 %d 个" % len(_10))
+
+    _cd = json.loads((HERE / "data" / "char_data.json").read_text(encoding="utf-8"))
+    _hashes = [str(h) for h in ((_cd.get("passives") or {}).get("hashes") or [])]
+    _ver, _hit, _tot = _ed.detect_tree_version(_hashes)
+    check("按 hash 反查树版本（本角色 %d 个 hash）" % _tot,
+          _ver != "" and _hit == _tot, "识别为 %s，落位 %d/%d" % (_ver, _hit, _tot))
+
+
 def main():
     test_lexicon()
     test_resolve_goal()
@@ -287,6 +312,9 @@ def main():
     test_explain_deviation()
     test_static()
     test_gate_refusal()
+    test_tree_version()
+
+
     print()
     print("=== 测试汇总: PASS %d / FAIL %d / SKIP %d ===" % (PASS, FAIL, SKIP))
     summary = {"layers": {"light": {"pass": PASS, "fail": FAIL, "skipped": SKIP}},

@@ -1779,18 +1779,14 @@ def compare_build_to_ladder(structure_path=None, scan_dir=None):
     _all = {}
     # 角色产物目录：动态发现（不再兜底到写死的角色名，★ 那个目录可能根本不存在）。
     _prod = _resolve_data_dir()
-    if not (_prod / "pob2_output.json").is_file():
+    # 管线产物只经桥接层读（agent_api 不直接 open 管线产物）
+    _pan_res = _bridge(_prod).get_panels()
+    _pan = _pan_res.get("panels") or {}
+    if not _pan:
         _nr = _no_role_reason()
         if _nr:
             return {"ok": False, "reason": _nr}
-        return {
-            "ok": False,
-            "reason": "角色产物缺失: %s（先跑 analyze_character 或 build_structure.py）"
-            % (_prod / "pob2_output.json"),
-        }
-    _po = _ladder_read_json(_prod / "pob2_output.json") or {}
-
-    # ---------- ① BD 身份 ----------
+        return {"ok": False, "reason": _pan_res.get("reason") or "角色产物缺失"}
     _arch_src = snap.get("archetype") or {}
     _ast = _arch_src.get("source_type") or "unknown"
     _an = int(_arch_src.get("sample_size") or 0)
@@ -1816,7 +1812,6 @@ def compare_build_to_ladder(structure_path=None, scan_dir=None):
     _def = {"status": "available", "sample_size": _dn, "source": _def_src.get("source"),
             "source_type": _dst, "confidence": _dconf,
             "confidence_text": _ladder_conf_text(_dconf), "limit": _dlim}
-    _pan = _po.get("panels") or {}
 
     def _flat_panel(_w):
         _m = (_w or {}).get("main") or {}
@@ -1920,7 +1915,7 @@ def compare_build_to_ladder(structure_path=None, scan_dir=None):
         _kconf, _knote = _ladder_conf(_kn, _kst)
         _klim = _ladder_limit(_ks_src, _kn, _kst, _arch_label, _kconf)
         _lad_ks = list(_ks_src.get("mainstream") or [])
-        _asc_nodes = ((_po.get("ascendancyFacts") or {}).get("nodes") or [])
+        _asc_nodes = _pan_res.get("ascendancyNodes") or []
         _your_ks = [n.get("dn") for n in _asc_nodes if n.get("type") == "Notable" and n.get("dn")]
         _all["keystone"] = {"status": "available", "sample_size": _kn,
                             "source": _ks_src.get("source"), "source_type": _kst,
@@ -2390,7 +2385,7 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
     records = []
     for v in variants:
         # ★ 判据 J2-14：★ 面板类目标必须走独立进程（★ A4 约束：★ 同进程武器组切换会污染面板）。
-        #   ★ 批量路径产不出 pob2_output.json -> ★ 面板差值拿不到 -> ★ 面板类目标一律走 single。
+        #   批量路径产不出 pob2_output 产物 -> 面板差值拿不到 -> 面板类目标一律走 single。
         _mpath = "batch" if (v.get("id") in _batch_ids) else "single"
         if v.get("id") in skip_ids:
             continue
@@ -2421,7 +2416,7 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
                         continue
                 except Exception:
                     pass
-            # ★ 批量产物只有扫描行（没有 pob2_output.json）-> 只要求扫描行在
+            # 批量产物只有扫描行（没有 pob2_output 产物）-> 只要求扫描行在
             _in_batch = v.get("id") in _batch_ids
             if not ((vdir / _DPS_ROWS).is_file() or _in_batch):
                 records.append({"variant_id": v["id"], "original": v.get("old"),
@@ -2441,8 +2436,8 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
                                                        v_p[ws].get("panel") or {})
             notes = []
             if not (vdir / _PIPELINE_OUT).is_file():
-                # ★ 批量路径不产出 pob2_output.json -> 面板副作用不可得（如实标注，不猜）
-                notes.append("批量路径不产出 pob2_output.json -> 面板副作用不可得（只有 DPS 差值）")
+                # 批量路径不产出 pob2_output 产物 -> 面板副作用不可得（如实标注，不猜）
+                notes.append("批量路径不产出 pob2_output 产物 -> 面板副作用不可得（只有 DPS 差值）")
             bw = target.get("bound_weapon_set") if kind == "skill_dps" else None
             if bw in ("ws1", "ws2"):
                 notes.append("目标组绑定 %s 专属：PoB2 在该组自身武器组环境计算（Calcs.lua:314-326 crossSetSkill）；"
