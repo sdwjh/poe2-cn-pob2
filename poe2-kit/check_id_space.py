@@ -96,13 +96,9 @@ def check(char_data_path=None):
     from engine_data import tree_version_for
     _tv = tree_version_for(char_data_path=cp)
     td = _tree_dir(game, _tv)
-    tree_nodes = set()
-    if td is not None:
-        try:
-            tree_nodes = set(json.loads((td / "tree.json")
-                                       .read_text(encoding="utf-8"))["nodes"].keys())
-        except Exception:
-            tree_nodes = set()
+    # 走共用提取：tree.json（0_1~0_5）与 tree.lua（1.0）两种来源都认
+    from engine_data import tree_nodes as _tree_nodes
+    tree_nodes = _tree_nodes(version=_tv)
     cd = json.loads(cp.read_text(encoding="utf-8"))
     fails = []
     cnt = [0]

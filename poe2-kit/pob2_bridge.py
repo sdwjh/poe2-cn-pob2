@@ -143,6 +143,23 @@ class Bridge:
                 top["group"], top["weaponSet"], top["avgHit"], top["crit"]),
         }
 
+    def get_panels(self):
+        """ws1/ws2 双面板与升华节点事实（只读产物，不做闸门要求）。
+
+        与 get_panel_by_weapon_set 的区别：那个要求闸门已过（计算类工具要），
+        这个只读产物（对照类工具要）。
+        """
+        out = self._load("pob2_output.json")
+        if not out:
+            return {"ok": False, "panels": {}, "ascendancyNodes": [],
+                    "reason": "角色产物缺失或无法解析（先跑 analyze_character 或 build_structure.py）"}
+        if out.get("__error__"):
+            return {"ok": False, "panels": {}, "ascendancyNodes": [],
+                    "reason": "角色产物解析失败：%s" % out.get("__error__")}
+        _facts = out.get("ascendancyFacts") or {}
+        return {"ok": True, "panels": out.get("panels") or {},
+                "ascendancyNodes": _facts.get("nodes") or [], "reason": ""}
+
     def get_panel_by_weapon_set(self, ws):
         bad = self._require_ready()
         if bad:

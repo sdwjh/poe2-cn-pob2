@@ -963,7 +963,19 @@ def main() -> int:
                                         "baseCn": _base, "baseEn": en_entity(_base)})
         except Exception:
             pass
+    # 天赋树版本：按 hash 反查（角色数据来自哪个版本，那个版本的树就装得下）
+    _tv = ""
+    try:
+        from engine_data import detect_tree_version
+        _tv, _hit, _tot = detect_tree_version(passives.get("hashes") or [])
+        if _tv:
+            print("  天赋树版本: " + str(_tv) + "（hash 落位 " + str(_hit) + "/" + str(_tot) + "）")
+        else:
+            print("  天赋树版本: 未识别（hash 落位 " + str(_hit) + "/" + str(_tot) + "）")
+    except Exception as e:
+        print("  天赋树版本: 识别失败（" + str(e)[:60] + "）")
     chardata = {
+        "treeVersion": _tv,
         "character": {"name": en_entity(role.get("name") or ""), "class": raw_class, "baseClass": base_class, "level": role.get("level", 1), "league": role.get("league_id", ""), "leagueName": _league_name, "accountName": role.get("account_name", "")},
         "class": role.get("class_name", ""), "level": role.get("level", 1),
         "equipment": equipment, "jewels": jewels, "passives": passives, "skills": skills,
