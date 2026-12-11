@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""★ 词典 100% 闸门：逐域比对 GGG 原版全集的覆盖率
+""" 词典 100% 闸门：逐域比对 GGG 原版全集的覆盖率
 
 基准：
   base   <- PoB2 Data/Bases/*.lua        （GGG 原版基础类型）
@@ -16,7 +16,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
-# ★ 共享词典目录（恒为 kit/data）：stat_templates / lexicon / support_gem 对照表等
+#  共享词典目录（恒为 kit/data）：stat_templates / lexicon / support_gem 对照表等
 #   是**源码资产**，不属于某个角色的产物目录 -> 与 --data-dir 分开。
 DICT = HERE / "data"
 def _parse_data_dir(default):
@@ -44,10 +44,9 @@ def load(n, d=None):
 
 def ggg_bases():
     s = set()
-    for f in (G / "Data" / "Bases").glob("*.lua"):
-        s |= set(re.findall(r'^itemBases\["((?:[^"\\]|\\.)+)"\]',
-                              f.read_text(encoding="utf-8"), re.M))
-    return s
+    #  1.0 起 itemBases 的键是 GGG 元数据路径， 显示名在 name 字段 ->  走共用解析器
+    from engine_data import pob2_base_names
+    return pob2_base_names()
 
 
 def ggg_runes():
@@ -67,7 +66,7 @@ def ggg_uniques():
 
 def ggg_gems():
     """返回 (主动宝石名集合, 辅助宝石名集合)。
-    ★ PoB2 的 Gems.lua 用 gameId 区分：辅助宝石 = gameId 里含 "Support"。
+     PoB2 的 Gems.lua 用 gameId 区分：辅助宝石 = gameId 里含 "Support"。
     """
     t = (G / "Data" / "Gems.lua").read_text(encoding="utf-8")
     skill, sup = set(), set()
@@ -80,11 +79,11 @@ def ggg_gems():
     return skill, sup
 
 
-# ★ PoB2 内部占位名（技能变体模板），不是 GGG 物品/宝石，不计入覆盖率分母
+#  PoB2 内部占位名（技能变体模板），不是 GGG 物品/宝石，不计入覆盖率分母
 POB2_INTERNAL = {"Companion: {0}", "Spectre: {0}"}
 
 
-# ★ PoB2 的存储形式：GGG 名字里的重音被 ASCII 化（Mjölner -> Mjolner、
+#  PoB2 的存储形式：GGG 名字里的重音被 ASCII 化（Mjölner -> Mjolner、
 #   Mórrigan -> Morrigan），少数 unique 被简写（Guiding Palm of the Heart ->
 #   Guiding Palm）。因此闸门用【ASCII 归一化后的键】比较，
 #   前提是：归一化后必须能在词典里找到对应条目（否则仍算缺失）。

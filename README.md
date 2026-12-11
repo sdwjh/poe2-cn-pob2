@@ -199,6 +199,7 @@ python poe2-kit/run_all_tests.py   # 全量；自动跳过 --share 网络用例�
 ```bash
 python install_poe2_engine.py     # 下载 PoB2 tarball + manifest SHA1 校验
 python merge_engine_layout.py     # 把 src/ + runtime/ 合并成 PoE2Game/
+python poe2-kit/apply_engine_patches.py   # 重新应用本项目对引擎的本地补丁（★ 升级引擎后必跑）
 ```
 
 脚本自动下载合并，但 **lua51.dll 需要你确认是 patched LuaJIT 版本（非原版）**；

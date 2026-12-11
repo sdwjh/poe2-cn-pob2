@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-# ★ 共享词典目录（源码资产，恒为 kit/data，与 --data-dir 无关）
+#  共享词典目录（源码资产，恒为 kit/data，与 --data-dir 无关）
 DATA = Path(os.environ.get("POE2_DICT_DIR") or (HERE / "data")).resolve()
 ITEM_CATS = {"accessory", "armour", "flask", "jewel", "weapon"}
 
@@ -49,11 +49,9 @@ def pob2_bases():
     """PoB2 的基底名集合（Data/Bases/*.lua）。"""
     import re as _re
     names = set()
-    d = Path(os.environ.get("POE2_ENGINE_DIR") or (HERE.parent / "poe2-engine" / "PoE2Game")) / "Data" / "Bases"
-    for f in sorted(d.glob("*.lua")) if d.is_dir() else []:
-        names |= set(_re.findall(r'itemBases\["([^"]+)"\]', f.read_text(encoding="utf-8")))
-    return names
-
+    #  1.0 起 itemBases 的键是 GGG 元数据路径， 显示名在 name 字段 ->  走共用解析器
+    from engine_data import pob2_base_names
+    return pob2_base_names()
 
 def load(n, d=None):
     try:
@@ -101,10 +99,10 @@ def main() -> int:
         en2cn.setdefault(m["en"], set()).add(m["cn"])
 
     # ---- A 完备 ----
-    # ★ 只统计【装备类】unique：GGG 清单里 map/sanctum 的 unique 旗标是
+    #  只统计【装备类】unique：GGG 清单里 map/sanctum 的 unique 旗标是
     #   地图石板/禁域遗物，不是装备，没有英文对应物。
-    # ★ GGG 已上线但 **PoB2 尚未收录**的物品 -> 记为「PoB2 未收录」（仅警告，不算我们的缺口）。
-    #   ★ 实测：GGG CN trade API 的 unique 清单里**混了 PoE1 物品**（如「主宰之握」在
+    #  GGG 已上线但 **PoB2 尚未收录**的物品 -> 记为「PoB2 未收录」（仅警告，不算我们的缺口）。
+    #    实测：GGG CN trade API 的 unique 清单里**混了 PoE1 物品**（如「主宰之握」在
     #     poe2db 上对应 The Master's Reach —— 那是 PoE1 的腰带），
     #     所以「清单里有、PoB2 没有」多半是 PoE1 遗留，不是 PoE2 版本落后。
     pob2_u = pob2_uniques()
@@ -175,7 +173,7 @@ def main() -> int:
     TRAD_ONLY = set(
         "個們來時體與點擊傷屬護裝備頭項鏈寶藥劑經驗級傳說復聯雙單長殺敵靈閃電藍鹽廠廣場兩這開關門問間無舊萬東絲丟嚴喪臺歸財貨質貴費資賽贏車軍輕較轉輪農運過達遠適選遞邏鄉醫釋針錄鐵鑑陸難雲靜韓顯題類風飛餐館髮鬥魚鳥鹹麗黨齒"
     )
-    # ★ 分级：
+    #  分级：
     #   fail —— 含繁体字，且**能配对到 GGG 清单里的简体名**
     #          （说明我们有简体版却用了繁体版 -> 必须修）
     #   warn —— 含繁体字但配不上（GGG 清单外的遗留条目，国服不会用到 -> 只提示）

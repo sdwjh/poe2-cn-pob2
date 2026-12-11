@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """G9 市场权威闸门：用【国服 GGG 官方 trade2 数据】校验我们的词典。
 
-★ 为什么需要这道闸门：
+ 为什么需要这道闸门：
    我们的词典来自多个来源（GGG CN trade API / poe2db 爬取 / 引擎侧），
    历史上混进过【PoE1 物品】（旧版 /api/trade/ 的数据、poe2db 的 1 代条目）。
    国服官方 trade2 数据是【PoE2 权威】，用它做判据 —— 不是靠猜，是靠官方清单。
@@ -14,7 +14,7 @@
    [M4] 官方有而我们没有的 stat id（提示：可能的新词缀，不算失败）
    [M5] 官方联赛与国服角色数据的 league 对齐
 
-★ 缺失/无快照时：降级为「跳过」而不是失败（离线可跑）。
+ 缺失/无快照时：降级为「跳过」而不是失败（离线可跑）。
 
 用法: python poe2-kit/verify_market.py [--data-dir <角色产物目录>]
 """
@@ -38,14 +38,9 @@ def pob2_item_bases():
     bdir = ENGINE / "Data" / "Bases"
     if not bdir.is_dir():
         return out
-    for p in sorted(bdir.glob("*.lua")):
-        try:
-            t = p.read_text(encoding="utf-8", errors="replace")
-        except Exception:
-            continue
-        for m in re.finditer(r"itemBases\[[\"\']([^\"\']+)[\"\']\]", t):
-            out.add(m.group(1))
-    return out
+    #  1.0 起 itemBases 的键是 GGG 元数据路径， 显示名在 name 字段 ->  走共用解析器
+    from engine_data import pob2_base_names
+    return pob2_base_names()
 
 
 def load_json(p, default):
@@ -79,7 +74,7 @@ def main():
     our_bases = load_json(DATA / "base_cn_en_full.json", [])
     engine_bases = pob2_item_bases()
 
-    # ---- M0 ★ 1代/2代隔离（硬闸门）----
+    # ---- M0  1代/2代隔离（硬闸门）----
     #   官方 leagues 里如果出现 realm != "poe2"，说明我们抓的是【1 代】端点
     #   （/api/trade/ 是 1 代，/api/trade2/ 是 2 代），必须立刻停下，
     #   否则 1 代物品会污染 PoE2 的词典与候选池。
@@ -88,7 +83,7 @@ def main():
         bad_realm = sorted(r for r in realms if r != "poe2")
         print("[M0] 官方联赛 realm 隔离: %s" % (", ".join(sorted(realms)) or "(空)"))
         if bad_realm:
-            print("     ★ 出现非 poe2 的 realm -> 抓到了 1 代数据（/api/trade/ 而不是 /api/trade2/）")
+            print("      出现非 poe2 的 realm -> 抓到了 1 代数据（/api/trade/ 而不是 /api/trade2/）")
             fails.append("M0: 官方数据混入 1 代（realm=%s）" % ", ".join(bad_realm))
 
     # ---- M1 基底中文名 vs 官方 items ----
@@ -116,7 +111,7 @@ def main():
         if bad2:
             print("     引擎不认识 %d 条: %s"
                   % (len(bad2), ", ".join(b.get("en", "?") for b in bad2[:8])))
-            print("     ★ 报告型：其中一部分是 PoB2 未收录的新基底（官方 items 里有）")
+            print("      报告型：其中一部分是 PoB2 未收录的新基底（官方 items 里有）")
 
     # ---- M3 我们的 stat id vs 官方 stats ----
     our_stats = load_json(DATA / "stat_templates.json", [])
@@ -157,7 +152,7 @@ def main():
             known.add(t)
         print("[M7] GGG 有、我们词典没有的官方基底: %d 条（PoB2 引擎版本落后，无法处理）"
               % len(base_cn2 - our_cn2))
-        print("     ★ 边界提示：这些基底国服已上线，但 PoB2 引擎未收录 -> 装了也认不出")
+        print("      边界提示：这些基底国服已上线，但 PoB2 引擎未收录 -> 装了也认不出")
 
     # ---- M6 词典新鲜度：官方 items 的中文基底被我们词典覆盖了多少 ----
     #   分母只算【基底类】类目：技能宝石/通货/交易品 不是基底。

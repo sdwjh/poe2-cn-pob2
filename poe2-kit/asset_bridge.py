@@ -24,9 +24,9 @@ ENGINE = HERE.parent.parent / "poe2-engine" / "PoE2Game"
 def ggg_sets():
     """GGG 侧的名字集合（基础/符文/传奇/宝石）—— 直接读引擎数据。"""
     bases = set()
-    for f in (ENGINE / "Data" / "Bases").glob("*.lua"):
-        bases |= set(re.findall(r'^itemBases\["((?:[^"\\]|\\.)+)"\]', f.read_text(encoding="utf-8"), re.M))
-    mr = (ENGINE / "Data" / "ModRunes.lua").read_text(encoding="utf-8")
+    #  1.0 起 itemBases 的键是 GGG 元数据路径， 显示名在 name 字段 ->  走共用解析器
+    from engine_data import pob2_base_names
+    bases = pob2_base_names()
     runes = set(re.findall(r'^\t\["((?:[^"\\]|\\.)+)"\]\s*=\s*\{', mr, re.M))
     uniq = set()
     for f in (ENGINE / "Data" / "Uniques").glob("*.lua"):

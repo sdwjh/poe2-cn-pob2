@@ -42,12 +42,23 @@ adapter.legacies = {
 }
 
 --- A1：覆盖 item.armourData 为国服给的【最终值】
+
+--- 取 PoB2 的类（ 1.0 起类是懒加载的， 直接读 common.classes 可能拿到 nil）
+--- Common.lua 的 getClass 是局部函数， 外部只能用 LoadModule 触发加载。
+function adapter.getClass(name)
+	local c = common.classes[name]
+	if not c then
+		LoadModule("Classes/" .. name)
+		c = common.classes[name]
+	end
+	return c
+end
 function adapter.patchArmourData(build, data)
 	local byType = {}
 	for _, e in ipairs(data.equipment or {}) do
 		if e.cnArmour and next(e.cnArmour) then byType[e.typeLine] = e.cnArmour end
 	end
-	local ItemClass = common.classes["Item"]
+	local ItemClass = adapter.getClass("Item")
 	if ItemClass.__cnPatched then return end
 	local orig = ItemClass.BuildModList
 	ItemClass.BuildModList = function(self)
@@ -121,7 +132,7 @@ function adapter.allocTree(build, data)
 		if node then spec.tree:ProcessStats(node) end
 	end
 
-	-- ★ quest 加成**不需要**在这里注入：PoB2 原生就会读 char_data.passives.quest_stats
+	--  quest 加成**不需要**在这里注入：PoB2 原生就会读 char_data.passives.quest_stats
 	--   （Classes/ImportTab.lua:983 ImportPassiveTreeAndJewels -> ImportQuestRewardConfig(quest_stats)），
 	--   按 Data/QuestRewards.lua 的**逐任务**表匹配后经 configTab 生效。
 	--   我们额外注入会造成重复计算（实测精魂 167 -> 267）。
@@ -129,7 +140,7 @@ function adapter.allocTree(build, data)
 	return n
 end
 
---- A5（★当前未生效：ImportTab 不走 modLib.parseMod，需在转换层拆词缀）：ModParser 把 "evasion and energy shield" 映射成单一 stat
+--- A5（当前未生效：ImportTab 不走 modLib.parseMod，需在转换层拆词缀）：ModParser 把 "evasion and energy shield" 映射成单一 stat
 ---     "EvasionAndEnergyShield"，而 CalcDefence 的 resourceList 只消费
 ---     { "Evasion", "ArmourAndEvasion", "Defences" } / { "EnergyShield", "Defences" }
 ---     —— 根本不消费 EvasionAndEnergyShield，导致这条词缀整条失效
@@ -168,7 +179,7 @@ function adapter.patchEvasionAndES()
 	return true
 end
 
---- A6（★当前未生效：SetSel 时机不对，数值无变化）：ImportTab 把 resistancePenalty 硬编码为 index 7（Endgame = -60% 元素抗惩罚），
+--- A6（当前未生效：SetSel 时机不对，数值无变化）：ImportTab 把 resistancePenalty 硬编码为 index 7（Endgame = -60% 元素抗惩罚），
 ---     不看角色实际进度。对已完成 Act 5+ 的角色这是错的，会让抗性整体偏低。
 ---     改为 index 1（Act 1 = 0% 惩罚）；若知道角色进度可再调。
 function adapter.patchResistancePenalty(build)
@@ -198,7 +209,7 @@ function adapter.patchResToEvasion()
 	if not modLib or not modLib.parseMod or not modLib.createMod then return false end
 	if modLib.__cnResEv then return true end
 	local orig = modLib.parseMod
-	-- ★ 必须用 modLib.createMod 构造：手写 table 会缺 flags/keywordFlags，
+	--  必须用 modLib.createMod 构造：手写 table 会缺 flags/keywordFlags，
 	--   在 ModTools.formatFlags -> band(nil) 处崩溃。
 	local createMod = modLib.createMod
 	modLib.parseMod = function(line, ...)
@@ -228,7 +239,7 @@ end
 ---     这里在 calcs.initEnv 之后，用"全部技能宝石"重算（PoB2 原规则：
 ---     单属性需求宝石记 2 颗，多属性需求宝石每属性记 1 颗）。
 function adapter.patchMoteCountAllGems(build)
-	-- ★ require 键必须是 PoB2 自己的点号形式（"Modules.CalcBase"）：
+	--  require 键必须是 PoB2 自己的点号形式（"Modules.CalcBase"）：
 	--   斜杠形式会加载出**另一个模块实例**，patch 不生效，而且会打乱导入顺序
 	--   （实测：斜杠版会让 ImportTab:1540 报 gmatch nil、整个导入失败）。
 	local ok, calcs = pcall(require, "Modules.CalcBase")
@@ -370,7 +381,7 @@ end
 --     本层允许外部提供真实 Mote 数：poe2/data/virtuous_motes.json {str,dex,int}
 --     未提供时保持 PoB2 原行为。
 --
---     ★ 反解依据（本角色）：
+--      反解依据（本角色）：
 --       PoB2 生命 1944 = base 1555 x (1 + 25%)
 --           base = 1204[Base] + 20[Quest] + 39[Item] + 292[Strength]
 --           inc  = 5[Quest] + 20[Skill:VirtuousBarrierPlayer]   <- Mote 贡献
@@ -388,7 +399,7 @@ function adapter.patchVirtuousMoteCount(build)
 	if not txt then return false end
 	local ok, j = pcall(function() return require("dkjson").decode(txt) end)
 	if not ok or type(j) ~= "table" then return false end
-	-- ★ 用 PoB2 自己的 require 键（"Modules.CalcBase"，点号）——
+	--  用 PoB2 自己的 require 键（"Modules.CalcBase"，点号）——
 	--   用斜杠会得到【不同的模块实例】，patch 就不生效。
 	local okc, calcs = pcall(require, "Modules.CalcBase")
 	if not okc or not calcs then return false end
@@ -413,16 +424,16 @@ function adapter.patchVirtuousMoteCount(build)
 end
 
 --- A13：升华技能覆盖树节点属性（skill_overrides）
---     ★ 国服 GetTalentTree.skill_overrides 给出每个【被升华技能覆盖】的节点
+--      国服 GetTalentTree.skill_overrides 给出每个【被升华技能覆盖】的节点
 --       当前实际授予的属性（例：节点 41877 -> Dex+5）。
 --       PoB2 的树里这些节点是 isAttribute=true 的「任意属性」节点，
 --       options = { [1]=Strength, [2]=Dexterity, [3]=Intelligence }，
 --       PoB2 自己挑一个（Classes/PassiveSpec.lua:1010 用 self.attributeIndex 或 1）。
 --       ⇒ PoB2 算出的属性分配与游戏不一致。
---     ★ 解法：调用 PoB2 自己的官方 API SwitchAttributeNode(nodeId, index)，
+--      解法：调用 PoB2 自己的官方 API SwitchAttributeNode(nodeId, index)，
 --       把游戏指定的属性精确写进去（GUI 上按 1/2/3 走的就是这条路径）。
 function adapter.patchSkillOverrideAttrs(build, data)
-	-- ★ 与上游对齐：**默认不注入**。
+	--  与上游对齐：**默认不注入**。
 	--   实测（三角色 A/B，开/关各跑一次 build）：
 	--     char1  skill_overrides 43 条 -> Dex/Int/Str/TotalAttr/生命/护盾/闪避/DPS **完全相同**
 	--     char2  skill_overrides 37 条 -> 完全相同
@@ -435,12 +446,12 @@ function adapter.patchSkillOverrideAttrs(build, data)
 	if not nodes or next(nodes) == nil then return false end
 	local spec = build.spec
 	if not spec or not spec.nodes then return false end
-	-- ★ 关键：PoB2 计算用的是 node.sd（PassiveTree.lua:599 switchNode.sd = switchNode.stats，
+	--  关键：PoB2 计算用的是 node.sd（PassiveTree.lua:599 switchNode.sd = switchNode.stats，
 	--   ProcessStats:481 while node.sd[i] do modLib.parseMod(line)），不是 node.stats。
 	--   而 ModParser:6319 对 "to any attribute" 是空实现 ⇒ 这些节点给什么属性
 	--   完全取决于 option。
 	--   国服 skill_overrides 给了【每个节点被升华技能实际指定成哪个属性】。
-	--   ★ 这里把 spec.nodes[id] 的 sd 换成对应 option 的 sd（= option.stats），
+	--    这里把 spec.nodes[id] 的 sd 换成对应 option 的 sd（= option.stats），
 	--   并清掉 modList 让 ProcessStats 重建。
 	local n = 0
 	-- 诊断：打印属性 override 节点的真实状态（isAttribute / options / sd）
@@ -513,7 +524,7 @@ function adapter.apply(build, data)
 	adapter.patchLegacies()
 	adapter.patchEvasionAndES()
 	adapter.patchMeleeSkillGemIds(build)
-	-- ★ 暂时关闭：实测只在 char1 上偶然吻合（比值 0.992），char2 明显过头（0.765），
+	--  暂时关闭：实测只在 char1 上偶然吻合（比值 0.992），char2 明显过头（0.765），
 	--   说明机制判断尚不完整，先不启用猜测性注入。
 	-- adapter.patchResToEvasion()
 end

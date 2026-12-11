@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """候选池：可生成、可按词缀筛选的替换候选。
 
-★ 设计（国服事实优先，poe2db 只做补充与交叉校验）：
+ 设计（国服事实优先，poe2db 只做补充与交叉校验）：
    基准集合   : GGG CN trade API 的 unique 清单（data/cn_items.json）—— **国服权威源**
    中文名     : 直接取 GGG CN 清单（简体、国服实际文本）
    英文名     : data/unique_cn_en.json（GGG CN <-> EN 对照，词缀 id 锚定）
@@ -13,7 +13,7 @@
                 ② **交叉校验中文名**（poe2db 的中文名与国服不一致 -> 报告出来，
                    例如繁体混入；国服以 GGG 清单为准）
 
-★ 为什么不用 poe2db 的中文名做主源：
+ 为什么不用 poe2db 的中文名做主源：
    poe2db 是国际服资产的本地化页面（/cn/ 简体中文），不是国服 realm；
    实测它的索引里混进了繁体条目（如「藍焰護腕」「致命一擊」），
    而国服 API 给的是简体（「蓝焰护腕」）-> 用它做主源会让这些 unique 匹配失败。
@@ -123,12 +123,9 @@ def pob2_base_types():
     d = GAME / "Data" / "Bases"
     if not d.is_dir():
         return out
-    for f in sorted(d.glob("*.lua")):
-        t = f.read_text(encoding="utf-8", errors="replace")
-        for m in re.finditer(r'itemBases\["([^"]+)"\]\s*=\s*\{([^}]*?)\}', t, re.S):
-            ty = re.search(r'type\s*=\s*"(\w+)"', m.group(2))
-            if ty:
-                out[m.group(1)] = ty.group(1)
+    #  1.0 起 itemBases 的键是 GGG 元数据路径， 显示名在 name 字段 ->  走共用解析器
+    from engine_data import pob2_base_types
+    return pob2_base_types()
     return out
 
 
@@ -191,7 +188,7 @@ def build(refresh=False):
                           "source": "poe2db 补充（GGG CN 清单未收录，待核）"})
     out += extra
 
-    # ★ 交叉校验：poe2db 的中文名 与 国服中文名 是否一致（不一致 -> 报告）
+    #  交叉校验：poe2db 的中文名 与 国服中文名 是否一致（不一致 -> 报告）
     p2d_only = []
     for it in poe:
         cn = it["cn"]
