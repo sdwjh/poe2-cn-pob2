@@ -162,6 +162,26 @@ def parse_batch(report_text):
     return out
 
 
+def violations_j2_11(jewel_table):
+    """J2-11：每颗暗金珠宝有 GGG 原版效果 + 对天赋树影响 + PoB2 支持状态。
+
+    判据：jewel_unique_cn_en.json 的每一条都要带
+    pob2（PoB2 支持状态）/ effect（GGG 原版效果）/ treeImpact（对天赋树影响）。
+
+    返回 [(珠宝名, 说明)]。
+    """
+    out = []
+    _need = ("pob2", "effect", "treeImpact")
+    for _it in (jewel_table or []):
+        if not isinstance(_it, dict):
+            continue
+        _cn = _it.get("cn") or _it.get("en") or "?"
+        _miss = [_k for _k in _need if _it.get(_k) in (None, "")]
+        if _miss:
+            out.append((_cn, "缺 %s" % " / ".join(_miss)))
+    return out
+
+
 def violations_j2_1(batch, source):
     """★ J2-1：★ null 变体（no_effect）不得进入「提升建议批次」。
 
@@ -556,6 +576,26 @@ def check(data_dir, rep):
             % (_ws, len(PANEL_MAIN_FIELDS), len(PANEL_PLAYER_FIELDS),
                " / ".join([m for m in _miss if m]), _po_path, _ws))
     _n6 = len(_panels) * (len(PANEL_MAIN_FIELDS) + len(PANEL_PLAYER_FIELDS))
+    # ---------- J2-11 暗金珠宝表字段齐全 ----------
+    _jew = []
+    _jp = HERE / "data" / "jewel_unique_cn_en.json"
+    if _jp.is_file():
+        try:
+            _jew = json.loads(_jp.read_text(encoding="utf-8"))
+        except Exception:
+            _jew = []
+    _v211 = violations_j2_11(_jew)
+    for _cn211, _why211 in _v211:
+        rep.details.append(
+            ("[J2-11] 暗金珠宝表字段不齐\n"
+             "  期望: 每颗暗金珠宝都有 GGG 原版效果 + 对天赋树影响 + PoB2 支持状态\n"
+             "  实际: %s —— %s\n"
+             "  位置: data/jewel_unique_cn_en.json -> %s\n"
+             "  建议: 给这颗珠宝补 effect 与 treeImpact（GGG 原版效果 + 对天赋树影响）")
+            % (_cn211, _why211, _cn211))
+    rep.add("J2-11", "暗金珠宝表每颗有原版效果/天赋树影响/PoB2 支持状态",
+            max(0, len(_jew) - len(_v211)), len(_jew))
+
     rep.add("J2-6", "面板 main 11 字段 + player 10 字段",
             max(0, _n6 - len(_v6) * (len(PANEL_MAIN_FIELDS) + len(PANEL_PLAYER_FIELDS))), _n6)
 

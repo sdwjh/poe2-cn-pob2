@@ -399,6 +399,90 @@ def violations_j4_5(report_text, structure):
 
 
 
+def _log_sections(text):
+    """按二级标题把日志切成 [(标题, 正文)]。"""
+    out = []
+    _cur = None
+    _buf = []
+    for _ln in (text or "").replace("\r\n", "\n").split("\n"):
+        if _ln.startswith("## "):
+            if _cur is not None:
+                out.append((_cur, "\n".join(_buf)))
+            _cur = _ln[3:].strip()
+            _buf = []
+            continue
+        _buf.append(_ln)
+    if _cur is not None:
+        out.append((_cur, "\n".join(_buf)))
+    return out
+
+
+def violations_j4_6(report_text):
+    """J4-6：报告里的每个结论可点回「产物文件 + 字段路径」。
+
+    判定：报告里必须有一个「数字溯源」小节，条目形如
+      数值 <- 产物文件:字段路径
+    每条都要同时给出产物文件名与字段路径（只有数字没有出处的，视为不可点回）。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    _body = _section_body(report_text or "", "数字溯源")
+    if not _body.strip():
+        out.append(("缺「数字溯源」小节",
+                    "报告里没有「数字 -> 产物文件:字段路径」的对照表，结论无法点回来源"))
+        return out
+    _n = 0
+    for _ln in _body.split("\n"):
+        _t = _ln.strip()
+        if not _t.startswith("- "):
+            continue
+        _n += 1
+        if "<-" not in _t:
+            out.append((_t[:70], "没有指向产物字段的箭头"))
+            continue
+        _right = _t.split("<-")[-1]
+        if ":" not in _right and "：" not in _right:
+            out.append((_t[:70], "右侧没有「产物文件:字段路径」"))
+    if not _n:
+        out.append(("「数字溯源」小节是空的", "没有条目"))
+    return out
+
+
+def violations_j4_9(log_text):
+    """J4-9：needs_clarification 时由模型接管提问（只提问，不给数）。
+
+    判定：验收日志里必须有一段多候选澄清的场景，
+    且该段的「回答文本」里只有提问、不含任何数字
+    （模型不替用户选，也不先给数）。
+
+    返回 [(说明, 细节)]。
+    """
+    out = []
+    _secs = _log_sections(log_text)
+    _hits = []
+    for _title, _body in _secs:
+        if "澄清" in _title or "多候选" in _title or "命中多个组" in _title:
+            _hits.append((_title, _body))
+    if not _hits:
+        out.append(("验收日志里没有多候选澄清场景",
+                    "需要一段「目标命中多个组 -> 模型只提问不给数」的验收记录"))
+        return out
+    _ok = False
+    for _title, _body in _hits:
+        _ans = _log_blocks(_body, "回答文本")
+        if not _ans.strip():
+            continue
+        _ns = _nums(_ans)
+        if not _ns:
+            _ok = True
+            break
+        out.append((_title, "澄清回答里给了 %d 个数字（只提问，不给数）" % len(_ns)))
+    if not _ok and not out:
+        out.append(("澄清场景没有回答文本", "无法判定是否只提问"))
+    return out
+
+
 def violations_j4_1(report_text):
     """J4-1：报告小节齐全（15 个 REQUIRED_SECTIONS，含市场三小节）。
 
@@ -562,6 +646,36 @@ def check(data_dir, rep):
     for _x48 in _v48:
         rep.details.append(_x48["text"])
     _n48 = len(_nums(txt)) or 1
+    # ---------- J4-6 结论可点回产物文件 + 字段路径 ----------
+    _v46 = violations_j4_6(txt)
+    for _why46, _det46 in _v46:
+        rep.details.append(
+            ("[J4-6] 报告结论不可点回来源\n"
+             "  期望: 报告有「数字溯源」小节，每条给出产物文件 + 字段路径\n"
+             "  实际: %s —— %s\n"
+             "  位置: 报告 -> 数字溯源\n"
+             "  建议: 补数字溯源小节，每条写成「数值 <- 产物文件:字段路径」")
+            % (_why46, _det46))
+    rep.add("J4-6", "报告每个结论可点回产物文件 + 字段路径",
+            1 if not _v46 else 0, 1)
+
+    # ---------- J4-9 needs_clarification 时模型只提问不给数 ----------
+    _lp49 = dd / "agent_qa_log.md"
+    if not _lp49.is_file():
+        _lp49 = HERE / "agent_qa_log.md"
+    _lt49 = _lp49.read_text(encoding="utf-8") if _lp49.is_file() else ""
+    _v49 = violations_j4_9(_lt49)
+    for _why49, _det49 in _v49:
+        rep.details.append(
+            ("[J4-9] 澄清场景没做到只提问不给数\n"
+             "  期望: 多候选澄清时模型只提问，不替用户选也不先给数\n"
+             "  实际: %s —— %s\n"
+             "  位置: agent_qa_log.md -> 澄清场景\n"
+             " 建议: 在验收日志里补一段多候选澄清，且回答文本里不出现数字")
+            % (_why49, _det49))
+    rep.add("J4-9", "多候选澄清时模型只提问不给数",
+            1 if not _v49 else 0, 1)
+
     rep.add("J4-8", "报告里的每个数字都能追到某个产物字段",
             max(0, _n48 - len(_v48)), _n48)
 
