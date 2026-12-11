@@ -1326,6 +1326,17 @@ def build_goal_report(res, gres, summary, budget_result=None, cross_result=None,
             L.append("- （本目标无跨武器组边界问题；数值只来自 PoB2，不猜）")
     for n in notes:
         L.append("- %s" % n)
+    _render_ladder_compare(L, res)
+    _gates = res.get("gates") or {}
+    L.append("## 闸门状态")
+    L.append("")
+    L.append("- allPass: %s | ok: %s" % (_gates.get("allPass"), _gates.get("ok")))
+    for _gate in _gates.get("gates") or []:
+        L.append("- %s %s: %s" % (_gate.get("gate"), _gate.get("name"),
+                                 "PASS" if _gate.get("pass") else "FAIL"))
+    L.append("")
+
+
     _render_narrative(L, res)
     _render_market_boundary(L)
     if budget_result:
@@ -1406,6 +1417,48 @@ def build_goal_report(res, gres, summary, budget_result=None, cross_result=None,
                 " / ".join("%s%s" % (c.get("name"), "(限定)" if c.get("limited") else "") for c in _cands[:4])))
         L.append("")
     _render_facts_and_swap(L, res)
+    _render_layer3(L, res)
+
+
+    _cand = res.get("improvement_candidates") or {}
+    L.append("## 边际收益 Top 10（带归因）")
+    L.append("")
+    if not _cand.get("scanned"):
+        L.append("- 未扫描（records_full.jsonl 缺失）—— 本次端到端验收未跑扫描，不视为失败")
+    else:
+        _rows = []
+        for _kind, _roles in (_cand.get("groups") or {}).items():
+            for _role, _recs in _roles.items():
+                for _r in _recs:
+                    if (_r.get("effectKind") or "") == "no_effect":
+                        continue
+                    _rows.append(_r)
+        _rows.sort(key=lambda r: -(r.get("affectedDeltaDps") or 0))
+        for _r in _rows[:10]:
+            L.append("- %s | %s -> %s | affectedRole=%s group=%s ws=%s | %s | Δ=%s | conf=%s" % (
+                _r.get("id"), _r.get("original"), _r.get("replacement"), _r.get("affectedRole"),
+                _r.get("affectedGroupId"), _r.get("affectedWeaponSet"), _r.get("effectKind"),
+                _r.get("affectedDeltaDps"), _r.get("confidence")))
+    L.append("")
+    _render_variant_changes(L, res)
+    _par = res.get("pareto") or {}
+    L.append("## Pareto 前沿（带归因）")
+    L.append("")
+    if not _par.get("scanned"):
+        L.append("- 未扫描（pareto.json 缺失）—— 本次端到端验收未跑扫描，不视为失败")
+    else:
+        for _name in ("combo_surv", "combo_dps"):
+            _c = (_par.get("combos") or {}).get(_name)
+            if not _c:
+                continue
+            L.append("### %s | ΔDPS=%s | 生存=%s" % (_name, _c.get("deltaDps"), _c.get("survivalTotal")))
+            for _it in _c.get("contributions") or []:
+                L.append("- %s | affectedRole=%s group=%s ws=%s | %s | Δ=%s" % (
+                    _it.get("id"), _it.get("affectedRole"), _it.get("affectedGroupId"),
+                    _it.get("affectedWeaponSet"), _it.get("effectKind"), _it.get("affectedDeltaDps")))
+    L.append("")
+
+
     if chain_result and chain_result.get("ok"):
         L.append("## 面板乘区链（差异出在哪一层）")
         L.append("")
@@ -1512,15 +1565,57 @@ def build_goal_report(res, gres, summary, budget_result=None, cross_result=None,
             L.append("- 结论: %d 个字段与国服不一致 —— 属于已识别的口径/数据差异，"
                      "未做修正（按「不追、勿修」原则标注，不掩盖）。" % _diff)
     L.append("")
+    L.append("## 参考信息（工具自动判定，仅供交叉核对，不构成 BD 结论）")
+    L.append("")
+    L.append("### 主输出四元组")
+    L.append("")
+    _m = res["structure"]["main_damage_skill"]
+    _quad = dict(_m.get("dps_quadruple") or {})
+    _quad["dps"] = _m.get("dps")
+    L.append("- %s（%s）" % (fmt_quad(_quad), _m.get("skill_name")))
+    L.append("- 口径规则: `%s` | confidence: %s" % (_m.get("rule"), _m.get("confidence")))
+    L.append("")
+    L.append("### 技能组 role 分布（%d 组）" % summary.get("group_count", 0))
+    L.append("")
+    for _role, _n in sorted((summary.get("role_distribution") or {}).items(), key=lambda x: -x[1]):
+        L.append("- %s: %d" % (_role, _n))
+    L.append("")
+    L.append("### archetype")
+    L.append("")
+    L.append("- primary_tag: %s（规则: %s）" % (summary.get("archetype"), summary.get("archetype_rule")))
+    L.append("")
+    L.append("### weapon_set_role")
+    L.append("")
+    _wsr = summary.get("weapon_set_role") or {}
+    for _ws in ("ws1", "ws2"):
+        _w = _wsr.get(_ws) or {}
+        L.append("- %s: %s（confidence=%s）" % (_ws, _w.get("role"), _w.get("confidence")))
+    L.append("")
+    L.append("## 机制依赖")
+    L.append("")
+    for _t in summary.get("mechanic_dependencies") or []:
+        L.append("- %s" % _t)
+    L.append("")
+    L.append("## unresolved 项")
+    L.append("")
+    _un = summary.get("unresolved") or []
+    if not _un:
+        L.append("- （无）")
+    for _u in _un:
+        L.append("- %s: %s" % (_u.get("type"), _u.get("reason") or _u.get("description") or ""))
+    L.append("")
+    L.append("## 四条已知偏差（归属 PoB2，不追、勿修）")
+    L.append("")
+    for _d in res.get("deviations") or []:
+        L.append("- %s（%s）| 国服 %s | PoB2 %s | Δ %s" % (_d.get("label"), _d.get("key"),
+                 _d.get("cn"), _d.get("pob2"), _d.get("delta")))
+    L.append("")
+
+
     L.append("## 附录：结构层自动判定（内部参考，不构成结论）")
     L.append("")
     m = res["structure"]["main_damage_skill"]
     L.append("- main_damage_skill: 组 %s（%s）" % (m.get("socket_group_id"), m.get("skill_name")))
-    wsr = summary.get("weapon_set_role") or {}
-    for ws in ("ws1", "ws2"):
-        w = wsr.get(ws) or {}
-        L.append("- weapon_set_role %s: %s（confidence=%s）" % (ws, w.get("role"), w.get("confidence")))
-    L.append("- archetype: %s" % summary.get("archetype"))
     L.append("- 以上为工具自动判定，仅供交叉核对；BD 结构以用户目标为准，工具不猜。")
     return "\n".join(L)
 
@@ -1583,6 +1678,9 @@ def main():
     cand = api.get_improvement_candidates(sd)
     res["variant_records"] = api.get_variant_records(sd)
     par = api.get_pareto(sd)
+    # 目标模式也要用边际收益与 Pareto（★ 普通模式走参数，★ 这里放进 res 供两边共用）
+    res["improvement_candidates"] = cand
+    res["pareto"] = par
     summary = api.get_structure_summary(Path(res["data_dir"]) / "build_structure.json")
     if a.goal:
         gres = api.scan_for_goal(a.goal, reuse=a.scan_reuse)
