@@ -48,8 +48,14 @@
 | CN 侧改名对齐 | EN 侧 6 条改名已入库，CN 侧新名要等新样本确认；现标注 `cn_pending_new_sample` 与 `cn_unknown` 两态 |
 | 精度测试 | 等 1.0 数据层与引擎都到位后，才能测「偏差是否稳定在可接受范围」 |
 | support_swap 的 ΔDPS 恒为 0 | 根因是变体构造只写 `{"name": "SupportGem"}` 空标记，缺效果类别、`SupportGemCategory`、`Reservation` 三项，PoB2 施加不了效果。当前用记录与报告的标注挡住误读，但拿不到真实数值。修它要按 GGG 静态数据补这三项，属于数据管线，等 1.0 数据对齐之后再做 |
+| 目标模式报告缺 19 个小节（P2） | `build_goal_report` 没有调 `_render_ladder_compare`；普通模式的 BD 形态对照、形态变更实测、闸门状态、边际收益、Pareto、触发链、伤害结构、防御画像，只存在于普通模式。`main()` 算出了 `res["ladder_compare"]`，但只有 `build_report` 用它。等 1.0 之后补 |
+| char2 的消融数据两层不一致（P4） | `scan/` 下有 18 个 abl_ 变体目录带 `all_skill_dps.json`，但 `records_full.jsonl` 里 abl_ 记录 0 条；报告从产物取数，记录层是空的。等 1.0 数据对齐时一起看 |
 
 另有一条不在上面两类里的：`_TOOL_USAGE_FILE` 的路径解析已按会话级元数据定死，但 `marginal_scan` 的 DATA/SCAN 仍是按角色目录解析（这是对的，两者语义不同，别合并）。
+
+### 已知行为（确认过，不是缺陷）
+
+- char3 的「The Stars Answer」占两个组（组 1 与组 9，都标 role=utility），且主输出 DPS 为 0；`main_damage_skill` 标着 confidence=high 但带 unresolved_reason。`resolve_goal` 对它正确返回 needs_clarification（目标技能命中多个技能组，不自动选），这是预期行为。下次接续看到 char3 的报告时，不要把它误判成目标定位失败。
 
 ## 四、下次从哪接
 
