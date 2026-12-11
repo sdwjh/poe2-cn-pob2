@@ -330,6 +330,75 @@ with tempfile.TemporaryDirectory() as _t11:
     finally:
         if _roles_moved.is_dir() and not _roles_dir.exists():
             os.rename(str(_roles_moved), str(_roles_dir))
+
+# ---------- T12 结构层运行期解析（不再读 kit 级那份旧产物） ----------
+_src_text = (HERE / "agent_api.py").read_text(encoding="utf-8")
+check("T12 agent_api 不再硬编码 kit 级结构层路径",
+      "STRUCTURE = HERE" not in _src_text, "仍有硬编码")
+# resolve_goal 返回的（组号, 技能名）必须在**当前角色**的结构层里对得上
+# （以前它读 kit 级旧产物：char2 会拿到 wegame 的组 11 = Twister，而 char2 的组 11 是 Barrage）
+_roles_dir = HERE / "data" / "roles"
+_roles = sorted([d for d in _roles_dir.iterdir()
+                 if d.is_dir() and (d / "build_structure.json").is_file()]) if _roles_dir.is_dir() else []
+for _rd in _roles:
+    _old_env = os.environ.get("POE2_DATA_DIR")
+    try:
+        os.environ["POE2_DATA_DIR"] = str(_rd)
+        _st = json.loads((_rd / "build_structure.json").read_text(encoding="utf-8"))
+        _byid = dict((g["id"], g.get("active_skill")) for g in (_st.get("skill_groups") or []))
+        _main_skill = (_st.get("main_damage_skill") or {}).get("skill_name")
+        _rg = api.resolve_goal("提升%s伤害" % _main_skill)
+        # 不变式：resolve_goal 给出的每个（组号, 技能名）都必须在本角色的结构层里对得上
+        # （命中多个组时会要求澄清、target 为空，那时没有可判的声明）
+        _claims = [c for c in ([_rg.get("target")] + list(_rg.get("candidates") or [])) if c]
+        _bad = [(c.get("socket_group_id"), c.get("active_skill"),
+                 _byid.get(c.get("socket_group_id")))
+                for c in _claims
+                if not (_byid.get(c.get("socket_group_id")) == c.get("active_skill"))]
+        check("T12 %s resolve_goal 的组号与技能名在本角色结构层里对得上" % _rd.name,
+              not _bad, "对不上的声明=%s" % (_bad[:3],))
+    finally:
+        if _old_env is None:
+            os.environ.pop("POE2_DATA_DIR", None)
+        else:
+            os.environ["POE2_DATA_DIR"] = _old_env
+
+# ---------- T13 support_swap 的等级与品质透传 + 未指定等级标注 ----------
+_cap = {}
+
+
+def _runner13(argv):
+    _cap["argv"] = list(argv)
+    return 0, "", ""
+
+
+api.run_variant_measurement("support_swap", group_id=11, remove="Verglas", add="X",
+                            add_level=20, add_quality=20, runner=_runner13)
+check("T13 add_level/add_quality 透传到 CLI 规格",
+      "11:Verglas=X:20:20" in (_cap.get("argv") or []), str(_cap.get("argv"))[:160])
+api.run_variant_measurement("support_swap", group_id=11, remove="Verglas", add="X",
+                            runner=_runner13)
+check("T13b 不给等级时 CLI 规格不带等级",
+      "11:Verglas=X" in (_cap.get("argv") or []), str(_cap.get("argv"))[:160])
+_r13c = api.run_variant_measurement("support_swap", group_id=11, remove="Verglas",
+                                     add="X", add_quality=20, runner=_runner13)
+check("T13c 只给品质没给等级 -> 明确报错",
+      _r13c.get("ok") is False and bool(_r13c.get("reason")), str(_r13c)[:140])
+
+_td = tempfile.mkdtemp(prefix="swapnote_")
+try:
+    Path(_td, "records_full.jsonl").write_text(json.dumps({
+        "id": "supswap_g11_x_y", "variant_type": "support_swap", "accepted": True,
+        "removed": "Verglas", "added": "Physical Mastery",
+        "added_level": None, "added_quality": None, "deltaDps": 0.0}) + chr(10),
+        encoding="utf-8")
+    _vr = api.get_variant_records(scan_dir=_td)
+    _recs = _vr.get("records") or []
+    check("T13d 不带等级的 support_swap 记录带「未指定等级」标注",
+          any("未指定等级" in (r.get("levelNote") or "") for r in _recs), str(_recs)[:180])
+finally:
+    shutil.rmtree(_td, ignore_errors=True)
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)

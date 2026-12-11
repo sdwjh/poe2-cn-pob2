@@ -500,6 +500,11 @@ def _variant_desc(r):
         if _lv is not None or _q is not None:
             _tag = "（Lv%s/Q%s）" % (_lv if _lv is not None else "?",
                                    _q if _q is not None else "?")
+        _ln = r.get("levelNote")
+        if _ln:
+            _tag += "（%s）" % _ln
+        elif not _tag:
+            _tag = "（未指定等级）"
         return "组 %s：移除 %s，加入 %s%s" % (r.get("group_id"), _rm, _add, _tag)
     if _vt == "passive_toggle":
         return "新增 hash %s / 移除 hash %s" % (
