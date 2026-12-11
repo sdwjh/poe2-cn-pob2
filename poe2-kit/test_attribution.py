@@ -136,7 +136,7 @@ def real_tests():
         check("真实2b panel_only 的 deltaDps=0", all(not r.get("deltaDps") for r in po),
               str([(r["id"], r.get("deltaDps")) for r in po]))
     # 验收 3：珠宝改树 → tree_effect + low + unresolved_reason
-    j = [r for r in recs if str(r.get("id", "")).startswith("j_")]
+    j = [r for r in recs if "珠宝" in str(r.get("dimension", ""))]
     check("真实3 珠宝记录全部 tree_effect", bool(j) and all(
         r.get("affectedRole") == "tree_effect" and r.get("affectedGroupId") is None
         and r.get("confidence") == "low" and r.get("unresolvedReason") for r in j),
