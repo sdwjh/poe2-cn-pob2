@@ -20,6 +20,8 @@
 
 | commit | 做了什么 |
 |---|---|
+| `88c4538` | 目标模式报告补齐普通模式有、目标模式缺的 12 组小节（BD 形态对照 / 闸门状态 / 触发链 / 伤害结构 / 防御画像 / 边际收益 / 形态变更实测 / Pareto / 参考信息 / 机制依赖 / unresolved / 四条已知偏差）；附录里重复的 weapon_set_role 与 archetype 移到参考信息；目标模式报告从 36 个标题变 54 个，J4-1 由 3/15 变 15/15 |
+| `6612c68` | 新增两条判据： J4-8 报告里的每个数字都要能追到某个产物字段（直接命中或由两个产物值导出）；J5-3 Δ 全为 0 的批次必须写明是真 0 还是没生效（市场批次之外还查变体扫描批次与报告的形态变更实测小节） |
 | `8784629` | `agent_api.STRUCTURE` 改运行期解析到角色目录（原来硬编码读 kit 级旧产物，组号来自别的角色、数值来自当前角色）；`run_variant_measurement` 的 support_swap 暴露等级与品质，记录与报告标注「未指定等级」与「新增辅助缺效果类别属性」 |
 | `9b3634d` | RESUME-POINT 收口：写入 skipped 从 4 降到 2 的原因（T2b/T12c 从跳过转为通过、T10 与 T7b 仍跳过）与市场快照归属结论 |
 | `3c181d2` | 刷新国服官方交易行快照 `data/market_cn/items.json` 与 `stats.json`：`stats.json` 新增 1 条 crafted 词条「配置 刚毅决心」，另有 8 个组条目集合相同但上游返回顺序变了。不规范化顺序（改 `market_cn.py` 落盘逻辑属于数据管线，留到以后） |
@@ -28,8 +30,6 @@
 | `35ef6dc` | 扫描记录新增 `measurementPath`（daemon / batch / single）、`trustedDimensions` 与判据 J2-12 / J2-13 / J2-14；补齐护符未建模效应的声明入口 |
 | `f760957` | 扫描记录新增 `accepted`、`reason` 与 `charDataDiff`；判据 J2-3 / J2-4 改成扫描层语义，J5-2 独立出来 |
 | `dd079a0` | 清掉判据文档改动行里的装饰符号，只清理真正改动的行 |
-| `9fcab06` | 判据 J3-8 / J3-9 / J3-10：未解析归因、辅助角色、护符建议的归属要求 |
-| `46788c5` | 判据 J2 测量一致性一组，并盘点判据覆盖缺口 |
 
 ## 三、待办
 
@@ -41,7 +41,7 @@
 2. **except 吞异常的统一约定**（待评估是否需要，非必须）。`poe2-kit/` 下 `except Exception` 共 233 处、覆盖 69 个文件，多数是「只读工具不抛异常」的有意设计，不该一刀切改。复盘已把最值得改的三处修掉（`get_improvement_candidates` / `get_variant_records` / `get_pareto`：产物存在但 JSON 坏时返回 `status=corrupt` 加 reason，不再抛异常）。剩下的是长尾：`_ladder_read_json` / `_measured_variants` 这类静默返回空字典或 None 的读取点，量级大、收益低，逐个决定是留痕还是明确标注为「读不到就当没有」需要先想清楚约定，否则改出来的是噪声。真要做，一次只做一两个读取点并配测试。
 3. **报告里的消融失败标注嵌了原始 traceback**。char2 的报告在「输出源贡献度（消融法）」小节里，把 3 行原始 Python traceback（`scan_all_dps.py` 第 76 行 print 语句的片段）直接嵌进了「未决」标注。属于报告表达层，不影响计算与判断；也不依赖外部条件，随时可做，所以列在低优先级。
 
-### 等外部条件（现在做不了；共 8 条）
+### 等外部条件（现在做不了；共 7 条）
 
 | 事项 | 卡在哪 |
 |---|---|
@@ -51,7 +51,6 @@
 | CN 侧改名对齐 | EN 侧 6 条改名已入库，CN 侧新名要等新样本确认；现标注 `cn_pending_new_sample` 与 `cn_unknown` 两态 |
 | 精度测试 | 等 1.0 数据层与引擎都到位后，才能测「偏差是否稳定在可接受范围」 |
 | support_swap 的 ΔDPS 恒为 0 | 根因是变体构造只写 `{"name": "SupportGem"}` 空标记，缺效果类别、`SupportGemCategory`、`Reservation` 三项，PoB2 施加不了效果。当前用记录与报告的标注挡住误读，但拿不到真实数值。修它要按 GGG 静态数据补这三项，属于数据管线，等 1.0 数据对齐之后再做 |
-| 目标模式报告缺 19 个小节（P2） | `build_goal_report` 没有调 `_render_ladder_compare`；普通模式的 BD 形态对照、形态变更实测、闸门状态、边际收益、Pareto、触发链、伤害结构、防御画像，只存在于普通模式。`main()` 算出了 `res["ladder_compare"]`，但只有 `build_report` 用它。等 1.0 之后补 |
 | char2 的消融数据两层不一致（P4） | `scan/` 下有 18 个 abl_ 变体目录带 `all_skill_dps.json`，但 `records_full.jsonl` 里 abl_ 记录 0 条；报告从产物取数，记录层是空的。等 1.0 数据对齐时一起看 |
 
 另有一条不在上面两类里的：`_TOOL_USAGE_FILE` 的路径解析已按会话级元数据定死，但 `marginal_scan` 的 DATA/SCAN 仍是按角色目录解析（这是对的，两者语义不同，别合并）。
