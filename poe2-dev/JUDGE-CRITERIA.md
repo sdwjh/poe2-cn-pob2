@@ -151,20 +151,21 @@
 | JX-2 | HARD | `run_all_tests.py` | 能对 `data/roles/<角色>/` 布局运行（现在硬编码平面布局 → 失联） | 已落地（2026-12-10：runner 加 `--data-dir`、通过 `POE2_DATA_DIR` 透传给子进程；落地 `check_crosslayer.py`） |
 | JX-3 | SOFT | 性能 | 单测 < 2 秒；全量回归 < 15 分钟 | 上游已有（2026-12-10 落地 `check_perf.py`，测量型、单独跑） |
 | JX-4 | HARD | 判据自身 | 任一判据失败时输出必须含 期望/实际/位置/建议动作 四段（否则 agent 仍需读 stdout） | 已落地（2026-12-10 落地 `check_crosslayer.py`，扫六个判据脚本） |
+| JX-5 | HARD | 主流程模块（`agent_api.py` / `run_e2e.py` / `build_structure.py` / `marginal_scan.py`） | 这些模块的 import 语句里不得出现可选外部源（`import knowledge_graph` / `import poe2_mcp` / `from knowledge_graph` / `from poe2_mcp`，含 `import x.y` 形态）；可选外部源只能被显式查询调用，不能被主流程 import | 真缺（2026-12-11 落地 `check_crosslayer.py` 的 `violations_jx_5`，失败时输出期望/实际/位置/建议动作四段；见 `EXTERNAL-QUERY-SOURCES.md`） |
 
 ---
 
 ## 7. 汇总
 
 ```
-层1  12 条  | 层2 14 条 | 层3 11 条 | 层4 9 条 | 层5 10 条 | 跨层 4 条 = 60 条
+层1  12 条  | 层2 14 条 | 层3 11 条 | 层4 9 条 | 层5 10 条 | 跨层 5 条 = 61 条
 
 来源分布：
   上游已有   ≈ 21 条  → ★ 直接复用，★ 不写代码
   国服特有   ≈ 4 条   → ★ 只做国服适配
-  真缺       ≈ 35 条  → ★ 需要新写（★ 多数是「加断言」而非「写功能」）
+  真缺       ≈ 36 条  → ★ 需要新写（★ 多数是「加断言」而非「写功能」）
 
-级别分布：HARD 48 条 / SOFT 12 条
+级别分布：HARD 49 条 / SOFT 12 条
 ```
 
 ★ **下一步**：★ 按 ID 顺序实现；★ 每条实现完必须能**故意造一次违反**（★ 让它红），★ 证明它真的会定位到条目。

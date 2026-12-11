@@ -86,6 +86,25 @@ finally:
     _bak3.unlink(missing_ok=True)
 check("JX-4 还原后无违规", not cc.violations_jx_4(), str(cc.violations_jx_4())[:200])
 
+# ==================== JX-5 主流程不 import 可选外部源 ====================
+_v5 = cc.violations_jx_5()
+check("JX-5 现状（主流程不 import 可选外部源）-> 无违规", not _v5, str(_v5)[:200])
+
+# 故意违规：临时给一个主流程模块加上 import knowledge_graph -> 判据必须抓到
+_target5 = HERE / cc.MAIN_FLOW_MODULES[2]
+_bak5 = HERE / "_tmp_mainflow_backup.py"
+try:
+    shutil.copyfile(_target5, _bak5)
+    _bad5 = _bak5.read_text(encoding="utf-8").replace("import json", "import json\nimport knowledge_graph", 1)
+    _target5.write_text(_bad5, encoding="utf-8")
+    _v5b = cc.violations_jx_5()
+    check("JX-5 故意违规（主流程 import 可选外部源）-> 判据抓到", len(_v5b) >= 1, str(_v5b)[:200])
+finally:
+    shutil.copyfile(_bak5, _target5)
+    _bak5.unlink(missing_ok=True)
+check("JX-5 还原后无违规", not cc.violations_jx_5(), str(cc.violations_jx_5())[:200])
+
+
 print()
 print("=== 测试汇总: PASS %d / FAIL %d ===" % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)

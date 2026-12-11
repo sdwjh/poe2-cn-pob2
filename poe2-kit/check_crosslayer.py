@@ -12,6 +12,8 @@
     python poe2-kit/check_crosslayer.py --data-dir <dir> --json
 """
 import argparse
+import ast
+import argparse
 import json
 import re
 import sys
@@ -41,6 +43,13 @@ FOUR_SECTIONS = ("期望:", "实际:", "位置:", "建议:")
 # JX-4：受检的判据脚本（★ 判据脚本本身）
 CRITERIA_SCRIPTS = ("check_layer1.py", "check_layer2.py", "check_layer3.py",
                     "check_layer4.py", "check_market.py", "check_crosslayer.py")
+
+# JX-5：可选外部源（只能被显式查询调用，不能被主流程 import）
+OPTIONAL_SOURCES = ("knowledge_graph", "poe2_mcp")
+
+# JX-5：受检的主流程模块
+MAIN_FLOW_MODULES = ("agent_api.py", "run_e2e.py", "build_structure.py",
+                    "marginal_scan.py")
 
 
 class Report(object):
@@ -146,6 +155,39 @@ def violations_jx_4():
     return out
 
 
+def violations_jx_5():
+    """JX-5：主流程不 import 可选外部源。
+
+    可选外部源只能被「显式查询」调用；一旦被主流程 import，主流程就有了
+    隐式依赖，缺了它整条链就跑不起来。
+
+    判定：四个主流程模块的 import 语句里不得出现可选外部源
+    （含 import x.y 与 from x import ... 两种形态）。
+
+    返回 [(模块, 说明)]。
+    """
+    out = []
+    for _name in MAIN_FLOW_MODULES:
+        _src = _read(_name)
+        if not _src:
+            out.append((_name, "读不到主流程模块"))
+            continue
+        try:
+            _tree = ast.parse(_src)
+        except SyntaxError as _e:
+            out.append((_name, "源码解析失败: %s" % str(_e)[:80]))
+            continue
+        for _node in ast.walk(_tree):
+            if isinstance(_node, ast.Import):
+                for _a in _node.names:
+                    if _a.name.split(".")[0] in OPTIONAL_SOURCES:
+                        out.append((_name, "第 %d 行 import %s" % (_node.lineno, _a.name)))
+            elif isinstance(_node, ast.ImportFrom):
+                if (_node.module or "").split(".")[0] in OPTIONAL_SOURCES:
+                    out.append((_name, "第 %d 行 from %s import ..." % (_node.lineno, _node.module)))
+    return out
+
+
 def check(data_dir, rep):
     dd = Path(data_dir)
 
@@ -188,6 +230,21 @@ def check(data_dir, rep):
     _n4 = len(CRITERIA_SCRIPTS)
     rep.add("JX-4", "判据脚本的失败输出含四段",
             max(0, _n4 - len(_v4)), _n4)
+
+    # ---------- JX-5 主流程不 import 可选外部源 ----------
+    _v5 = violations_jx_5()
+    for _name, _why in _v5:
+        rep.details.append(
+            ("[JX-5] 主流程 import 了可选外部源\n"
+             "  期望: %s 里没有 import %s 的语句\n"
+             "  实际: %s\n"
+             "  位置: %s -> %s\n"
+             "  建议: 去掉这条 import；可选外部源只能被显式查询调用，不能进主流程的 import 链")
+            % (", ".join(MAIN_FLOW_MODULES), " / ".join(OPTIONAL_SOURCES),
+               _why, HERE, _name))
+    _n5 = len(MAIN_FLOW_MODULES)
+    rep.add("JX-5", "主流程不 import 可选外部源",
+            max(0, _n5 - len(_v5)), _n5)
 
     return rep
 
