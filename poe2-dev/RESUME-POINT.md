@@ -10,7 +10,7 @@
 | HEAD | 见 `git log -1`（不硬编码：文件在提交前写，提交后自身 hash 就会变，写死必然过期） |
 | branch | `main` |
 | ahead of origin/main | 0（工作区干净，已全部推送） |
-| run_all_tests.py | 702 pass / 0 fail / 2 skipped（2 条是前提不满足的显式跳过，见第五节；网络用例 T10 仍跳过） |
+| run_all_tests.py | 710 pass / 0 fail / 2 skipped（2 条是前提不满足的显式跳过，见第五节；网络用例 T10 仍跳过） |
 | pre-1.0.0 tag | 指向 `b4d0ded`（1.0 更新前最后一个绿状态，回滚锚点） |
 | 其他 tag | `pre-2026-12-08` -> `78f4240`；`v0.1.0` -> `9bcfe7f` |
 | 代码规模 | `poe2-kit/` 115 个 py 文件；`poe2-dev/` 22 个 md 文档 |
@@ -20,6 +20,8 @@
 
 | commit | 做了什么 |
 |---|---|
+| `8784629` | `agent_api.STRUCTURE` 改运行期解析到角色目录（原来硬编码读 kit 级旧产物，组号来自别的角色、数值来自当前角色）；`run_variant_measurement` 的 support_swap 暴露等级与品质，记录与报告标注「未指定等级」与「新增辅助缺效果类别属性」 |
+| `9b3634d` | RESUME-POINT 收口：写入 skipped 从 4 降到 2 的原因（T2b/T12c 从跳过转为通过、T10 与 T7b 仍跳过）与市场快照归属结论 |
 | `3c181d2` | 刷新国服官方交易行快照 `data/market_cn/items.json` 与 `stats.json`：`stats.json` 新增 1 条 crafted 词条「配置 刚毅决心」，另有 8 个组条目集合相同但上游返回顺序变了。不规范化顺序（改 `market_cn.py` 落盘逻辑属于数据管线，留到以后） |
 | `37e8945` | 编排脚本把扫描拆成 `scan_batch`（快路径，复用已有产物）与 `scan_slow`（缺产物的变体按 `--ids` 分片，每片有界）。同时修 `test_agent_qa.py` 的 Q2A 断言（改为比对主武器组的记录 Δ，并新增「各口径之和 == affectedDeltaDps」一条）与 `test_attribution.py` 的珠宝筛选（按维度筛，不再按 id 前缀） |
 | `6ac8b6b` | 新增 `poe2-kit/run_role_pipeline.py` 编排脚本：把转换、构建、DPS 扫描、结构层、变体扫描、闸门、事实层、建议层、报告、判据串成一条链，产物落角色目录，每步失败即停并打印原因 |
@@ -28,8 +30,6 @@
 | `dd079a0` | 清掉判据文档改动行里的装饰符号，只清理真正改动的行 |
 | `9fcab06` | 判据 J3-8 / J3-9 / J3-10：未解析归因、辅助角色、护符建议的归属要求 |
 | `46788c5` | 判据 J2 测量一致性一组，并盘点判据覆盖缺口 |
-| `fb792c5` | 判据 J3 测量一致性与工具组证据 |
-| `62a657a` | 判据 J1 闸门一组，闸门摘要里透出被动域 |
 
 ## 三、待办
 
@@ -47,6 +47,7 @@
 | evasion 根因定案 | 只测到「国服闪避 = PoB2 闪避 × 1.30」在 poe2-cn-wegame 一个角色上成立；按 `HARD-CONSTRAINTS.md` 第 6 节，必须在**目标角色上做受控实验**定位，跨角色比较不能替代 |
 | CN 侧改名对齐 | EN 侧 6 条改名已入库，CN 侧新名要等新样本确认；现标注 `cn_pending_new_sample` 与 `cn_unknown` 两态 |
 | 精度测试 | 等 1.0 数据层与引擎都到位后，才能测「偏差是否稳定在可接受范围」 |
+| support_swap 的 ΔDPS 恒为 0 | 根因是变体构造只写 `{"name": "SupportGem"}` 空标记，缺效果类别、`SupportGemCategory`、`Reservation` 三项，PoB2 施加不了效果。当前用记录与报告的标注挡住误读，但拿不到真实数值。修它要按 GGG 静态数据补这三项，属于数据管线，等 1.0 数据对齐之后再做 |
 
 另有一条不在上面两类里的：`_TOOL_USAGE_FILE` 的路径解析已按会话级元数据定死，但 `marginal_scan` 的 DATA/SCAN 仍是按角色目录解析（这是对的，两者语义不同，别合并）。
 
