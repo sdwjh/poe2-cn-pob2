@@ -56,8 +56,53 @@ DATA = _resolve_data_dir()   # ★ 运行期解析（★ import 时环境变量�
 SCAN = DATA / "scan"
 
 
-STRUCTURE = HERE / "build_structure.json"
 PY = sys.executable
+
+
+def _no_role_reason():
+    """找不到角色产物目录时的统一说明。
+
+    先说「有没有角色」，再说「目录里缺什么」；报错里不写别的角色的路径。
+    """
+    _env = os.environ.get("POE2_DATA_DIR")
+    if _env:
+        _d = Path(_env)
+        if not _d.is_dir() or not any((_d / m).is_file() for m in role_dirs.PRODUCT_MARKERS):
+            return ("角色产物目录不可用（POE2_DATA_DIR 指向的目录不存在或没有产物；"
+                    "先跑一次管线或用 --data-dir 指定）")
+        return None
+    try:
+        import test_paths
+        if not test_paths.role_candidates():
+            return ("无角色产物目录（data/roles/ 下没有可用角色，"
+                    "先跑一次管线或用 --data-dir 指定）")
+    except Exception:
+        pass
+    return None
+
+
+def _resolve_structure_path(structure_path=None):
+    """结构层产物路径（运行期解析）。
+
+    显式传入优先；否则取当前角色产物目录下的 build_structure.json
+    （角色目录按 POE2_DATA_DIR -> 角色目录发现 -> kit/data 解析，见 _resolve_data_dir）。
+
+    刻意不兜底到 kit 根目录那份旧的 build_structure.json：那份是别的角色的，
+    拿它当当前角色的结构层，组号与技能名来自别的角色、数值来自当前角色，
+    同一份报告里两个角色混着说（组 11 同时是 Twister 和 Barrage）。
+    """
+    if structure_path:
+        return Path(structure_path)
+    return _resolve_data_dir() / "build_structure.json"
+
+
+def _structure_missing_reason(p):
+    """结构层产物缺失时的说明（先说有没有角色目录，再说缺哪个文件）。"""
+    _nr = _no_role_reason()
+    if _nr:
+        return _nr
+    return "结构层产物缺失: %s（先跑 build_structure.py --data-dir %s）" % (p, p.parent)
+
 
 
 # ---------------------------------------------------------------- 1. analyze_character
@@ -156,11 +201,9 @@ def get_structure_summary(structure_path=None):
     """结构层人可读摘要（全部字段来自 build_structure.json，不重新判定）。"""
     # ★ 优先读**当前角色目录**（DATA 可由 POE2_DATA_DIR 指向角色目录），
     #   ★ 回退 kit 根目录的旧平面产物（兼容旧调用）；★ 不猜哪个角色。
-    p = Path(structure_path) if structure_path else (DATA / "build_structure.json")
+    p = _resolve_structure_path(structure_path)
     if not p.is_file():
-        p = STRUCTURE
-    if not p.is_file():
-        return {"ok": False, "reason": "结构层产物缺失: %s（先跑 analyze_character 或 build_structure.py）" % p}
+        return {"ok": False, "reason": _structure_missing_reason(p)}
     st = json.loads(p.read_text(encoding="utf-8"))
     m = st["main_damage_skill"]
     roles = {}
@@ -204,9 +247,9 @@ def get_pob2_boundaries(structure_path=None):
     false/partial 依据 PoB2 issue #510（跨武器组增益不支持）+ Calcs.lua:314-326，见 BRIDGE.md。
     旧 schema（<1.2）产物 -> {ok:false}，不猜。
     """
-    p = Path(structure_path) if structure_path else STRUCTURE
+    p = _resolve_structure_path(structure_path)
     if not p.is_file():
-        return {"ok": False, "reason": "结构层产物缺失: %s（先跑 analyze_character 或 build_structure.py）" % p}
+        return {"ok": False, "reason": _structure_missing_reason(p)}
     st = json.loads(p.read_text(encoding="utf-8"))
     bd = st.get("pob2_computation_boundaries")
     if not bd:
@@ -271,9 +314,9 @@ def get_output_source_contributions(structure_path=None, reuse=False):
     （例如机制未被建模的组、跨武器组不计入的组）。
     """
     import marginal_scan as ms
-    sp = Path(structure_path) if structure_path else STRUCTURE
+    sp = _resolve_structure_path(structure_path)
     if not sp.is_file():
-        return {"ok": False, "reason": "结构层产物缺失: %s（先跑 build_structure.py）" % sp}
+        return {"ok": False, "reason": _structure_missing_reason(sp)}
     structure = json.loads(sp.read_text(encoding="utf-8"))
     main = structure.get("main_damage_skill") or {}
     main_id = main.get("socket_group_id")
@@ -393,7 +436,7 @@ def _current_variants():
     """当前角色的变体定义（供组合冲突判定用）。取不到就返回空列表。"""
     try:
         import marginal_scan as ms
-        sp = STRUCTURE
+        sp = _resolve_structure_path()
         cp = DATA / "char_data.json"
         if not sp.is_file() or not cp.is_file():
             return []
@@ -599,7 +642,7 @@ def get_variant_records(scan_dir=None):
         return {"ok": True, "scanned": False, "note": "未扫描（records_full.jsonl 缺失）", "records": []}
     try:
         _lines = p.read_text(encoding="utf-8").splitlines()
-        recs = [json.loads(l) for l in _lines if l.strip()]
+        recs = [_annotate_swap_level(r) for r in (json.loads(l) for l in _lines if l.strip())]
     except Exception as e:
         return {"ok": False, "scanned": False, "status": "corrupt",
                 "reason": "records_full.jsonl 损坏或读不了: %s" % str(e)[:140],
@@ -691,7 +734,7 @@ def run_combined_measurement(changes, data_dir=None, structure_path=None, scan_d
         return {"ok": False, "reason": "实测没有产出记录（★ 看进程输出）",
                 "duration_seconds": _dur,
                 "stdout_tail": (_out or "")[-300:], "stderr_tail": (_err or "")[-300:]}
-    _row = _new[-1]
+    _row = _annotate_swap_level(_new[-1])
     if not _row.get("accepted"):
         return {"ok": False,
                 "reason": "实测未被接受：%s" % (_row.get("reason") or "PoB2 未接受该组合"),
@@ -699,8 +742,67 @@ def run_combined_measurement(changes, data_dir=None, structure_path=None, scan_d
     return {"ok": True, "record": _row, "duration_seconds": _dur}
 
 
+SWAP_LEVEL_NOTE = "加入的辅助未指定等级，按 0 级计算"
+SWAP_NO_EFFECT_NOTE = ("加入的辅助在 char_data 里只有 SupportGem 空标记，缺效果类别属性，"
+                       "PoB2 无法施加效果：本次 Δ 不代表真实收益（变体构造待补）")
+
+
+def _swap_gem_has_effect(rec):
+    """**新增的那颗**辅助在 char_data 里是否带效果类别属性。
+
+    真实装备的辅助是 {"name": "SupportGem, Cold"} 这样带类别的；
+    只有 {"name": "SupportGem"} 空标记的话，PoB2 认不出它给什么效果，
+    无论等级品质都是 Δ=0（那是构造缺口，不是数据结论）。
+
+    只看新增的那颗（同组其它辅助本来就带类别，不算数）；
+    找不到这颗时返回 None（不猜、不下结论）。
+    """
+    _added = str(rec.get("added") or "")
+    if not _added:
+        return None
+    _cp = ((rec.get("repro") or {}).get("char")) or ""
+    if not _cp:
+        return None
+    try:
+        _cd = json.loads(Path(_cp).read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    for _sk in (_cd.get("skills") or []):
+        for _si in (_sk.get("socketedItems") or []):
+            if str(_si.get("typeLine") or "") != _added:
+                continue
+            for _p in (_si.get("properties") or []):
+                _n = str(_p.get("name") or "")
+                if _n.startswith("SupportGem,"):
+                    return True
+            return False
+    return None
+
+def _annotate_swap_level(rec):
+    """给 support_swap 记录补两条必要的标注（都不改扫描层的记录文件）。
+
+    一条是「未指定等级」（加入的辅助是 0 级空壳，对输出没有贡献）；
+    一条是「新增辅助没有效果类别属性」（PoB2 施加不了效果，Δ 恒为 0）。
+    两条都是防止把 Δ=0 读成「换了没收益」。
+    """
+    if not isinstance(rec, dict) or rec.get("variant_type") != "support_swap":
+        return rec
+    _notes = []
+    if rec.get("added_level") is None and rec.get("added_quality") is None:
+        _notes.append(SWAP_LEVEL_NOTE)
+    if _swap_gem_has_effect(rec) is False:
+        _notes.append(SWAP_NO_EFFECT_NOTE)
+    if _notes:
+        _old = rec.get("levelNote") or ""
+        _all = _notes if not _old else [_old] + _notes
+        rec["levelNote"] = "；".join(_all)
+    return rec
+
+
+
+
 def run_variant_measurement(variant_type, group_id=None, remove=None, add=None,
-                          add_hashes=None, remove_hashes=None, data_dir=None,
+                          add_level=None, add_quality=None, add_hashes=None, remove_hashes=None, data_dir=None,
                           structure_path=None, scan_dir=None, tag="full",
                           timeout=1800, runner=None):
     """**显式发起**一次形态变体实测（★ 只在本函数被显式调用时才跑）。
@@ -721,7 +823,15 @@ def run_variant_measurement(variant_type, group_id=None, remove=None, add=None,
             return {"ok": False, "reason": "必须指定要移除的辅助（remove）"}
         if not add:
             return {"ok": False, "reason": "必须指定要加入的辅助（add）"}
-        _cli = ["--support-swap", "%s:%s=%s" % (group_id, remove, add)]
+        if add_level is None and add_quality is not None:
+            return {"ok": False,
+                    "reason": "只给品质没给等级：等级决定宝石强度，品质只在有等级时生效"}
+        _spec = "%s:%s=%s" % (group_id, remove, add)
+        if add_level is not None:
+            _spec += ":%d" % int(add_level)
+            if add_quality is not None:
+                _spec += ":%d" % int(add_quality)
+        _cli = ["--support-swap", _spec]
     else:
         _ah = list(add_hashes or [])
         _rh = list(remove_hashes or [])
@@ -764,7 +874,7 @@ def run_variant_measurement(variant_type, group_id=None, remove=None, add=None,
         return {"ok": False, "reason": "实测没有产出记录（★ 看进程输出）",
                 "duration_seconds": _dur,
                 "stdout_tail": (_out or "")[-300:], "stderr_tail": (_err or "")[-300:]}
-    _row = _new[-1]
+    _row = _annotate_swap_level(_new[-1])
     if not _row.get("accepted"):
         return {"ok": False,
                 "reason": "实测未被接受：%s" % (_row.get("reason") or "PoB2 未接受该变体"),
@@ -1652,9 +1762,9 @@ def compare_build_to_ladder(structure_path=None, scan_dir=None):
     ★   ★ 来源不明 -> low。
     ★ ★ 每个差异项的 note **带来源限定**（★ 「非精确同 BD」之类的限定写进 note，★ 不靠翻末尾）。
     """
-    sp = Path(structure_path) if structure_path else STRUCTURE
+    sp = _resolve_structure_path(structure_path)
     if not sp.is_file():
-        return {"ok": False, "reason": "结构层产物缺失: %s（先跑 build_structure.py）" % sp}
+        return {"ok": False, "reason": _structure_missing_reason(sp)}
     st = _ladder_read_json(sp)
     if not st:
         return {"ok": False, "reason": "结构层产物解析失败: %s" % sp}
@@ -1668,10 +1778,16 @@ def compare_build_to_ladder(structure_path=None, scan_dir=None):
     _diff = []
     _all = {}
     # 角色产物目录：动态发现（不再兜底到写死的角色名，★ 那个目录可能根本不存在）。
-    _prod = role_dirs.first_product()
-    if _prod is None:
-        return {"ok": False,
-                "reason": "无角色产物目录（data/roles/ 下没有可用角色，★ 先跑一次管线或用 --data-dir 指定）"}
+    _prod = _resolve_data_dir()
+    if not (_prod / "pob2_output.json").is_file():
+        _nr = _no_role_reason()
+        if _nr:
+            return {"ok": False, "reason": _nr}
+        return {
+            "ok": False,
+            "reason": "角色产物缺失: %s（先跑 analyze_character 或 build_structure.py）"
+            % (_prod / "pob2_output.json"),
+        }
     _po = _ladder_read_json(_prod / "pob2_output.json") or {}
 
     # ---------- ① BD 身份 ----------
@@ -1989,11 +2105,11 @@ def resolve_goal(goal_text, structure_path=None):
                 "unresolved_reason": "PoB2 跨武器组联动增益不支持计算（issue #510：Damage calculation "
                                      "doesn't support effects from a different weapon set）。"
                                      "这部分算不了，不假装能算；同组内增益（绑定 both/同武器组）可以算。"}
-    p = Path(structure_path) if structure_path else STRUCTURE
+    p = _resolve_structure_path(structure_path)
     if not p.is_file():
         return {"ok": False, "kind": None, "target": None, "candidates": [],
                 "confidence": "low", "needs_clarification": False, "question": None,
-                "unresolved_reason": "结构层产物缺失: %s（先跑 build_structure.py）" % p}
+                "unresolved_reason": _structure_missing_reason(p)}
     st = json.loads(p.read_text(encoding="utf-8"))
     groups = st.get("skill_groups") or []
     cn2en, en2cn = _lexicon_gem_skill()
