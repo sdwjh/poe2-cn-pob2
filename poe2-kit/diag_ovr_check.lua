@@ -91,6 +91,8 @@ local function scanFull(rows, slotName, repItem)
 		local g = build.skillsTab.socketGroupList[gi]
 		local nm = gname(g.gemList and g.gemList[1])
 		for _, useSet2 in ipairs({false, true}) do
+			-- 1.0 起武器组是数值型（activeItemSet.weaponSet = 1/2/3），之前是布尔
+			build.itemsTab.activeItemSet.weaponSet = useSet2 and 2 or 1
 			build.itemsTab.activeItemSet.useSecondWeaponSet = useSet2
 			build.mainSocketGroup = gi
 			build.buildFlag = true; runCallback("OnFrame")
@@ -107,6 +109,8 @@ local function scanOverride(rows, slotName, repItem)
 		local g = build.skillsTab.socketGroupList[gi]
 		local nm = gname(g.gemList and g.gemList[1])
 		for _, useSet2 in ipairs({false, true}) do
+			-- 1.0 起武器组是数值型（activeItemSet.weaponSet = 1/2/3），之前是布尔
+			build.itemsTab.activeItemSet.weaponSet = useSet2 and 2 or 1
 			build.itemsTab.activeItemSet.useSecondWeaponSet = useSet2
 			build.mainSocketGroup = gi
 			local ok, o = pcall(calcFunc, { repSlotName = slotName, repItem = repItem, mainSocketGroup = gi }, true)

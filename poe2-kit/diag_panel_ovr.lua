@@ -73,6 +73,8 @@ local calcFunc = calcs.getMiscCalculator(build)
 local function rd(o, s) return data.powerStatList.GetFromOutput(o, { stat = s }) end
 -- ★ 基线面板（完整 BuildOutput）
 build.mainSocketGroup = 11
+-- 1.0 起武器组是数值型
+build.itemsTab.activeItemSet.weaponSet = 1
 build.itemsTab.activeItemSet.useSecondWeaponSet = false
 build.buildFlag = true; runCallback("OnFrame")
 build.calcsTab:BuildOutput()

@@ -197,6 +197,26 @@ def build_advice(data_dir, top=20, slot_filter=None, cand_filter=None, cand_list
                     hits.append({"dim": g.get("id"), "stat": st,
                                  "ehpPerUnit": g.get("TotalEHPPerUnit")})
         r["gradeDims"] = hits
+    # J3-10: 护符/药水建议要么归到主输出（gradeDims 非空），
+    # 要么明说「无主输出贡献」+ 原因（mainOutputNote）。
+    # 护符/药水的效果大多不进主输出技能的计算口径（换装只重算主输出技能的 DPS/EHP），
+    # 所以这里如实标注，不让读者把「没变化」误读成「没收益」。
+    for r in res.get("results") or []:
+        if (r.get("gradeDims") or []):
+            continue
+        if not str(r.get("slot") or "").startswith(("Charm", "Flask")):
+            continue
+        _d_dps = r.get("TotalDPSDelta") or 0
+        _d_ehp = r.get("TotalEHPDelta") or 0
+        _d_cmb = r.get("CombinedDPSDelta") or 0
+        if not (_d_dps or _d_ehp or _d_cmb):
+            r["mainOutputNote"] = (
+                "实测无主输出贡献（ΔDPS=0、ΔEHP=0、ΔCombinedDPS=0）："
+                "该件的效果不进主输出技能的计算口径（换装只重算主输出技能的 DPS/EHP）")
+        else:
+            r["mainOutputNote"] = (
+                "实测有变化（ΔDPS=%s、ΔEHP=%s）但来源不在梯度表维度里"
+                % (_d_dps, _d_ehp))
     # ★ 排序用 **TotalDPS（主技能）** —— CombinedDPS 含光环/召唤物的贡献，
     #   换一件带光环的装备会让它暴涨，但那不是"这个角色变强了多少"。
     res["rows"] = sorted(res.get("results") or [],

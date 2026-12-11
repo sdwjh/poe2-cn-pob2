@@ -67,7 +67,7 @@ local candLimit = tonumber(plan.candLimit) or 12
 
 -- ---------- 1) 单替换实测（override）----------
 local _ws = build.calcsTab.mainEnv and build.calcsTab.mainEnv.weaponSet
-	or (build.itemsTab.activeItemSet.useSecondWeaponSet and 2 or 1)
+	or (build.itemsTab.activeItemSet.weaponSet or (build.itemsTab.activeItemSet.useSecondWeaponSet and 2 or 1))
 local function slotUsable(slotName, item)
 	local s = build.itemsTab.slots[slotName]
 	if not s then return false end

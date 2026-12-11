@@ -93,7 +93,14 @@ for gi = 1, #(build.skillsTab.socketGroupList or {}) do
 	local nm = gname(g.gemList and g.gemList[1])
 	if _fltSkill and nm ~= _fltSkill then goto continueGroup end
 	if _fltGroup and gi ~= _fltGroup then goto continueGroup end
-	for _, useSet2 in ipairs({false, true}) do
+local _wsOnly = tonumber((arg and arg[6]) or "") or nil
+-- 只算指定武器组（★ A4：★ 同一进程里先算 ws1 再算 ws2 会残留，★ 所以分进程跑）
+local _useSets = {false, true}
+if _wsOnly == 1 then _useSets = {false}
+elseif _wsOnly == 2 then _useSets = {true} end
+	for _, useSet2 in ipairs(_useSets) do
+		-- 1.0 起武器组是数值型（activeItemSet.weaponSet = 1/2/3），之前是布尔
+		build.itemsTab.activeItemSet.weaponSet = useSet2 and 2 or 1
 		build.itemsTab.activeItemSet.useSecondWeaponSet = useSet2
 		build.mainSocketGroup = gi
 		build.buildFlag = true; runCallback("OnFrame")

@@ -91,6 +91,40 @@ def patch_jewel_uniques(db_path, check_only=False):
     return [n for n, _r in missing]
 
 
+def patch_tree_version(engine_dir=None, check_only=False):
+    """让引擎的「最新树版本」可由环境变量 POB2_TREE_VERSION 指定。
+
+    为什么需要：
+      PoB2 默认用 latestTreeVersion（1.0 起是 1_0），但 1.0 之前采集的角色数据
+      落在旧树上（我们的是 0_5）。不钉住版本，扫描与面板会各用各的树，
+      数值对不上（实测：扫描用 1_0 树、面板用 0_5 树，DPS 差 6 倍）。
+
+    放在 GameVersions.lua 是因为**所有** Lua 入口都从这里取版本
+      （扫描、测量、守护进程…，共 15 个入口各自实现 LoadModule，逐个挂钩太脆）。
+    之前 load_probe.lua / pob2_server.lua 里也有同样的钩子，留着当兜底。
+    """
+    eng = Path(engine_dir) if engine_dir else (HERE.parent / "poe2-engine" / "PoE2Game")
+    _f = eng / "GameVersions.lua"
+    if not _f.is_file():
+        print("[跳过] 引擎里没有 GameVersions.lua")
+        return False
+    _t = _f.read_text(encoding="utf-8", errors="replace")
+    _old = "latestTreeVersion = treeVersionList[#treeVersionList]"
+    _new = 'latestTreeVersion = os.getenv("POB2_TREE_VERSION") or treeVersionList[#treeVersionList]'
+    if _new in _t:
+        print("[OK ] GameVersions.lua 的树版本补丁已在")
+        return False
+    if _old not in _t:
+        print("[跳过] GameVersions.lua 里找不到 latestTreeVersion 赋值（版本变了？）")
+        return False
+    if check_only:
+        print("[需补] GameVersions.lua 的树版本补丁")
+        return True
+    _f.write_text(_t.replace(_old, _new), encoding="utf-8")
+    print("[已补] GameVersions.lua 的树版本补丁（POB2_TREE_VERSION 可覆盖）")
+    return True
+
+
 def patch_trade_site_cn(stats_path, check_only=False):
     """国服交易站展示数据（引擎原库没有，我们补一份 CN 版）。"""
     dst = ENGINE / "Data" / "TradeSiteStats_CN.lua"
@@ -151,6 +185,7 @@ def main() -> int:
         print("找不到引擎目录: %s" % ENGINE)
         return 1
     print("引擎: %s" % ENGINE)
+    patch_tree_version(None, a.check)
     patch_jewel_uniques(HERE / "data" / "pob2_uniques_db.json", a.check)
     patch_trade_site_cn(HERE / "data" / "cn_stats.json", a.check)
     return 0
