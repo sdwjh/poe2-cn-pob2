@@ -37,8 +37,26 @@ local function _pob_loadfile(nm)
 end
 function LoadModule(nm, ...)
 	local f, e = _pob_loadfile(nm)
-	if f then return f(...) end
-	error("LoadModule() error loading '" .. tostring(nm) .. "': " .. tostring(e))
+	if not f then
+		error("LoadModule() error loading '" .. tostring(nm) .. "': " .. tostring(e))
+	end
+	-- 树版本：角色数据来自哪个树版本就用哪个。
+	-- PoB2 默认用最新树（1.0 起是 1_0），但 1.0 之前采集的角色数据落在旧树上，
+	-- 不钉住版本的话天赋节点会全部落空（表现为 155 个 hash 落位失败）。
+	if nm == "GameVersions" then
+		local _res = { f(...) }
+		local _tv = os.getenv("POB2_TREE_VERSION")
+		if _tv and _tv ~= "" and treeVersionList then
+			for _i = 1, #treeVersionList do
+				if treeVersionList[_i] == _tv then
+					latestTreeVersion = _tv
+					break
+				end
+			end
+		end
+		return unpack(_res)
+	end
+	return f(...)
 end
 function PLoadModule(nm, ...)
 	local f, e = _pob_loadfile(nm)
@@ -103,19 +121,23 @@ if MAIN_GROUP then build.mainSocketGroup = MAIN_GROUP end
 
 -- 3) 天赋强制分配（适配层 A3）
 local nAlloc = adapter.allocTree(build, data)
--- ★ A8（Mote 计数）**不启用**：实测它会让生命从 1944 变 3063（国服 1726），
+--  A8（Mote 计数）**不启用**：实测它会让生命从 1944 变 3063（国服 1726），
 --   即方向相反（游戏里只算部分宝石，它把全部都算了），且它自身是“猜机制”。
 --   详见 poe2-dev/ADAPTER-STATE.md。
 if os.getenv("CN_VERBOSE") then print("[MOTE] A8 应用=" .. tostring(nMote)) end
 --   在 adapter.apply() 里设的值会被覆盖（实测 resistancePenalty 仍是默认 -60）。
--- ★ 必须在 allocTree 之后：属性天赋（skill_overrides）要改 node.sd 并重建 modList，
+--  必须在 allocTree 之后：属性天赋（skill_overrides）要改 node.sd 并重建 modList，
 --   而 modList 是节点分配后才由 ProcessStats 建的。
 --   A/B 实测：对本角色数值无影响（PoB2 自己挑的属性恰好与国服一致），但对其他角色是必要保障。
 local nAttr = adapter.patchSkillOverrideAttrs(build, data)
 if os.getenv("CN_VERBOSE") then print("[ATTR] skill_overrides 属性分配应用数=" .. tostring(nAttr)) end
 
 -- 4) 唯一一次计算（A4：多次计算会因武器组切换污染数值）
-if WS == 2 then build.itemsTab.activeItemSet.useSecondWeaponSet = true end
+if WS == 2 then
+	--  1.0 起武器组是数值型（activeItemSet.weaponSet = 1/2/3）， 之前是布尔 useSecondWeaponSet
+	build.itemsTab.activeItemSet.weaponSet = WS
+	build.itemsTab.activeItemSet.useSecondWeaponSet = true
+end
 build.buildFlag = true
 runCallback("OnFrame")
 build.calcsTab:BuildOutput()
@@ -160,11 +182,11 @@ for _, k in ipairs({ "TotalDPS","TotalDot","WithDotDPS","AverageDamage","Average
 	if mo[k] ~= nil then ana[k] = mo[k] end
 end
 -- 输出全部数值型 output 键（供 Python 侧挑取构筑分析所需指标）
--- ★ 诊断：PoB2 收到的资源类 mod 及其来源（source）—— 直接看 PoB2 吃了什么、来源是谁
--- ★ 诊断（CN_VERBOSE=1 时输出）：PoB2 收到的资源类 mod 及其来源 —— 直接看 PoB2 吃了什么、来源是谁
--- ★ 诊断（CN_VERBOSE=1 时输出）：PoB2 收到的资源类 mod 及其来源 —— 直接看 PoB2 吃了什么、来源是谁
--- ★ 诊断（CN_VERBOSE=1 时输出）：PoB2 收到的资源类 mod 及其来源 —— 直接看 PoB2 吃了什么、来源是谁
--- ★ 面板字段的**来源构成**：PoB2 收到了哪些 mod、各自来自哪（装备/天赋/任务/技能）。
+--  诊断：PoB2 收到的资源类 mod 及其来源（source）—— 直接看 PoB2 吃了什么、来源是谁
+--  诊断（CN_VERBOSE=1 时输出）：PoB2 收到的资源类 mod 及其来源 —— 直接看 PoB2 吃了什么、来源是谁
+--  诊断（CN_VERBOSE=1 时输出）：PoB2 收到的资源类 mod 及其来源 —— 直接看 PoB2 吃了什么、来源是谁
+--  诊断（CN_VERBOSE=1 时输出）：PoB2 收到的资源类 mod 及其来源 —— 直接看 PoB2 吃了什么、来源是谁
+--  面板字段的**来源构成**：PoB2 收到了哪些 mod、各自来自哪（装备/天赋/任务/技能）。
 --   用途：面板与国服对不上时，能直接看出「少喂了什么」或「PoB2 多算了什么」。
 report.resourceMods = {}
 do
@@ -186,12 +208,12 @@ do
         end
     end
 end
--- ★ 资源乘区链：**不再自算**。
+--  资源乘区链：**不再自算**。
 --   PoB2 自己在算（CalcDefence.lua:99-110 写进 actor.breakdown[res]，
 --   形态是字符串链 base / x N (increased) / x N (more) / = 结果）。
 --   自算一份只会污染 PoB2 的权威口径 —— 转换层必须 100%，
 --   面板口径以 PoB2 原生 breakdown 为唯一依据。
--- ★ 资源 mod 的完整明细（type / tag / source）：这是 modDB 的**真实** mod 列表
+--  资源 mod 的完整明细（type / tag / source）：这是 modDB 的**真实** mod 列表
 --   （不是推算），用于定位「我们少喂了什么 / PoB2 多算了什么」。
 report.resourceIncDetail = {}
 do
@@ -220,12 +242,12 @@ for k, v in pairs(po) do
 	if type(v) == "number" then report.outputAll[k] = v end
 end
 report.analysis = ana
--- ★★ PoB2 原生 breakdown —— **全量导出，不自算、不兜底**。
+--  PoB2 原生 breakdown —— **全量导出，不自算、不兜底**。
 --   权威来源：Modules/CalcPerform.lua:1463-1471（env.buildBreakdown 时创建 actor.breakdown）
 --             Modules/CalcBreakdown.lua:20  multiChain（字符串链：base / x N / = 结果）
 --             Modules/CalcOffence.lua:2523    breakdown.MainHand = <新的 breakdown 模块>
 --             Modules/CalcOffence.lua:4140    breakdown[damageType] = { damageTypes = {} }
---   ★ 伤害类型的乘区链在 **bd["MainHand"][元素]**（数组形态），
+--    伤害类型的乘区链在 **bd["MainHand"][元素]**（数组形态），
 --     不是 bd[元素].damageTypes —— 之前读错了路径，所以一直是空的。
 --   段含义（实测 162 段）：
 --     乘区链 : TotalDPS / AverageHit / CritChance / Speed / Duration / GemLevel /
@@ -245,7 +267,7 @@ local function _bdExport(v, depth)
 		if k == "Object" then
 			-- 跳过（Lua 侧的内部引用）
 		elseif k == "item" and type(x) == "table" then
-			-- ★ 物品对象只留关键字段（完整 Item 含 armourData/baseModList 等，
+			--  物品对象只留关键字段（完整 Item 含 armourData/baseModList 等，
 			--   会把产物撑爆且没有分析价值）
 			out[k] = { baseName = x.baseName, name = x.name, rarity = x.rarity }
 		elseif type(x) ~= "function" then
@@ -557,11 +579,11 @@ for id, node in pairs(build.spec.allocNodes or {}) do
 end
 if build.spec.tree and build.spec.tree.secondaryAscendNameMap then report.ascendancyFacts.secondaryMapPresent = true end
 
--- ★ 导出 **PoB 原生 build XML**（PathOfBuilding2 形态）：
+--  导出 **PoB 原生 build XML**（PathOfBuilding2 形态）：
 --   Modules/Build.lua:2746 buildMode:SaveDB -> {elem="PathOfBuilding2"} + Build 段 + 各 Tab 段
 --   （Tree / Items / Skills / Config / Calcs / Import）-> common.xml.ComposeXML -> xmlText
 --   这就是国际服角色在 poe.ninja 上那种 .build 文件（PoB/PoB2 一等公民格式）。
--- ★ 导出 PoB 原生 build：CN_EXPORT_XML = 完整文件路径；CN_EXPORT_BUILD = 输出目录（文件名用角色名）
+--  导出 PoB 原生 build：CN_EXPORT_XML = 完整文件路径；CN_EXPORT_BUILD = 输出目录（文件名用角色名）
 local _xmlOut = os.getenv("CN_EXPORT_XML")
 if (not _xmlOut) and os.getenv("CN_EXPORT_BUILD") then
     local _dir = os.getenv("CN_EXPORT_BUILD")
@@ -581,7 +603,7 @@ if _xmlOut and build and build.SaveDB then
         print("[XML] 导出失败: " .. tostring(_txt))
     end
 end
--- ★ 闭环验证：把导出的 PoB 原生 XML **重新导入** PoB2，对比数值。
+--  闭环验证：把导出的 PoB 原生 XML **重新导入** PoB2，对比数值。
 --   证明「国服角色 -> PoB 原生 build」这条链是通的（与国际服同一种文件）。
 local _xmlIn = os.getenv("CN_IMPORT_XML")
 if _xmlIn and build and build.LoadDB then

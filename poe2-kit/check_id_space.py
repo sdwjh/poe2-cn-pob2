@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """G6 标识符落位检查：char_data 里给出的每个标识符，必须能在 PoB2 **对应的那张表**里找到。
 
-★ 针对「同一实体、两个 ID 空间」这类坑：
+ 针对「同一实体、两个 ID 空间」这类坑：
   - GGG 官方 ID (gameId): Metadata/Items/Gem/...   （单数）
   - PoB2 的表键:          Metadata/Items/Gems/...  （复数）
   PoB2 自己的 Data/CharacterMeleeSkills.lua 用单数、Data/Gems.lua 用复数
@@ -29,7 +29,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DATA = Path(os.environ.get("POE2_DATA_DIR") or (HERE / "data")).resolve()
-# ★ 共享词典目录（恒为 kit/data）：stat_templates / lexicon / support_gem 对照表等
+#  共享词典目录（恒为 kit/data）：stat_templates / lexicon / support_gem 对照表等
 #   是**源码资产**，不属于某个角色的产物目录 -> 与 --data-dir 分开。
 DICT = HERE / "data"
 
@@ -42,33 +42,33 @@ def _game_dir():
     return None
 
 
-def _tree_dir(game):
+def _tree_dir(game, version=None):
+    """某个树版本的数据目录（ 默认取角色数据所属的版本， 不是「最新」）。
+
+    PoB2 1.0 起 latestTreeVersion 是 1_0， 但 1.0 之前采集的角色数据在旧树上，
+     取「最新」会让所有天赋节点都落空。
+    """
     t = game / "TreeData"
     if not t.is_dir():
         return None
-    vers = sorted([d.name for d in t.iterdir()
-                   if d.is_dir() and re.match(r"^[0-9]+_[0-9]+$", d.name)],
-                  key=lambda s: [int(x) for x in s.split("_")])
-    return (t / vers[-1]) if vers else None
+    if not version:
+        from engine_data import tree_version_for
+        version = tree_version_for()
+    d = t / str(version)
+    return d if d.is_dir() else None
 
 
 def _po_tables(game):
     out = {}
-    bases = set()
-    for f in (game / "Data" / "Bases").glob("*.lua"):
-        t = f.read_text(encoding="utf-8", errors="replace")
-        bases |= set(re.findall(r'itemBases\["([^"]+)"\]', t))
+    #  1.0 起 itemBases 的键是 GGG 元数据路径， 显示名在 name 字段 ->  走共用解析器
+    from engine_data import pob2_base_names
+    bases = pob2_base_names()
     out["bases"] = bases
     out["base_cores"] = set(re.sub(r"\s*\([^)]*\)", "", b).strip() for b in bases)
 
-    uniq = set()
-    for f in (game / "Data" / "Uniques").glob("*.lua"):
-        t = f.read_text(encoding="utf-8", errors="replace")
-        for m in re.finditer(r"\[\[\s*([\s\S]*?)\]\]", t):
-            head = m.group(1).split("\n")[0].strip()
-            if head and not head.startswith("--"):
-                uniq.add(head.split(",")[0].strip())
-    out["uniques"] = uniq
+    # 含程序化生成的 unique（Prism of Belief 等，只看字面块会漏）
+    from engine_data import pob2_unique_names
+    out["uniques"] = pob2_unique_names()
 
     gems = set()
     gt = (game / "Data" / "Gems.lua").read_text(encoding="utf-8", errors="replace")
@@ -88,7 +88,14 @@ def check(char_data_path=None):
     if game is None:
         return {"ok": False, "reason": "未找到 PoB2 引擎目录（无法核对 ID 落位）"}
     tabs = _po_tables(game)
-    td = _tree_dir(game)
+    cp = Path(char_data_path) if char_data_path else (DATA / "char_data.json")
+    if cp.is_dir():
+        cp = cp / "char_data.json"
+    if not cp.is_file():
+        return {"ok": False, "reason": "找不到 char_data.json：%s" % cp}
+    from engine_data import tree_version_for
+    _tv = tree_version_for(char_data_path=cp)
+    td = _tree_dir(game, _tv)
     tree_nodes = set()
     if td is not None:
         try:
@@ -96,11 +103,6 @@ def check(char_data_path=None):
                                        .read_text(encoding="utf-8"))["nodes"].keys())
         except Exception:
             tree_nodes = set()
-    cp = Path(char_data_path) if char_data_path else (DATA / "char_data.json")
-    if cp.is_dir():
-        cp = cp / "char_data.json"
-    if not cp.is_file():
-        return {"ok": False, "reason": "找不到 char_data.json：%s" % cp}
     cd = json.loads(cp.read_text(encoding="utf-8"))
     fails = []
     cnt = [0]

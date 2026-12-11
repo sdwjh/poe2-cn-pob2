@@ -15,7 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DATA = HERE / "data"
-# ★ 共享词典目录（恒为 kit/data）：stat_templates / lexicon / support_gem 对照表等
+#  共享词典目录（恒为 kit/data）：stat_templates / lexicon / support_gem 对照表等
 #   是**源码资产**，不属于某个角色的产物目录 -> 与 --data-dir 分开。
 DICT = HERE / "data"
 def _parse_data_dir(default):
@@ -35,7 +35,7 @@ from mod_translator import ModTranslator
 from pob2_not_modeled import load_declarations, declared_entry
 
 CJK = re.compile(r"[\u4e00-\u9fff]")
-# ★ 插槽里若是**技能宝石**，按 gemTabs/gemSkill/gemSockets 判定（通用规则）——
+#  插槽里若是**技能宝石**，按 gemTabs/gemSkill/gemSockets 判定（通用规则）——
 #   不再硬编码某个角色的技能名清单（那会让换角色时判定失效）。
 def is_skill_gem(csi):
     return (str(csi.get("frameTypeId") or "") == "Gem"
@@ -51,9 +51,9 @@ def jload(p, d=None):
 
 def pob_bases():
     out = set()
-    for f in (GAME / "Data" / "Bases").glob("*.lua"):
-        for m in re.finditer(r'^itemBases\["((?:[^"\\]|\\.)+)"\]', f.read_text(encoding="utf-8"), re.M):
-            out.add(m.group(1))
+    #  1.0 起 itemBases 的键是 GGG 元数据路径， 显示名在 name 字段 ->  走共用解析器
+    from engine_data import pob2_base_names
+    return pob2_base_names()
     return out
 
 
@@ -63,13 +63,9 @@ def pob_runes():
 
 
 def pob_uniques():
-    out = set()
-    for f in (GAME / "Data" / "Uniques").glob("*.lua"):
-        for m in re.finditer(r'\[\[\s*([\s\S]*?)\]\]', f.read_text(encoding="utf-8")):
-            head = m.group(1).split("\n")[0].strip()
-            if head and not head.startswith("--"):
-                out.add(head.split(",")[0].strip())
-    return out
+    # 含程序化生成的 unique（Prism of Belief 等，只看字面块会漏）
+    from engine_data import pob2_unique_names
+    return pob2_unique_names()
 
 
 def pob_gems():
@@ -178,10 +174,10 @@ def main():
     if failm: fails.append("B: %d 条词缀未对齐" % len(failm))
 
     # C 镶嵌物
-    # ★ 计数口径：逐插槽物统计（原实现按装备统计且 cn/got/name 跨装备泄漏：
+    #  计数口径：逐插槽物统计（原实现按装备统计且 cn/got/name 跨装备泄漏：
     #   无插槽物的装备会继承上一装备的 cn/got -> 假阳性。新角色实测 9 条"失败"中
     #   7 条即此泄漏产物，2 条为真实的插槽技能宝石）。
-    # ★ 识别"插槽技能宝石被有意剔除"：转换器（wegame_to_char_data.py）把插槽里的技能宝石
+    #  识别"插槽技能宝石被有意剔除"：转换器（wegame_to_char_data.py）把插槽里的技能宝石
     #   从 socketedItems 剔除 —— PoB2 的 ImportSocketedItems 会把非珠宝插槽物塞进 item.runes，
     #   技能宝石不在 ModRunes -> canRebuildRunes=false -> 雕纹词缀丢失；技能宝石由技能组另行提供。
     #   剔除是正确设计，不是数据缺口。识别条件（两条都要满足，不猜）：
@@ -204,7 +200,7 @@ def main():
             cn = csi.get("baseType") or ""
             if is_skill_gem(csi):
                 continue
-            # ★ 通用做法：转换层保序 -> char_data 的 socketedItems[j] 对应原始 socketedItems[j]；
+            #  通用做法：转换层保序 -> char_data 的 socketedItems[j] 对应原始 socketedItems[j]；
             #   直接验转换出的英文名是否在 ModRunes（不要求词典穷举每个插槽物的中文名 ——
             #   插槽物是随机的，词典穷举不了；转换层走的是 GGG 资产名等通用路径）。
             _csis = c.get("socketedItems") or []
@@ -268,7 +264,7 @@ def main():
     fails_list = []
     for _i, s in enumerate(cn_sk.get("skills", [])):
         cn = s.get("baseType") or ""
-        # ★ 通用做法：转换层保序 -> char_data.skills[i] 对应原始 skills[i]；
+        #  通用做法：转换层保序 -> char_data.skills[i] 对应原始 skills[i]；
         #   同时用词典的 gem_skill 域做中文->英文映射交叉验证（不硬编码任何角色）。
         _cds = cd.get("skills", [])
         c = _cds[_i] if _i < len(_cds) else None
@@ -323,9 +319,9 @@ def main():
     ps = cd.get("passives") or {}
     cd_nodes = len(ps.get("hashes") or []) + sum(len(v) for v in (ps.get("specialisations") or {}).values())
     same = cn_nodes == cd_nodes
-    # ★ 打印成其它域同款「N/N = Z%」（★ 这样 verify_all.parse() 收得到，
-    #   ★ 汇总 verify_all.json 里就能看到天赋域；★ 原来只印「国服 N -> char_data N」，
-    #   ★ parse() 抓不到 -> 天赋域在汇总里**看不见**（★ 但闸门本身一直有判））。
+    #  打印成其它域同款「N/N = Z%」（ 这样 verify_all.parse() 收得到，
+    #    汇总 verify_all.json 里就能看到天赋域； 原来只印「国服 N -> char_data N」，
+    #    parse() 抓不到 -> 天赋域在汇总里**看不见**（ 但闸门本身一直有判））。
     _matched = min(cn_nodes, cd_nodes)
     _total = max(cn_nodes, cd_nodes)
     print("\n[F] 天赋节点             : %d/%d = %.1f%%  (国服 %d -> char_data %d)"

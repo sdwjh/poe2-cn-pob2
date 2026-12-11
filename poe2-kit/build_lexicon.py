@@ -33,10 +33,9 @@ def load(n, d=None):
 
 def ggg_bases():
     s = set()
-    for f in (G / "Data" / "Bases").glob("*.lua"):
-        s |= set(re.findall(r'^itemBases\["((?:[^"\\]|\\.)+)"\]',
-                              f.read_text(encoding="utf-8"), re.M))
-    return s
+    #  1.0 起 itemBases 的键是 GGG 元数据路径， 显示名在 name 字段 ->  走共用解析器
+    from engine_data import pob2_base_names
+    return pob2_base_names()
 
 
 def ggg_runes():
@@ -62,7 +61,7 @@ def ggg_gems():
 
 
 # ═══════════════════════════════════════════════════════════════════════
-# ★ GGG 原版结构的三条确定性规则（不是猜测，是 GGG 自己的命名结构）：
+#  GGG 原版结构的三条确定性规则（不是猜测，是 GGG 自己的命名结构）：
 #
 #  1) PoB2 的 Data/Bases 里，少数 base 带 "(...)" 变体后缀（如
 #     "Shrine Sceptre (Purity of Cold)"）。GGG 的基础类型只有 "Shrine Sceptre"，
@@ -74,7 +73,7 @@ def ggg_gems():
 # ═══════════════════════════════════════════════════════════════════════
 
 # ═══════════════════════════════════════════════════════════════════════
-# ★ 覆盖规则：poe2db 的对照若其【英文名在 PoB2 原版库里存在】，则覆盖旧词典。
+#  覆盖规则：poe2db 的对照若其【英文名在 PoB2 原版库里存在】，则覆盖旧词典。
 #   理由：旧词典是早期手工/模糊匹配的结果，实测有 5 处错误映射
 #   （克尔的狩猎->Rune of the Hunt 实为 Kolr's Hunt；
 #     乌崔德的星辰->Legacy of Starkonja's Head 实为 Uhtred's Sidereus；
@@ -118,7 +117,7 @@ def main():
             _c2, _e2 = _x.get("cn"), _x.get("en")
             if not _c2 or not _e2:
                 continue
-            # ★ PoB2 验证：英文名必须在 PoB2 原版库里（或属于本域）
+            #  PoB2 验证：英文名必须在 PoB2 原版库里（或属于本域）
             if _e2 in _pob_en:
                 _valid.setdefault(_k, []).append({"cn": _c2, "en": _e2})
     # ═══════════════════════════════════════════════════════════════════════

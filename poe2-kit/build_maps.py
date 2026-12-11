@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """构建 quest / 技能 / 基底 的 CN<->EN 映射表（词典可重建的一环）。
 
-★ 离线优先：已有产物就是缓存；只有 --refresh 才重新抓。
+ 离线优先：已有产物就是缓存；只有 --refresh 才重新抓。
 
 quest  : 国服 quest 行 -> PoB2 标准措辞（措辞取自 PoB2 Data/QuestRewards.lua，数值取国服）
         —— 纯离线：从样本的 GetTalentTree.json 读 quest_stats。
@@ -80,7 +80,7 @@ def q_translate(cn):
 def build_quest(samples_dir=None):
     """生成 quest 映射表。
 
-    ★ 必须同时产出【精确形态】与【通配形态】：
+     必须同时产出【精确形态】与【通配形态】：
       转换器（wegame_to_char_data.py）查表时会把国服原文的数字归一成 "#"，
       查到模板后再把 "#" 回填成原文的实际数字 ——
       因为国服给的是**逐任务**的实际数值（"58 个毁面首领" vs "57 个…"），不固定。
@@ -133,9 +133,9 @@ def _throttle():
 
 def pob_base_names():
     names = []
-    for f in sorted((GAME / "Data" / "Bases").glob("*.lua")):
-        names += re.findall(r'itemBases\["([^"]+)"]', f.read_text(encoding="utf-8"))
-    return names
+    #  1.0 起 itemBases 的键是 GGG 元数据路径， 显示名在 name 字段 ->  走共用解析器
+    from engine_data import pob2_base_names
+    return sorted(pob2_base_names())
 
 
 def pob_skill_names():

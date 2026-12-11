@@ -37,8 +37,26 @@ local function _pob_loadfile(nm)
 end
 function LoadModule(nm, ...)
 	local f, e = _pob_loadfile(nm)
-	if f then return f(...) end
-	error("LoadModule() error loading '" .. tostring(nm) .. "': " .. tostring(e))
+	if not f then
+		error("LoadModule() error loading '" .. tostring(nm) .. "': " .. tostring(e))
+	end
+	-- 树版本：角色数据来自哪个树版本就用哪个。
+	-- PoB2 默认用最新树（1.0 起是 1_0），但 1.0 之前采集的角色数据落在旧树上，
+	-- 不钉住版本的话天赋节点会全部落空（表现为 155 个 hash 落位失败）。
+	if nm == "GameVersions" then
+		local _res = { f(...) }
+		local _tv = os.getenv("POB2_TREE_VERSION")
+		if _tv and _tv ~= "" and treeVersionList then
+			for _i = 1, #treeVersionList do
+				if treeVersionList[_i] == _tv then
+					latestTreeVersion = _tv
+					break
+				end
+			end
+		end
+		return unpack(_res)
+	end
+	return f(...)
 end
 function PLoadModule(nm, ...)
 	local f, e = _pob_loadfile(nm)
@@ -83,7 +101,7 @@ local function gname(gem)
 	return "?"
 end
 
--- ★★ 常驻服务：文件 IPC（不改编宿主）
+--  常驻服务：文件 IPC（不改编宿主）
 --   请求 POB2_REQ（JSON）-> 处理 -> 响应 POB2_REQ+".resp"（+ ".done" 标记）
 local REQ = os.getenv("POB2_REQ") or ""
 local RESP = REQ .. ".resp"
@@ -148,7 +166,7 @@ local function findUnique(name, base)
 	return nil
 end
 
--- ★★ 快路径：calcFunc override（PoB2 的「虚拟换装」；比 BuildOutput 快 89 倍，数值一致）
+--  快路径：calcFunc override（PoB2 的「虚拟换装」；比 BuildOutput 快 89 倍，数值一致）
 local calcs = require("Modules.Calcs")
 local calcFunc, calcBase = calcs.getMiscCalculator(build)
 local function rd(o, s) return data.powerStatList.GetFromOutput(o, { stat = s }) end
@@ -173,7 +191,7 @@ local function scanGroups(rows, ovr, groups)
 				_args.repSlotName = ovr[1]
 				_args.repItem = ovr[2]
 			end
-			-- ★ 与批量路径完全一致（只传两个参数）：传第三个 {} 会走
+			--  与批量路径完全一致（只传两个参数）：传第三个 {} 会走
 			--   PoB2 的 fastEnv 增量路径（要 cachedPlayerDB），那条极慢
 			local ok, o = pcall(calcFunc, _args, true)
 			if ok and o then
@@ -200,7 +218,7 @@ local function handle(req)
 		chardata = cd
 		adapter.apply(build, cd)
 		build.importTab:ImportItemsAndSkills(cd)
-		-- ★ 与批量路径一致：只有 needs_tree 才重导天赋与珠宝
+		--  与批量路径一致：只有 needs_tree 才重导天赋与珠宝
 		--   （每次都重导会让天赋状态不同 -> 数值不可信，实测差 16%~94%）
 		if req.needs_tree then
 			build.importTab:ImportPassiveTreeAndJewels(cd)
@@ -242,7 +260,7 @@ local function handle(req)
 	return { ok = false, error = "未知命令 " .. tostring(cmd) }
 end
 
--- ★ 就绪标记（Python 侧等它再发请求）
+--  就绪标记（Python 侧等它再发请求）
 local readyf = io.open(REQ .. ".ready", "w")
 if readyf then readyf:write("1") readyf:close() end
 print("[server] 就绪 req=" .. REQ)
@@ -253,7 +271,7 @@ while true do
 		local content = f:read("*a")
 		f:close()
 		os.remove(REQ)
-		-- ★ pcall：Python 侧可能已删掉 .done（文件不存在时 os.remove 会抛错 -> 服务死掉）
+		--  pcall：Python 侧可能已删掉 .done（文件不存在时 os.remove 会抛错 -> 服务死掉）
 		pcall(os.remove, REQ .. ".done")
 		local req = json.decode(content)
 		local resp = { ok = false, error = "请求不是合法 JSON" }
