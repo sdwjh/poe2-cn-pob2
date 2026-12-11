@@ -373,6 +373,21 @@ def violations_j3_4(structure):
     return out
 
 
+def _asd_rows(all_skill_dps):
+    """all_skill_dps.json 的行列表。
+
+    产物有两种形态：{rows: [...]}（当前）与裸数组（★ 旧版 scan_all_dps 的输出）。
+    两种都要认，★ 否则判据脚本会在旧产物上崩掉。
+    """
+    if isinstance(all_skill_dps, list):
+        return [r for r in all_skill_dps if isinstance(r, dict)]
+    if isinstance(all_skill_dps, dict):
+        _rows = all_skill_dps.get("rows")
+        if isinstance(_rows, list):
+            return [r for r in _rows if isinstance(r, dict)]
+    return []
+
+
 def violations_j3_2(structure, all_skill_dps):
     """J3-2：结构层显式声明「本次测量的 group/ws」，★ 且与层 2 实测一致。
 
@@ -398,7 +413,7 @@ def violations_j3_2(structure, all_skill_dps):
         out.append(("结构层内部不一致",
                     "weapon_set=%s 但 dps_quadruple.weaponSet=%s" % (_m.get("weapon_set"), _ws)))
     # 与层 2 实测对齐
-    _rows = (all_skill_dps or {}).get("rows") or []
+    _rows = _asd_rows(all_skill_dps)
     if not _rows:
         out.append(("层 2 实测数据缺失",
                     "all_skill_dps.json 没有 rows（★ 没法比对本次测量的 group/ws）"))

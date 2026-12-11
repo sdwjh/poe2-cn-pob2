@@ -915,9 +915,9 @@ def main():
         "dps_quadruple": main_quad,
         "dps": (top_row or {}).get("dps"),
         "caliber": main_dps.get("caliber"),
-        "confidence": "high" if quad_ok and top_row else "low",
-        "unresolved_reason": (None if quad_ok and top_row
-                              else "与桥接层 get_main_dps() 口径不一致，未能确证主输出"),
+        "confidence": "high" if (quad_ok and top_row and (top_row.get("dps") or 0) > 0) else "low",
+        "unresolved_reason": (None if (quad_ok and top_row and (top_row.get("dps") or 0) > 0)
+                              else "与桥接层 get_main_dps() 口径不一致或主输出 DPS 为 0，未能确证主输出"),
         "source_tool": "get_main_dps() + get_dps_rows() + get_group_facts()",
         "rule": "max_dps_over(group x weapon_set) excluding roles{aura,herald,utility,movement}",
     }
