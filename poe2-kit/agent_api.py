@@ -2220,6 +2220,27 @@ def resolve_goal(goal_text, structure_path=None):
             "unresolved_reason": "词典与关键词表均未命中「%s」（不猜）" % text}
 
 
+def _one_line_reason(text, limit=160):
+    """把子进程输出折成一行可读原因（不带 Python traceback）。
+
+    报错要进报告，报告是人读的，不该嵌原始 traceback。
+    取最后两条有内容的非 traceback 行。
+    """
+    _lines = []
+    for _ln in (text or "").splitlines():
+        _t = _ln.strip()
+        if not _t:
+            continue
+        if _t.startswith("Traceback (most recent call last)"):
+            continue
+        if _t.startswith("  File ") or _t.startswith("    "):
+            continue
+        _lines.append(_t)
+    if not _lines:
+        return (text or "").strip().replace(chr(10), " ")[-limit:]
+    return " | ".join(_lines[-2:])[:limit]
+
+
 def _run_variant_pipeline(ms, v, base_char, idx_map, ws_groups,
                           light=False, only_skill=None, need_scan=True):
     """跑一个变体（复用 marginal_scan.apply_variant / run_cmd）。
@@ -2243,14 +2264,14 @@ def _run_variant_pipeline(ms, v, base_char, idx_map, ws_groups,
                           "--out", str(vdir), "--ws1-group", str(ws_groups[0]),
                           "--ws2-group", str(ws_groups[1])])
         if r1.returncode != 0:
-            raise RuntimeError("run_build 失败: %s" % ((r1.stdout or "") + (r1.stderr or ""))[-200:])
+            raise RuntimeError("run_build 失败: %s" % _one_line_reason((r1.stdout or "") + (r1.stderr or "")))
     if need_scan:
         _cmd = [ms.PY, str(HERE / "scan_all_dps.py"), str(vdir / "char_data.json"), "--out", str(vdir)]
         if only_skill:
             _cmd += ["--only-skill", only_skill]
         r2 = ms.run_cmd(_cmd)
         if r2.returncode != 0:
-            raise RuntimeError("scan_all_dps 失败: %s" % ((r2.stdout or "") + (r2.stderr or ""))[-200:])
+            raise RuntimeError("scan_all_dps 失败: %s" % _one_line_reason((r2.stdout or "") + (r2.stderr or "")))
     return vdir
 
 
