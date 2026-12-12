@@ -992,12 +992,14 @@
  {
   "id": "explicit.stat_416040624",
   "cn": "获得相当于能量护盾上限 #% 的晕眩阈值",
-  "en": "Gain additional Stun Threshold equal to #% of maximum Energy Shield"
+  "en": "Gain additional Stun Threshold equal to #% of maximum Energy Shield",
+  "legacy": true
  },
  {
   "id": "explicit.stat_3398301358",
   "cn": "获得额外异常状态阈值，相当于能量护盾上限的 #%",
-  "en": "Gain additional Ailment Threshold equal to #% of maximum Energy Shield"
+  "en": "Gain additional Ailment Threshold equal to #% of maximum Energy Shield",
+  "legacy": true
  },
  {
   "id": "explicit.stat_1241625305",
@@ -2742,7 +2744,8 @@
  {
   "id": "explicit.stat_3563080185",
   "cn": "终结阈值提高 #%",
-  "en": "#% increased Culling Strike Threshold"
+  "en": "#% increased Culling Strike Threshold",
+  "legacy": true
  },
  {
   "id": "explicit.stat_3843734793",
@@ -2827,7 +2830,8 @@
  {
   "id": "explicit.stat_1910297038",
   "cn": "你施加的死亡凋零还会使承受的火焰伤害提高",
-  "en": "Withered you inflict also increases Fire Damage taken"
+  "en": "Withered you inflict also increases Fire Damage taken",
+  "legacy": true
  },
  {
   "id": "explicit.stat_1022759479",
@@ -3607,7 +3611,8 @@
  {
   "id": "explicit.stat_1457411584",
   "cn": "每隔 4 秒，恢复中每有 # 点每秒生命回复，为你回复 1 点生命",
-  "en": "Every 4 seconds, Recover 1 Life for every # Life Recovery per second from Regeneration"
+  "en": "Every 4 seconds, Recover 1 Life for every # Life Recovery per second from Regeneration",
+  "legacy": true
  },
  {
   "id": "explicit.stat_360553763",
@@ -4107,7 +4112,8 @@
  {
   "id": "explicit.stat_3175722882",
   "cn": "每次脆弱重生都每秒回复生命上限的 #%",
-  "en": "#% of maximum Life Regenerated per second per Fragile Regrowth"
+  "en": "#% of maximum Life Regenerated per second per Fragile Regrowth",
+  "legacy": true
  },
  {
   "id": "explicit.stat_1261612903",
@@ -4122,7 +4128,8 @@
  {
   "id": "explicit.stat_1306791873",
   "cn": "被击中时失去所有脆弱重生",
-  "en": "Lose all Fragile Regrowth when Hit"
+  "en": "Lose all Fragile Regrowth when Hit",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2726713579",
@@ -4157,7 +4164,8 @@
  {
   "id": "explicit.stat_344174146",
   "cn": "每层脆弱重生使魔力回复速度提高 #%",
-  "en": "#% increased Mana Regeneration Rate per Fragile Regrowth"
+  "en": "#% increased Mana Regeneration Rate per Fragile Regrowth",
+  "legacy": true
  },
  {
   "id": "explicit.stat_883169830",
@@ -4577,7 +4585,8 @@
  {
   "id": "explicit.stat_3058238353",
   "cn": "暴击造成穿刺",
-  "en": "Critical Hits inflict Impale"
+  "en": "Critical Hits inflict Impale",
+  "legacy": true
  },
  {
   "id": "explicit.stat_3579898587",
@@ -4602,7 +4611,8 @@
  {
   "id": "explicit.stat_3414998042",
   "cn": "暴击无法提取穿刺",
-  "en": "Critical Hits cannot Extract Impale"
+  "en": "Critical Hits cannot Extract Impale",
+  "legacy": true
  },
  {
   "id": "explicit.stat_3181887481",
@@ -5142,7 +5152,8 @@
  {
   "id": "explicit.stat_2301852600",
   "cn": "对被击败的敌人 2 米内的敌人造成相当于溢出伤害 #% 的伤害",
-  "en": "Deal #% of Overkill damage to enemies within 2 metres of the enemy killed"
+  "en": "Deal #% of Overkill damage to enemies within 2 metres of the enemy killed",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2201614328",
@@ -5577,7 +5588,8 @@
  {
   "id": "explicit.stat_1653682082",
   "cn": "范围内的小型天赋同时提供 获得相当于能量护盾上限 #% 的晕眩阈值",
-  "en": "Small Passive Skills in Radius also grant Gain additional Stun Threshold equal to #% of maximum Energy Shield"
+  "en": "Small Passive Skills in Radius also grant Gain additional Stun Threshold equal to #% of maximum Energy Shield",
+  "legacy": true
  },
  {
   "id": "explicit.stat_3761294489",
@@ -5632,7 +5644,8 @@
  {
   "id": "explicit.stat_693237939",
   "cn": "范围内的小型天赋同时提供 获得额外异常状态阈值，相当于能量护盾上限的 #%",
-  "en": "Small Passive Skills in Radius also grant Gain additional Ailment Threshold equal to #% of maximum Energy Shield"
+  "en": "Small Passive Skills in Radius also grant Gain additional Ailment Threshold equal to #% of maximum Energy Shield",
+  "legacy": true
  },
  {
   "id": "explicit.stat_3801067695",
@@ -5842,7 +5855,8 @@
  {
   "id": "explicit.stat_2070837434",
   "cn": "可被元素地面效果加持的风系技能可被多种元素地面效果加持",
-  "en": "Wind Skills which can be boosted by Elemental Ground Surfaces can be boosted by multiple Elemental Ground Surfaces"
+  "en": "Wind Skills which can be boosted by Elemental Ground Surfaces can be boosted by multiple Elemental Ground Surfaces",
+  "legacy": true
  },
  {
   "id": "explicit.stat_1990472846",
@@ -6042,7 +6056,8 @@
  {
   "id": "explicit.stat_4255854327",
   "cn": "对受到深渊损耗影响的敌人的命中值提高 #%",
-  "en": "#% increased Accuracy Rating against Enemies affected by Abyssal Wasting"
+  "en": "#% increased Accuracy Rating against Enemies affected by Abyssal Wasting",
+  "legacy": true
  },
  {
   "id": "explicit.stat_1888024332",
@@ -6382,7 +6397,8 @@
  {
   "id": "explicit.stat_2836928993",
   "cn": "在场的敌人视作威力值翻倍",
-  "en": "Enemies in your Presence count as having double Power"
+  "en": "Enemies in your Presence count as having double Power",
+  "legacy": true
  },
  {
   "id": "explicit.stat_414821772",
@@ -7127,7 +7143,8 @@
  {
   "id": "explicit.stat_1695767482",
   "cn": "格挡时施加腐化之血，持续 # 秒，\n每秒造成相当于你生命上限 #% 的物理伤害",
-  "en": "Inflict Corrupted Blood for # second on Block, dealing #% of your maximum Life as Physical damage per second"
+  "en": "Inflict Corrupted Blood for # second on Block, dealing #% of your maximum Life as Physical damage per second",
+  "legacy": true
  },
  {
   "id": "explicit.stat_844449513",
@@ -7207,7 +7224,8 @@
  {
   "id": "explicit.stat_1078309513",
   "cn": "祈唤法术伤害提高 #%",
-  "en": "Invocated Spells deal #% increased Damage"
+  "en": "Invocated Spells deal #% increased Damage",
+  "legacy": true
  },
  {
   "id": "explicit.stat_3116298775",
@@ -7547,7 +7565,8 @@
  {
   "id": "explicit.stat_2474424958",
   "cn": "法术技能获得 # 召唤图腾数量上限",
-  "en": "Spell Skills have # to maximum number of Summoned Totems"
+  "en": "Spell Skills have # to maximum number of Summoned Totems",
+  "legacy": true
  },
  {
   "id": "explicit.stat_1311130924",
@@ -8002,7 +8021,8 @@
  {
   "id": "explicit.stat_2422708892|14226",
   "cn": "与亡共舞范围内的天赋可以在\n未连结至天赋树的情况下配置",
-  "en": "Passives in Radius of Dance with Death can be Allocated without being connected to your tree"
+  "en": "Passives in Radius of Dance with Death can be Allocated without being connected to your tree",
+  "legacy": true
  },
  {
   "id": "explicit.stat_54812069",
@@ -9907,7 +9927,8 @@
  {
   "id": "explicit.stat_2013356568",
   "cn": "近战攻击技能获得 # 召唤图腾数量上限",
-  "en": "Melee Attack Skills have # to maximum number of Summoned Totems"
+  "en": "Melee Attack Skills have # to maximum number of Summoned Totems",
+  "legacy": true
  },
  {
   "id": "explicit.stat_4032948616",
@@ -10507,7 +10528,8 @@
  {
   "id": "explicit.stat_2954116742|46197",
   "cn": "配置 谨慎的刺客",
-  "en": "Allocates Careful Assassin"
+  "en": "Allocates Careful Assassin",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2954116742|30341",
@@ -10782,7 +10804,8 @@
  {
   "id": "explicit.stat_2954116742|57204",
   "cn": "配置 致命利用",
-  "en": "Allocates Critical Exploit"
+  "en": "Allocates Critical Exploit",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2954116742|5703",
@@ -10937,7 +10960,8 @@
  {
   "id": "explicit.stat_2954116742|38537",
   "cn": "配置 心悸",
-  "en": "Allocates Heartstopping"
+  "en": "Allocates Heartstopping",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2954116742|51871",
@@ -11227,7 +11251,8 @@
  {
   "id": "explicit.stat_2954116742|39369",
   "cn": "配置 穿身而过",
-  "en": "Allocates Struck Through"
+  "en": "Allocates Struck Through",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2954116742|40166",
@@ -11547,7 +11572,8 @@
  {
   "id": "explicit.stat_2954116742|47782",
   "cn": "配置 稳固立足",
-  "en": "Allocates Steady Footing"
+  "en": "Allocates Steady Footing",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2954116742|57047",
@@ -11557,7 +11583,8 @@
  {
   "id": "explicit.stat_2954116742|57805",
   "cn": "配置 清理空间",
-  "en": "Allocates Clear Space"
+  "en": "Allocates Clear Space",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2954116742|31745",
@@ -11812,7 +11839,8 @@
  {
   "id": "explicit.stat_2954116742|63579",
   "cn": "配置 动量",
-  "en": "Allocates Momentum"
+  "en": "Allocates Momentum",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2954116742|9968",
@@ -11972,12 +12000,14 @@
  {
   "id": "explicit.stat_2954116742|13823",
   "cn": "配置 支配魔法",
-  "en": "Allocates Controlling Magic"
+  "en": "Allocates Controlling Magic",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2954116742|2486",
   "cn": "配置 群星罗列",
-  "en": "Allocates Stars Aligned"
+  "en": "Allocates Stars Aligned",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2954116742|19546",
@@ -12052,7 +12082,8 @@
  {
   "id": "explicit.stat_2954116742|30748",
   "cn": "配置 受控的混沌",
-  "en": "Allocates Controlled Chaos"
+  "en": "Allocates Controlled Chaos",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2954116742|5642",
@@ -12352,7 +12383,8 @@
  {
   "id": "explicit.stat_2954116742|49150",
   "cn": "配置 精确咒祈",
-  "en": "Allocates Precise Invocations"
+  "en": "Allocates Precise Invocations",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2954116742|43677",
@@ -12417,7 +12449,8 @@
  {
   "id": "explicit.stat_2954116742|13407",
   "cn": "配置 心伤",
-  "en": "Allocates Heartbreaking"
+  "en": "Allocates Heartbreaking",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2954116742|8810",
@@ -12537,7 +12570,8 @@
  {
   "id": "explicit.stat_2954116742|18485",
   "cn": "配置 动荡牵绊",
-  "en": "Allocates Unstable Bond"
+  "en": "Allocates Unstable Bond",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2954116742|20388",
@@ -12982,12 +13016,14 @@
  {
   "id": "explicit.stat_2954116742|50023",
   "cn": "配置 欢欣威严",
-  "en": "Allocates Invigorating Grandeur"
+  "en": "Allocates Invigorating Grandeur",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2954116742|16816",
   "cn": "配置 制导射击",
-  "en": "Allocates Pinpoint Shot"
+  "en": "Allocates Pinpoint Shot",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2954116742|38888",
@@ -13902,7 +13938,8 @@
  {
   "id": "explicit.stat_2954116742|53921",
   "cn": "配置 牢不可破",
-  "en": "Allocates Unbreaking"
+  "en": "Allocates Unbreaking",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2954116742|17825",
@@ -14307,7 +14344,8 @@
  {
   "id": "explicit.stat_2954116742|34425",
   "cn": "配置 精确无常",
-  "en": "Allocates Precise Volatility"
+  "en": "Allocates Precise Volatility",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2954116742|38053",
@@ -14527,7 +14565,8 @@
  {
   "id": "explicit.stat_2954116742|14211",
   "cn": "配置 粉碎装置",
-  "en": "Allocates Shredding Contraptions"
+  "en": "Allocates Shredding Contraptions",
+  "legacy": true
  },
  {
   "id": "explicit.stat_2954116742|47270",
@@ -14967,7 +15006,8 @@
  {
   "id": "explicit.stat_2954116742|43944",
   "cn": "配置 动荡",
-  "en": "Allocates Instability"
+  "en": "Allocates Instability",
+  "legacy": true
  },
  {
   "id": "explicit.stat_1913583994",
@@ -16892,7 +16932,8 @@
  {
   "id": "fractured.stat_1653682082",
   "cn": "范围内的小型天赋同时提供 获得相当于能量护盾上限 #% 的晕眩阈值",
-  "en": "Small Passive Skills in Radius also grant Gain additional Stun Threshold equal to #% of maximum Energy Shield"
+  "en": "Small Passive Skills in Radius also grant Gain additional Stun Threshold equal to #% of maximum Energy Shield",
+  "legacy": true
  },
  {
   "id": "fractured.stat_715957346",
@@ -16927,7 +16968,8 @@
  {
   "id": "fractured.stat_693237939",
   "cn": "范围内的小型天赋同时提供 获得额外异常状态阈值，相当于能量护盾上限的 #%",
-  "en": "Small Passive Skills in Radius also grant Gain additional Ailment Threshold equal to #% of maximum Energy Shield"
+  "en": "Small Passive Skills in Radius also grant Gain additional Ailment Threshold equal to #% of maximum Energy Shield",
+  "legacy": true
  },
  {
   "id": "fractured.stat_3513818125",
@@ -17167,7 +17209,8 @@
  {
   "id": "fractured.stat_3398301358",
   "cn": "获得额外异常状态阈值，相当于能量护盾上限的 #%",
-  "en": "Gain additional Ailment Threshold equal to #% of maximum Energy Shield"
+  "en": "Gain additional Ailment Threshold equal to #% of maximum Energy Shield",
+  "legacy": true
  },
  {
   "id": "fractured.stat_4045894391",
@@ -17207,7 +17250,8 @@
  {
   "id": "fractured.stat_416040624",
   "cn": "获得相当于能量护盾上限 #% 的晕眩阈值",
-  "en": "Gain additional Stun Threshold equal to #% of maximum Energy Shield"
+  "en": "Gain additional Stun Threshold equal to #% of maximum Energy Shield",
+  "legacy": true
  },
  {
   "id": "fractured.stat_3485067555",
@@ -18712,7 +18756,8 @@
  {
   "id": "fractured.stat_2954116742|39369",
   "cn": "配置 穿身而过",
-  "en": "Allocates Struck Through"
+  "en": "Allocates Struck Through",
+  "legacy": true
  },
  {
   "id": "fractured.stat_2223678961",
@@ -18932,7 +18977,8 @@
  {
   "id": "fractured.stat_2954116742|50023",
   "cn": "配置 欢欣威严",
-  "en": "Allocates Invigorating Grandeur"
+  "en": "Allocates Invigorating Grandeur",
+  "legacy": true
  },
  {
   "id": "fractured.stat_2954116742|14294",
@@ -19077,7 +19123,8 @@
  {
   "id": "fractured.stat_2954116742|63579",
   "cn": "配置 动量",
-  "en": "Allocates Momentum"
+  "en": "Allocates Momentum",
+  "legacy": true
  },
  {
   "id": "fractured.stat_2954116742|19156",
@@ -19427,7 +19474,8 @@
  {
   "id": "fractured.stat_2954116742|46197",
   "cn": "配置 谨慎的刺客",
-  "en": "Allocates Careful Assassin"
+  "en": "Allocates Careful Assassin",
+  "legacy": true
  },
  {
   "id": "fractured.stat_2954116742|36808",
@@ -19542,7 +19590,8 @@
  {
   "id": "fractured.stat_2954116742|57204",
   "cn": "配置 致命利用",
-  "en": "Allocates Critical Exploit"
+  "en": "Allocates Critical Exploit",
+  "legacy": true
  },
  {
   "id": "fractured.stat_2954116742|10612",
@@ -20957,7 +21006,8 @@
  {
   "id": "crafted.stat_2954116742|46197",
   "cn": "配置 谨慎的刺客",
-  "en": "Allocates Careful Assassin"
+  "en": "Allocates Careful Assassin",
+  "legacy": true
  },
  {
   "id": "crafted.stat_2954116742|58198",
@@ -21212,7 +21262,8 @@
  {
   "id": "crafted.stat_2954116742|2486",
   "cn": "配置 群星罗列",
-  "en": "Allocates Stars Aligned"
+  "en": "Allocates Stars Aligned",
+  "legacy": true
  },
  {
   "id": "crafted.stat_2954116742|51871",
@@ -21572,7 +21623,8 @@
  {
   "id": "crafted.stat_2954116742|57204",
   "cn": "配置 致命利用",
-  "en": "Allocates Critical Exploit"
+  "en": "Allocates Critical Exploit",
+  "legacy": true
  },
  {
   "id": "crafted.stat_2954116742|52191",
@@ -21602,7 +21654,8 @@
  {
   "id": "crafted.stat_2954116742|38537",
   "cn": "配置 心悸",
-  "en": "Allocates Heartstopping"
+  "en": "Allocates Heartstopping",
+  "legacy": true
  },
  {
   "id": "crafted.stat_2954116742|2999",
@@ -21717,7 +21770,8 @@
  {
   "id": "crafted.stat_2954116742|63579",
   "cn": "配置 动量",
-  "en": "Allocates Momentum"
+  "en": "Allocates Momentum",
+  "legacy": true
  },
  {
   "id": "crafted.stat_915769802",
@@ -21752,7 +21806,8 @@
  {
   "id": "crafted.stat_2954116742|13823",
   "cn": "配置 支配魔法",
-  "en": "Allocates Controlling Magic"
+  "en": "Allocates Controlling Magic",
+  "legacy": true
  },
  {
   "id": "crafted.stat_2954116742|25619",
@@ -21777,7 +21832,8 @@
  {
   "id": "crafted.stat_2954116742|39369",
   "cn": "配置 穿身而过",
-  "en": "Allocates Struck Through"
+  "en": "Allocates Struck Through",
+  "legacy": true
  },
  {
   "id": "crafted.stat_2954116742|54031",
@@ -22222,7 +22278,8 @@
  {
   "id": "crafted.stat_2954116742|47782",
   "cn": "配置 稳固立足",
-  "en": "Allocates Steady Footing"
+  "en": "Allocates Steady Footing",
+  "legacy": true
  },
  {
   "id": "crafted.stat_2954116742|63585",
@@ -22367,7 +22424,8 @@
  {
   "id": "crafted.stat_2954116742|49150",
   "cn": "配置 精确咒祈",
-  "en": "Allocates Precise Invocations"
+  "en": "Allocates Precise Invocations",
+  "legacy": true
  },
  {
   "id": "crafted.stat_2954116742|50715",
@@ -22582,7 +22640,8 @@
  {
   "id": "crafted.stat_2954116742|30748",
   "cn": "配置 受控的混沌",
-  "en": "Allocates Controlled Chaos"
+  "en": "Allocates Controlled Chaos",
+  "legacy": true
  },
  {
   "id": "crafted.stat_2954116742|30720",
@@ -22607,7 +22666,8 @@
  {
   "id": "crafted.stat_2954116742|57805",
   "cn": "配置 清理空间",
-  "en": "Allocates Clear Space"
+  "en": "Allocates Clear Space",
+  "legacy": true
  },
  {
   "id": "crafted.stat_2954116742|38965",
@@ -22802,7 +22862,8 @@
  {
   "id": "crafted.stat_2954116742|16816",
   "cn": "配置 制导射击",
-  "en": "Allocates Pinpoint Shot"
+  "en": "Allocates Pinpoint Shot",
+  "legacy": true
  },
  {
   "id": "crafted.stat_2954116742|9928",
@@ -22847,7 +22908,8 @@
  {
   "id": "crafted.stat_2954116742|13407",
   "cn": "配置 心伤",
-  "en": "Allocates Heartbreaking"
+  "en": "Allocates Heartbreaking",
+  "legacy": true
  },
  {
   "id": "crafted.stat_2954116742|10727",
@@ -23312,7 +23374,8 @@
  {
   "id": "crafted.stat_2954116742|18485",
   "cn": "配置 动荡牵绊",
-  "en": "Allocates Unstable Bond"
+  "en": "Allocates Unstable Bond",
+  "legacy": true
  },
  {
   "id": "crafted.stat_2954116742|2511",
@@ -23402,7 +23465,8 @@
  {
   "id": "crafted.stat_2954116742|14211",
   "cn": "配置 粉碎装置",
-  "en": "Allocates Shredding Contraptions"
+  "en": "Allocates Shredding Contraptions",
+  "legacy": true
  },
  {
   "id": "crafted.stat_2954116742|55708",
@@ -23572,7 +23636,8 @@
  {
   "id": "crafted.stat_2954116742|50023",
   "cn": "配置 欢欣威严",
-  "en": "Allocates Invigorating Grandeur"
+  "en": "Allocates Invigorating Grandeur",
+  "legacy": true
  },
  {
   "id": "crafted.stat_2954116742|338",
@@ -24152,7 +24217,8 @@
  {
   "id": "crafted.stat_2954116742|34425",
   "cn": "配置 精确无常",
-  "en": "Allocates Precise Volatility"
+  "en": "Allocates Precise Volatility",
+  "legacy": true
  },
  {
   "id": "crafted.stat_2954116742|23630",
@@ -24727,7 +24793,8 @@
  {
   "id": "crafted.stat_2954116742|53921",
   "cn": "配置 牢不可破",
-  "en": "Allocates Unbreaking"
+  "en": "Allocates Unbreaking",
+  "legacy": true
  },
  {
   "id": "crafted.stat_2954116742|53187",
@@ -24897,7 +24964,8 @@
  {
   "id": "crafted.stat_2954116742|43944",
   "cn": "配置 动荡",
-  "en": "Allocates Instability"
+  "en": "Allocates Instability",
+  "legacy": true
  },
  {
   "id": "crafted.stat_2954116742|62455",
@@ -25342,7 +25410,8 @@
  {
   "id": "enchant.stat_2954116742|57204",
   "cn": "配置 致命利用",
-  "en": "Allocates Critical Exploit"
+  "en": "Allocates Critical Exploit",
+  "legacy": true
  },
  {
   "id": "enchant.stat_2954116742|36085",
@@ -25372,7 +25441,8 @@
  {
   "id": "enchant.stat_2954116742|50023",
   "cn": "配置 欢欣威严",
-  "en": "Allocates Invigorating Grandeur"
+  "en": "Allocates Invigorating Grandeur",
+  "legacy": true
  },
  {
   "id": "enchant.stat_2954116742|58939",
@@ -25542,7 +25612,8 @@
  {
   "id": "enchant.stat_2954116742|46197",
   "cn": "配置 谨慎的刺客",
-  "en": "Allocates Careful Assassin"
+  "en": "Allocates Careful Assassin",
+  "legacy": true
  },
  {
   "id": "enchant.stat_2954116742|49618",
@@ -25552,7 +25623,8 @@
  {
   "id": "enchant.stat_2954116742|13407",
   "cn": "配置 心伤",
-  "en": "Allocates Heartbreaking"
+  "en": "Allocates Heartbreaking",
+  "legacy": true
  },
  {
   "id": "enchant.stat_2954116742|8531",
@@ -25582,7 +25654,8 @@
  {
   "id": "enchant.stat_2954116742|38537",
   "cn": "配置 心悸",
-  "en": "Allocates Heartstopping"
+  "en": "Allocates Heartstopping",
+  "legacy": true
  },
  {
   "id": "enchant.stat_2954116742|46024",
@@ -25697,7 +25770,8 @@
  {
   "id": "enchant.stat_2954116742|39369",
   "cn": "配置 穿身而过",
-  "en": "Allocates Struck Through"
+  "en": "Allocates Struck Through",
+  "legacy": true
  },
  {
   "id": "enchant.stat_2954116742|56767",
@@ -25807,7 +25881,8 @@
  {
   "id": "enchant.stat_2954116742|13823",
   "cn": "配置 支配魔法",
-  "en": "Allocates Controlling Magic"
+  "en": "Allocates Controlling Magic",
+  "legacy": true
  },
  {
   "id": "enchant.stat_2954116742|40480",
@@ -26127,7 +26202,8 @@
  {
   "id": "enchant.stat_2954116742|49150",
   "cn": "配置 精确咒祈",
-  "en": "Allocates Precise Invocations"
+  "en": "Allocates Precise Invocations",
+  "legacy": true
  },
  {
   "id": "enchant.stat_2954116742|29288",
@@ -26332,7 +26408,8 @@
  {
   "id": "enchant.stat_2954116742|34425",
   "cn": "配置 精确无常",
-  "en": "Allocates Precise Volatility"
+  "en": "Allocates Precise Volatility",
+  "legacy": true
  },
  {
   "id": "enchant.stat_2954116742|5663",
@@ -26512,7 +26589,8 @@
  {
   "id": "enchant.stat_2954116742|16816",
   "cn": "配置 制导射击",
-  "en": "Allocates Pinpoint Shot"
+  "en": "Allocates Pinpoint Shot",
+  "legacy": true
  },
  {
   "id": "enchant.stat_2954116742|32721",
@@ -27687,7 +27765,8 @@
  {
   "id": "enchant.stat_2954116742|2486",
   "cn": "配置 群星罗列",
-  "en": "Allocates Stars Aligned"
+  "en": "Allocates Stars Aligned",
+  "legacy": true
  },
  {
   "id": "enchant.stat_2954116742|27761",
@@ -27982,7 +28061,8 @@
  {
   "id": "enchant.stat_2954116742|18485",
   "cn": "配置 动荡牵绊",
-  "en": "Allocates Unstable Bond"
+  "en": "Allocates Unstable Bond",
+  "legacy": true
  },
  {
   "id": "enchant.stat_2954116742|11774",
@@ -28217,7 +28297,8 @@
  {
   "id": "enchant.stat_2954116742|57805",
   "cn": "配置 清理空间",
-  "en": "Allocates Clear Space"
+  "en": "Allocates Clear Space",
+  "legacy": true
  },
  {
   "id": "enchant.stat_2954116742|30546",
@@ -28562,7 +28643,8 @@
  {
   "id": "enchant.stat_2954116742|14211",
   "cn": "配置 粉碎装置",
-  "en": "Allocates Shredding Contraptions"
+  "en": "Allocates Shredding Contraptions",
+  "legacy": true
  },
  {
   "id": "enchant.stat_2954116742|35792",
@@ -28607,7 +28689,8 @@
  {
   "id": "enchant.stat_2954116742|30748",
   "cn": "配置 受控的混沌",
-  "en": "Allocates Controlled Chaos"
+  "en": "Allocates Controlled Chaos",
+  "legacy": true
  },
  {
   "id": "enchant.stat_2954116742|30408",
@@ -29087,7 +29170,8 @@
  {
   "id": "enchant.stat_2954116742|47782",
   "cn": "配置 稳固立足",
-  "en": "Allocates Steady Footing"
+  "en": "Allocates Steady Footing",
+  "legacy": true
  },
  {
   "id": "enchant.stat_2954116742|18419",
@@ -29122,7 +29206,8 @@
  {
   "id": "enchant.stat_2954116742|43944",
   "cn": "配置 动荡",
-  "en": "Allocates Instability"
+  "en": "Allocates Instability",
+  "legacy": true
  },
  {
   "id": "enchant.stat_2954116742|23362",
@@ -29252,7 +29337,8 @@
  {
   "id": "enchant.stat_2954116742|53921",
   "cn": "配置 牢不可破",
-  "en": "Allocates Unbreaking"
+  "en": "Allocates Unbreaking",
+  "legacy": true
  },
  {
   "id": "enchant.stat_2954116742|30392",
@@ -29737,7 +29823,8 @@
  {
   "id": "enchant.stat_2954116742|63579",
   "cn": "配置 动量",
-  "en": "Allocates Momentum"
+  "en": "Allocates Momentum",
+  "legacy": true
  },
  {
   "id": "enchant.stat_473429811",
@@ -30032,7 +30119,8 @@
  {
   "id": "rune.stat_726496846",
   "cn": "镶嵌在该物品上的雕像获得其自身的绑定词缀的强化效果",
-  "en": "Idols socketed in this item gain the benefits of their Bonded modifiers"
+  "en": "Idols socketed in this item gain the benefits of their Bonded modifiers",
+  "legacy": true
  },
  {
   "id": "rune.stat_789117908",
@@ -30157,7 +30245,8 @@
  {
   "id": "rune.stat_3990135792",
   "cn": "羁绊： 法术暴击会粉碎护甲，相当于造成物理伤害的 #%",
-  "en": "Bonded: Break Armour on Critical Hit with Spells equal to #% of Physical Damage dealt"
+  "en": "Bonded: Break Armour on Critical Hit with Spells equal to #% of Physical Damage dealt",
+  "legacy": true
  },
  {
   "id": "rune.stat_1631975646",
@@ -30982,7 +31071,8 @@
  {
   "id": "rune.stat_1419386315",
   "cn": "羁绊： 获得额外异常状态阈值，相当于能量护盾上限的 #%",
-  "en": "Bonded: Gain additional Ailment Threshold equal to #% of maximum Energy Shield"
+  "en": "Bonded: Gain additional Ailment Threshold equal to #% of maximum Energy Shield",
+  "legacy": true
  },
  {
   "id": "rune.stat_3734640451",
@@ -30992,7 +31082,8 @@
  {
   "id": "rune.stat_2001460689",
   "cn": "羁绊： 获得相当于能量护盾上限 #% 的晕眩阈值",
-  "en": "Bonded: Gain additional Stun Threshold equal to #% of maximum Energy Shield"
+  "en": "Bonded: Gain additional Stun Threshold equal to #% of maximum Energy Shield",
+  "legacy": true
  },
  {
   "id": "rune.stat_4129869957",
@@ -31222,7 +31313,8 @@
  {
   "id": "rune.stat_416040624",
   "cn": "获得相当于能量护盾上限 #% 的晕眩阈值",
-  "en": "Gain additional Stun Threshold equal to #% of maximum Energy Shield"
+  "en": "Gain additional Stun Threshold equal to #% of maximum Energy Shield",
+  "legacy": true
  },
  {
   "id": "rune.stat_1250712710",
@@ -31242,7 +31334,8 @@
  {
   "id": "rune.stat_3398301358",
   "cn": "获得额外异常状态阈值，相当于能量护盾上限的 #%",
-  "en": "Gain additional Ailment Threshold equal to #% of maximum Energy Shield"
+  "en": "Gain additional Ailment Threshold equal to #% of maximum Energy Shield",
+  "legacy": true
  },
  {
   "id": "rune.stat_1404850498",
@@ -31862,7 +31955,8 @@
  {
   "id": "rune.stat_2301852600",
   "cn": "对被击败的敌人 2 米内的敌人造成相当于溢出伤害 #% 的伤害",
-  "en": "Deal #% of Overkill damage to enemies within 2 metres of the enemy killed"
+  "en": "Deal #% of Overkill damage to enemies within 2 metres of the enemy killed",
+  "legacy": true
  },
  {
   "id": "rune.stat_330530785",
@@ -32097,7 +32191,8 @@
  {
   "id": "rune.stat_368025119",
   "cn": "羁绊： 攻击有 #% 的几率导致流血",
-  "en": "Bonded: Attacks have #% chance to cause Bleeding"
+  "en": "Bonded: Attacks have #% chance to cause Bleeding",
+  "legacy": true
  },
  {
   "id": "rune.stat_2959554008",
@@ -32127,7 +32222,8 @@
  {
   "id": "rune.stat_2248594298",
   "cn": "羁绊： 你的无常被引爆时，你会重新获得等量的无常",
-  "en": "Bonded: When Volatility on you explodes, you regain an equivalent amount of Volatility"
+  "en": "Bonded: When Volatility on you explodes, you regain an equivalent amount of Volatility",
+  "legacy": true
  },
  {
   "id": "rune.stat_2487305362",
@@ -32787,7 +32883,8 @@
  {
   "id": "rune.stat_841463428",
   "cn": "羁绊： 你造成的流血强度提高 #%",
-  "en": "Bonded: #% increased Magnitude of Bleeding you inflict"
+  "en": "Bonded: #% increased Magnitude of Bleeding you inflict",
+  "legacy": true
  },
  {
   "id": "desecrated.stat_4015621042",
@@ -33107,7 +33204,8 @@
  {
   "id": "desecrated.stat_3398301358",
   "cn": "获得额外异常状态阈值，相当于能量护盾上限的 #%",
-  "en": "Gain additional Ailment Threshold equal to #% of maximum Energy Shield"
+  "en": "Gain additional Ailment Threshold equal to #% of maximum Energy Shield",
+  "legacy": true
  },
  {
   "id": "desecrated.stat_4080418644",
@@ -33147,7 +33245,8 @@
  {
   "id": "desecrated.stat_416040624",
   "cn": "获得相当于能量护盾上限 #% 的晕眩阈值",
-  "en": "Gain additional Stun Threshold equal to #% of maximum Energy Shield"
+  "en": "Gain additional Stun Threshold equal to #% of maximum Energy Shield",
+  "legacy": true
  },
  {
   "id": "desecrated.stat_1202301673",
@@ -33417,7 +33516,8 @@
  {
   "id": "desecrated.stat_3563080185",
   "cn": "终结阈值提高 #%",
-  "en": "#% increased Culling Strike Threshold"
+  "en": "#% increased Culling Strike Threshold",
+  "legacy": true
  },
  {
   "id": "desecrated.stat_2704225257",
@@ -34172,7 +34272,8 @@
  {
   "id": "desecrated.stat_1078309513",
   "cn": "祈唤法术伤害提高 #%",
-  "en": "Invocated Spells deal #% increased Damage"
+  "en": "Invocated Spells deal #% increased Damage",
+  "legacy": true
  },
  {
   "id": "desecrated.stat_809229260",
@@ -34357,7 +34458,8 @@
  {
   "id": "desecrated.stat_2474424958",
   "cn": "法术技能获得 # 召唤图腾数量上限",
-  "en": "Spell Skills have # to maximum number of Summoned Totems"
+  "en": "Spell Skills have # to maximum number of Summoned Totems",
+  "legacy": true
  },
  {
   "id": "desecrated.stat_1321054058",
@@ -34972,7 +35074,8 @@
  {
   "id": "desecrated.stat_1653682082",
   "cn": "范围内的小型天赋同时提供 获得相当于能量护盾上限 #% 的晕眩阈值",
-  "en": "Small Passive Skills in Radius also grant Gain additional Stun Threshold equal to #% of maximum Energy Shield"
+  "en": "Small Passive Skills in Radius also grant Gain additional Stun Threshold equal to #% of maximum Energy Shield",
+  "legacy": true
  },
  {
   "id": "desecrated.stat_1879206848",
@@ -35047,7 +35150,8 @@
  {
   "id": "desecrated.stat_693237939",
   "cn": "范围内的小型天赋同时提供 获得额外异常状态阈值，相当于能量护盾上限的 #%",
-  "en": "Small Passive Skills in Radius also grant Gain additional Ailment Threshold equal to #% of maximum Energy Shield"
+  "en": "Small Passive Skills in Radius also grant Gain additional Ailment Threshold equal to #% of maximum Energy Shield",
+  "legacy": true
  },
  {
   "id": "desecrated.stat_1365079333",
@@ -35312,7 +35416,8 @@
  {
   "id": "desecrated.stat_2013356568",
   "cn": "近战攻击技能获得 # 召唤图腾数量上限",
-  "en": "Melee Attack Skills have # to maximum number of Summoned Totems"
+  "en": "Melee Attack Skills have # to maximum number of Summoned Totems",
+  "legacy": true
  },
  {
   "id": "desecrated.stat_2222186378",
@@ -37998,5 +38103,2675 @@
   "id": "skill.fireball",
   "cn": "获得技能: 等级 # 火球",
   "en": "Grants Skill: Level # Fireball"
+ },
+ {
+  "id": "explicit.stat_3015669065",
+  "cn": "获得等同于#%伤害的额外火焰伤害",
+  "en": "Gain #% of Damage as Extra Fire Damage"
+ },
+ {
+  "id": "explicit.stat_3278136794",
+  "cn": "获得等同于#%伤害的额外闪电伤害",
+  "en": "Gain #% of Damage as Extra Lightning Damage"
+ },
+ {
+  "id": "explicit.stat_2505884597",
+  "cn": "获得等同于#%伤害的额外冰霜伤害",
+  "en": "Gain #% of Damage as Extra Cold Damage"
+ },
+ {
+  "id": "explicit.stat_92381065",
+  "cn": "怪物造成等同于 #% 伤害的额外火焰伤害",
+  "en": "Monsters deal #% of Damage as Extra Fire"
+ },
+ {
+  "id": "explicit.stat_2200661314",
+  "cn": "怪物造成等同于 #% 伤害的额外混沌伤害",
+  "en": "Monsters deal #% of Damage as Extra Chaos"
+ },
+ {
+  "id": "explicit.stat_512071314",
+  "cn": "怪物造成等同于 #% 伤害的额外闪电伤害",
+  "en": "Monsters deal #% of Damage as Extra Lightning"
+ },
+ {
+  "id": "explicit.stat_1898978455",
+  "cn": "怪物伤害穿透 #% 元素抗性",
+  "en": "Monster Damage Penetrates #% Elemental Resistances"
+ },
+ {
+  "id": "explicit.stat_3714003708",
+  "cn": "攻击伤害的暴击伤害加成提高 #%",
+  "en": "#% increased Critical Damage Bonus for Attack Damage"
+ },
+ {
+  "id": "explicit.stat_3398787959",
+  "cn": "获得等同于#%伤害的额外混沌伤害",
+  "en": "Gain #% of Damage as Extra Chaos Damage"
+ },
+ {
+  "id": "explicit.stat_748522257",
+  "cn": "晕眩持续时间延长 #%",
+  "en": "#% increased Stun Duration"
+ },
+ {
+  "id": "explicit.stat_3668351662",
+  "cn": "感电持续时间延长 #%",
+  "en": "#% increased Shock Duration"
+ },
+ {
+  "id": "explicit.stat_2321178454",
+  "cn": "#% Surpassing chance to Pierce a target",
+  "en": "#% chance to Pierce an Enemy"
+ },
+ {
+  "id": "explicit.stat_1829102168",
+  "cn": "敌人受到伤害性异常状态的持续时间延长 #%",
+  "en": "#% increased Duration of Damaging Ailments on Enemies"
+ },
+ {
+  "id": "explicit.stat_1874553720",
+  "cn": "你被冰缓的持续时间缩短 #%",
+  "en": "#% reduced Chill Duration on you"
+ },
+ {
+  "id": "explicit.stat_2160282525",
+  "cn": "你被冻结的持续时间缩短 #%",
+  "en": "#% reduced Freeze Duration on you"
+ },
+ {
+  "id": "explicit.stat_986397080",
+  "cn": "你被点燃的持续时间缩短 #%",
+  "en": "#% reduced Ignite Duration on you"
+ },
+ {
+  "id": "explicit.stat_99927264",
+  "cn": "你被感电的持续时间缩短 #%",
+  "en": "#% reduced Shock duration on you"
+ },
+ {
+  "id": "explicit.stat_3301100256",
+  "cn": "你受到的中毒持续时间延长 #%",
+  "en": "#% increased Poison Duration on you"
+ },
+ {
+  "id": "explicit.stat_3371085671",
+  "cn": "传奇怪物额外具有 # 个稀有词缀",
+  "en": "Unique Monsters have # additional Rare Modifier"
+ },
+ {
+  "id": "explicit.stat_3485067555",
+  "cn": "敌人被冰缓的持续时间延长 #%",
+  "en": "#% increased Chill Duration on Enemies"
+ },
+ {
+  "id": "explicit.stat_3741323227",
+  "cn": "药剂效果的持续时间延长 #%",
+  "en": "#% increased Flask Effect Duration"
+ },
+ {
+  "id": "explicit.stat_1366840608",
+  "cn": "能量球上限提高 #%",
+  "en": "#% increased Charges"
+ },
+ {
+  "id": "explicit.stat_2957407601",
+  "cn": "奉献技能的持续时间延长 #%",
+  "en": "Offering Skills have #% increased Duration"
+ },
+ {
+  "id": "explicit.stat_3552135623",
+  "cn": "阻挡#%受到的偏转击中伤害",
+  "en": "Prevent #% of Damage from Deflected Hits"
+ },
+ {
+  "id": "explicit.stat_1062710370",
+  "cn": "敌人受到的点燃、感电和冰缓持续时间延长 #%",
+  "en": "#% increased Duration of Ignite, Shock and Chill on Enemies"
+ },
+ {
+  "id": "explicit.stat_2594634307",
+  "cn": "印记技能的技能效果持续时间延长 #%",
+  "en": "Mark Skills have #% increased Skill Effect Duration"
+ },
+ {
+  "id": "explicit.stat_1692879867",
+  "cn": "受到流血的持续时间延长 #%",
+  "en": "#% increased Duration of Bleeding on You"
+ },
+ {
+  "id": "explicit.stat_3918757604",
+  "cn": "受到偏转命中伤害的 #% 在你承受之前，由你的可承伤伙伴的生命承受",
+  "en": "#% of Damage from Deflected Hits is taken from Damageable Companion's Life before you"
+ },
+ {
+  "id": "explicit.stat_1389754388",
+  "cn": "咒符效果的持续时间延长 #%",
+  "en": "#% increased Charm Effect Duration"
+ },
+ {
+  "id": "explicit.stat_2463230181",
+  "cn": "弓类攻击有 #% 的溢出几率发射一个额外投射物",
+  "en": "#% Surpassing chance to fire an additional Arrow"
+ },
+ {
+  "id": "explicit.stat_4258251165",
+  "cn": "在场的友军获得等同于#%伤害的额外混沌伤害",
+  "en": "Allies in your Presence Gain #% of Damage as Extra Chaos Damage"
+ },
+ {
+  "id": "explicit.stat_3377888098",
+  "cn": "技能效果持续时间延长 #%",
+  "en": "#% increased Skill Effect Duration"
+ },
+ {
+  "id": "explicit.stat_1224838456",
+  "cn": "在场的敌人获得等同于#%伤害的额外混沌伤害",
+  "en": "Enemies in your Presence Gain #% of Damage as Extra Chaos Damage"
+ },
+ {
+  "id": "explicit.stat_2720982137",
+  "cn": "旗帜技能的持续时间延长 #%",
+  "en": "Banner Skills have #% increased Duration"
+ },
+ {
+  "id": "explicit.stat_1027889455",
+  "cn": "每 100 点生命上限使非吟唱技能的法术伤害提高 #%",
+  "en": "Non-Channelling Spells deal #% increased Damage per 100 maximum Life"
+ },
+ {
+  "id": "explicit.stat_3824372849",
+  "cn": "诅咒持续时间延长 #%",
+  "en": "#% increased Curse Duration"
+ },
+ {
+  "id": "explicit.stat_211727",
+  "cn": "怪物造成等同于 #% 伤害的额外冰霜伤害",
+  "en": "Monsters deal #% of Damage as Extra Cold"
+ },
+ {
+  "id": "explicit.stat_170426423",
+  "cn": "每 100 点生命上限使非吟唱技能的法术暴击率提高 #%",
+  "en": "Non-Channelling Spells have #% increased Critical Hit Chance per 100 maximum Life"
+ },
+ {
+  "id": "explicit.stat_1459321413",
+  "cn": "流血持续时间延长 #%",
+  "en": "#% increased Bleeding Duration"
+ },
+ {
+  "id": "explicit.stat_3108672983",
+  "cn": "每一种伤害类型只能掷出伤害的下限或上限",
+  "en": "Rolls only the minimum or maximum Damage value for each Damage Type"
+ },
+ {
+  "id": "explicit.stat_2011656677",
+  "cn": "中毒持续时间延长 #%",
+  "en": "#% increased Poison Duration"
+ },
+ {
+  "id": "explicit.stat_1086147743",
+  "cn": "敌人被点燃的持续时间延长 #%",
+  "en": "#% increased Ignite Duration on Enemies"
+ },
+ {
+  "id": "explicit.stat_2173791158",
+  "cn": "在场的友军获得等同于#%伤害的额外火焰伤害",
+  "en": "Allies in your Presence Gain #% of Damage as Extra Fire Damage"
+ },
+ {
+  "id": "explicit.stat_1327522346",
+  "cn": "当移动时，魔力再生速度提高 #%",
+  "en": "#% increased Mana Regeneration Rate while moving"
+ },
+ {
+  "id": "explicit.stat_3843734793",
+  "cn": "每 100 点魔力上限使非吟唱技能的法术伤害提高 #%",
+  "en": "Non-Channelling Spells deal #% increased Damage per 100 maximum Mana"
+ },
+ {
+  "id": "explicit.stat_1352561456",
+  "cn": "范围内的核心天赋同时提供 攻击伤害的暴击伤害加成提高 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Critical Damage Bonus for Attack Damage"
+ },
+ {
+  "id": "explicit.stat_2637470878",
+  "cn": "护甲破损持续时间延长 #%",
+  "en": "#% increased Armour Break Duration"
+ },
+ {
+  "id": "explicit.stat_2541588185",
+  "cn": "持续时间延长 #% (咒符)",
+  "en": "#% increased Duration (Charm)"
+ },
+ {
+  "id": "explicit.stat_3401186585",
+  "cn": "被招架减益状态的持续时间延长 #%",
+  "en": "#% increased Parried Debuff Duration"
+ },
+ {
+  "id": "explicit.stat_4097102799",
+  "cn": "受到你施加的深渊损耗影响的目标陷入缓速状态",
+  "en": "Targets affected by Abyssal Wasting you inflict are Hindered"
+ },
+ {
+  "id": "explicit.stat_3963171183",
+  "cn": "受到你施加的深渊损耗影响的目标陷入致盲状态",
+  "en": "Targets affected by Abyssal Wasting you inflict are Blinded"
+ },
+ {
+  "id": "explicit.stat_3222482040",
+  "cn": "怪物击中时有 #% 的几率偷取暴击球、狂怒球、耐力球",
+  "en": "Monsters have #% chance to steal Power, Frenzy and Endurance charges on Hit"
+ },
+ {
+  "id": "explicit.stat_1073942215",
+  "cn": "敌人被冻结的持续时间延长 #%",
+  "en": "#% increased Freeze Duration on Enemies"
+ },
+ {
+  "id": "explicit.stat_4019237939",
+  "cn": "获得等同于#%伤害的额外物理伤害",
+  "en": "Gain #% of Damage as Extra Physical Damage"
+ },
+ {
+  "id": "explicit.stat_2566921799",
+  "cn": "使用时给予一个暴击球",
+  "en": "Grants a Power Charge on use"
+ },
+ {
+  "id": "explicit.stat_2158617060",
+  "cn": "执政官增益状态持续时间延长 #%",
+  "en": "#% increased Archon Buff duration"
+ },
+ {
+  "id": "explicit.stat_1256719186",
+  "cn": "持续时间延长 #% (药剂)",
+  "en": "#% increased Duration (Flask)"
+ },
+ {
+  "id": "explicit.stat_2668499289",
+  "cn": "受到你施加的深渊损耗影响的目标陷入疲惫状态",
+  "en": "Targets affected by Abyssal Wasting you inflict are Debilitated"
+ },
+ {
+  "id": "explicit.stat_4149923257",
+  "cn": "你施加的深渊损耗同样使目标无法施加元素异常状态",
+  "en": "Abyssal Wasting you inflict also prevents targets from inflicting Elemental Ailments"
+ },
+ {
+  "id": "explicit.stat_4163415912",
+  "cn": "每个镶嵌的插槽使精魂 #",
+  "en": "+# to Spirit per Socket filled"
+ },
+ {
+  "id": "explicit.stat_2894895028",
+  "cn": "持续伤害穿透你的能量护盾\n非满血状态时，每秒献祭魔力上限的 #% 以回复等量的生命",
+  "en": "Damage over Time bypasses your Energy Shield While not on Full Life, Sacrifice #% of maximum Mana per Second to Recover that much Life"
+ },
+ {
+  "id": "explicit.stat_1823942939",
+  "cn": "# 个弩炮图腾上限",
+  "en": "# to maximum number of Summoned Ballista Totems"
+ },
+ {
+  "id": "explicit.stat_3513818125",
+  "cn": "范围内的小型天赋同时提供 感电持续时间延长 #%",
+  "en": "Small Passive Skills in Radius also grant #% increased Shock Duration"
+ },
+ {
+  "id": "explicit.stat_2272980012",
+  "cn": "范围内的核心天赋同时提供 敌人受到伤害性异常状态的持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Duration of Damaging Ailments on Enemies"
+ },
+ {
+  "id": "explicit.stat_627896047",
+  "cn": "当你的武器栏位为空时，可视为使用单手锤攻击\n会使用已装备单手锤伤害的徒手攻击将视为使用该物品的伤害",
+  "en": "Can Attack as though using a One Handed Mace while both of your hand slots are empty Unarmed Attacks that would use an Equipped One Hand Mace's damage use this Item's damage"
+ },
+ {
+  "id": "explicit.stat_145581225",
+  "cn": "任何魔力药剂效果持续期间，施法速度提高 #%",
+  "en": "#% increased Cast Speed during any Flask Effect"
+ },
+ {
+  "id": "explicit.stat_3550545679",
+  "cn": "若可能，还未消耗耐力球的伤害性攻击消耗一个耐力球，且造成暴击击中",
+  "en": "Attacks consume an Endurance Charge to Critically Hit"
+ },
+ {
+  "id": "explicit.stat_1170174456",
+  "cn": "耐力球持续时间延长 #%",
+  "en": "#% increased Endurance Charge Duration"
+ },
+ {
+  "id": "explicit.stat_2695354435",
+  "cn": "低血时全局闪避值提高 #%",
+  "en": "#% increased Global Evasion Rating when on Low Life"
+ },
+ {
+  "id": "explicit.stat_33298888",
+  "cn": "攻击击中施加持续 # 秒的幽灵烈焰",
+  "en": "Attack Hits inflict Spectral Fire for # seconds"
+ },
+ {
+  "id": "explicit.stat_3113764475",
+  "cn": "范围内的核心天赋同时提供 技能效果持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Skill Effect Duration"
+ },
+ {
+  "id": "explicit.stat_3088348485",
+  "cn": "范围内的小型天赋同时提供 咒符效果的持续时间延长 #%",
+  "en": "Small Passive Skills in Radius also grant #% increased Charm Effect Duration"
+ },
+ {
+  "id": "explicit.stat_1269971728",
+  "cn": "你受到的点燃强度降低 #%",
+  "en": "#% reduced Magnitude of Ignite on you"
+ },
+ {
+  "id": "explicit.stat_1049080093",
+  "cn": "攻击获得等同于#%伤害的额外火焰伤害",
+  "en": "Attacks Gain #% of Damage as Extra Fire Damage"
+ },
+ {
+  "id": "explicit.stat_2224050171",
+  "cn": "该区域中的裂隙额外包含 # 个紧握之手",
+  "en": "Breaches in Area contain # additional Clasped Hand"
+ },
+ {
+  "id": "explicit.stat_2690740379",
+  "cn": "范围内的小型天赋同时提供 旗帜技能的持续时间延长 #%",
+  "en": "Small Passive Skills in Radius also grant Banner Skills have #% increased Duration"
+ },
+ {
+  "id": "explicit.stat_1087108135",
+  "cn": "范围内的小型天赋同时提供 诅咒持续时间延长 #%",
+  "en": "Small Passive Skills in Radius also grant #% increased Curse Duration"
+ },
+ {
+  "id": "explicit.stat_1365232741",
+  "cn": "榴弹技能的技能效果持续时间提高 #%",
+  "en": "#% increased Grenade Duration"
+ },
+ {
+  "id": "explicit.stat_585231074",
+  "cn": "使用格挡技能时不会受到移动速度惩罚",
+  "en": "No Movement Speed Penalty while Shield is Raised"
+ },
+ {
+  "id": "explicit.stat_2387539034",
+  "cn": "使用该武器击中时穿透 #% 的闪电抗性",
+  "en": "Attacks with this Weapon Penetrate #% Lightning Resistance"
+ },
+ {
+  "id": "explicit.stat_2890792988",
+  "cn": "你的击中可以穿透元素抗性，最多降低至 -50%",
+  "en": "Your Hits can Penetrate Elemental Resistances down to a minimum of -50%"
+ },
+ {
+  "id": "explicit.stat_2920970371",
+  "cn": "受到诅咒的持续时间延长 #%",
+  "en": "#% increased Duration of Curses on you"
+ },
+ {
+  "id": "explicit.stat_933768533",
+  "cn": "每个镶嵌的插槽使全局护甲，闪避与能量护盾提高 #%",
+  "en": "#% increased Global Armour, Evasion and Energy Shield per Socket filled"
+ },
+ {
+  "id": "explicit.stat_4021234281",
+  "cn": "使用该武器施加中毒为腐化",
+  "en": "Any number of Poisons from this Weapon can affect a target at the same time"
+ },
+ {
+  "id": "explicit.stat_774222208",
+  "cn": "举盾时，对前方 # 米内的敌人施加符文先祖的挑战，每 2 秒只能施加一次",
+  "en": "Inflicts Runefather's Challenge on enemies # metres in front of you when raised, no more than once every 2 seconds"
+ },
+ {
+  "id": "explicit.stat_61644361",
+  "cn": "范围内的核心天赋同时提供 敌人被冰缓的持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Chill Duration on Enemies"
+ },
+ {
+  "id": "explicit.stat_3314057862",
+  "cn": "你施加的点燃会扩散至\n在 1.5 米范围内停留 0.5 秒的其他敌人身上",
+  "en": "Ignites you inflict spread to other Enemies that stay within 1.5 metres for 1 second"
+ },
+ {
+  "id": "explicit.stat_2295988214",
+  "cn": "元素伤害的 #% 转化为混沌伤害",
+  "en": "#% of Elemental Damage Converted to Chaos Damage"
+ },
+ {
+  "id": "explicit.stat_2653175601",
+  "cn": "目标身上每有一层诅咒，使用法术击中时，获得等同于#%伤害的额外混沌伤害",
+  "en": "Spell Hits Gain #% of Damage as Extra Chaos Damage per Curse on target"
+ },
+ {
+  "id": "explicit.stat_223138829",
+  "cn": "举盾时，每 0.25 秒使前方 3 米内的敌人\n受到元素曝露，持续 4 秒",
+  "en": "Inflict Elemental Exposure to Enemies 3 metres in front of you for 4 seconds, every 0.25 seconds while raised"
+ },
+ {
+  "id": "explicit.stat_2469544361",
+  "cn": "敌人身上每有 1% 的冰缓强度，获得等同于#%冰霜伤害的额外火焰伤害",
+  "en": "Gain #% of Cold damage as Extra Fire damage per 1% Chill Magnitude on enemy"
+ },
+ {
+  "id": "explicit.stat_4162678661",
+  "cn": "范围内的小型天赋同时提供 印记技能的技能效果持续时间延长 #%",
+  "en": "Small Passive Skills in Radius also grant Mark Skills have #% increased Skill Effect Duration"
+ },
+ {
+  "id": "explicit.stat_1323216174",
+  "cn": "范围内的核心天赋同时提供 敌人受到的点燃、感电和冰缓持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Duration of Ignite, Shock and Chill on Enemies"
+ },
+ {
+  "id": "explicit.stat_3686997387",
+  "cn": "格挡时，晕眩阈值翻倍",
+  "en": "Double Stun Threshold while Shield is Raised"
+ },
+ {
+  "id": "explicit.stat_1740229525",
+  "cn": "使用该武器击中时穿透 #% 的冰霜抗性",
+  "en": "Attacks with this Weapon Penetrate #% Cold Resistance"
+ },
+ {
+  "id": "explicit.stat_965913123",
+  "cn": "有 #% 的几率消耗灵柩时不摧毁它们",
+  "en": "#% chance to not destroy Corpses when Consuming Corpses"
+ },
+ {
+  "id": "explicit.stat_221701169",
+  "cn": "范围内的核心天赋同时提供 中毒持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Poison Duration"
+ },
+ {
+  "id": "explicit.stat_1571268546",
+  "cn": "被腐化咒符的效果持续时间延长 #%",
+  "en": "#% increased Corrupted Charms effect duration"
+ },
+ {
+  "id": "explicit.stat_758893621",
+  "cn": "获得等同于#%物理伤害的额外冰霜伤害",
+  "en": "Gain #% of Physical Damage as Extra Cold Damage"
+ },
+ {
+  "id": "explicit.stat_825116955",
+  "cn": "法术获得等同于#%伤害的额外冰霜伤害",
+  "en": "Gain #% of Damage as Extra Cold Damage with Spells"
+ },
+ {
+  "id": "explicit.stat_3398283493",
+  "cn": "使用该武器击中时穿透 #% 的火焰抗性",
+  "en": "Attacks with this Weapon Penetrate #% Fire Resistance"
+ },
+ {
+  "id": "explicit.stat_1505023559",
+  "cn": "范围内的核心天赋同时提供 流血持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Bleeding Duration"
+ },
+ {
+  "id": "explicit.stat_1321054058",
+  "cn": "法术获得等同于#%伤害的额外火焰伤害",
+  "en": "Gain #% of Damage as Extra Fire Damage with Spells"
+ },
+ {
+  "id": "explicit.stat_1393838912",
+  "cn": "击中带有弱点暴露的敌人时，吞噬一个灵魂",
+  "en": "Eat a Soul when you Hit an enemy with an Open Weakness"
+ },
+ {
+  "id": "explicit.stat_1773308808",
+  "cn": "范围内的小型天赋同时提供 药剂效果的持续时间延长 #%",
+  "en": "Small Passive Skills in Radius also grant #% increased Flask Effect Duration"
+ },
+ {
+  "id": "explicit.stat_2422708892|52",
+  "cn": "狂热誓言范围内的天赋可以在\n未连结至天赋树的情况下配置",
+  "en": "Passives in Radius of Zealot's Oath can be Allocated without being connected to your tree"
+ },
+ {
+  "id": "explicit.stat_261503687",
+  "cn": "攻击获得等同于#%物理伤害的额外混沌伤害",
+  "en": "Attacks Gain #% of Physical Damage as extra Chaos Damage"
+ },
+ {
+  "id": "explicit.stat_555706343",
+  "cn": "法术获得等同于#%伤害的额外混沌伤害",
+  "en": "Spells Gain #% of Damage as extra Chaos Damage"
+ },
+ {
+  "id": "explicit.stat_4117005593",
+  "cn": "每消耗 3 点生命，技能获得等同于 #% 伤害的混沌伤害",
+  "en": "Skills gain #% of Damage as Chaos Damage per 3 Life Cost"
+ },
+ {
+  "id": "explicit.stat_3128773415",
+  "cn": "奔跑时，你的速度不受减速影响",
+  "en": "Your speed is Unaffected by Slows while Sprinting"
+ },
+ {
+  "id": "explicit.stat_504915064",
+  "cn": "范围内的核心天赋同时提供 护甲破损持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Armour Break Duration"
+ },
+ {
+  "id": "explicit.stat_1261076060",
+  "cn": "任意生命药剂生效期间，生命再生速度提高 #%",
+  "en": "#% increased Life Regeneration rate during Effect of any Life Flask"
+ },
+ {
+  "id": "explicit.stat_338620903",
+  "cn": "范围内的核心天赋同时提供 获得等同于#%伤害的额外火焰伤害",
+  "en": "Notable Passive Skills in Radius also grant Gain #% of Damage as Extra Fire Damage"
+ },
+ {
+  "id": "explicit.stat_1800303440",
+  "cn": "范围内的核心天赋同时提供 #% Surpassing chance to Pierce a target",
+  "en": "Notable Passive Skills in Radius also grant #% chance to Pierce an Enemy"
+ },
+ {
+  "id": "explicit.stat_2045949233",
+  "cn": "你亲自使用的猛击技能有 #% 的溢出几率造成一次余震",
+  "en": "#% chance for Slam Skills you use yourself to cause an additional Aftershock"
+ },
+ {
+  "id": "explicit.stat_1484500028",
+  "cn": "攻击获得等同于#%伤害的额外冰霜伤害",
+  "en": "Attacks Gain #% of Damage as Extra Cold Damage"
+ },
+ {
+  "id": "explicit.stat_448592698|2",
+  "cn": "所有翻滚时施放技能等级 +#",
+  "en": "+# to Level of all Cast on Dodge Skills"
+ },
+ {
+  "id": "explicit.stat_3831171903|20",
+  "cn": "瓦尔冥约",
+  "en": "Vaal Pact"
+ },
+ {
+  "id": "explicit.stat_971590056",
+  "cn": "击中时施加贫血，使腐化之血造成的额外生命损失提高 #%",
+  "en": "Inflict Anaemia on Hit Anaemia allows # Corrupted Blood debuffs to be inflicted on enemies"
+ },
+ {
+  "id": "explicit.stat_3831171903|17",
+  "cn": "凋零崩解",
+  "en": "Dance With Death"
+ },
+ {
+  "id": "explicit.stat_2422708892|33369",
+  "cn": "瓦尔冥约范围内的天赋可以在\n未连结至天赋树的情况下配置",
+  "en": "Passives in Radius of Vaal Pact can be Allocated without being connected to your tree"
+ },
+ {
+  "id": "explicit.stat_852470634",
+  "cn": "范围内的核心天赋同时提供 获得等同于#%伤害的额外闪电伤害",
+  "en": "Notable Passive Skills in Radius also grant Gain #% of Damage as Extra Lightning Damage"
+ },
+ {
+  "id": "explicit.stat_1514844108",
+  "cn": "范围内的核心天赋同时提供 被招架减益状态的持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Parried Debuff Duration"
+ },
+ {
+  "id": "explicit.stat_3474941090",
+  "cn": "范围内的小型天赋同时提供 你被点燃的持续时间缩短 #%",
+  "en": "Small Passive Skills in Radius also grant #% reduced Ignite Duration on you"
+ },
+ {
+  "id": "explicit.stat_1627878766",
+  "cn": "范围内的小型天赋同时提供 你被感电的持续时间缩短 #%",
+  "en": "Small Passive Skills in Radius also grant #% reduced Shock duration on you"
+ },
+ {
+  "id": "explicit.stat_448592698|117",
+  "cn": "所有震爆弹片技能等级 +#",
+  "en": "+# to Level of all Galvanic Shards Skills"
+ },
+ {
+  "id": "explicit.stat_1028592286",
+  "cn": "投射物攻击有 #% 几率连锁",
+  "en": "#% chance to Chain an additional time"
+ },
+ {
+  "id": "explicit.stat_2603051299",
+  "cn": "范围内的核心天赋同时提供 获得等同于#%伤害的额外混沌伤害",
+  "en": "Notable Passive Skills in Radius also grant Gain #% of Damage as Extra Chaos Damage"
+ },
+ {
+  "id": "explicit.stat_3831171903|33",
+  "cn": "狂热誓言",
+  "en": "Zealot's Oath"
+ },
+ {
+  "id": "explicit.stat_2374711847",
+  "cn": "范围内的核心天赋同时提供 奉献技能的持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant Offering Skills have #% increased Duration"
+ },
+ {
+  "id": "explicit.stat_3872306017",
+  "cn": "暴击球的持续时间延长 #%",
+  "en": "#% increased Power Charge Duration"
+ },
+ {
+  "id": "explicit.stat_3302775221",
+  "cn": "若你在过去 20 秒内使用过需要荣耀的技能，怒火上限 +#",
+  "en": "+# maximum Rage if you've used a Skill that Requires Glory in the past 20 seconds"
+ },
+ {
+  "id": "explicit.stat_833138896",
+  "cn": "范围内的核心天赋同时提供 获得等同于#%伤害的额外冰霜伤害",
+  "en": "Notable Passive Skills in Radius also grant Gain #% of Damage as Extra Cold Damage"
+ },
+ {
+  "id": "explicit.stat_2839036860",
+  "cn": "耐力球，狂怒球，以及暴击球的持续时间延长 #%",
+  "en": "#% increased Endurance, Frenzy and Power Charge Duration"
+ },
+ {
+  "id": "explicit.stat_3950000557",
+  "cn": "你亲自使用的锤类猛击技能有 #% 的溢出几率造成一次余震",
+  "en": "#% chance for Mace Slam Skills you use yourself to cause an additional Aftershock"
+ },
+ {
+  "id": "explicit.stat_860443350",
+  "cn": "范围内的小型天赋同时提供 你被冻结的持续时间缩短 #%",
+  "en": "Small Passive Skills in Radius also grant #% reduced Freeze Duration on you"
+ },
+ {
+  "id": "explicit.stat_3620731914",
+  "cn": "使用此武器的攻击获得等同于 #% 物理伤害的额外每种元素伤害",
+  "en": "Attacks with this Weapon gain #% of Physical damage as Extra damage of each Element"
+ },
+ {
+  "id": "explicit.stat_448592698|213",
+  "cn": "所有蜃影射手技能等级 +#",
+  "en": "+# to Level of all Mirage Archer Skills"
+ },
+ {
+  "id": "explicit.stat_448592698|41",
+  "cn": "所有电能弹药技能等级 +#",
+  "en": "+# to Level of all Shockburst Rounds Skills"
+ },
+ {
+  "id": "explicit.stat_589361270",
+  "cn": "损失符文结界时，获得等同于 #% 伤害的额外火焰伤害",
+  "en": "Gain #% of Damage as Extra Fire Damage while you are missing Runic Ward"
+ },
+ {
+  "id": "explicit.stat_2357996603",
+  "cn": "图腾的持续时间延长 #%",
+  "en": "#% increased Totem Duration"
+ },
+ {
+  "id": "explicit.stat_321970274",
+  "cn": "格挡时受到的 #% 物理伤害转化为闪电伤害",
+  "en": "#% of Physical Damage taken as Lightning while your Shield is raised"
+ },
+ {
+  "id": "explicit.stat_3694078435",
+  "cn": "格挡时，你受到的被格挡击中伤害 #%",
+  "en": "You take #% of damage from Blocked Hits with a raised Shield"
+ },
+ {
+  "id": "explicit.stat_1986082444",
+  "cn": "你施加的深渊损耗同样使目标无法造成暴击",
+  "en": "Abyssal Wasting you inflict also prevents targets from dealing Critical Hits"
+ },
+ {
+  "id": "explicit.stat_2954116742|13724",
+  "cn": "配置 无声步伐",
+  "en": "Allocates Deadly Force"
+ },
+ {
+  "id": "explicit.stat_1548338404",
+  "cn": "目标身上每有一层诅咒，使用法术击中时，获得等同于#%伤害的额外物理伤害",
+  "en": "Spell Hits Gain #% of Damage as Extra Physical Damage per Curse on target"
+ },
+ {
+  "id": "explicit.stat_2954116742|8483",
+  "cn": "配置 摧灭",
+  "en": "Allocates Ruin"
+ },
+ {
+  "id": "explicit.stat_2954116742|8531",
+  "cn": "配置 计划出行",
+  "en": "Allocates Leaping Ambush"
+ },
+ {
+  "id": "explicit.stat_2954116742|36085",
+  "cn": "配置 灌注之刃",
+  "en": "Allocates Serrated Edges"
+ },
+ {
+  "id": "explicit.stat_2954116742|45013",
+  "cn": "配置 乘胜追击",
+  "en": "Allocates Finishing Blows"
+ },
+ {
+  "id": "explicit.stat_2954116742|61601",
+  "cn": "配置 打完收工",
+  "en": "Allocates True Strike"
+ },
+ {
+  "id": "explicit.stat_2954116742|6229",
+  "cn": "配置 轻巧细剑",
+  "en": "Allocates Push the Advantage"
+ },
+ {
+  "id": "explicit.stat_2954116742|52684",
+  "cn": "配置 灼热沙暴",
+  "en": "Allocates Eroding Chains"
+ },
+ {
+  "id": "explicit.stat_2954116742|19249",
+  "cn": "配置 瓦拉克的风暴",
+  "en": "Allocates Supportive Ancestors"
+ },
+ {
+  "id": "explicit.stat_2954116742|60034",
+  "cn": "配置 狩猎快感",
+  "en": "Allocates Falcon Dive"
+ },
+ {
+  "id": "explicit.stat_2954116742|53150",
+  "cn": "配置 磨砺之刃",
+  "en": "Allocates Sharp Sight"
+ },
+ {
+  "id": "explicit.stat_2954116742|20677",
+  "cn": "配置 兄弟会誓约",
+  "en": "Allocates For the Jugular"
+ },
+ {
+  "id": "explicit.stat_2954116742|17600",
+  "cn": "配置 同袍战友",
+  "en": "Allocates Thirsting Ally"
+ },
+ {
+  "id": "explicit.stat_2954116742|9290",
+  "cn": "配置 伤口凝结",
+  "en": "Allocates Rusted Pins"
+ },
+ {
+  "id": "explicit.stat_2954116742|45777",
+  "cn": "配置 直线射击",
+  "en": "Allocates Hidden Barb"
+ },
+ {
+  "id": "explicit.stat_2954116742|10500",
+  "cn": "配置 巍峨高塔",
+  "en": "Allocates Dazing Blocks"
+ },
+ {
+  "id": "explicit.stat_2954116742|9421",
+  "cn": "配置 冰寒穿刺",
+  "en": "Allocates Snowpiercer"
+ },
+ {
+  "id": "explicit.stat_2954116742|8827",
+  "cn": "配置 就绪回复",
+  "en": "Allocates Fast Metabolism"
+ },
+ {
+  "id": "explicit.stat_2954116742|65256",
+  "cn": "配置 完美预备",
+  "en": "Allocates Widespread Coverage"
+ },
+ {
+  "id": "explicit.stat_2954116742|17725",
+  "cn": "配置 极寒尖牙",
+  "en": "Allocates Bonded Precision"
+ },
+ {
+  "id": "explicit.stat_2954116742|43396",
+  "cn": "配置 塔萨里奥的洪流",
+  "en": "Allocates Ancestral Reach"
+ },
+ {
+  "id": "explicit.stat_2954116742|7668",
+  "cn": "配置 碾碎恐惧",
+  "en": "Allocates Internal Bleeding"
+ },
+ {
+  "id": "explicit.stat_2954116742|4810",
+  "cn": "配置 守墓人",
+  "en": "Allocates Sanguine Tolerance"
+ },
+ {
+  "id": "explicit.stat_2954116742|18419",
+  "cn": "配置 塔赫亚的耕耘",
+  "en": "Allocates Ancestral Mending"
+ },
+ {
+  "id": "explicit.stat_2954116742|24438",
+  "cn": "配置 努葛玛呼的灼烧",
+  "en": "Allocates Hardened Wood"
+ },
+ {
+  "id": "explicit.stat_2954116742|58183",
+  "cn": "配置 骨化作用",
+  "en": "Allocates Blood Tearing"
+ },
+ {
+  "id": "explicit.stat_2954116742|30395",
+  "cn": "配置 破碎利爪",
+  "en": "Allocates Howling Beast"
+ },
+ {
+  "id": "explicit.stat_323800555",
+  "cn": "法术获得等同于#%伤害的额外闪电伤害",
+  "en": "Gain #% of Damage as Extra Lightning Damage with Spells"
+ },
+ {
+  "id": "explicit.stat_2954116742|28329",
+  "cn": "配置 白霜",
+  "en": "Allocates Pressure Points"
+ },
+ {
+  "id": "explicit.stat_2954116742|62609",
+  "cn": "配置 雷默科的至日",
+  "en": "Allocates Ancestral Unity"
+ },
+ {
+  "id": "explicit.stat_2954116742|42354",
+  "cn": "配置 致命流沙",
+  "en": "Allocates Blinding Flash"
+ },
+ {
+  "id": "explicit.stat_2954116742|22817",
+  "cn": "配置 倒刺箭头",
+  "en": "Allocates Inevitable Rupture"
+ },
+ {
+  "id": "explicit.stat_2954116742|42714",
+  "cn": "配置 老练猎手",
+  "en": "Allocates Thousand Cuts"
+ },
+ {
+  "id": "explicit.stat_2954116742|44765",
+  "cn": "配置 动力势能",
+  "en": "Allocates Distracting Presence"
+ },
+ {
+  "id": "explicit.stat_2954116742|52348",
+  "cn": "配置 图克哈玛的愤怒",
+  "en": "Allocates Carved Earth"
+ },
+ {
+  "id": "explicit.stat_3471443885",
+  "cn": "受到偏转击中伤害的 #% 吸纳为生命",
+  "en": "#% of Damage taken from Deflected Hits Recouped as Life"
+ },
+ {
+  "id": "explicit.stat_2954116742|62210",
+  "cn": "配置 无尽之舞",
+  "en": "Allocates Puppet Master chance"
+ },
+ {
+  "id": "explicit.stat_2954116742|24753",
+  "cn": "配置 战斗英勇",
+  "en": "Allocates Determined Precision"
+ },
+ {
+  "id": "explicit.stat_2954116742|14383",
+  "cn": "配置 助燃战意",
+  "en": "Allocates Suffusion"
+ },
+ {
+  "id": "explicit.stat_2954116742|37742",
+  "cn": "配置 手里剑",
+  "en": "Allocates Manifold Method"
+ },
+ {
+  "id": "explicit.stat_2954116742|26563",
+  "cn": "配置 白骨之刺",
+  "en": "Allocates Bone Chains"
+ },
+ {
+  "id": "explicit.stat_2954116742|33216",
+  "cn": "配置 切割姿态",
+  "en": "Allocates Deep Wounds"
+ },
+ {
+  "id": "explicit.stat_2954116742|49088",
+  "cn": "配置 武装力量",
+  "en": "Allocates Splintering Force"
+ },
+ {
+  "id": "explicit.stat_2954116742|51820",
+  "cn": "配置 亚欧红古的新月",
+  "en": "Allocates Ancestral Conduits"
+ },
+ {
+  "id": "explicit.stat_2954116742|51105",
+  "cn": "配置 伊基阿霍的教诲",
+  "en": "Allocates Spirit Bond"
+ },
+ {
+  "id": "explicit.stat_2954116742|7782",
+  "cn": "配置 坟墓之触",
+  "en": "Allocates Rupturing Pins"
+ },
+ {
+  "id": "explicit.stat_2954116742|5580",
+  "cn": "配置 奇塔弗的贪食",
+  "en": "Allocates Watchtowers"
+ },
+ {
+  "id": "explicit.stat_999511066",
+  "cn": "召唤生物持续时间延长 #%",
+  "en": "#% increased Minion Duration"
+ },
+ {
+  "id": "explicit.stat_2954116742|4544",
+  "cn": "配置 精炼之力",
+  "en": "Allocates The Ancient Serpent"
+ },
+ {
+  "id": "explicit.stat_2954116742|45751",
+  "cn": "配置 巨盾",
+  "en": "Allocates Frightening Shield"
+ },
+ {
+  "id": "explicit.stat_2954116742|26926",
+  "cn": "配置 亡灵执政官",
+  "en": "Allocates Archon of Undeath"
+ },
+ {
+  "id": "explicit.stat_2954116742|57921",
+  "cn": "配置 恐狼长爪",
+  "en": "Allocates Wolf's Howl"
+ },
+ {
+  "id": "explicit.stat_2954116742|36630",
+  "cn": "配置 非致命手段",
+  "en": "Allocates Incision"
+ },
+ {
+  "id": "explicit.stat_2954116742|57617",
+  "cn": "配置 变形伤害",
+  "en": "Allocates Shifted Strikes"
+ },
+ {
+  "id": "explicit.stat_457920946",
+  "cn": "损失符文结界时，获得等同于 #% 伤害的额外闪电伤害",
+  "en": "Gain #% of Damage as Extra Lightning Damage while you are missing Runic Ward"
+ },
+ {
+  "id": "explicit.stat_3841138199",
+  "cn": "若你近期消耗过狂怒球，则造成的中毒持续时间延长 #%",
+  "en": "#% increased Duration of Poisons you inflict when you've consumed a Frenzy Charge Recently"
+ },
+ {
+  "id": "explicit.stat_2954116742|32128",
+  "cn": "配置 时间之流",
+  "en": "Allocates Flow of Time"
+ },
+ {
+  "id": "explicit.stat_1199718219",
+  "cn": "法术的投射物分叉",
+  "en": "Projectiles from Spells Fork"
+ },
+ {
+  "id": "explicit.stat_2954116742|33229",
+  "cn": "配置 白骨装甲",
+  "en": "Allocates Haemorrhaging Cuts"
+ },
+ {
+  "id": "explicit.stat_2954116742|14258",
+  "cn": "配置 隐秘之手",
+  "en": "Allocates Puppet Master chance"
+ },
+ {
+  "id": "implicit.stat_2463230181",
+  "cn": "弓类攻击有 #% 的溢出几率发射一个额外投射物",
+  "en": "#% Surpassing chance to fire an additional Arrow"
+ },
+ {
+  "id": "implicit.stat_2321178454",
+  "cn": "#% Surpassing chance to Pierce a target",
+  "en": "#% chance to Pierce an Enemy"
+ },
+ {
+  "id": "implicit.stat_1028592286",
+  "cn": "投射物攻击有 #% 几率连锁",
+  "en": "#% chance to Chain an additional time"
+ },
+ {
+  "id": "implicit.stat_3552135623",
+  "cn": "阻挡#%受到的偏转击中伤害",
+  "en": "Prevent #% of Damage from Deflected Hits"
+ },
+ {
+  "id": "implicit.stat_1389754388",
+  "cn": "咒符效果的持续时间延长 #%",
+  "en": "#% increased Charm Effect Duration"
+ },
+ {
+  "id": "implicit.stat_2920970371",
+  "cn": "受到诅咒的持续时间延长 #%",
+  "en": "#% increased Duration of Curses on you"
+ },
+ {
+  "id": "implicit.stat_2728425538",
+  "cn": "每消耗 50 点符文结界，技能获得等同于#%伤害的额外闪电伤害",
+  "en": "Skills Gain #% of damage as Extra Lightning damage per 50 Runic Ward Cost"
+ },
+ {
+  "id": "implicit.stat_1459321413",
+  "cn": "流血持续时间延长 #%",
+  "en": "#% increased Bleeding Duration"
+ },
+ {
+  "id": "fractured.stat_3714003708",
+  "cn": "攻击伤害的暴击伤害加成提高 #%",
+  "en": "#% increased Critical Damage Bonus for Attack Damage"
+ },
+ {
+  "id": "fractured.stat_3278136794",
+  "cn": "获得等同于#%伤害的额外闪电伤害",
+  "en": "Gain #% of Damage as Extra Lightning Damage"
+ },
+ {
+  "id": "fractured.stat_2505884597",
+  "cn": "获得等同于#%伤害的额外冰霜伤害",
+  "en": "Gain #% of Damage as Extra Cold Damage"
+ },
+ {
+  "id": "fractured.stat_3015669065",
+  "cn": "获得等同于#%伤害的额外火焰伤害",
+  "en": "Gain #% of Damage as Extra Fire Damage"
+ },
+ {
+  "id": "fractured.stat_1352561456",
+  "cn": "范围内的核心天赋同时提供 攻击伤害的暴击伤害加成提高 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Critical Damage Bonus for Attack Damage"
+ },
+ {
+  "id": "fractured.stat_2321178454",
+  "cn": "#% Surpassing chance to Pierce a target",
+  "en": "#% chance to Pierce an Enemy"
+ },
+ {
+  "id": "fractured.stat_3377888098",
+  "cn": "技能效果持续时间延长 #%",
+  "en": "#% increased Skill Effect Duration"
+ },
+ {
+  "id": "fractured.stat_2463230181",
+  "cn": "弓类攻击有 #% 的溢出几率发射一个额外投射物",
+  "en": "#% Surpassing chance to fire an additional Arrow"
+ },
+ {
+  "id": "fractured.stat_748522257",
+  "cn": "晕眩持续时间延长 #%",
+  "en": "#% increased Stun Duration"
+ },
+ {
+  "id": "fractured.stat_1087108135",
+  "cn": "范围内的小型天赋同时提供 诅咒持续时间延长 #%",
+  "en": "Small Passive Skills in Radius also grant #% increased Curse Duration"
+ },
+ {
+  "id": "fractured.stat_2594634307",
+  "cn": "印记技能的技能效果持续时间延长 #%",
+  "en": "Mark Skills have #% increased Skill Effect Duration"
+ },
+ {
+  "id": "fractured.stat_61644361",
+  "cn": "范围内的核心天赋同时提供 敌人被冰缓的持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Chill Duration on Enemies"
+ },
+ {
+  "id": "fractured.stat_1874553720",
+  "cn": "你被冰缓的持续时间缩短 #%",
+  "en": "#% reduced Chill Duration on you"
+ },
+ {
+  "id": "fractured.stat_3668351662",
+  "cn": "感电持续时间延长 #%",
+  "en": "#% increased Shock Duration"
+ },
+ {
+  "id": "fractured.stat_2160282525",
+  "cn": "你被冻结的持续时间缩短 #%",
+  "en": "#% reduced Freeze Duration on you"
+ },
+ {
+  "id": "fractured.stat_99927264",
+  "cn": "你被感电的持续时间缩短 #%",
+  "en": "#% reduced Shock duration on you"
+ },
+ {
+  "id": "fractured.stat_1829102168",
+  "cn": "敌人受到伤害性异常状态的持续时间延长 #%",
+  "en": "#% increased Duration of Damaging Ailments on Enemies"
+ },
+ {
+  "id": "fractured.stat_1389754388",
+  "cn": "咒符效果的持续时间延长 #%",
+  "en": "#% increased Charm Effect Duration"
+ },
+ {
+  "id": "fractured.stat_3113764475",
+  "cn": "范围内的核心天赋同时提供 技能效果持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Skill Effect Duration"
+ },
+ {
+  "id": "fractured.stat_1323216174",
+  "cn": "范围内的核心天赋同时提供 敌人受到的点燃、感电和冰缓持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Duration of Ignite, Shock and Chill on Enemies"
+ },
+ {
+  "id": "fractured.stat_4162678661",
+  "cn": "范围内的小型天赋同时提供 印记技能的技能效果持续时间延长 #%",
+  "en": "Small Passive Skills in Radius also grant Mark Skills have #% increased Skill Effect Duration"
+ },
+ {
+  "id": "fractured.stat_3741323227",
+  "cn": "药剂效果的持续时间延长 #%",
+  "en": "#% increased Flask Effect Duration"
+ },
+ {
+  "id": "fractured.stat_3513818125",
+  "cn": "范围内的小型天赋同时提供 感电持续时间延长 #%",
+  "en": "Small Passive Skills in Radius also grant #% increased Shock Duration"
+ },
+ {
+  "id": "fractured.stat_221701169",
+  "cn": "范围内的核心天赋同时提供 中毒持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Poison Duration"
+ },
+ {
+  "id": "fractured.stat_1062710370",
+  "cn": "敌人受到的点燃、感电和冰缓持续时间延长 #%",
+  "en": "#% increased Duration of Ignite, Shock and Chill on Enemies"
+ },
+ {
+  "id": "fractured.stat_2957407601",
+  "cn": "奉献技能的持续时间延长 #%",
+  "en": "Offering Skills have #% increased Duration"
+ },
+ {
+  "id": "fractured.stat_2011656677",
+  "cn": "中毒持续时间延长 #%",
+  "en": "#% increased Poison Duration"
+ },
+ {
+  "id": "fractured.stat_2272980012",
+  "cn": "范围内的核心天赋同时提供 敌人受到伤害性异常状态的持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Duration of Damaging Ailments on Enemies"
+ },
+ {
+  "id": "fractured.stat_1823942939",
+  "cn": "# 个弩炮图腾上限",
+  "en": "# to maximum number of Summoned Ballista Totems"
+ },
+ {
+  "id": "fractured.stat_986397080",
+  "cn": "你被点燃的持续时间缩短 #%",
+  "en": "#% reduced Ignite Duration on you"
+ },
+ {
+  "id": "fractured.stat_3301100256",
+  "cn": "你受到的中毒持续时间延长 #%",
+  "en": "#% increased Poison Duration on you"
+ },
+ {
+  "id": "fractured.stat_1800303440",
+  "cn": "范围内的核心天赋同时提供 #% Surpassing chance to Pierce a target",
+  "en": "Notable Passive Skills in Radius also grant #% chance to Pierce an Enemy"
+ },
+ {
+  "id": "fractured.stat_4019237939",
+  "cn": "获得等同于#%伤害的额外物理伤害",
+  "en": "Gain #% of Damage as Extra Physical Damage"
+ },
+ {
+  "id": "fractured.stat_758893621",
+  "cn": "获得等同于#%物理伤害的额外冰霜伤害",
+  "en": "Gain #% of Physical Damage as Extra Cold Damage"
+ },
+ {
+  "id": "fractured.stat_1692879867",
+  "cn": "受到流血的持续时间延长 #%",
+  "en": "#% increased Duration of Bleeding on You"
+ },
+ {
+  "id": "fractured.stat_2637470878",
+  "cn": "护甲破损持续时间延长 #%",
+  "en": "#% increased Armour Break Duration"
+ },
+ {
+  "id": "fractured.stat_2720982137",
+  "cn": "旗帜技能的持续时间延长 #%",
+  "en": "Banner Skills have #% increased Duration"
+ },
+ {
+  "id": "fractured.stat_3401186585",
+  "cn": "被招架减益状态的持续时间延长 #%",
+  "en": "#% increased Parried Debuff Duration"
+ },
+ {
+  "id": "fractured.stat_825116955",
+  "cn": "法术获得等同于#%伤害的额外冰霜伤害",
+  "en": "Gain #% of Damage as Extra Cold Damage with Spells"
+ },
+ {
+  "id": "fractured.stat_1514844108",
+  "cn": "范围内的核心天赋同时提供 被招架减益状态的持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Parried Debuff Duration"
+ },
+ {
+  "id": "fractured.stat_3088348485",
+  "cn": "范围内的小型天赋同时提供 咒符效果的持续时间延长 #%",
+  "en": "Small Passive Skills in Radius also grant #% increased Charm Effect Duration"
+ },
+ {
+  "id": "fractured.stat_3824372849",
+  "cn": "诅咒持续时间延长 #%",
+  "en": "#% increased Curse Duration"
+ },
+ {
+  "id": "fractured.stat_3485067555",
+  "cn": "敌人被冰缓的持续时间延长 #%",
+  "en": "#% increased Chill Duration on Enemies"
+ },
+ {
+  "id": "fractured.stat_1459321413",
+  "cn": "流血持续时间延长 #%",
+  "en": "#% increased Bleeding Duration"
+ },
+ {
+  "id": "fractured.stat_1773308808",
+  "cn": "范围内的小型天赋同时提供 药剂效果的持续时间延长 #%",
+  "en": "Small Passive Skills in Radius also grant #% increased Flask Effect Duration"
+ },
+ {
+  "id": "fractured.stat_2690740379",
+  "cn": "范围内的小型天赋同时提供 旗帜技能的持续时间延长 #%",
+  "en": "Small Passive Skills in Radius also grant Banner Skills have #% increased Duration"
+ },
+ {
+  "id": "fractured.stat_323800555",
+  "cn": "法术获得等同于#%伤害的额外闪电伤害",
+  "en": "Gain #% of Damage as Extra Lightning Damage with Spells"
+ },
+ {
+  "id": "fractured.stat_145581225",
+  "cn": "任何魔力药剂效果持续期间，施法速度提高 #%",
+  "en": "#% increased Cast Speed during any Flask Effect"
+ },
+ {
+  "id": "fractured.stat_2954116742|61601",
+  "cn": "配置 打完收工",
+  "en": "Allocates True Strike"
+ },
+ {
+  "id": "fractured.stat_2374711847",
+  "cn": "范围内的核心天赋同时提供 奉献技能的持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant Offering Skills have #% increased Duration"
+ },
+ {
+  "id": "fractured.stat_555706343",
+  "cn": "法术获得等同于#%伤害的额外混沌伤害",
+  "en": "Spells Gain #% of Damage as extra Chaos Damage"
+ },
+ {
+  "id": "fractured.stat_2158617060",
+  "cn": "执政官增益状态持续时间延长 #%",
+  "en": "#% increased Archon Buff duration"
+ },
+ {
+  "id": "fractured.stat_2954116742|36085",
+  "cn": "配置 灌注之刃",
+  "en": "Allocates Serrated Edges"
+ },
+ {
+  "id": "fractured.stat_512071314",
+  "cn": "怪物造成等同于 #% 伤害的额外闪电伤害",
+  "en": "Monsters deal #% of Damage as Extra Lightning"
+ },
+ {
+  "id": "fractured.stat_211727",
+  "cn": "怪物造成等同于 #% 伤害的额外冰霜伤害",
+  "en": "Monsters deal #% of Damage as Extra Cold"
+ },
+ {
+  "id": "fractured.stat_971590056",
+  "cn": "击中时施加贫血，使腐化之血造成的额外生命损失提高 #%",
+  "en": "Inflict Anaemia on Hit Anaemia allows # Corrupted Blood debuffs to be inflicted on enemies"
+ },
+ {
+  "id": "fractured.stat_1321054058",
+  "cn": "法术获得等同于#%伤害的额外火焰伤害",
+  "en": "Gain #% of Damage as Extra Fire Damage with Spells"
+ },
+ {
+  "id": "fractured.stat_504915064",
+  "cn": "范围内的核心天赋同时提供 护甲破损持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Armour Break Duration"
+ },
+ {
+  "id": "fractured.stat_2954116742|20677",
+  "cn": "配置 兄弟会誓约",
+  "en": "Allocates For the Jugular"
+ },
+ {
+  "id": "fractured.stat_2954116742|60034",
+  "cn": "配置 狩猎快感",
+  "en": "Allocates Falcon Dive"
+ },
+ {
+  "id": "fractured.stat_92381065",
+  "cn": "怪物造成等同于 #% 伤害的额外火焰伤害",
+  "en": "Monsters deal #% of Damage as Extra Fire"
+ },
+ {
+  "id": "fractured.stat_2954116742|37742",
+  "cn": "配置 手里剑",
+  "en": "Allocates Manifold Method"
+ },
+ {
+  "id": "fractured.stat_2954116742|45013",
+  "cn": "配置 乘胜追击",
+  "en": "Allocates Finishing Blows"
+ },
+ {
+  "id": "fractured.stat_2954116742|9421",
+  "cn": "配置 冰寒穿刺",
+  "en": "Allocates Snowpiercer"
+ },
+ {
+  "id": "fractured.stat_1898978455",
+  "cn": "怪物伤害穿透 #% 元素抗性",
+  "en": "Monster Damage Penetrates #% Elemental Resistances"
+ },
+ {
+  "id": "fractured.stat_2954116742|8827",
+  "cn": "配置 就绪回复",
+  "en": "Allocates Fast Metabolism"
+ },
+ {
+  "id": "fractured.stat_3398787959",
+  "cn": "获得等同于#%伤害的额外混沌伤害",
+  "en": "Gain #% of Damage as Extra Chaos Damage"
+ },
+ {
+  "id": "fractured.stat_2954116742|4810",
+  "cn": "配置 守墓人",
+  "en": "Allocates Sanguine Tolerance"
+ },
+ {
+  "id": "fractured.stat_1505023559",
+  "cn": "范围内的核心天赋同时提供 流血持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Bleeding Duration"
+ },
+ {
+  "id": "fractured.stat_589361270",
+  "cn": "损失符文结界时，获得等同于 #% 伤害的额外火焰伤害",
+  "en": "Gain #% of Damage as Extra Fire Damage while you are missing Runic Ward"
+ },
+ {
+  "id": "crafted.stat_3714003708",
+  "cn": "攻击伤害的暴击伤害加成提高 #%",
+  "en": "#% increased Critical Damage Bonus for Attack Damage"
+ },
+ {
+  "id": "crafted.stat_1352561456",
+  "cn": "范围内的核心天赋同时提供 攻击伤害的暴击伤害加成提高 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Critical Damage Bonus for Attack Damage"
+ },
+ {
+  "id": "crafted.stat_1823942939",
+  "cn": "# 个弩炮图腾上限",
+  "en": "# to maximum number of Summoned Ballista Totems"
+ },
+ {
+  "id": "crafted.stat_4019237939",
+  "cn": "获得等同于#%伤害的额外物理伤害",
+  "en": "Gain #% of Damage as Extra Physical Damage"
+ },
+ {
+  "id": "crafted.stat_758893621",
+  "cn": "获得等同于#%物理伤害的额外冰霜伤害",
+  "en": "Gain #% of Physical Damage as Extra Cold Damage"
+ },
+ {
+  "id": "crafted.stat_2158617060",
+  "cn": "执政官增益状态持续时间延长 #%",
+  "en": "#% increased Archon Buff duration"
+ },
+ {
+  "id": "crafted.stat_2505884597",
+  "cn": "获得等同于#%伤害的额外冰霜伤害",
+  "en": "Gain #% of Damage as Extra Cold Damage"
+ },
+ {
+  "id": "crafted.stat_3278136794",
+  "cn": "获得等同于#%伤害的额外闪电伤害",
+  "en": "Gain #% of Damage as Extra Lightning Damage"
+ },
+ {
+  "id": "crafted.stat_323800555",
+  "cn": "法术获得等同于#%伤害的额外闪电伤害",
+  "en": "Gain #% of Damage as Extra Lightning Damage with Spells"
+ },
+ {
+  "id": "crafted.stat_825116955",
+  "cn": "法术获得等同于#%伤害的额外冰霜伤害",
+  "en": "Gain #% of Damage as Extra Cold Damage with Spells"
+ },
+ {
+  "id": "crafted.stat_555706343",
+  "cn": "法术获得等同于#%伤害的额外混沌伤害",
+  "en": "Spells Gain #% of Damage as extra Chaos Damage"
+ },
+ {
+  "id": "crafted.stat_3377888098",
+  "cn": "技能效果持续时间延长 #%",
+  "en": "#% increased Skill Effect Duration"
+ },
+ {
+  "id": "crafted.stat_3015669065",
+  "cn": "获得等同于#%伤害的额外火焰伤害",
+  "en": "Gain #% of Damage as Extra Fire Damage"
+ },
+ {
+  "id": "crafted.stat_971590056",
+  "cn": "击中时施加贫血，使腐化之血造成的额外生命损失提高 #%",
+  "en": "Inflict Anaemia on Hit Anaemia allows # Corrupted Blood debuffs to be inflicted on enemies"
+ },
+ {
+  "id": "crafted.stat_1829102168",
+  "cn": "敌人受到伤害性异常状态的持续时间延长 #%",
+  "en": "#% increased Duration of Damaging Ailments on Enemies"
+ },
+ {
+  "id": "crafted.stat_1028592286",
+  "cn": "投射物攻击有 #% 几率连锁",
+  "en": "#% chance to Chain an additional time"
+ },
+ {
+  "id": "crafted.stat_1321054058",
+  "cn": "法术获得等同于#%伤害的额外火焰伤害",
+  "en": "Gain #% of Damage as Extra Fire Damage with Spells"
+ },
+ {
+  "id": "crafted.stat_999511066",
+  "cn": "召唤生物持续时间延长 #%",
+  "en": "#% increased Minion Duration"
+ },
+ {
+  "id": "crafted.stat_2954116742|8483",
+  "cn": "配置 摧灭",
+  "en": "Allocates Ruin"
+ },
+ {
+  "id": "crafted.stat_2954116742|26926",
+  "cn": "配置 亡灵执政官",
+  "en": "Allocates Archon of Undeath"
+ },
+ {
+  "id": "crafted.stat_2954116742|45013",
+  "cn": "配置 乘胜追击",
+  "en": "Allocates Finishing Blows"
+ },
+ {
+  "id": "crafted.stat_2954116742|61601",
+  "cn": "配置 打完收工",
+  "en": "Allocates True Strike"
+ },
+ {
+  "id": "crafted.stat_2954116742|36085",
+  "cn": "配置 灌注之刃",
+  "en": "Allocates Serrated Edges"
+ },
+ {
+  "id": "crafted.stat_2954116742|6229",
+  "cn": "配置 轻巧细剑",
+  "en": "Allocates Push the Advantage"
+ },
+ {
+  "id": "crafted.stat_2954116742|36630",
+  "cn": "配置 非致命手段",
+  "en": "Allocates Incision"
+ },
+ {
+  "id": "crafted.stat_2954116742|17725",
+  "cn": "配置 极寒尖牙",
+  "en": "Allocates Bonded Precision"
+ },
+ {
+  "id": "crafted.stat_2954116742|45777",
+  "cn": "配置 直线射击",
+  "en": "Allocates Hidden Barb"
+ },
+ {
+  "id": "crafted.stat_2954116742|19249",
+  "cn": "配置 瓦拉克的风暴",
+  "en": "Allocates Supportive Ancestors"
+ },
+ {
+  "id": "crafted.stat_2954116742|7668",
+  "cn": "配置 碾碎恐惧",
+  "en": "Allocates Internal Bleeding"
+ },
+ {
+  "id": "crafted.stat_2954116742|17600",
+  "cn": "配置 同袍战友",
+  "en": "Allocates Thirsting Ally"
+ },
+ {
+  "id": "crafted.stat_2954116742|52684",
+  "cn": "配置 灼热沙暴",
+  "en": "Allocates Eroding Chains"
+ },
+ {
+  "id": "crafted.stat_2954116742|10500",
+  "cn": "配置 巍峨高塔",
+  "en": "Allocates Dazing Blocks"
+ },
+ {
+  "id": "crafted.stat_2954116742|8531",
+  "cn": "配置 计划出行",
+  "en": "Allocates Leaping Ambush"
+ },
+ {
+  "id": "crafted.stat_2954116742|9421",
+  "cn": "配置 冰寒穿刺",
+  "en": "Allocates Snowpiercer"
+ },
+ {
+  "id": "crafted.stat_3398787959",
+  "cn": "获得等同于#%伤害的额外混沌伤害",
+  "en": "Gain #% of Damage as Extra Chaos Damage"
+ },
+ {
+  "id": "crafted.stat_2954116742|26563",
+  "cn": "配置 白骨之刺",
+  "en": "Allocates Bone Chains"
+ },
+ {
+  "id": "crafted.stat_2954116742|44765",
+  "cn": "配置 动力势能",
+  "en": "Allocates Distracting Presence"
+ },
+ {
+  "id": "crafted.stat_2954116742|53150",
+  "cn": "配置 磨砺之刃",
+  "en": "Allocates Sharp Sight"
+ },
+ {
+  "id": "crafted.stat_2954116742|43396",
+  "cn": "配置 塔萨里奥的洪流",
+  "en": "Allocates Ancestral Reach"
+ },
+ {
+  "id": "crafted.stat_2954116742|9290",
+  "cn": "配置 伤口凝结",
+  "en": "Allocates Rusted Pins"
+ },
+ {
+  "id": "crafted.stat_2954116742|51820",
+  "cn": "配置 亚欧红古的新月",
+  "en": "Allocates Ancestral Conduits"
+ },
+ {
+  "id": "crafted.stat_2954116742|24753",
+  "cn": "配置 战斗英勇",
+  "en": "Allocates Determined Precision"
+ },
+ {
+  "id": "crafted.stat_2954116742|4810",
+  "cn": "配置 守墓人",
+  "en": "Allocates Sanguine Tolerance"
+ },
+ {
+  "id": "crafted.stat_2954116742|58183",
+  "cn": "配置 骨化作用",
+  "en": "Allocates Blood Tearing"
+ },
+ {
+  "id": "crafted.stat_2954116742|24438",
+  "cn": "配置 努葛玛呼的灼烧",
+  "en": "Allocates Hardened Wood"
+ },
+ {
+  "id": "crafted.stat_2954116742|7782",
+  "cn": "配置 坟墓之触",
+  "en": "Allocates Rupturing Pins"
+ },
+ {
+  "id": "crafted.stat_2954116742|8827",
+  "cn": "配置 就绪回复",
+  "en": "Allocates Fast Metabolism"
+ },
+ {
+  "id": "crafted.stat_2954116742|28329",
+  "cn": "配置 白霜",
+  "en": "Allocates Pressure Points"
+ },
+ {
+  "id": "crafted.stat_2954116742|42714",
+  "cn": "配置 老练猎手",
+  "en": "Allocates Thousand Cuts"
+ },
+ {
+  "id": "crafted.stat_2954116742|33216",
+  "cn": "配置 切割姿态",
+  "en": "Allocates Deep Wounds"
+ },
+ {
+  "id": "crafted.stat_2954116742|52348",
+  "cn": "配置 图克哈玛的愤怒",
+  "en": "Allocates Carved Earth"
+ },
+ {
+  "id": "crafted.stat_2954116742|32128",
+  "cn": "配置 时间之流",
+  "en": "Allocates Flow of Time"
+ },
+ {
+  "id": "crafted.stat_2954116742|4544",
+  "cn": "配置 精炼之力",
+  "en": "Allocates The Ancient Serpent"
+ },
+ {
+  "id": "crafted.stat_2954116742|5580",
+  "cn": "配置 奇塔弗的贪食",
+  "en": "Allocates Watchtowers"
+ },
+ {
+  "id": "crafted.stat_2954116742|60034",
+  "cn": "配置 狩猎快感",
+  "en": "Allocates Falcon Dive"
+ },
+ {
+  "id": "crafted.stat_2954116742|65256",
+  "cn": "配置 完美预备",
+  "en": "Allocates Widespread Coverage"
+ },
+ {
+  "id": "crafted.stat_2954116742|40325",
+  "cn": "配置 刚毅决心",
+  "en": "Allocates Resolution"
+ },
+ {
+  "id": "crafted.stat_2954116742|30395",
+  "cn": "配置 破碎利爪",
+  "en": "Allocates Howling Beast"
+ },
+ {
+  "id": "crafted.stat_2954116742|13724",
+  "cn": "配置 无声步伐",
+  "en": "Allocates Deadly Force"
+ },
+ {
+  "id": "crafted.stat_2954116742|18419",
+  "cn": "配置 塔赫亚的耕耘",
+  "en": "Allocates Ancestral Mending"
+ },
+ {
+  "id": "crafted.stat_2954116742|57921",
+  "cn": "配置 恐狼长爪",
+  "en": "Allocates Wolf's Howl"
+ },
+ {
+  "id": "crafted.stat_2954116742|20677",
+  "cn": "配置 兄弟会誓约",
+  "en": "Allocates For the Jugular"
+ },
+ {
+  "id": "crafted.stat_2954116742|14383",
+  "cn": "配置 助燃战意",
+  "en": "Allocates Suffusion"
+ },
+ {
+  "id": "crafted.stat_589361270",
+  "cn": "损失符文结界时，获得等同于 #% 伤害的额外火焰伤害",
+  "en": "Gain #% of Damage as Extra Fire Damage while you are missing Runic Ward"
+ },
+ {
+  "id": "crafted.stat_2954116742|14258",
+  "cn": "配置 隐秘之手",
+  "en": "Allocates Puppet Master chance"
+ },
+ {
+  "id": "crafted.stat_2954116742|33229",
+  "cn": "配置 白骨装甲",
+  "en": "Allocates Haemorrhaging Cuts"
+ },
+ {
+  "id": "crafted.stat_2954116742|45751",
+  "cn": "配置 巨盾",
+  "en": "Allocates Frightening Shield"
+ },
+ {
+  "id": "crafted.stat_2954116742|37742",
+  "cn": "配置 手里剑",
+  "en": "Allocates Manifold Method"
+ },
+ {
+  "id": "crafted.stat_2954116742|62609",
+  "cn": "配置 雷默科的至日",
+  "en": "Allocates Ancestral Unity"
+ },
+ {
+  "id": "crafted.stat_2954116742|62210",
+  "cn": "配置 无尽之舞",
+  "en": "Allocates Puppet Master chance"
+ },
+ {
+  "id": "crafted.stat_2954116742|42354",
+  "cn": "配置 致命流沙",
+  "en": "Allocates Blinding Flash"
+ },
+ {
+  "id": "crafted.stat_2954116742|22817",
+  "cn": "配置 倒刺箭头",
+  "en": "Allocates Inevitable Rupture"
+ },
+ {
+  "id": "crafted.stat_2954116742|49088",
+  "cn": "配置 武装力量",
+  "en": "Allocates Splintering Force"
+ },
+ {
+  "id": "crafted.stat_457920946",
+  "cn": "损失符文结界时，获得等同于 #% 伤害的额外闪电伤害",
+  "en": "Gain #% of Damage as Extra Lightning Damage while you are missing Runic Ward"
+ },
+ {
+  "id": "crafted.stat_2954116742|57617",
+  "cn": "配置 变形伤害",
+  "en": "Allocates Shifted Strikes"
+ },
+ {
+  "id": "enchant.stat_2954116742|8827",
+  "cn": "配置 就绪回复",
+  "en": "Allocates Fast Metabolism"
+ },
+ {
+  "id": "enchant.stat_2954116742|36085",
+  "cn": "配置 灌注之刃",
+  "en": "Allocates Serrated Edges"
+ },
+ {
+  "id": "enchant.stat_2954116742|49088",
+  "cn": "配置 武装力量",
+  "en": "Allocates Splintering Force"
+ },
+ {
+  "id": "enchant.stat_2954116742|13724",
+  "cn": "配置 无声步伐",
+  "en": "Allocates Deadly Force"
+ },
+ {
+  "id": "enchant.stat_2954116742|8531",
+  "cn": "配置 计划出行",
+  "en": "Allocates Leaping Ambush"
+ },
+ {
+  "id": "enchant.stat_2954116742|20677",
+  "cn": "配置 兄弟会誓约",
+  "en": "Allocates For the Jugular"
+ },
+ {
+  "id": "enchant.stat_2954116742|61601",
+  "cn": "配置 打完收工",
+  "en": "Allocates True Strike"
+ },
+ {
+  "id": "enchant.stat_2954116742|60034",
+  "cn": "配置 狩猎快感",
+  "en": "Allocates Falcon Dive"
+ },
+ {
+  "id": "enchant.stat_2954116742|8483",
+  "cn": "配置 摧灭",
+  "en": "Allocates Ruin"
+ },
+ {
+  "id": "enchant.stat_2954116742|17725",
+  "cn": "配置 极寒尖牙",
+  "en": "Allocates Bonded Precision"
+ },
+ {
+  "id": "enchant.stat_2954116742|53150",
+  "cn": "配置 磨砺之刃",
+  "en": "Allocates Sharp Sight"
+ },
+ {
+  "id": "enchant.stat_2954116742|19249",
+  "cn": "配置 瓦拉克的风暴",
+  "en": "Allocates Supportive Ancestors"
+ },
+ {
+  "id": "enchant.stat_2954116742|33216",
+  "cn": "配置 切割姿态",
+  "en": "Allocates Deep Wounds"
+ },
+ {
+  "id": "enchant.stat_2954116742|45013",
+  "cn": "配置 乘胜追击",
+  "en": "Allocates Finishing Blows"
+ },
+ {
+  "id": "enchant.stat_2954116742|45777",
+  "cn": "配置 直线射击",
+  "en": "Allocates Hidden Barb"
+ },
+ {
+  "id": "enchant.stat_2954116742|22817",
+  "cn": "配置 倒刺箭头",
+  "en": "Allocates Inevitable Rupture"
+ },
+ {
+  "id": "enchant.stat_2954116742|62609",
+  "cn": "配置 雷默科的至日",
+  "en": "Allocates Ancestral Unity"
+ },
+ {
+  "id": "enchant.stat_2954116742|51105",
+  "cn": "配置 伊基阿霍的教诲",
+  "en": "Allocates Spirit Bond"
+ },
+ {
+  "id": "enchant.stat_2954116742|44765",
+  "cn": "配置 动力势能",
+  "en": "Allocates Distracting Presence"
+ },
+ {
+  "id": "enchant.stat_2954116742|26926",
+  "cn": "配置 亡灵执政官",
+  "en": "Allocates Archon of Undeath"
+ },
+ {
+  "id": "enchant.stat_2954116742|57921",
+  "cn": "配置 恐狼长爪",
+  "en": "Allocates Wolf's Howl"
+ },
+ {
+  "id": "enchant.stat_2954116742|51820",
+  "cn": "配置 亚欧红古的新月",
+  "en": "Allocates Ancestral Conduits"
+ },
+ {
+  "id": "enchant.stat_2954116742|62210",
+  "cn": "配置 无尽之舞",
+  "en": "Allocates Puppet Master chance"
+ },
+ {
+  "id": "enchant.stat_2954116742|26563",
+  "cn": "配置 白骨之刺",
+  "en": "Allocates Bone Chains"
+ },
+ {
+  "id": "enchant.stat_2954116742|65256",
+  "cn": "配置 完美预备",
+  "en": "Allocates Widespread Coverage"
+ },
+ {
+  "id": "enchant.stat_2954116742|52348",
+  "cn": "配置 图克哈玛的愤怒",
+  "en": "Allocates Carved Earth"
+ },
+ {
+  "id": "enchant.stat_2954116742|14383",
+  "cn": "配置 助燃战意",
+  "en": "Allocates Suffusion"
+ },
+ {
+  "id": "enchant.stat_2954116742|42354",
+  "cn": "配置 致命流沙",
+  "en": "Allocates Blinding Flash"
+ },
+ {
+  "id": "enchant.stat_2954116742|24753",
+  "cn": "配置 战斗英勇",
+  "en": "Allocates Determined Precision"
+ },
+ {
+  "id": "enchant.stat_2954116742|10500",
+  "cn": "配置 巍峨高塔",
+  "en": "Allocates Dazing Blocks"
+ },
+ {
+  "id": "enchant.stat_2954116742|28329",
+  "cn": "配置 白霜",
+  "en": "Allocates Pressure Points"
+ },
+ {
+  "id": "enchant.stat_2954116742|5580",
+  "cn": "配置 奇塔弗的贪食",
+  "en": "Allocates Watchtowers"
+ },
+ {
+  "id": "enchant.stat_2954116742|45751",
+  "cn": "配置 巨盾",
+  "en": "Allocates Frightening Shield"
+ },
+ {
+  "id": "enchant.stat_2954116742|24438",
+  "cn": "配置 努葛玛呼的灼烧",
+  "en": "Allocates Hardened Wood"
+ },
+ {
+  "id": "enchant.stat_2954116742|14258",
+  "cn": "配置 隐秘之手",
+  "en": "Allocates Puppet Master chance"
+ },
+ {
+  "id": "enchant.stat_2954116742|18419",
+  "cn": "配置 塔赫亚的耕耘",
+  "en": "Allocates Ancestral Mending"
+ },
+ {
+  "id": "enchant.stat_2321178454",
+  "cn": "#% Surpassing chance to Pierce a target",
+  "en": "#% chance to Pierce an Enemy"
+ },
+ {
+  "id": "enchant.stat_2954116742|33229",
+  "cn": "配置 白骨装甲",
+  "en": "Allocates Haemorrhaging Cuts"
+ },
+ {
+  "id": "enchant.stat_2954116742|4810",
+  "cn": "配置 守墓人",
+  "en": "Allocates Sanguine Tolerance"
+ },
+ {
+  "id": "enchant.stat_3371085671",
+  "cn": "传奇怪物额外具有 # 个稀有词缀",
+  "en": "Unique Monsters have # additional Rare Modifier"
+ },
+ {
+  "id": "enchant.stat_2954116742|6229",
+  "cn": "配置 轻巧细剑",
+  "en": "Allocates Push the Advantage"
+ },
+ {
+  "id": "enchant.stat_2954116742|36630",
+  "cn": "配置 非致命手段",
+  "en": "Allocates Incision"
+ },
+ {
+  "id": "enchant.stat_2954116742|58183",
+  "cn": "配置 骨化作用",
+  "en": "Allocates Blood Tearing"
+ },
+ {
+  "id": "enchant.stat_2954116742|7668",
+  "cn": "配置 碾碎恐惧",
+  "en": "Allocates Internal Bleeding"
+ },
+ {
+  "id": "enchant.stat_2954116742|43396",
+  "cn": "配置 塔萨里奥的洪流",
+  "en": "Allocates Ancestral Reach"
+ },
+ {
+  "id": "enchant.stat_2954116742|4544",
+  "cn": "配置 精炼之力",
+  "en": "Allocates The Ancient Serpent"
+ },
+ {
+  "id": "enchant.stat_2954116742|17600",
+  "cn": "配置 同袍战友",
+  "en": "Allocates Thirsting Ally"
+ },
+ {
+  "id": "enchant.stat_2954116742|52684",
+  "cn": "配置 灼热沙暴",
+  "en": "Allocates Eroding Chains"
+ },
+ {
+  "id": "enchant.stat_2954116742|7782",
+  "cn": "配置 坟墓之触",
+  "en": "Allocates Rupturing Pins"
+ },
+ {
+  "id": "enchant.stat_2954116742|9421",
+  "cn": "配置 冰寒穿刺",
+  "en": "Allocates Snowpiercer"
+ },
+ {
+  "id": "enchant.stat_2954116742|42714",
+  "cn": "配置 老练猎手",
+  "en": "Allocates Thousand Cuts"
+ },
+ {
+  "id": "enchant.stat_2954116742|9290",
+  "cn": "配置 伤口凝结",
+  "en": "Allocates Rusted Pins"
+ },
+ {
+  "id": "enchant.stat_2954116742|37742",
+  "cn": "配置 手里剑",
+  "en": "Allocates Manifold Method"
+ },
+ {
+  "id": "enchant.stat_3398787959",
+  "cn": "获得等同于#%伤害的额外混沌伤害",
+  "en": "Gain #% of Damage as Extra Chaos Damage"
+ },
+ {
+  "id": "enchant.stat_3377888098",
+  "cn": "技能效果持续时间延长 #%",
+  "en": "#% increased Skill Effect Duration"
+ },
+ {
+  "id": "enchant.stat_2954116742|30395",
+  "cn": "配置 破碎利爪",
+  "en": "Allocates Howling Beast"
+ },
+ {
+  "id": "enchant.stat_2954116742|57617",
+  "cn": "配置 变形伤害",
+  "en": "Allocates Shifted Strikes"
+ },
+ {
+  "id": "rune.stat_3398787959",
+  "cn": "获得等同于#%伤害的额外混沌伤害",
+  "en": "Gain #% of Damage as Extra Chaos Damage"
+ },
+ {
+  "id": "rune.stat_731403740",
+  "cn": "获得等同于#%伤害的额外所有元素伤害",
+  "en": "Gain #% of Damage as Extra Damage of all Elements"
+ },
+ {
+  "id": "rune.stat_4065951768",
+  "cn": "植物技能的效果持续时间延长 #%",
+  "en": "#% increased Skill Effect Duration with Plant Skills"
+ },
+ {
+  "id": "rune.stat_3015669065",
+  "cn": "获得等同于#%伤害的额外火焰伤害",
+  "en": "Gain #% of Damage as Extra Fire Damage"
+ },
+ {
+  "id": "rune.stat_2986637363",
+  "cn": "羁绊： 敌人受到伤害性异常状态的持续时间延长 #%",
+  "en": "Bonded: #% increased Duration of Damaging Ailments on Enemies"
+ },
+ {
+  "id": "rune.stat_1597408611",
+  "cn": "羁绊： 阻挡#%受到的偏转击中伤害",
+  "en": "Bonded: Prevent #% of Damage from Deflected Hits"
+ },
+ {
+  "id": "rune.stat_3377888098",
+  "cn": "技能效果持续时间延长 #%",
+  "en": "#% increased Skill Effect Duration"
+ },
+ {
+  "id": "rune.stat_2011656677",
+  "cn": "中毒持续时间延长 #%",
+  "en": "#% increased Poison Duration"
+ },
+ {
+  "id": "rune.stat_1570901920",
+  "cn": "羁绊： 获得等同于#%物理伤害的额外混沌伤害",
+  "en": "Bonded: Gain #% of Physical Damage as extra Chaos Damage"
+ },
+ {
+  "id": "rune.stat_3128773415",
+  "cn": "奔跑时，你的速度不受减速影响",
+  "en": "Your speed is Unaffected by Slows while Sprinting"
+ },
+ {
+  "id": "rune.stat_3278136794",
+  "cn": "获得等同于#%伤害的额外闪电伤害",
+  "en": "Gain #% of Damage as Extra Lightning Damage"
+ },
+ {
+  "id": "rune.stat_635535560",
+  "cn": "羁绊： 获得等同于#%伤害的额外物理伤害",
+  "en": "Bonded: Gain #% of Damage as Extra Physical Damage"
+ },
+ {
+  "id": "rune.stat_1433756169",
+  "cn": "召唤生物获得等同于其 #% 物理伤害的额外闪电伤害",
+  "en": "Minions gain #% of their Physical Damage as Extra Lightning Damage"
+ },
+ {
+  "id": "rune.stat_1693515857",
+  "cn": "每损失百分之十的魔力，获得等同于#%伤害的额外物理伤害",
+  "en": "Gain #% of Damage as Extra Physical Damage per ten percent missing Mana"
+ },
+ {
+  "id": "rune.stat_2463230181",
+  "cn": "弓类攻击有 #% 的溢出几率发射一个额外投射物",
+  "en": "#% Surpassing chance to fire an additional Arrow"
+ },
+ {
+  "id": "rune.stat_4129869957",
+  "cn": "羁绊： 耐力球，狂怒球，以及暴击球的持续时间延长 #%",
+  "en": "Bonded: #% increased Endurance, Frenzy and Power Charge Duration"
+ },
+ {
+  "id": "rune.stat_201058524",
+  "cn": "羁绊： 执政官增益状态持续时间延长 #%",
+  "en": "Bonded: #% increased Archon Buff duration"
+ },
+ {
+  "id": "rune.stat_3617669804",
+  "cn": "获得等同于#%伤害的额外1个随机元素伤害",
+  "en": "Gain #% of Damage as Extra Damage of a random Element"
+ },
+ {
+  "id": "rune.stat_2505884597",
+  "cn": "获得等同于#%伤害的额外冰霜伤害",
+  "en": "Gain #% of Damage as Extra Cold Damage"
+ },
+ {
+  "id": "rune.stat_445996047",
+  "cn": "若你近期使用过命令技能，每秒再生生命上限的 #%",
+  "en": "Regenerate #% of maximum Life per Second if you have used a Command Skill Recently"
+ },
+ {
+  "id": "rune.stat_901336307",
+  "cn": "低血时获得 1 个耐力球，每 2 秒只能获得一次",
+  "en": "Gain 1 Endurance Charge on reaching Low Life, only once every 2 seconds"
+ },
+ {
+  "id": "rune.stat_762761075",
+  "cn": "魔力再生速度总降 #%",
+  "en": "#% less Mana Regeneration Rate"
+ },
+ {
+  "id": "rune.stat_967155385",
+  "cn": "若你近期没有受到偏转击中，阻挡#%受到的\n偏转击中伤害",
+  "en": "Prevent #% of Damage from Deflected Hits if you've Deflected no Hits Recently"
+ },
+ {
+  "id": "rune.stat_3552135623",
+  "cn": "阻挡#%受到的偏转击中伤害",
+  "en": "Prevent #% of Damage from Deflected Hits"
+ },
+ {
+  "id": "rune.stat_1919509054",
+  "cn": "你的召唤生物因计时而复活时，你的能量护盾充能开始",
+  "en": "Your Energy Shield Recharge starts when your Minions are Reformed"
+ },
+ {
+  "id": "rune.stat_2530800730",
+  "cn": "羁绊： 植物技能的效果持续时间延长 #%",
+  "en": "Bonded: #% increased Skill Effect Duration with Plant Skills"
+ },
+ {
+  "id": "rune.stat_3824372849",
+  "cn": "诅咒持续时间延长 #%",
+  "en": "#% increased Curse Duration"
+ },
+ {
+  "id": "rune.stat_2695354435",
+  "cn": "低血时全局闪避值提高 #%",
+  "en": "#% increased Global Evasion Rating when on Low Life"
+ },
+ {
+  "id": "rune.stat_2045949233",
+  "cn": "你亲自使用的猛击技能有 #% 的溢出几率造成一次余震",
+  "en": "#% chance for Slam Skills you use yourself to cause an additional Aftershock"
+ },
+ {
+  "id": "rune.stat_3617372509",
+  "cn": "若你近期使用格挡技能格挡过一次击中，格挡几率上限 #%",
+  "en": "#% to maximum Block chance if you've Blocked with a raised Shield Recently"
+ },
+ {
+  "id": "rune.stat_2211478554",
+  "cn": "若你可以获得狂怒球，则在场的友军直接获得相应的狂怒球",
+  "en": "If you would gain a Frenzy Charge, Allies in your Presence gain that Charge instead"
+ },
+ {
+  "id": "rune.stat_2336703514",
+  "cn": "所有图腾技能宝石等级 #",
+  "en": "# to Level of all Totem Skill Gems"
+ },
+ {
+  "id": "rune.stat_4226127445",
+  "cn": "若你可以获得暴击球，则在场的友军直接获得相应的暴击球",
+  "en": "If you would gain a Power Charge, Allies in your Presence gain that Charge instead"
+ },
+ {
+  "id": "rune.stat_3087034595",
+  "cn": "你的伙伴处于你的在场范围内时，格挡几率提高 #%",
+  "en": "#% increased Block chance while your Companion is in your Presence"
+ },
+ {
+  "id": "rune.stat_1881314095",
+  "cn": "若你可以获得耐力球，则在场的友军直接获得相应的耐力球",
+  "en": "If you would gain an Endurance Charge, Allies in your Presence gain that Charge instead"
+ },
+ {
+  "id": "rune.stat_1441491952",
+  "cn": "羁绊： 你被感电的持续时间缩短 #%",
+  "en": "Bonded: #% reduced Shock duration on you"
+ },
+ {
+  "id": "rune.stat_3374444303",
+  "cn": "羁绊： 敌人被点燃的持续时间延长 #%",
+  "en": "Bonded: #% increased Ignite Duration on Enemies"
+ },
+ {
+  "id": "rune.stat_4200448078",
+  "cn": "当你在场时，伙伴获得 等同于#%伤害的额外随机元素伤害",
+  "en": "Companions in your Presence Gain #% of Damage as Extra Damage of a random Element"
+ },
+ {
+  "id": "rune.stat_858934954",
+  "cn": "羁绊： 在场的友军获得等同于#%伤害的额外混沌伤害",
+  "en": "Bonded: Allies in your Presence Gain #% of Damage as Extra Chaos Damage"
+ },
+ {
+  "id": "rune.stat_3686997387",
+  "cn": "格挡时，晕眩阈值翻倍",
+  "en": "Double Stun Threshold while Shield is Raised"
+ },
+ {
+  "id": "rune.stat_96906928",
+  "cn": "羁绊： 流血持续时间延长 #%",
+  "en": "Bonded: #% increased Bleeding Duration"
+ },
+ {
+  "id": "rune.stat_2861770798",
+  "cn": "羁绊： 你被冻结的持续时间缩短 #%",
+  "en": "Bonded: #% reduced Freeze Duration on you"
+ },
+ {
+  "id": "rune.stat_2174462855",
+  "cn": "羁绊： 你被冰缓的持续时间缩短 #%",
+  "en": "Bonded: #% reduced Chill Duration on you"
+ },
+ {
+  "id": "rune.stat_4224773381",
+  "cn": "羁绊： 耐力球持续时间延长 #%",
+  "en": "Bonded: #% increased Endurance Charge Duration"
+ },
+ {
+  "id": "rune.stat_1457312571",
+  "cn": "羁绊： 你亲自使用的猛击技能有 #% 的溢出几率造成一次余震",
+  "en": "Bonded: #% chance for Slam Skills you use yourself to cause an additional Aftershock"
+ },
+ {
+  "id": "desecrated.stat_3278136794",
+  "cn": "获得等同于#%伤害的额外闪电伤害",
+  "en": "Gain #% of Damage as Extra Lightning Damage"
+ },
+ {
+  "id": "desecrated.stat_3015669065",
+  "cn": "获得等同于#%伤害的额外火焰伤害",
+  "en": "Gain #% of Damage as Extra Fire Damage"
+ },
+ {
+  "id": "desecrated.stat_3398787959",
+  "cn": "获得等同于#%伤害的额外混沌伤害",
+  "en": "Gain #% of Damage as Extra Chaos Damage"
+ },
+ {
+  "id": "desecrated.stat_3377888098",
+  "cn": "技能效果持续时间延长 #%",
+  "en": "#% increased Skill Effect Duration"
+ },
+ {
+  "id": "desecrated.stat_3714003708",
+  "cn": "攻击伤害的暴击伤害加成提高 #%",
+  "en": "#% increased Critical Damage Bonus for Attack Damage"
+ },
+ {
+  "id": "desecrated.stat_1327522346",
+  "cn": "当移动时，魔力再生速度提高 #%",
+  "en": "#% increased Mana Regeneration Rate while moving"
+ },
+ {
+  "id": "desecrated.stat_2505884597",
+  "cn": "获得等同于#%伤害的额外冰霜伤害",
+  "en": "Gain #% of Damage as Extra Cold Damage"
+ },
+ {
+  "id": "desecrated.stat_2158617060",
+  "cn": "执政官增益状态持续时间延长 #%",
+  "en": "#% increased Archon Buff duration"
+ },
+ {
+  "id": "desecrated.stat_3741323227",
+  "cn": "药剂效果的持续时间延长 #%",
+  "en": "#% increased Flask Effect Duration"
+ },
+ {
+  "id": "desecrated.stat_2321178454",
+  "cn": "#% Surpassing chance to Pierce a target",
+  "en": "#% chance to Pierce an Enemy"
+ },
+ {
+  "id": "desecrated.stat_4019237939",
+  "cn": "获得等同于#%伤害的额外物理伤害",
+  "en": "Gain #% of Damage as Extra Physical Damage"
+ },
+ {
+  "id": "desecrated.stat_1365232741",
+  "cn": "榴弹技能的技能效果持续时间提高 #%",
+  "en": "#% increased Grenade Duration"
+ },
+ {
+  "id": "desecrated.stat_2387539034",
+  "cn": "使用该武器击中时穿透 #% 的闪电抗性",
+  "en": "Attacks with this Weapon Penetrate #% Lightning Resistance"
+ },
+ {
+  "id": "desecrated.stat_1874553720",
+  "cn": "你被冰缓的持续时间缩短 #%",
+  "en": "#% reduced Chill Duration on you"
+ },
+ {
+  "id": "desecrated.stat_986397080",
+  "cn": "你被点燃的持续时间缩短 #%",
+  "en": "#% reduced Ignite Duration on you"
+ },
+ {
+  "id": "desecrated.stat_1740229525",
+  "cn": "使用该武器击中时穿透 #% 的冰霜抗性",
+  "en": "Attacks with this Weapon Penetrate #% Cold Resistance"
+ },
+ {
+  "id": "desecrated.stat_2160282525",
+  "cn": "你被冻结的持续时间缩短 #%",
+  "en": "#% reduced Freeze Duration on you"
+ },
+ {
+  "id": "desecrated.stat_1692879867",
+  "cn": "受到流血的持续时间延长 #%",
+  "en": "#% increased Duration of Bleeding on You"
+ },
+ {
+  "id": "desecrated.stat_3301100256",
+  "cn": "你受到的中毒持续时间延长 #%",
+  "en": "#% increased Poison Duration on you"
+ },
+ {
+  "id": "desecrated.stat_99927264",
+  "cn": "你被感电的持续时间缩短 #%",
+  "en": "#% reduced Shock duration on you"
+ },
+ {
+  "id": "desecrated.stat_1389754388",
+  "cn": "咒符效果的持续时间延长 #%",
+  "en": "#% increased Charm Effect Duration"
+ },
+ {
+  "id": "desecrated.stat_3552135623",
+  "cn": "阻挡#%受到的偏转击中伤害",
+  "en": "Prevent #% of Damage from Deflected Hits"
+ },
+ {
+  "id": "desecrated.stat_3398283493",
+  "cn": "使用该武器击中时穿透 #% 的火焰抗性",
+  "en": "Attacks with this Weapon Penetrate #% Fire Resistance"
+ },
+ {
+  "id": "desecrated.stat_2463230181",
+  "cn": "弓类攻击有 #% 的溢出几率发射一个额外投射物",
+  "en": "#% Surpassing chance to fire an additional Arrow"
+ },
+ {
+  "id": "desecrated.stat_1352561456",
+  "cn": "范围内的核心天赋同时提供 攻击伤害的暴击伤害加成提高 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Critical Damage Bonus for Attack Damage"
+ },
+ {
+  "id": "desecrated.stat_2594634307",
+  "cn": "印记技能的技能效果持续时间延长 #%",
+  "en": "Mark Skills have #% increased Skill Effect Duration"
+ },
+ {
+  "id": "desecrated.stat_1823942939",
+  "cn": "# 个弩炮图腾上限",
+  "en": "# to maximum number of Summoned Ballista Totems"
+ },
+ {
+  "id": "desecrated.stat_1829102168",
+  "cn": "敌人受到伤害性异常状态的持续时间延长 #%",
+  "en": "#% increased Duration of Damaging Ailments on Enemies"
+ },
+ {
+  "id": "desecrated.stat_1321054058",
+  "cn": "法术获得等同于#%伤害的额外火焰伤害",
+  "en": "Gain #% of Damage as Extra Fire Damage with Spells"
+ },
+ {
+  "id": "desecrated.stat_825116955",
+  "cn": "法术获得等同于#%伤害的额外冰霜伤害",
+  "en": "Gain #% of Damage as Extra Cold Damage with Spells"
+ },
+ {
+  "id": "desecrated.stat_1261076060",
+  "cn": "任意生命药剂生效期间，生命再生速度提高 #%",
+  "en": "#% increased Life Regeneration rate during Effect of any Life Flask"
+ },
+ {
+  "id": "desecrated.stat_3668351662",
+  "cn": "感电持续时间延长 #%",
+  "en": "#% increased Shock Duration"
+ },
+ {
+  "id": "desecrated.stat_3824372849",
+  "cn": "诅咒持续时间延长 #%",
+  "en": "#% increased Curse Duration"
+ },
+ {
+  "id": "desecrated.stat_748522257",
+  "cn": "晕眩持续时间延长 #%",
+  "en": "#% increased Stun Duration"
+ },
+ {
+  "id": "desecrated.stat_2272980012",
+  "cn": "范围内的核心天赋同时提供 敌人受到伤害性异常状态的持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Duration of Damaging Ailments on Enemies"
+ },
+ {
+  "id": "desecrated.stat_3513818125",
+  "cn": "范围内的小型天赋同时提供 感电持续时间延长 #%",
+  "en": "Small Passive Skills in Radius also grant #% increased Shock Duration"
+ },
+ {
+  "id": "desecrated.stat_1062710370",
+  "cn": "敌人受到的点燃、感电和冰缓持续时间延长 #%",
+  "en": "#% increased Duration of Ignite, Shock and Chill on Enemies"
+ },
+ {
+  "id": "desecrated.stat_3113764475",
+  "cn": "范围内的核心天赋同时提供 技能效果持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Skill Effect Duration"
+ },
+ {
+  "id": "desecrated.stat_3088348485",
+  "cn": "范围内的小型天赋同时提供 咒符效果的持续时间延长 #%",
+  "en": "Small Passive Skills in Radius also grant #% increased Charm Effect Duration"
+ },
+ {
+  "id": "desecrated.stat_1323216174",
+  "cn": "范围内的核心天赋同时提供 敌人受到的点燃、感电和冰缓持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Duration of Ignite, Shock and Chill on Enemies"
+ },
+ {
+  "id": "desecrated.stat_1087108135",
+  "cn": "范围内的小型天赋同时提供 诅咒持续时间延长 #%",
+  "en": "Small Passive Skills in Radius also grant #% increased Curse Duration"
+ },
+ {
+  "id": "desecrated.stat_323800555",
+  "cn": "法术获得等同于#%伤害的额外闪电伤害",
+  "en": "Gain #% of Damage as Extra Lightning Damage with Spells"
+ },
+ {
+  "id": "desecrated.stat_3485067555",
+  "cn": "敌人被冰缓的持续时间延长 #%",
+  "en": "#% increased Chill Duration on Enemies"
+ },
+ {
+  "id": "desecrated.stat_4162678661",
+  "cn": "范围内的小型天赋同时提供 印记技能的技能效果持续时间延长 #%",
+  "en": "Small Passive Skills in Radius also grant Mark Skills have #% increased Skill Effect Duration"
+ },
+ {
+  "id": "desecrated.stat_1773308808",
+  "cn": "范围内的小型天赋同时提供 药剂效果的持续时间延长 #%",
+  "en": "Small Passive Skills in Radius also grant #% increased Flask Effect Duration"
+ },
+ {
+  "id": "desecrated.stat_555706343",
+  "cn": "法术获得等同于#%伤害的额外混沌伤害",
+  "en": "Spells Gain #% of Damage as extra Chaos Damage"
+ },
+ {
+  "id": "desecrated.stat_2637470878",
+  "cn": "护甲破损持续时间延长 #%",
+  "en": "#% increased Armour Break Duration"
+ },
+ {
+  "id": "desecrated.stat_1800303440",
+  "cn": "范围内的核心天赋同时提供 #% Surpassing chance to Pierce a target",
+  "en": "Notable Passive Skills in Radius also grant #% chance to Pierce an Enemy"
+ },
+ {
+  "id": "desecrated.stat_3950000557",
+  "cn": "你亲自使用的锤类猛击技能有 #% 的溢出几率造成一次余震",
+  "en": "#% chance for Mace Slam Skills you use yourself to cause an additional Aftershock"
+ },
+ {
+  "id": "desecrated.stat_758893621",
+  "cn": "获得等同于#%物理伤害的额外冰霜伤害",
+  "en": "Gain #% of Physical Damage as Extra Cold Damage"
+ },
+ {
+  "id": "desecrated.stat_999511066",
+  "cn": "召唤生物持续时间延长 #%",
+  "en": "#% increased Minion Duration"
+ },
+ {
+  "id": "desecrated.stat_971590056",
+  "cn": "击中时施加贫血，使腐化之血造成的额外生命损失提高 #%",
+  "en": "Inflict Anaemia on Hit Anaemia allows # Corrupted Blood debuffs to be inflicted on enemies"
+ },
+ {
+  "id": "desecrated.stat_2957407601",
+  "cn": "奉献技能的持续时间延长 #%",
+  "en": "Offering Skills have #% increased Duration"
+ },
+ {
+  "id": "desecrated.stat_61644361",
+  "cn": "范围内的核心天赋同时提供 敌人被冰缓的持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Chill Duration on Enemies"
+ },
+ {
+  "id": "desecrated.stat_2011656677",
+  "cn": "中毒持续时间延长 #%",
+  "en": "#% increased Poison Duration"
+ },
+ {
+  "id": "desecrated.stat_221701169",
+  "cn": "范围内的核心天赋同时提供 中毒持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Poison Duration"
+ },
+ {
+  "id": "desecrated.stat_2374711847",
+  "cn": "范围内的核心天赋同时提供 奉献技能的持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant Offering Skills have #% increased Duration"
+ },
+ {
+  "id": "desecrated.stat_2690740379",
+  "cn": "范围内的小型天赋同时提供 旗帜技能的持续时间延长 #%",
+  "en": "Small Passive Skills in Radius also grant Banner Skills have #% increased Duration"
+ },
+ {
+  "id": "desecrated.stat_2720982137",
+  "cn": "旗帜技能的持续时间延长 #%",
+  "en": "Banner Skills have #% increased Duration"
+ },
+ {
+  "id": "desecrated.stat_504915064",
+  "cn": "范围内的核心天赋同时提供 护甲破损持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Armour Break Duration"
+ },
+ {
+  "id": "desecrated.stat_3401186585",
+  "cn": "被招架减益状态的持续时间延长 #%",
+  "en": "#% increased Parried Debuff Duration"
+ },
+ {
+  "id": "desecrated.stat_321970274",
+  "cn": "格挡时受到的 #% 物理伤害转化为闪电伤害",
+  "en": "#% of Physical Damage taken as Lightning while your Shield is raised"
+ },
+ {
+  "id": "desecrated.stat_3694078435",
+  "cn": "格挡时，你受到的被格挡击中伤害 #%",
+  "en": "You take #% of damage from Blocked Hits with a raised Shield"
+ },
+ {
+  "id": "desecrated.stat_211727",
+  "cn": "怪物造成等同于 #% 伤害的额外冰霜伤害",
+  "en": "Monsters deal #% of Damage as Extra Cold"
+ },
+ {
+  "id": "desecrated.stat_1505023559",
+  "cn": "范围内的核心天赋同时提供 流血持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Bleeding Duration"
+ },
+ {
+  "id": "desecrated.stat_1898978455",
+  "cn": "怪物伤害穿透 #% 元素抗性",
+  "en": "Monster Damage Penetrates #% Elemental Resistances"
+ },
+ {
+  "id": "desecrated.stat_92381065",
+  "cn": "怪物造成等同于 #% 伤害的额外火焰伤害",
+  "en": "Monsters deal #% of Damage as Extra Fire"
+ },
+ {
+  "id": "desecrated.stat_512071314",
+  "cn": "怪物造成等同于 #% 伤害的额外闪电伤害",
+  "en": "Monsters deal #% of Damage as Extra Lightning"
+ },
+ {
+  "id": "desecrated.stat_1514844108",
+  "cn": "范围内的核心天赋同时提供 被招架减益状态的持续时间延长 #%",
+  "en": "Notable Passive Skills in Radius also grant #% increased Parried Debuff Duration"
+ },
+ {
+  "id": "desecrated.stat_2200661314",
+  "cn": "怪物造成等同于 #% 伤害的额外混沌伤害",
+  "en": "Monsters deal #% of Damage as Extra Chaos"
+ },
+ {
+  "id": "desecrated.stat_1459321413",
+  "cn": "流血持续时间延长 #%",
+  "en": "#% increased Bleeding Duration"
+ },
+ {
+  "id": "desecrated.stat_3222482040",
+  "cn": "怪物击中时有 #% 的几率偷取暴击球、狂怒球、耐力球",
+  "en": "Monsters have #% chance to steal Power, Frenzy and Endurance charges on Hit"
+ },
+ {
+  "id": "skill.mirage_archer",
+  "cn": "获得技能: 等级 # 蜃影射手",
+  "en": "Grants Skill: Level # Mirage Archer"
+ },
+ {
+  "id": "skill.cast_on_dodge",
+  "cn": "获得技能: 等级 # 翻滚时施放",
+  "en": "Grants Skill: Level # Cast on Dodge"
  }
 ]
