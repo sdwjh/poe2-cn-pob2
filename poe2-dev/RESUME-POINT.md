@@ -10,49 +10,49 @@
 | HEAD | 见 `git log -1`（不硬编码：文件在提交前写，提交后自身 hash 就会变，写死必然过期） |
 | branch | `main` |
 | ahead of origin/main | 0（工作区干净，已全部推送） |
-| run_all_tests.py | 744 pass / 0 fail / 2 skipped（2 条是前提不满足的显式跳过，见第五节；网络用例 T10 仍跳过） |
+| run_all_tests.py | 757 pass / 0 fail / 2 skipped（2 条是前提不满足的显式跳过，见第五节；网络用例 T10 仍跳过） |
+| 体检判据 | 136 / 159 条判据全过；23 项有红项、共 93 条明细，全部是旧角色产物没更新或 char3 专属（1.0 新角色进来会自然变化） |
 | pre-1.0.0 tag | 指向 `b4d0ded`（1.0 更新前最后一个绿状态，回滚锚点） |
-| 其他 tag | `pre-2026-12-08` -> `78f4240`；`v0.1.0` -> `9bcfe7f` |
-| 代码规模 | `poe2-kit/` 115 个 py 文件；`poe2-dev/` 22 个 md 文档 |
+| 其他 tag | `pre-2026-12-08` -> `78f4240`；`v0.1.0` -> `1e5feee` |
+| 代码规模 | `poe2-kit/` 120 个 py 文件；`poe2-dev/` 27 个 md 文档 |
 | 产物 | 在 `poe2-kit/data/roles/<角色>/`，gitignored，不进版本库 |
 
-## 二、已完成（最近 10 个 commit）
-
+## 二、已完成（最近 12 个 commit）
 | commit | 做了什么 |
 |---|---|
-| `d2f9a17` | 引擎升级清单：比对 PoB2 dev 分支与本地引擎（Git blob sha 逐文件比对），产出「必须新增 467 个 / 必须更新 103 个 / 必须保留 35 个」三张清单；标出 1.0 天赋树在 dev 的 `src/TreeData/1_0/`，以及我们代码里 13 处按引擎行号的硬引用（升完要逐条复查） |
-| `e2b7a63` | PoB2 引擎升级到 1.0 版（dev 分支 2026-12-11）：207 个文件按 sha 校验替换，含 1.0 天赋树；新增 engine_data.py（两代数据格式兼容解析）与 apply_engine_patches.py（本地补丁可重复执行）；树版本钉住 0_5（1.0 起默认用最新树，会让 155 个天赋节点落空）；适配 1.0 的数值型武器组与懒加载类；数值中性（ws1/ws2 面板逐位一致），九道闸门三角色全绿 |
-| `c5d92f8` | 写 poe2-dev/ENGINE-UPGRADE-1.0.md（PoB2 1.0 带来的四处数据格式变化与我们的 13 处改动）；README 补引擎升级后的操作手册（升完先跑 apply_engine_patches.py） |
-| `a3f81d6` | 1.0 树节点 ID 提取（1.0 只有 tree.lua）：engine_data 加 tree_nodes 与 detect_tree_version，转换层自动识别并写入 char_data 的 treeVersion；0_1~0_5 五个版本与 tree.json 交叉验证完全一致；顺带修掉 CI 离线子集的两处既有失败（L5.1 agent_api 直读管线产物、L5.7 格式化参数个数），test_light 首次全绿 |
-| `f4c8b21` | 三处修复：消融失败原因折成一行（报告里不再嵌原始 traceback）；主输出 DPS 为 0 时结构层 confidence 降 low（不再出现「DPS=0 却标 confidence=high」）；判据脚本读 all_skill_dps 的行兼容裸数组与 {rows:[...]} 两种格式（char3 上原来直接崩） |
-| `b6d2e41` | 判据补绿：J1-10 映射表逐条覆盖（参数化测试，55 条映射一次断言）、J2-11 暗金珠宝表回填 effect 与 treeImpact（数据取自 `JEWELS-15.md` 与引擎原文）、J4-6 报告生成「数字溯源」小节（数值 <- 产物文件:字段路径） |
-| `c635515` | 新增四条判据与可执行核验：`J1-10` 转换层映射表要有出处且被测试逐条覆盖、`J2-11` 暗金珠宝表要有原版效果与天赋树影响、`J4-6` 报告结论要能点回产物文件与字段路径、`J4-9` 多候选澄清时模型只提问不给数；四条现状都判红，缺口已记进低优先级待办 |
-| `88c4538` | 目标模式报告补齐普通模式有、目标模式缺的 12 组小节（BD 形态对照 / 闸门状态 / 触发链 / 伤害结构 / 防御画像 / 边际收益 / 形态变更实测 / Pareto / 参考信息 / 机制依赖 / unresolved / 四条已知偏差）；附录里重复的 weapon_set_role 与 archetype 移到参考信息；目标模式报告从 36 个标题变 54 个，J4-1 由 3/15 变 15/15 |
-| `6612c68` | 新增两条判据： J4-8 报告里的每个数字都要能追到某个产物字段（直接命中或由两个产物值导出）；J5-3 Δ 全为 0 的批次必须写明是真 0 还是没生效（市场批次之外还查变体扫描批次与报告的形态变更实测小节） |
-
+| `430e367` | J2-13 护符声明 12 条与 J5-3 记录原因 4 条已处理：`POB2-NOT-MODELED.md` 新增第 7 节与 `flask_charm_effects` 对照表（19 条，其中 9 类未被 PoB2 建模，每条带 PoB2 源码依据，无一条需要标「待查依据」）；J2-13 判定改成逐条声明口径（每条效果必须有条目、not_modeled 必须有依据、标为 modList 的要与 `pob2_output.json` 的 modNames 对账）；扫描层与报告层给 Δ=0 的记录补原因（区分真 0 与没生效）；新增 `test_flask_declarations.py`（12 个断言）；既有两个 J2-13 用例改成逐条声明口径 |
+| `ce06c00` | 体检脚本的测试计数解析改成取嵌套 JSON 的 `total` 块（之前误取第一个分组的 28 条） |
+| `cc4316c` | 1.0 数据对齐：刷新国服官方快照；新增 `build_stat_templates.py` 重建 stat_templates（7600 到 8134 条，累加策略，1.0 改写的 636 条国服文案与旧文案并存，旧样本仍能翻译）；105 条当前版本已无此 stat 的历史兼容条目打 legacy 标记并排除出版本对齐统计；base 对照补 1 条、剔除 11 条陈旧条目；词典闸门全绿（base 1773/1773、rune 305/305、unique 437/437、gem 561/561、gem_skill 400/400）；旧样本重跑转换器逐字段一致 |
+| `0f0c0b5` | 1.0 武器组与树版本对齐（`activeItemSet.weaponSet` 改为数值型）、新增 `health_check.py`、新增 `ALIGN-1.0-DATA.md` 六步 runbook |
+| `24a008c` | 1.0 树节点 ID 提取（1.0 只有 tree.lua，5422 个节点；0_1 到 0_5 的 lua 与 tree.json 交叉验证一致）、写 `ENGINE-UPGRADE-1.0.md`、修两处既有 CI 子集红 |
+| `1fe4e92` | 引擎补丁脚本改成幂等（连跑三次结果一致） |
+| `8065cec` | PoB2 引擎升级到 1.0（dev 分支 2026-12-11，207 个文件按 Git blob sha 校验替换，含 1.0 天赋树）；新增 `engine_data.py`（两代数据格式兼容解析）与 `apply_engine_patches.py`（补丁可重放） |
+| `2e77169` | 三处修复：消融失败原因折成一行（报告里不再嵌原始 traceback）、主输出 DPS 为 0 时结构层 confidence 降 low、DPS 行格式容差 |
+| `3cc63fa` | 引擎升级清单（PoB2 dev 分支与本地引擎逐文件 Git blob sha 比对，产出三张清单）、J1-10 与 J2-11 与 J4-6 三条判据转绿 |
+| `c635515` | 新增 J1-10、J2-11、J4-6、J4-9 四条判据与可执行核验 |
+| `88c4538` | 目标模式报告补齐普通模式有、目标模式缺的 12 组小节 |
+| `6612c68` | 新增 J4-8（报告里的每个数字都要能追到某个产物字段）与 J5-3（Δ 全为 0 的批次必须写明是真 0 还是没生效） |
 ## 三、待办
 
 增删待办条目时，同步改对应小节的标题条数。
 
-### 低优先级（现在能做，不依赖外部条件；共 3 条）
-
+### 低优先级（现在能做，不依赖外部条件；共 4 条）
 1. **「不完整」类悬空注释**。全仓 `不完整` 多为「口径不完整」这类正常表述，真正半成品信号少；建议逐文件扫一遍 `暂未/尚未/先不/暂缓` 与 `#` 注释里的说明性 TODO，确认哪些是真没做完、哪些是设计意图，写清结论。相关线索：`pob2_adapter.lua:517`（机制判断尚不完整，先不启用猜测性注入）、`marginal_scan.py:802`（闪避第 4 条根因待定案）。
 2. **except 吞异常的统一约定**（待评估是否需要，非必须）。`poe2-kit/` 下 `except Exception` 共 233 处、覆盖 69 个文件，多数是「只读工具不抛异常」的有意设计，不该一刀切改。复盘已把最值得改的三处修掉（`get_improvement_candidates` / `get_variant_records` / `get_pareto`：产物存在但 JSON 坏时返回 `status=corrupt` 加 reason，不再抛异常）。剩下的是长尾：`_ladder_read_json` / `_measured_variants` 这类静默返回空字典或 None 的读取点，量级大、收益低，逐个决定是留痕还是明确标注为「读不到就当没有」需要先想清楚约定，否则改出来的是噪声。真要做，一次只做一两个读取点并配测试。
-3. **验收日志补多候选澄清场景**（J4-9 判红）。`agent_qa_log.md` 里没有「目标命中多个组 -> 模型只提问不给数」这一段，多候选时的交互没有被验收过。
+3. **异常原文不许进用户可见输出（traceback 那一类）**。原始 traceback 已在 `2e77169` 折成一行，kit 里也没有 `format_exc`，但异常原文（`str(e)`）还散在 25 个文件 59 处直接拼进 `reason` 与 `unresolved_reason`（例如 `agent_api.py:275`）。建议定一条统一约定：用户可见的 reason 只留一行摘要，异常细节留在产物文件里，再逐处核对。
+4. **验收日志补多候选澄清场景**（J4-9 判红）。`agent_qa_log.md` 里没有「目标命中多个组 -> 模型只提问不给数」这一段，多候选时的交互没有被验收过。
 
-### 等外部条件（现在做不了；共 6 条）
+### 等外部条件（现在做不了；共 7 条）
 
 | 事项 | 卡在哪 |
 |---|---|
-| 新 share_code | 仓库里只有旧版角色的分享码；1.0 数据层对齐需要新码（`VERSION-UPGRADE.md` Step 1） |
+| 1.0 角色的 share_code | 唯一的硬阻塞。拿到后按 `VERSION-UPGRADE.md` runbook 步骤 4 到 6 跑：`pipeline_formal.py <share_code>`、重算产物与报告、`health_check.py` 体检 |
+| 四条已知偏差要重新定案 | life +218 / fireResist +11 / dex −10 / evasion −3005。1.0 改了机制，可能不再成立或数值变了。按 `VERSION-UPGRADE.md` Step 4.1 的 8 条复查清单逐条查（查根因是否还成立，不是查偏差数值） |
 | evasion 根因定案 | 只测到「国服闪避 = PoB2 闪避 × 1.30」在 poe2-cn-wegame 一个角色上成立；按 `HARD-CONSTRAINTS.md` 第 6 节，必须在**目标角色上做受控实验**定位，跨角色比较不能替代 |
 | CN 侧改名对齐 | EN 侧 6 条改名已入库，CN 侧新名要等新样本确认；现标注 `cn_pending_new_sample` 与 `cn_unknown` 两态 |
 | 精度测试 | 等 1.0 数据层与引擎都到位后，才能测「偏差是否稳定在可接受范围」 |
 | support_swap 的 ΔDPS 恒为 0 | 根因是变体构造只写 `{"name": "SupportGem"}` 空标记，缺效果类别、`SupportGemCategory`、`Reservation` 三项，PoB2 施加不了效果。当前用记录与报告的标注挡住误读，但拿不到真实数值。修它要按 GGG 静态数据补这三项，属于数据管线，等 1.0 数据对齐之后再做 |
 | char2 的消融数据两层不一致（P4） | 根因已查清：国服样本的 GetSkills.json 只给 18 条技能，而 PoB2 侧有 20 组（Spear Stab 占两组），char_data.skills 少了 2 条 -> 组 19/20 解析不到 char_data 技能下标 -> 慢路径中断 -> 批量阶段的记录追加没执行 -> 记录层没有 abl_ 记录。修它要补转换层的同名技能映射，属于数据管线，等 1.0 数据对齐时一起看 |
-
-另有一条不在上面两类里的：`_TOOL_USAGE_FILE` 的路径解析已按会话级元数据定死，但 `marginal_scan` 的 DATA/SCAN 仍是按角色目录解析（这是对的，两者语义不同，别合并）。
-
 ### 已知行为（确认过，不是缺陷；共 1 条）
 
 - char3 的「The Stars Answer」占两个组（组 1 与组 9，都标 role=utility），且主输出 DPS 为 0。根因已查清：char3 的 all_skill_dps.json 是旧版裸数组格式且只有 1 行（扫描产物没跑全）。已修两处：主输出 DPS 为 0 时 confidence 降 low 并写明原因（原来标 high 与 unresolved_reason 自相矛盾）；判据脚本读 all_skill_dps 的行时兼容裸数组与 {rows:[...]} 两种格式（原来在旧产物上直接崩）。仍是预期行为：resolve_goal 对它正确返回 needs_clarification（目标技能命中多个组，不自动选），下次接续看到 char3 的报告时，不要把它误判成目标定位失败
@@ -64,14 +64,12 @@
 
    ```bash
    cd poe2-kit && python run_all_tests.py
-   # 期望 744 pass / 0 fail / 2 skipped
+   # 期望 757 pass / 0 fail / 2 skipped
    ```
 
    若计数不同，先 `git log --oneline -5` 与 `git status` 确认工作区状态，再判断是环境问题还是基线变了。
-3. 按第三节的优先级接：默认先做低优先级的两项（都不碰数据管线、不需要网络、不重建产物）；要动外部条件相关的任何一项，先确认条件是否已具备。第五节记录了本轮已确认的两项，不必重查。
-4. 动手前的硬约束（每轮都适用）：不碰数据管线、不拉网络、不发 release、不跑 run_e2e、不重建产物、不查 evasion ×1.30 来源、不改 DEVIATION_SIGNATURE。产物在 `poe2-kit/data/roles/<角色>/`，重建要几十分钟且不可逆。
-
-
+3. 现在的下一步是等 1.0 角色的 share_code，这是唯一的硬阻塞。拿到后按 `ALIGN-1.0-DATA.md` 步骤 4 到 6 走：`pipeline_formal.py <share_code>` 取样本、重算产物与报告、`health_check.py` 体检。在此之前不要动数据管线，也不要重跑旧角色的产物。
+4. 动手前的硬约束（每轮都适用）：不碰数据管线、不拉网络、不发 release、不跑 run_e2e、不重建产物、不查 evasion ×1.30 来源、不改 DEVIATION_SIGNATURE。产物在 `poe2-kit/data/roles/<角色>/`，是 gitignored 的运行产物。
 ### 常用入口
 
 | 目的 | 命令 |
