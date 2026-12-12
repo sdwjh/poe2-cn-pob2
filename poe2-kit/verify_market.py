@@ -117,10 +117,18 @@ def main():
     our_stats = load_json(DATA / "stat_templates.json", [])
     if our_stats and off_stats:
         our_ids = set(s.get("id") for s in our_stats if s.get("id"))
-        hit = our_ids & set(off_stats.keys())
-        miss = sorted(our_ids - set(off_stats.keys()))
+        # 历史兼容条目：当前官方快照里已没有的 stat id，留着是为了让 1.0 之前的
+        #   样本仍能翻译（1.0 改写了国服文案，旧文案也要留着）。
+        #   它们对当前版本无意义，不计入版本对齐统计，但要报出来让人看见。
+        legacy_ids = set(s.get("id") for s in our_stats if s.get("legacy") and s.get("id"))
+        cur_ids = our_ids - legacy_ids
+        hit = cur_ids & set(off_stats.keys())
+        miss = sorted(cur_ids - set(off_stats.keys()))
+        if legacy_ids:
+            print("     历史兼容条目 %d 条（当前版本已无此 stat，为 1.0 之前的样本保留）"
+                  % len(legacy_ids))
         print("[M3] 我们的 stat id 命中官方: %d/%d = %.1f%%"
-              % (len(hit), len(our_ids), 100.0 * len(hit) / max(1, len(our_ids))))
+              % (len(hit), len(cur_ids), 100.0 * len(hit) / max(1, len(cur_ids))))
         if miss:
             print("     我们有官方没有 %d 条: %s" % (len(miss), ", ".join(miss[:5])))
             fails.append("M3: %d 条 stat id 不在国服官方 stats 里" % len(miss))
