@@ -947,6 +947,29 @@ def attribute_records(structure, v, base_rows, var_rows, base_panels, var_panels
     return attrs
 
 
+def _zero_delta_reason(rec):
+    """Δ=0 的变体记录给原因说明：区分「真 0」与「没生效」。
+
+    真 0 = 替换确实写进了变体，只是主输出 DPS 没有变化；
+    没生效 = 替换根本没写进变体，PoB2 侧量到的还是原配置。
+    """
+    _kind = rec.get("effectKind") or "未标"
+    _dim = rec.get("dimension") or "未标维度"
+    _role = rec.get("affectedRole") or "未标角色"
+    _path = rec.get("measurementPath") or "未标"
+    _cdiff = rec.get("charDataDiff") or {}
+    _tail = "维度 %s，角色 %s" % (_dim, _role)
+    if _path == "daemon":
+        _tail += "，daemon 路径面板未验证"
+    if not _cdiff.get("changed"):
+        return "没生效：替换没有写进变体 char_data，PoB2 侧量到的还是原配置（%s）" % _tail
+    if _kind == "panel_only":
+        _why = "真 0：主输出 DPS 未变，只有面板字段变化"
+    elif _kind == "no_effect":
+        _why = "真 0：替换已生效，DPS 行逐行比对无变化"
+    else:
+        _why = "真 0：替换已生效，归因到的 DPS 变化汇总为 0"
+    return "%s（%s）" % (_why, _tail)
 def survival_score(panel):
     """生存面板评分（文档化公式）：生命+护盾+威术 + 0.1*(闪避+护甲) + 100*四抗总和"""
     if not panel:
@@ -1355,6 +1378,8 @@ def main():
             rec["affectedDeltaDps"] = at.get("affectedDeltaDps")
             if at.get("deltaByWeaponSet") is not None:
                 rec["deltaByWeaponSet"] = at["deltaByWeaponSet"]
+            if rec.get("accepted") and not rec.get("deltaDps"):
+                rec["reason"] = _zero_delta_reason(rec)
             with rec_file.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
         print("[%s] ΔDPS=%s 归因=%s ws1Δ=%s ws2Δ=%s dev=%s %s (%.0fs)" % (

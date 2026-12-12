@@ -11,6 +11,7 @@
 - 声明日期：2026-11-30
 - PoB2 版本：target `0_1` / tree `0_5`（依据 `poe2-engine/PoE2Game/GameVersions.lua`：`liveTargetVersion = "0_1"`、`latestTreeVersion = "0_5"`）
 - 当前条目数：6（新角色实测；远小于总词缀数 105）
+- 护符与药剂效果对照表：19 条（其中未建模 9 类；见第 7 节，声明日期 2026-12-12）
 
 ---
 
@@ -79,6 +80,47 @@
 
 ---
 
+## 7. 护符与药剂效果的 PoB2 建模状态对照
+
+判据 J2-13 要求：未建模其效果的护符必须显式标注。本节把护符与药剂的每条效果都列出来，
+写明它在 PoB2 里落到哪里、是否建模；未建模的条目必须给源码依据。
+
+判定口径（三条，都来自 PoB2 源码）：
+
+- 解析不出的整行被记为 extra（`Classes/Item.lua:1389-1393`），extra 非空的行不进 baseList
+  （`Classes/Item.lua:2924`），效果完全不生效。
+- 增益类词缀进 buffModList（`Classes/Item.lua:2899-2906`），不进 modList 快照。
+- 药剂与护符的专属效果（回复量、充能数、时长）由 `Classes/Item.lua:2747-2791` 的 calcLocal
+  读取后进 flaskData 与 charmData，同样不进 modList 快照。
+
+因此 J2-13 的判定是：护符与药剂的每条效果都要在本节有条目；条目状态为 not_modeled 时必须给依据；
+标为 modList 的条目还会与 `pob2_output.json` 的 modNames 对账，口径写错会被抓出来。
+
+本轮三个角色用到 12 件护符与药剂，其中未被 PoB2 建模的效果 9 类：
+
+| 效果 | 用在 | 归属 |
+|---|---|---|
+| `Possessed by Spirit Of The * for N seconds on use` | 金护符 | PoB2 能力边界：护符的化身类效果没有对应词缀组与解析规则 |
+| `Grants Onslaught during effect` | 银护符 | PoB2 能力边界：护符没有授予狂暴的效果规则 |
+| `N% Chance to gain a Charge when you kill an enemy` | 冰霜护符 | PoB2 能力边界：药剂有该词缀组但解析器吃不掉整行 |
+| `Energy Shield Recharge starts on use` | 冰霜护符 | PoB2 能力边界：护符没有使用即开始能量护盾回复的规则 |
+| `This Flask cannot be Used but applies its Effect constantly` | 魔力药剂 | PoB2 能力边界：药剂没有常驻生效的规则 |
+| `Effect is not removed when Unreserved Life is Filled` | 生命药剂 | PoB2 能力边界：药剂效果不解除的措辞与解析规则不一致 |
+| `N% of Damage taken during effect Recouped as Life` | 生命药剂 | PoB2 能力边界：词序与修饰语不同，解析规则不匹配 |
+| `Gain N Rage when Hit by an Enemy during effect` | 生命药剂 | PoB2 能力边界：末尾多 during effect，解析规则吃不掉整行 |
+| `N% increased Duration (Flask)` | 生命药剂 | PoB2 能力边界：药剂侧没有时长词缀组 |
+
+其余 10 类效果 PoB2 已建模。进 modList 的是 `immunity to freeze`（FreezeImmune）、
+`#% reduced Life Recovery Rate`（LifeRecoveryRate）、`No Inherent loss of Rage during effect`
+（InherentRageLossIsPrevented）；进 buffModList 的是 `#% increased Rarity of Items found`（LootRarity）、
+`Your speed is unaffected by Slows`（UnaffectedBySlows）；由 calcLocal 读取进 flaskData 的是
+`#% reduced Amount Recovered` 与 `#% increased Amount Recovered`（FlaskRecovery）、
+`#% increased Recovery rate`（FlaskRecoveryRate）、`#% increased Charges gained`（FlaskChargesGained）、
+`#% reduced Flask Charges used`（FlaskChargesUsed）。
+
+完整的逐条依据在下方机器可读清单的 `flask_charm_effects` 里。
+
+---
 ## 机器可读清单（闸门据此放行）
 
 ```json
@@ -92,8 +134,16 @@
       "stat_id": null,
       "attribution": "PoB2 数据边界：tradeable stat 未定义（负数词缀）",
       "evidence": [
-        {"file": "Data/TradeSiteStats.lua", "where": "search 'reduced Attack Speed|less Attack Speed' = 0 hits", "note": "对照 :1133 '#% increased Attack Speed'（70 命中全 increased）"},
-        {"file": "Modules/ModParser.lua", "where": ":770 ['attack speed'] keyword; :65 ['^(%d+)%% reduced'] = 'RED'", "note": "解析器侧可解析，但 trade stat 通道无此 stat id -> 词典无对"}
+        {
+          "file": "Data/TradeSiteStats.lua",
+          "where": "search 'reduced Attack Speed|less Attack Speed' = 0 hits",
+          "note": "对照 :1133 '#% increased Attack Speed'（70 命中全 increased）"
+        },
+        {
+          "file": "Modules/ModParser.lua",
+          "where": ":770 ['attack speed'] keyword; :65 ['^(%d+)%% reduced'] = 'RED'",
+          "note": "解析器侧可解析，但 trade stat 通道无此 stat id -> 词典无对"
+        }
       ],
       "declared_at": "2026-11-30"
     },
@@ -103,8 +153,16 @@
       "stat_id": null,
       "attribution": "PoB2 数据边界：tradeable stat 未定义（负数词缀，仅 increased 变体存在）",
       "evidence": [
-        {"file": "Data/TradeSiteStats.lua", "where": "search 'reduced Presence|less Presence' = 0 hits", "note": "对照 :2408 '#% increased Presence Area of Effect'（10 命中全 increased）"},
-        {"file": "Modules/ModParser.lua", "where": ":660-661 presence area of effect/presence radius", "note": "解析器侧有关键词，但 trade stat 通道无 reduced 变体"}
+        {
+          "file": "Data/TradeSiteStats.lua",
+          "where": "search 'reduced Presence|less Presence' = 0 hits",
+          "note": "对照 :2408 '#% increased Presence Area of Effect'（10 命中全 increased）"
+        },
+        {
+          "file": "Modules/ModParser.lua",
+          "where": ":660-661 presence area of effect/presence radius",
+          "note": "解析器侧有关键词，但 trade stat 通道无 reduced 变体"
+        }
       ],
       "declared_at": "2026-11-30"
     },
@@ -114,8 +172,16 @@
       "stat_id": null,
       "attribution": "PoB2 数据边界：tradeable stat 未定义（utility 词缀，trade 侧无 ignite 免疫）",
       "evidence": [
-        {"file": "Data/TradeSiteStats.lua", "where": "search 'ignite' (case-insensitive) = 0 hits", "note": "trade 侧完全没有点燃免疫类 stat"},
-        {"file": "Modules/ModParser.lua", "where": ":5265 ['cannot be ignited'] = flag('IgniteImmune')", "note": "解析器侧有规则，但 trade stat 通道无此 stat id -> 词典无对"}
+        {
+          "file": "Data/TradeSiteStats.lua",
+          "where": "search 'ignite' (case-insensitive) = 0 hits",
+          "note": "trade 侧完全没有点燃免疫类 stat"
+        },
+        {
+          "file": "Modules/ModParser.lua",
+          "where": ":5265 ['cannot be ignited'] = flag('IgniteImmune')",
+          "note": "解析器侧有规则，但 trade stat 通道无此 stat id -> 词典无对"
+        }
       ],
       "declared_at": "2026-11-30"
     },
@@ -125,9 +191,21 @@
       "stat_id": null,
       "attribution": "PoB2 能力边界：效果建模在雕纹 bonded 路径，CN 羁绊行不是装备词缀",
       "evidence": [
-        {"file": "Data/ModRunes.lua", "where": ":7784-7794 ['Legacy of Greymake'] -> ['helmet'] -> bonded = { '+1 Maximum Life per Level' }", "note": "效果在雕纹 bonded 表"},
-        {"file": "Data/TradeSiteStats.lua", "where": ":34453 'Bonded: # Maximum Life per Level'", "note": "trade 侧以 Bonded: 前缀存在"},
-        {"file": "Classes/Item.lua", "where": ":1134-1135 'Bonded is display text, not modifier syntax'; :1554-1555 slotMod.bonded 重建", "note": "PoB2 明确不把 Bonded 行当装备词缀"}
+        {
+          "file": "Data/ModRunes.lua",
+          "where": ":7784-7794 ['Legacy of Greymake'] -> ['helmet'] -> bonded = { '+1 Maximum Life per Level' }",
+          "note": "效果在雕纹 bonded 表"
+        },
+        {
+          "file": "Data/TradeSiteStats.lua",
+          "where": ":34453 'Bonded: # Maximum Life per Level'",
+          "note": "trade 侧以 Bonded: 前缀存在"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "where": ":1134-1135 'Bonded is display text, not modifier syntax'; :1554-1555 slotMod.bonded 重建",
+          "note": "PoB2 明确不把 Bonded 行当装备词缀"
+        }
       ],
       "declared_at": "2026-11-30"
     },
@@ -137,8 +215,16 @@
       "stat_id": null,
       "attribution": "PoB2 能力边界：效果建模在雕纹 bonded 路径，CN 羁绊行不是装备词缀",
       "evidence": [
-        {"file": "Data/ModRunes.lua", "where": ":9467-9492 ['Rabbit Idol'] -> ['sceptre'] -> bonded = { 'Minions have 30% increased Cooldown Recovery Rate for Command Skills' }", "note": "效果在雕纹 bonded 表"},
-        {"file": "Classes/Item.lua", "where": ":1134-1135 / :1554-1555", "note": "Bonded 显示文本 + 雕纹重建"}
+        {
+          "file": "Data/ModRunes.lua",
+          "where": ":9467-9492 ['Rabbit Idol'] -> ['sceptre'] -> bonded = { 'Minions have 30% increased Cooldown Recovery Rate for Command Skills' }",
+          "note": "效果在雕纹 bonded 表"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "where": ":1134-1135 / :1554-1555",
+          "note": "Bonded 显示文本 + 雕纹重建"
+        }
       ],
       "declared_at": "2026-11-30"
     },
@@ -148,12 +234,464 @@
       "stat_id": null,
       "attribution": "PoB2 能力边界：效果建模在雕纹 bonded 路径，CN 羁绊行不是装备词缀",
       "evidence": [
-        {"file": "Data/ModRunes.lua", "where": ":9094-9105 ['Idol of Maxarius'] -> ['body armour'] -> bonded = { 'Storm Skills have +1 to Limit' }", "note": "效果在雕纹 bonded 表"},
-        {"file": "Data/TradeSiteStats.lua", "where": ":35483 'Bonded: Storm Skills have +# to Limit'", "note": "trade 侧以 Bonded: 前缀存在"},
-        {"file": "Classes/Item.lua", "where": ":1134-1135 / :1554-1555", "note": "Bonded 显示文本 + 雕纹重建"}
+        {
+          "file": "Data/ModRunes.lua",
+          "where": ":9094-9105 ['Idol of Maxarius'] -> ['body armour'] -> bonded = { 'Storm Skills have +1 to Limit' }",
+          "note": "效果在雕纹 bonded 表"
+        },
+        {
+          "file": "Data/TradeSiteStats.lua",
+          "where": ":35483 'Bonded: Storm Skills have +# to Limit'",
+          "note": "trade 侧以 Bonded: 前缀存在"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "where": ":1134-1135 / :1554-1555",
+          "note": "Bonded 显示文本 + 雕纹重建"
+        }
       ],
       "declared_at": "2026-11-30"
     }
+  ],
+  "flask_charm_effects": [
+    {
+      "id": "fce-01",
+      "en_template": "Possessed by Spirit Of The * for # seconds on use",
+      "pob2_status": "not_modeled",
+      "pob2_mod_names": [],
+      "pob2_container": null,
+      "attribution": "PoB2 能力边界：护符的化身类效果没有对应词缀组与解析规则",
+      "evidence": [
+        {
+          "file": "Data/ModCharm.lua",
+          "where": "搜索 \"Possessed by Spirit\" = 0 命中",
+          "note": "PoB2 护符词缀组共 51 条，无此措辞"
+        },
+        {
+          "file": "Modules/ModParser.lua",
+          "where": "搜索 \"possessed by\" 与 \"spirit of the\" = 0 命中",
+          "note": "解析器无此措辞规则"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "where": ":1392 解析不出的整行记为 extra；:2924 extra 非空的行不进 baseList",
+          "note": "整条效果被丢弃，不进入任何计算"
+        }
+      ],
+      "declared_at": "2026-12-12"
+    },
+    {
+      "id": "fce-02",
+      "en_template": "#% increased Rarity of Items found",
+      "pob2_status": "modeled",
+      "pob2_mod_names": [
+        "LootRarity"
+      ],
+      "pob2_container": "buffModList",
+      "attribution": "PoB2 已建模：进 buffModList，按增益生效",
+      "evidence": [
+        {
+          "file": "Modules/ModParser.lua",
+          "where": ":880 [\"rarity of items found\"] = \"LootRarity\"",
+          "note": "解析规则存在"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "where": ":2899-2906 增益类词缀进 buffModList",
+          "note": "不进 modList 快照"
+        }
+      ],
+      "declared_at": "2026-12-12"
+    },
+    {
+      "id": "fce-03",
+      "en_template": "Grants Onslaught during effect",
+      "pob2_status": "not_modeled",
+      "pob2_mod_names": [],
+      "pob2_container": null,
+      "attribution": "PoB2 能力边界：护符没有授予狂暴的效果规则",
+      "evidence": [
+        {
+          "file": "Data/ModCharm.lua",
+          "where": "搜索 \"Onslaught\" = 0 命中",
+          "note": "护符词缀组无此措辞"
+        },
+        {
+          "file": "Modules/ModParser.lua",
+          "where": ":681 :682 :959 :1846 的 onslaught 规则都是条件或效果描述，没有授予语义",
+          "note": "措辞不匹配"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "where": ":1392 解析不出的整行记为 extra；:2924 extra 非空的行不进 baseList",
+          "note": "整条效果被丢弃，不进入任何计算"
+        }
+      ],
+      "declared_at": "2026-12-12"
+    },
+    {
+      "id": "fce-04",
+      "en_template": "Your speed is unaffected by Slows",
+      "pob2_status": "modeled",
+      "pob2_mod_names": [
+        "UnaffectedBySlows"
+      ],
+      "pob2_container": "buffModList",
+      "attribution": "PoB2 已建模：进 buffModList，按增益生效",
+      "evidence": [
+        {
+          "file": "Modules/ModParser.lua",
+          "where": ":3300 [\"your speed is unaffected by slows\"] = { flag(\"UnaffectedBySlows\") }",
+          "note": "解析规则存在"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "where": ":2899-2906 增益类词缀进 buffModList",
+          "note": "不进 modList 快照"
+        }
+      ],
+      "declared_at": "2026-12-12"
+    },
+    {
+      "id": "fce-05",
+      "en_template": "#% Chance to gain a Charge when you kill an enemy",
+      "pob2_status": "not_modeled",
+      "pob2_mod_names": [],
+      "pob2_container": null,
+      "attribution": "PoB2 能力边界：药剂有该词缀组但解析器吃不掉整行",
+      "evidence": [
+        {
+          "file": "Data/ModFlask.lua",
+          "where": ":23-25 有 \"Chance to gain a Charge when you kill an enemy\" 的词缀组",
+          "note": "词缀组存在，但没有对应的效果规则"
+        },
+        {
+          "file": "Modules/ModParser.lua",
+          "where": ":92 [\"^([%+%-]?%d+)%% chance to gain \"] = \"FLAG\"",
+          "note": "只匹配前缀，产出无值的 FLAG，行内剩余的 a Charge 无法消化"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "where": ":1392 解析不出的整行记为 extra；:2924 extra 非空的行不进 baseList",
+          "note": "整条效果被丢弃，不进入任何计算"
+        }
+      ],
+      "declared_at": "2026-12-12"
+    },
+    {
+      "id": "fce-06",
+      "en_template": "Energy Shield Recharge starts on use",
+      "pob2_status": "not_modeled",
+      "pob2_mod_names": [],
+      "pob2_container": null,
+      "attribution": "PoB2 能力边界：护符没有使用即开始能量护盾回复的规则",
+      "evidence": [
+        {
+          "file": "Modules/ModParser.lua",
+          "where": "搜索 \"energy shield recharge starts\" = 0 命中",
+          "note": ":240 :241 :913 只有回复速率与回复延迟，没有使用即开始"
+        },
+        {
+          "file": "Data/ModCharm.lua",
+          "where": "搜索 \"Energy Shield Recharge\" = 0 命中",
+          "note": "护符词缀组无此措辞"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "where": ":1392 解析不出的整行记为 extra；:2924 extra 非空的行不进 baseList",
+          "note": "整条效果被丢弃，不进入任何计算"
+        }
+      ],
+      "declared_at": "2026-12-12"
+    },
+    {
+      "id": "fce-07",
+      "en_template": "immunity to freeze",
+      "pob2_status": "modeled",
+      "pob2_mod_names": [
+        "FreezeImmune"
+      ],
+      "pob2_container": "modList",
+      "attribution": "PoB2 已建模：进 modList",
+      "evidence": [
+        {
+          "file": "Modules/ModParser.lua",
+          "where": ":5267 [\"immun[ei]t?y? to freeze\"] = { flag(\"FreezeImmune\"), }",
+          "note": "解析规则存在"
+        }
+      ],
+      "declared_at": "2026-12-12"
+    },
+    {
+      "id": "fce-08",
+      "en_template": "This Flask cannot be Used but applies its Effect constantly",
+      "pob2_status": "not_modeled",
+      "pob2_mod_names": [],
+      "pob2_container": null,
+      "attribution": "PoB2 能力边界：药剂没有常驻生效的规则",
+      "evidence": [
+        {
+          "file": "Modules/ModParser.lua",
+          "where": "搜索 \"cannot be used but applies its effect constantly\" = 0 命中",
+          "note": ":6886 的 used manually 是别的效果"
+        },
+        {
+          "file": "Data/ModFlask.lua",
+          "where": "搜索 \"cannot be Used\" = 0 命中",
+          "note": "药剂词缀组无此措辞"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "where": ":1392 解析不出的整行记为 extra；:2924 extra 非空的行不进 baseList",
+          "note": "整条效果被丢弃，不进入任何计算"
+        }
+      ],
+      "declared_at": "2026-12-12"
+    },
+    {
+      "id": "fce-09",
+      "en_template": "#% reduced Amount Recovered",
+      "pob2_status": "modeled",
+      "pob2_mod_names": [
+        "FlaskRecovery"
+      ],
+      "pob2_container": "calcLocal",
+      "attribution": "PoB2 已建模：药剂专属效果，由 calcLocal 读取后进 flaskData",
+      "evidence": [
+        {
+          "file": "Modules/ModParser.lua",
+          "where": ":920 [\"amount recovered\"] = \"FlaskRecovery\"",
+          "note": "解析规则存在"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "where": ":2753 calcLocal(modList, \"FlaskRecovery\", \"INC\", 0) 进 flaskData.lifeBase",
+          "note": "不进 modList 快照"
+        }
+      ],
+      "declared_at": "2026-12-12"
+    },
+    {
+      "id": "fce-10",
+      "en_template": "#% increased Amount Recovered",
+      "pob2_status": "modeled",
+      "pob2_mod_names": [
+        "FlaskRecovery"
+      ],
+      "pob2_container": "calcLocal",
+      "attribution": "PoB2 已建模：药剂专属效果，由 calcLocal 读取后进 flaskData",
+      "evidence": [
+        {
+          "file": "Modules/ModParser.lua",
+          "where": ":920 [\"amount recovered\"] = \"FlaskRecovery\"",
+          "note": "解析规则存在"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "where": ":2753 calcLocal(modList, \"FlaskRecovery\", \"INC\", 0) 进 flaskData.lifeBase",
+          "note": "不进 modList 快照"
+        }
+      ],
+      "declared_at": "2026-12-12"
+    },
+    {
+      "id": "fce-11",
+      "en_template": "#% increased Recovery rate",
+      "pob2_status": "modeled",
+      "pob2_mod_names": [
+        "FlaskRecoveryRate"
+      ],
+      "pob2_container": "calcLocal",
+      "attribution": "PoB2 已建模：药剂专属效果，由 calcLocal 读取后进 flaskData",
+      "evidence": [
+        {
+          "file": "Modules/ModParser.lua",
+          "where": ":932 [\"recovery rate\"] = \"FlaskRecoveryRate\"",
+          "note": "解析规则存在"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "where": ":2754 calcLocal(modList, \"FlaskRecoveryRate\", \"INC\", 0) 进 flaskData.duration",
+          "note": "不进 modList 快照"
+        }
+      ],
+      "declared_at": "2026-12-12"
+    },
+    {
+      "id": "fce-12",
+      "en_template": "#% reduced Life Recovery Rate",
+      "pob2_status": "modeled",
+      "pob2_mod_names": [
+        "LifeRecoveryRate"
+      ],
+      "pob2_container": "modList",
+      "attribution": "PoB2 已建模：通用词缀，进 modList",
+      "evidence": [
+        {
+          "file": "Modules/ModParser.lua",
+          "where": ":434 [\"life recovery rate\"] = \"LifeRecoveryRate\"",
+          "note": "解析规则存在"
+        }
+      ],
+      "declared_at": "2026-12-12"
+    },
+    {
+      "id": "fce-13",
+      "en_template": "#% increased Charges gained",
+      "pob2_status": "modeled",
+      "pob2_mod_names": [
+        "FlaskChargesGained"
+      ],
+      "pob2_container": "calcLocal",
+      "attribution": "PoB2 已建模：药剂专属效果，由 calcLocal 读取后进 flaskData",
+      "evidence": [
+        {
+          "file": "Modules/ModParser.lua",
+          "where": ":940 [\"charges gained\"] = \"FlaskChargesGained\"",
+          "note": "解析规则存在"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "where": ":2775 calcLocal(modList, \"FlaskChargesGained\", \"INC\", 0) 进 flaskData.gainInc",
+          "note": "不进 modList 快照"
+        }
+      ],
+      "declared_at": "2026-12-12"
+    },
+    {
+      "id": "fce-14",
+      "en_template": "#% reduced Flask Charges used",
+      "pob2_status": "modeled",
+      "pob2_mod_names": [
+        "FlaskChargesUsed"
+      ],
+      "pob2_container": "calcLocal",
+      "attribution": "PoB2 已建模：药剂专属效果，由 calcLocal 读取后进 flaskData",
+      "evidence": [
+        {
+          "file": "Modules/ModParser.lua",
+          "where": ":942 [\"charges used\"] = \"FlaskChargesUsed\"",
+          "note": "解析规则存在"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "where": ":2773 calcLocal(modList, \"FlaskChargesUsed\", \"INC\", 0) 进 flaskData.chargesUsed",
+          "note": "不进 modList 快照"
+        }
+      ],
+      "declared_at": "2026-12-12"
+    },
+    {
+      "id": "fce-15",
+      "en_template": "Effect is not removed when Unreserved Life is Filled",
+      "pob2_status": "not_modeled",
+      "pob2_mod_names": [],
+      "pob2_container": null,
+      "attribution": "PoB2 能力边界：药剂效果不解除的措辞与解析规则不一致",
+      "evidence": [
+        {
+          "file": "Modules/ModParser.lua",
+          "where": ":5582 [\"life flask effects are not removed when unreserved life is filled\"]",
+          "note": "规则要求 life flask 前缀，本条没有，规则不匹配"
+        },
+        {
+          "file": "Data/ModFlask.lua",
+          "where": "搜索 \"Unreserved Life\" = 0 命中",
+          "note": "药剂词缀组无此措辞"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "where": ":1392 解析不出的整行记为 extra；:2924 extra 非空的行不进 baseList",
+          "note": "整条效果被丢弃，不进入任何计算"
+        }
+      ],
+      "declared_at": "2026-12-12"
+    },
+    {
+      "id": "fce-16",
+      "en_template": "#% of Damage taken during effect Recouped as Life",
+      "pob2_status": "not_modeled",
+      "pob2_mod_names": [],
+      "pob2_container": null,
+      "attribution": "PoB2 能力边界：词序与修饰语不同，解析规则不匹配",
+      "evidence": [
+        {
+          "file": "Modules/ModParser.lua",
+          "where": ":442 [\"damage taken recouped as life\"] = \"LifeRecoup\"",
+          "note": "规则是 damage taken recouped as life，本条是 of Damage taken during effect Recouped as Life"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "where": ":1392 解析不出的整行记为 extra；:2924 extra 非空的行不进 baseList",
+          "note": "整条效果被丢弃，不进入任何计算"
+        }
+      ],
+      "declared_at": "2026-12-12"
+    },
+    {
+      "id": "fce-17",
+      "en_template": "Gain # Rage when Hit by an Enemy during effect",
+      "pob2_status": "not_modeled",
+      "pob2_mod_names": [],
+      "pob2_container": null,
+      "attribution": "PoB2 能力边界：末尾多 during effect，解析规则吃不掉整行",
+      "evidence": [
+        {
+          "file": "Modules/ModParser.lua",
+          "where": ":2876 [\"gain %d+ rage when hit by an enemy\"]",
+          "note": "规则没有 during effect 后缀，实测剩余部分留在 extra"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "where": ":1392 解析不出的整行记为 extra；:2924 extra 非空的行不进 baseList",
+          "note": "整条效果被丢弃，不进入任何计算"
+        }
+      ],
+      "declared_at": "2026-12-12"
+    },
+    {
+      "id": "fce-18",
+      "en_template": "No Inherent loss of Rage during effect",
+      "pob2_status": "modeled",
+      "pob2_mod_names": [
+        "InherentRageLossIsPrevented"
+      ],
+      "pob2_container": "modList",
+      "attribution": "PoB2 已建模：通用词缀，进 modList",
+      "evidence": [
+        {
+          "file": "Modules/ModParser.lua",
+          "where": ":5946 [\"no inherent loss of rage\"] = { flag(\"InherentRageLossIsPrevented\") }",
+          "note": "解析规则存在"
+        }
+      ],
+      "declared_at": "2026-12-12"
+    },
+    {
+      "id": "fce-19",
+      "en_template": "#% increased Duration (Flask)",
+      "pob2_status": "not_modeled",
+      "pob2_mod_names": [],
+      "pob2_container": null,
+      "attribution": "PoB2 能力边界：药剂侧没有时长词缀组",
+      "evidence": [
+        {
+          "file": "Data/ModFlask.lua",
+          "where": "搜索 \"increased Duration\" = 0 命中",
+          "note": "护符侧有同名词缀组，药剂侧没有"
+        },
+        {
+          "file": "Modules/ModParser.lua",
+          "where": "搜索 \"increased duration\" 无药剂时长规则（:3835 是暴击眩晕时长）",
+          "note": "无对应规则"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "where": ":1392 解析不出的整行记为 extra；:2924 extra 非空的行不进 baseList",
+          "note": "整条效果被丢弃，不进入任何计算"
+        }
+      ],
+      "declared_at": "2026-12-12"
+    }
   ]
-}
-```
+}```

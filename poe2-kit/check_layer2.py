@@ -493,23 +493,67 @@ def violations_j2_14(goal_records):
 
 
 
+def _effect_template_re(tpl):
+    """声明模板 -> 正则：# 匹配数字，* 匹配任意词。"""
+    _parts = []
+    for _ch in str(tpl or ""):
+        if _ch == "#":
+            _parts.append(r"[-+]?\d+(?:\.\d+)?")
+        elif _ch == "*":
+            _parts.append(r".+?")
+        else:
+            _parts.append(re.escape(_ch))
+    return re.compile("^" + "".join(_parts) + "$", re.I)
+
+
+def _flask_charm_effect_index(declarations):
+    """对照表条目 -> [(正则, 条目)]。"""
+    _out = []
+    for _e in ((declarations or {}).get("flask_charm_effects") or []):
+        _tpl = _e.get("en_template")
+        if _tpl:
+            _out.append((_effect_template_re(_tpl), _e))
+    return _out
+
+
+def _declared_has_evidence(entry):
+    """声明条目有没有可追溯依据（文件 + 行号或搜索词）。"""
+    for _ev in (entry.get("evidence") or []):
+        if _ev.get("file") and _ev.get("where"):
+            return True
+    return False
+
+
+def _quality_mod_names(names):
+    """PoB2 自己加的品质词缀（不是玩家的 explicitMod）。"""
+    return set(n for n in (names or []) if str(n).startswith("Multiplier:QualityOn"))
+
+
 def violations_j2_13(char_data, pob2_output, declarations):
     """J2-13：未建模其效果的护符必须显式标注。
 
-    判定：★ 护符/药剂的每条 explicitMod，★ PoB2 解析出来的 mod 数（★ modNames 减去隐含品质词缀）
-    ★ 少于 char_data 里的条数 -> ★ 差额就是「PoB2 建模不了的效果」。
-    ★ 这些必须在声明清单（POB2-NOT-MODELED.md）里有对应条目。
+    判定三层：
+    (1) 护符与药剂的每条 explicitMod 都要在对照表（POB2-NOT-MODELED.md 的
+        flask_charm_effects）里有条目，否则就是「建模不了的效果但没声明」；
+    (2) 标为 not_modeled 的条目必须带源码依据（文件 + 行号或搜索词），
+        查不到依据的不许进清单；
+    (3) 标为 modList 的条目，mod 名必须真的出现在 pob2_output 的 modNames 里，
+        口径写错（以为会生效其实没生效）被这一层抓出来。
 
     返回 [(说明, 细节)]。
     """
-    out = []
+    _out = []
     _cd = char_data or {}
     _items = (pob2_output or {}).get("items") or []
     _by_base = {}
     for _it in _items:
         _by_base.setdefault(_it.get("baseName"), []).append(_it)
-    _decl = declarations or {}
-    _decl_n = len(_decl.get("entries") or [])
+    _index = _flask_charm_effect_index(declarations)
+    if not _index:
+        _out.append(("护符效果没有对照表",
+                     "POB2-NOT-MODELED.md 的 flask_charm_effects 是空的，"
+                     "没法判定哪些效果未被 PoB2 建模"))
+        return _out
     for _e in _cd.get("equipment") or []:
         _mods = _e.get("explicitMods") or []
         if not _mods:
@@ -519,30 +563,55 @@ def violations_j2_13(char_data, pob2_output, declarations):
             continue
         _cands = _by_base.get(_tl) or []
         if not _cands:
-            out.append(("护符没有 PoB2 产物",
-                        "%s（%s）：★ 找不到对应面板，★ 没法判断哪些效果未建模"
-                        % (_tl, _e.get("inventoryId"))))
+            _out.append(("护符没有 PoB2 产物",
+                         "%s（%s）：找不到对应面板，没法判断哪些效果未建模"
+                         % (_tl, _e.get("inventoryId"))))
             continue
-        _pob = _cands[0]
-        _names = _pob.get("modNames") or []
-        # ★ 隐含品质词缀（★ PoB2 自己加的，★ 不是玩家的 explicitMod）
-        _implicit = len([n for n in _names if str(n).startswith("Multiplier:QualityOn")])
-        _modeled = max(0, len(_names) - _implicit)
-        _unmodeled = len(_mods) - _modeled
-        if _unmodeled <= 0:
+        _undeclared = []
+        _no_evidence = []
+        _expected = set()
+        for _m in _mods:
+            _txt = str(_m.get("description") or "")
+            _hit = None
+            for _rx, _ent in _index:
+                if _rx.match(_txt):
+                    _hit = _ent
+                    break
+            if _hit is None:
+                _undeclared.append(_txt)
+                continue
+            if _hit.get("pob2_status") != "modeled":
+                if not _declared_has_evidence(_hit):
+                    _no_evidence.append(_txt)
+                continue
+            if _hit.get("pob2_container") == "modList":
+                _expected |= set(_hit.get("pob2_mod_names") or [])
+        if _undeclared:
+            _out.append(("护符效果没有声明",
+                         "%s（%s）：%d 条效果在对照表里没有条目：%s"
+                         % (_tl, _e.get("inventoryId"), len(_undeclared),
+                            "；".join(_undeclared[:3]))))
             continue
-        if _decl_n <= 0:
-            out.append(("护符有未建模效果但没有声明",
-                        "%s（%s）：★ %d 条 explicitMod 未被 PoB2 建模，★ 声明清单为空"
-                        % (_tl, _e.get("inventoryId"), _unmodeled)))
-        else:
-            out.append(("护符有未建模效果",
-                        "%s（%s）：★ %d 条 explicitMod 未被 PoB2 建模，★ 需在 POB2-NOT-MODELED.md 声明"
-                        % (_tl, _e.get("inventoryId"), _unmodeled)))
-    return out
-
-
-
+        if _no_evidence:
+            _out.append(("护符效果声明缺源码依据",
+                         "%s（%s）：%d 条声明没有写 PoB2 源码依据：%s"
+                         % (_tl, _e.get("inventoryId"), len(_no_evidence),
+                            "；".join(_no_evidence[:3]))))
+            continue
+        _actual = set()
+        for _c in _cands:
+            _names = set(str(n) for n in (_c.get("modNames") or []))
+            _names -= _quality_mod_names(_c.get("modNames") or [])
+            if _names == _expected:
+                _actual = _names
+                break
+            _actual = _actual or _names
+        _missing = sorted(_expected - _actual)
+        if _missing:
+            _out.append(("护符效果与 PoB2 产物对不上",
+                         "%s（%s）：声明说会生效的 %s 在 pob2_output 的 modNames 里没有"
+                         % (_tl, _e.get("inventoryId"), _missing)))
+    return _out
 def check(data_dir, rep):
     dd = Path(data_dir)
 
@@ -752,12 +821,12 @@ def check(data_dir, rep):
     _v13 = violations_j2_13(_cd, _po, _load_declarations())
     for _why, _detail in _v13:
         rep.details.append(
-            ('[J2-13] 护符有 PoB2 建模不了的效果但没声明' + chr(10) +
-             '  期望: 未建模的护符效果必须在 POB2-NOT-MODELED.md 里显式声明' + chr(10) +
+            ('[J2-13] 护符或药剂效果没有声明或声明缺依据' + chr(10) +
+             '  期望: 护符与药剂的每条效果都要在 POB2-NOT-MODELED.md 的对照表里有条目；未建模的条目必须写 PoB2 源码依据' + chr(10) +
              '  实际: %s —— %s' + chr(10) +
-             '  位置: %s -> char_data.json equipment[]（★ PoB2 侧 %s）' + chr(10) +
-             '  建议: 在 POB2-NOT-MODELED.md 补声明（★ 要写 PoB2 源码依据）')
-            % (_why, _detail, _cd_path, 'pob2_output.json items[].modNames'))
+             '  位置: %s -> char_data.json equipment[]（PoB2 侧 pob2_output.json items[].modNames）' + chr(10) +
+             '  建议: 在 POB2-NOT-MODELED.md 的第 7 节与 flask_charm_effects 里补条目并写依据')
+            % (_why, _detail, _cd_path))
     _ch13 = len([e for e in (_cd.get("equipment") or [])
                  if re.search(r"charm|flask", str(e.get("typeLine") or ""), re.I)
                  and (e.get("explicitMods") or [])])
