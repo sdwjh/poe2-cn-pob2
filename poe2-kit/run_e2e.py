@@ -466,8 +466,18 @@ def _render_variant_changes(L, res):
             if not _ok:
                 L.append("- 本轮未实测（%s 的记录全部被拒）" % _label)
             for _n, _r in enumerate(_ok[:3], 1):
+                _d = _variant_desc(_r)
+                if not _r.get("deltaDps"):
+                    _rsn = ""
+                    for _k in ("reason", "levelNote", "unresolvedReason", "note"):
+                        _v = _r.get(_k)
+                        if _v and str(_v).strip():
+                            _rsn = str(_v).strip()
+                            break
+                    if _rsn:
+                        _d = "%s（%s）" % (_d, _rsn.replace("（", "(").replace("）", ")"))
                 L.append("%d. %s → ΔDPS %s（accepted=%s）" % (
-                    _n, _variant_desc(_r), _fmt_delta(_r.get("deltaDps")),
+                    _n, _d, _fmt_delta(_r.get("deltaDps")),
                     "true" if _r.get("accepted") else "false"))
             for _r in _rows:
                 if not _r.get("accepted"):

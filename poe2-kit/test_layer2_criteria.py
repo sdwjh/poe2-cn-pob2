@@ -281,22 +281,33 @@ _v14b = cl2.violations_j2_14([{"variant_id": "v3", "targetKind": "skill_dps",
 check("J2-14 技能类目标不受约束", not _v14b, str(_v14b)[:200])
 
 # ==================== J2-13 护符未建模效果要声明 ====================
+# 判定口径：每条护符效果都要在对照表里有条目（未建模的还要写依据）
 _cd_charm = {"equipment": [
     {"inventoryId": "Flask", "typeLine": "Golden Charm",
      "explicitMods": [{"description": "a"}, {"description": "b"}]}]}
+_decl13 = {"flask_charm_effects": [
+    {"en_template": "a", "pob2_status": "not_modeled", "pob2_mod_names": [],
+     "pob2_container": None,
+     "evidence": [{"file": "Modules/ModParser.lua", "where": ":1"}]},
+    {"en_template": "b", "pob2_status": "modeled", "pob2_mod_names": ["B"],
+     "pob2_container": "modList",
+     "evidence": [{"file": "Modules/ModParser.lua", "where": ":2"}]}]}
 _po_ok = {"items": [{"baseName": "Golden Charm", "slot": "Charm 1",
-                     "modNames": ["Multiplier:QualityOnCharm", "FreezeImmune"]}]}
-_v13 = cl2.violations_j2_13(_cd_charm, _po_ok, {"entries": [{}]})
+                      "modNames": ["Multiplier:QualityOnCharm", "FreezeImmune"]}]}
+_v13 = cl2.violations_j2_13(_cd_charm, _po_ok, _decl13)
 check("J2-13 有未建模效果 -> 判据点名（需声明）", len(_v13) >= 1, str(_v13)[:200])
 _po_full = {"items": [{"baseName": "Golden Charm", "slot": "Charm 1",
-                       "modNames": ["Multiplier:QualityOnCharm", "A", "B"]}]}
-_v13b = cl2.violations_j2_13(_cd_charm, _po_full, {"entries": [{}]})
+                        "modNames": ["Multiplier:QualityOnCharm", "A", "B"]}]}
+_v13b = cl2.violations_j2_13(_cd_charm, _po_full, _decl13)
 check("J2-13 全部已建模 -> 无违规", not _v13b, str(_v13b)[:200])
+_decl13_partial = {"flask_charm_effects": _decl13["flask_charm_effects"][:1]}
+_v13d = cl2.violations_j2_13(_cd_charm, _po_full, _decl13_partial)
+check("J2-13 少一条声明 -> 判据点名", len(_v13d) == 1 and "没有声明" in _v13d[0][0], str(_v13d)[:200])
 _cd_gloves = {"equipment": [{"inventoryId": "Gloves", "typeLine": "Secured Wraps",
-                             "explicitMods": [{"description": "x"}]}]}
+                              "explicitMods": [{"description": "x"}]}]}
 _po_gloves = {"items": [{"baseName": "Secured Wraps", "slot": "Gloves",
-                         "modNames": ["Speed"]}]}
-_v13c = cl2.violations_j2_13(_cd_gloves, _po_gloves, {"entries": [{}]})
+                          "modNames": ["Speed"]}]}
+_v13c = cl2.violations_j2_13(_cd_gloves, _po_gloves, _decl13)
 check("J2-13 非护符装备不判", not _v13c, str(_v13c)[:200])
 
 
