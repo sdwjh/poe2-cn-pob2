@@ -161,7 +161,8 @@ def main():
     test_res = None
     if not a.fast:
         rc, out = _run("run_all_tests.py")
-        m = re.search(r'"pass":\s*(\d+).*?"fail":\s*(\d+).*?"skipped":\s*(\d+)', out, re.S)
+        # 输出的 JSON 是嵌套的（★ 每个分组一个块），★ 要取最后的 "total" 块
+        m = re.search(r'"total":\s*\{[^}]*"pass":\s*(\d+)[^}]*"fail":\s*(\d+)[^}]*"skipped":\s*(\d+)', out, re.S)
         if m:
             test_res = {"exit": rc, "pass": int(m.group(1)),
                         "fail": int(m.group(2)), "skipped": int(m.group(3))}
