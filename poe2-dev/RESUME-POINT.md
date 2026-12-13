@@ -56,7 +56,7 @@
 | 蒙坦特剑：1.0 新增剑基底的中文名 | 英文名 **Montante** 已查实（GGG base id `2HSword13`，poe2db 的 `/us/Two_Hand_Swords` 清单指向 `/us/Montante`，`/cn/Montante` 标题就是「蒙坦特剑」）并已补进 `base_types_cn_en.json`，`lexiconUnresolved` 已空。**PoB2 0.25.0 里也有这个基底**（两个变体：Bejewelled 与 25% increased Melee Strike Range），所以步骤 7 不再崩。但 0.25.0 的属性（物理 48-101 与 81-190、暴击 5 与 7.5、攻速 1.25 与 1）与国服线上（物理 67-100、暴击 6.5、攻速 1.15）对不上，**PoB2 基底属性与国服线上装备不一致，但至少能跑了**，仍等引擎更新 |
 | Evasion 到混沌那条词缀 | 纯 PoB2 数据缺口，等上游补数据。英文原文已查到：`(40 到 50)% of Evasion Rating also grants Chaos Damage reduction`，GGG stat family 是 `PercentEvasionRatingAppliesToChaosDamage`，出自 1.0 新传奇 `Duskblight`（`/us/Duskblight` 标题是 Duskblight Bold Sabatons，`/cn/Duskblight` 标题是「幽暗凋零 光鲜战靴」）。但 PoB2 0.25.0 的 `Modules/ModParser.lua` 里只有护甲那一支（`:2626` 的 `armour also applies to (%a+) damage`），`PercentEvasion` 全库零命中，缺的是 Evasion 到混沌这一支。同一个传奇的 `+45% of Armour also applies to Chaos Damage` 能翻译成功，所以差的就是 Evasion 这一支。补词典没用，PoB2 解析不了 |
 | 1.0 角色少 11 个天赋节点 | PoB2 的 1_0 树里没有 14354、17386、22820、34570、46213、49123、49308、52660、55625、61963、64768 这 11 个国服已在用的节点。判定口径已改成多数命中（treeVersion 现在正确返回 1_0）。**0.25.0 的 1_0 树仍然缺 10 个**（只有 14354 进了树），仍要等 PoB2 引擎更新 |
-| 扫描层的候选池与辅助替换表是旧角色的 | `scan/candidates.json` 的 10 件装备候选全是旧角色的基底（War Spear / Solar Amulet / Prismatic Ring…），1.0 角色的 15 件装备基底一个都不匹配 -> 装备替换变体 0 个；`SUPPORT_SWAPS` / `CONTROL_SWAPS` 是硬编码表，不含 1.0 角色的辅助名（Upheaval / Rage I / Rapid Attacks I…）-> 辅助组合替换变体 0 个。后果：报告的「定向扫描」与「形态变更实测」两节是空的（2026-12-13 用户视角验证实测）。报告的「换装建议」走市场候选（430 件），不受影响 |
+| 扫描层的候选池与辅助替换表按角色生成 | 已做完（2026-12-13）：新增 build_role_candidates.py （按角色基底从 PoB2 uniqueDB 取候选）+ marginal_scan 的同族 gemFamily 辅助替换 + 三类形态变更变体（support_swap / passive_toggle / combined）按角色生成。1.0 角色的变体从 3 个到 67 个、扫描记录从 15 条到 73 条，详见第十二节 |
 | Duskblight（幽暗凋零）这个传奇 | 纯 PoB2 数据缺口，等上游补数据。PoB2 0.25.0 的 `Data/Uniques/boots.lua` 里没有这个传奇（全文搜索 Duskblight 零命中），所以国服 1.0 的这件鞋的固有机制在 PoB2 侧不生效。它带的词缀是我们喂的，照样生效。G6 的标识符落位把它记成软失败（只警告不阻塞）。 |
 | Earthrend（裂地斩）被插在别的技能插槽里 | 纯 PoB2 机制缺口，等上游支持。1.0 的机制允许把**主动技能**插进另一个技能的插槽，国服样本里「裂地斩」就是插在「召唤侍从」插槽里的主动技能（带 gemTabs 与 gemSockets，属性是 Attack/Sword/Trigger 那套，不是 SupportGem）。PoB2 0.25.0 的 `Classes/ImportTab.lua:1140` 对插槽条目统一按 `<名字> Support` 查，而 `gemForBaseName` 里只有 `earthrend`（它是主动技能）、没有 `earthrend support`，所以 PoB2 自己的 #2769 上报把它列成 unrecognised。这一条 #2769 报得出、我们的 G6 报不出（它只查标识符落位）。 |
 | 四条已知偏差要重新定案 | life +218 / fireResist +11 / dex −10 / evasion −3005。1.0 改了机制，可能不再成立或数值变了。按 `VERSION-UPGRADE.md` Step 4.1 的 8 条复查清单逐条查（查根因是否还成立，不是查偏差数值） |
@@ -388,3 +388,68 @@ G1 词典完整、X（辅助与技能宝石两侧的 1 代遗留名补不了）�
 
 另有 6 处「原因未验证（不猜）」：都是 DPS=0 的 secondary_damage 组（组 1/5 的 Earthrend、组 9 Sand Scour、
 组 10 Charged Slash、组 12 Blade Conduit）。组 12 既 DPS=0 又对主输出有 -304.19 的消融贡献，两处都如实写出。
+
+## 十二、扫描层候选与辅助替换按角色生成（2026-12-13）
+
+上一轮的报告验证发现：主线（靠什么、该换什么）答得上来，但**变体扫描这一支是空的**——
+「定向扫描」只有 3 个候选（全��珠宝），「形态变更实测」三节全空。根因是扫描层的两处数据
+绑在旧角色上，本轮都改成按当前角色生成。
+
+### 12.1 候选池按角色生成（新增 build_role_candidates.py）
+
+- 旧的 `data/scan/candidates.json` 是**手写**的固定池（10 件装备 + 19 件珠宝），
+  写死的是某个历史角色的基底（War Spear / Solar Amulet / Prismatic Ring…），
+  换角色后一个都不匹配 -> 装备替换变体 0 个。
+- 新增 `poe2-kit/build_role_candidates.py`：按角色当前在身的基底取候选，
+  **来源是 PoB2 自己的 uniqueDB**（`data/pob2_uniques_db.json`，447 条），
+  只有 PoB2 真收录的物品才进池，**不猜 PoB2 里没有的东西**。
+- 某个基底在 PoB2 里没有对应 unique -> 跳过并记录（1.0 角色有 6 个槽位如此：
+  Transcendent Life Flask / Bold Sabatons / Wingbeat Talisman / Commander Greathelm /
+  Montante / Clandestine Jacket）。
+- raw 解析：`Implicits: N` 之后 N 行是隐式、其余是显式；没有该标记的（41 条，主要是珠宝）
+  从第一条真正的词缀行开始。属性行用**显式白名单**（`_PROP_KEYS`，从 447 条 raw 里统计出来的）。
+  用旧静态池逐条校验：10 件装备的显式/隐式行**完全一致**。
+
+### 12.2 辅助替换表按角色生成
+
+- 旧的 `SUPPORT_SWAPS` / `CONTROL_SWAPS` 是硬编码表，写死的是历史角色的辅助名，换角色后全对不上。
+- 改成从**当前角色的辅助宝石 + PoB2 的 Gems.lua** 生成：候选 = PoB2 里存在的辅助宝石，
+  且与被替换的辅助**同 gemFamily**（同族可替换）。
+- PoB2 里没有同族替代的辅助会跳过并记录（1.0 角色 2 条：Defensive Stance、Lightning Attunement）。
+
+### 12.3 形态变更变体也按角色生成
+
+报告的「形态变更实测」小节按 `variant_type` 取 support_swap / passive_toggle / combined 三类，
+扫描原本不产出它们 -> 该小节永远空。现在按角色生成：
+
+- 辅助组合替换：主输出组的辅助换同族替代
+- 天赋节点增删：摘掉一个已分配且 PoB2 树里有的节点（hash 升序取前两个，**确定性抽样，不代表推荐**）
+- 组合变更：上面两种各取一项合在一起
+
+### 12.4 结果
+
+1.0 角色的变体从 3 个涨到 **67 个**（辅助替换 44、辅助组合替换 3、天赋节点增删 2、组合变更 1、
+装备替换 14、珠宝 3、消融 12），扫描记录从 15 条涨到 **79 条**（扫描耗时约 10 分钟）。
+
+报告的变化：
+
+- 「定向扫描」从 Top 0 / 3 个候选 变成 **Top 2 / 共 67 个候选**，有真实 ΔDPS
+  （Ming's Heart 换到 Ring 2 是 +820.12）。
+- 「形态变更实测」三节**从全空变成都有数据**：辅助组合替换 3 条（组 11 的三个辅助换同族替代）、
+  天赋节点增删 2 条（移除 hash 2455 是 -45.1）、组合变更 1 条（-850.4）。
+- 辅助组合替换那三条带一条如实标注：加入的辅助在 char_data 里只有 SupportGem 空标记、
+  缺效果类别属性，PoB2 无法施加效果，所以该 Δ 不代表真实收益（老问题，见待办里
+  「support_swap 的 ΔDPS 恒为 0」那条）。
+- 「Pareto 前沿」仍是空的（pareto.json 没产出）。
+
+### 12.5 测试计数
+
+run_all_tests.py：**696 pass / 37 fail / 1 skipped**（上一轮 678/36/1）。
+
+- scan 层 46 pass -> 64 pass：test_scan.py 之前是**崩溃**（找不到对照变体 ->
+  `_CTRL_ID` 是 None -> argparse 拿到 None），现在能跑完，18 条断言里 17 条过。
+  原因是它的变体构造没传 char，退回了写死旧角色的静态辅助替换表。
+- fail 36 -> 37，多出来的一条是 test_scan.py 的「T3 两套面板分列且不同」：
+  1.0 角色的主输出组绑在 ws1，ws2 面板**本该**等于 ws1（单武器组角色的正确行为），
+  这条断言写的是旧角色（当时 ws1 与 ws2 确实不同）。按「不改测试断言」的要求没有动它，
+  归因为**旧角色结构绑定**，不是本轮改动引入的缺陷。

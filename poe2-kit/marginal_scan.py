@@ -29,6 +29,9 @@ _DATA_DIR_OVERRIDE = None
 # 候选池缓存（按扫描目录）
 _CAND_CACHE = {}
 
+# PoB2 辅助宝石家族缓存（按引擎目录）
+_FAM_CACHE = {}
+
 
 def _resolve_data_dir():
     """当前角色产物目录（运行期解析）。
@@ -511,6 +514,140 @@ def _parse_passive_toggle_spec(spec):
     return {"add_hashes": _ints(_a), "remove_hashes": _ints(_r)}, None
 
 
+def pob2_support_families(engine=None):
+    """PoB2 的 Gems.lua -> {辅助名: gemFamily}（只取辅助宝石）。
+
+    同族（gemFamily）的辅助才是可互相替换的候选，所以这个表就是「能不能换」的判据。
+    """
+    from engine_data import engine_dir
+    _eng = Path(engine) if engine else engine_dir()
+    _key = str(_eng)
+    if _key in _FAM_CACHE:
+        return _FAM_CACHE[_key]
+    _p = _eng / "Data" / "Gems.lua"
+    try:
+        _t = _p.read_text(encoding="utf-8", errors="replace")
+    except Exception:
+        _FAM_CACHE[_key] = {}
+        return {}
+    out = {}
+    for _m in re.finditer(r'\["(Metadata/Items/Gems/[^"]+)"\]\s*=\s*\{([\s\S]*?)\n\t\},', _t):
+        _blk = _m.group(2)
+        if "support = true" not in _blk:
+            continue
+        _nm = re.search(r'name = "([^"]+)"', _blk)
+        if not _nm:
+            continue
+        _fam = re.search(r'gemFamily = "([^"]*)"', _blk)
+        out[_nm.group(1)] = _fam.group(1) if _fam else ""
+    _FAM_CACHE[_key] = out
+    return out
+def support_swap_candidates(char, engine=None):
+    """按当前角色生成辅助替换候选 -> (映射表, 跳过记录)。
+
+    口径：
+      - 候选 = PoB2 里存在的辅助宝石，且与被替换的辅助同 gemFamily（同族可替换）
+      - 角色用到的辅助在 PoB2 里不存在 -> 跳过并记录，不猜
+    为什么要生成：旧的 SUPPORT_SWAPS / CONTROL_SWAPS 写死的是历史角色的辅助名，
+    换角色后一个都对不上 -> 辅助组合替换变体 0 个 -> 报告的「形态变更实测」是空的。
+    """
+    _fams = pob2_support_families(engine)
+    _by_fam = {}
+    for _n, _f in _fams.items():
+        _by_fam.setdefault(_f, []).append(_n)
+    _used = []
+    for _sk in (char.get("skills") or []):
+        for _si in (_sk.get("socketedItems") or []):
+            if _si.get("support") and _si.get("typeLine"):
+                _used.append(_si["typeLine"])
+    _map = {}
+    _skipped = []
+    for _sup in sorted(set(_used)):
+        _f = _fams.get(_sup)
+        if _f is None:
+            _skipped.append({"support": _sup,
+                             "reason": "PoB2 的 Gems.lua 里没有这个辅助宝石"})
+            continue
+        _cands = [x for x in sorted(_by_fam.get(_f, [])) if x != _sup]
+        if _cands:
+            _map[_sup] = _cands
+        else:
+            _skipped.append({"support": _sup,
+                             "reason": "PoB2 里没有同族（%s）的其它辅助" % (_f or "-")})
+    return _map, _skipped
+def _char_group_index(char, active_skill):
+    """按主技能名找该组在 char_data skills 里的下标（找不到 -> None）。"""
+    for _i, _sk in enumerate(char.get("skills") or []):
+        if str(_sk.get("typeLine") or "") == str(active_skill or ""):
+            return _i
+    return None
+
+
+def build_form_variants(char, structure, swaps):
+    """按当前角色生成形态变更变体（辅助组合替换 / 天赋节点增删 / 组合变更）。
+
+    口径：
+      - 辅助组合替换 = 把组里的某个辅助换成**同族**（PoB2 的 gemFamily）的另一个
+      - 天赋节点增删 = 摘掉一个**已分配且 PoB2 树里有**的节点
+        （确定性抽样：hash 升序取前两个；不代表推荐，只给实测事实）
+      - 组合变更 = 上面两种各取一项合在一起
+    为什么要有：报告的「形态变更实测」小节按 variant_type 取这三类，
+    扫描不产出它们 -> 该小节永远是空的。
+    """
+    out = []
+    groups = {g["id"]: g for g in (structure.get("skill_groups") or [])}
+    main_id = structure["main_damage_skill"]["socket_group_id"]
+    main_group = groups.get(main_id) or {}
+    gi = _char_group_index(char, main_group.get("active_skill") or "")
+    # ① 辅助组合替换（主输出组）：同族替换
+    _swaps = []
+    if gi is not None:
+        for sup in (main_group.get("supports") or []):
+            cands = swaps.get(sup) or []
+            if not cands:
+                continue
+            v = build_support_swap_variant(char, gi, remove_support=sup, add_support=cands[0])
+            v["id"] = "supswap_g%s_%s" % (main_id, _slug(sup))
+            v["group"] = main_id
+            v["group_index"] = gi
+            v["role"] = "main_damage"
+            out.append(v)
+            _swaps.append(v)
+    # ② 天赋节点增删：摘掉一个已分配且 PoB2 树里有的节点
+    _tv = char.get("treeVersion") or ""
+    _nodes = set()
+    if _tv:
+        try:
+            from engine_data import tree_nodes
+            _nodes = set(tree_nodes(version=_tv))
+        except Exception:
+            _nodes = set()
+    _hashes = [h for h in ((char.get("passives") or {}).get("hashes") or [])
+               if (not _nodes) or str(h) in _nodes]
+    _hashes.sort()
+    _toggles = []
+    for h in _hashes[:2]:
+        v = build_passive_toggle_variant(char, remove_hashes=[h])
+        v["id"] = "passtoggle_r%s" % h
+        out.append(v)
+        _toggles.append(v)
+    # ③ 组合变更：辅助组合替换 + 天赋节点增删
+    if _swaps and _toggles:
+        _sv = _swaps[0]
+        _tv2 = _toggles[0]
+        _changes = [
+            {"kind": "support_swap", "group_id": _sv.get("group_index"),
+             "remove": _sv.get("removed"), "add": _sv.get("added")},
+            {"kind": "passive_toggle", "add_hashes": [],
+             "remove_hashes": list(_tv2.get("removed") or [])},
+        ]
+        _var, _ok, _why = build_combined_variant(char, _changes)
+        if _ok:
+            out.append(_var)
+        else:
+            out.append({"id": "combined_0", "kind": "combined", "variant_type": "combined",
+                        "dim": "组合变更", "changes": _changes, "accepted": False, "reason": _why})
+    return out
 def build_variants(structure, include_ablation=False, char=None):
     """由 build_structure.json 推导扫描变体（不硬编码组号）。
 
@@ -524,10 +661,18 @@ def build_variants(structure, include_ablation=False, char=None):
     main_id = structure["main_damage_skill"]["socket_group_id"]
     groups = {g["id"]: g for g in structure.get("skill_groups", [])}
     out = []
+    # 辅助替换候选：按当前角色生成（PoB2 同族 gemFamily）；没有 char 时退回旧静态表。
+    #   旧表 SUPPORT_SWAPS / CONTROL_SWAPS 写死的是历史角色的辅助名，换角色后一个都对不上。
+    if char:
+        _swaps, _swap_skipped = support_swap_candidates(char)
+        _main_swaps = _ctrl_swaps = _swaps
+    else:
+        _main_swaps, _ctrl_swaps = SUPPORT_SWAPS, CONTROL_SWAPS
+        _swap_skipped = []
     # ① 主输出组的辅助宝石替换（组号来自结构层）
     main_supports = groups.get(main_id, {}).get("supports", [])
     for sup in main_supports:
-        for i, cand in enumerate(SUPPORT_SWAPS.get(sup, [])):
+        for i, cand in enumerate(_main_swaps.get(sup, [])):
             out.append(dict(id="sup_g%s_%s_%d" % (main_id, _slug(sup), i + 1),
                             dim="辅助宝石替换", kind="support", group=main_id,
                             old=sup, new=cand, role="main_damage"))
@@ -538,10 +683,14 @@ def build_variants(structure, include_ablation=False, char=None):
         if g.get("role") in ("main_damage",):
             continue
         for sup in g.get("supports", []):
-            for i, cand in enumerate(CONTROL_SWAPS.get(sup, [])):
+            for i, cand in enumerate(_ctrl_swaps.get(sup, [])):
                 out.append(dict(id="ctrl_g%s_%s_%d" % (gid, _slug(sup), i + 1),
                                 dim="辅助宝石替换(对照)", kind="support", group=gid,
                                 old=sup, new=cand, role=g.get("role")))
+    # 形态变更（辅助组合替换 / 天赋节点增删 / 组合变更）：按当前角色生成，
+    # 报告的「形态变更实测」小节按 variant_type 取这三类。
+    if char:
+        out.extend(build_form_variants(char, structure, _main_swaps))
     # 装备/珠宝变体：按当前角色动态生成（不写死槽位/物品名）——
     # char 缺失时退回静态表（旧角色），保证无 char_data 时仍能跑。
     if char:
@@ -1059,6 +1208,12 @@ def main():
         return 2
     print("结构: 主输出组 %s（%s / 武器组 %s）| 变体 %d 个"
           % (main_id, main_skill, main_ws, len(variants)))
+    # 辅助替换候选：按当前角色生成；跳过项如实打印（不猜）
+    _sw_map, _sw_skip = support_swap_candidates(base_char)
+    if _sw_skip:
+        print("辅助替换跳过 %d 条：" % len(_sw_skip))
+        for _s in _sw_skip:
+            print("    %s —— %s" % (_s["support"], _s["reason"]))
 
     # 闸门/strict：失败即停
     base_bridge = Bridge(data_dir)

@@ -19,8 +19,12 @@ PASS = []
 FAIL = []
 
 # 变体 id 从 build_structure.json 派生（与驱动同源，不硬编码）
-_STRUCTURE = ms.load_structure()
-_VARIANTS = ms.build_variants(_STRUCTURE)
+# 结构层读**当前角色目录**；变体按**当前角色**生成
+# （辅助替换候选来自 PoB2 同族 gemFamily，装备候选来自角色基底 ->
+#  不传 char 会退回写死旧角色的静态表 -> 找不到对照变体 -> 用例崩）。
+_CHAR = json.loads((DATA / "char_data.json").read_text(encoding="utf-8"))
+_STRUCTURE = ms.load_structure(DATA / "build_structure.json")
+_VARIANTS = ms.build_variants(_STRUCTURE, char=_CHAR)
 _BY_ID = {v["id"]: v for v in _VARIANTS}
 # 挑一个"对照"变体（非主输出组换辅助）：主 DPS 不受影响，适合验证面板/记录字段
 _CTRL = next((v for v in _VARIANTS if v["dim"].endswith("(对照)")), None)
@@ -36,8 +40,9 @@ def fixture_data(tmp, gate_red=False):
     """复制真实闸门产物到临时目录；gate_red=True 时把 verify_all 置红。"""
     d = Path(tmp) / "data"
     d.mkdir(parents=True, exist_ok=True)
+    # build_structure.json 也要复制：扫描的结构层跟着产物目录走（不读 kit 根目录的旧产物）
     for f in ("verify_all.json", "char_data_alignment.json", "all_skill_dps.json",
-                  "pob2_output.json", "char_data.json"):
+                  "pob2_output.json", "char_data.json", "build_structure.json"):
         (d / f).write_bytes((DATA / f).read_bytes())
     if gate_red:
         v = json.loads((d / "verify_all.json").read_text(encoding="utf-8"))
