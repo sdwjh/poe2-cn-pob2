@@ -43,7 +43,7 @@
 3. **异常原文不许进用户可见输出（traceback 那一类）**。原始 traceback 已在 `2e77169` 折成一行，kit 里也没有 `format_exc`，但异常原文（`str(e)`）还散在 25 个文件 59 处直接拼进 `reason` 与 `unresolved_reason`（例如 `agent_api.py:275`）。建议定一条统一约定：用户可见的 reason 只留一行摘要，异常细节留在产物文件里，再逐处核对。
 4. **验收日志补多候选澄清场景**（J4-9 判红）。`agent_qa_log.md` 里没有「目标命中多个组 -> 模型只提问不给数」这一段，多候选时的交互没有被验收过。
 
-### 等外部条件（现在做不了；共 14 条）
+### 等外部条件（现在做不了；共 16 条）
 
 | 事项 | 卡在哪 |
 |---|---|
@@ -54,8 +54,10 @@
 | 旧角色基线已退役 | 旧的 1.0 之前角色（poe2-cn-wegame、char2、char3，treeVersion 0_5）的产物移到 data/roles/_legacy/，样本留在 samples/（词典的映射出处核对 J1-10 要读国服原始数据）。这三条在 0.25.0 引擎下闸门天然红（词典与引擎的基底表对不上、四个旧辅助宝石名在 0.25.0 里已不存在），扫描闸门拒绝，依赖扫描的测试会一片红 |
 | 旧角色的 4 个辅助宝石在 0.25.0 里不存在 | Brutality III、Projectile Acceleration III、Rapid Attacks III、Lightning Penetration 这四个名在 0.25.0 的 Gems.lua 里没有（G6 红），扫描闸门因此拒绝，依赖扫描的测试大面积变红。要么等 PoB2 补回，要么把旧角色的这四条按 0.25.0 的新名重新映射 |
 | 蒙坦特剑：1.0 新增剑基底的中文名 | 英文名 **Montante** 已查实（GGG base id `2HSword13`，poe2db 的 `/us/Two_Hand_Swords` 清单指向 `/us/Montante`，`/cn/Montante` 标题就是「蒙坦特剑」）并已补进 `base_types_cn_en.json`，`lexiconUnresolved` 已空。**PoB2 0.25.0 里也有这个基底**（两个变体：Bejewelled 与 25% increased Melee Strike Range），所以步骤 7 不再崩。但 0.25.0 的属性（物理 48-101 与 81-190、暴击 5 与 7.5、攻速 1.25 与 1）与国服线上（物理 67-100、暴击 6.5、攻速 1.15）对不上，**PoB2 基底属性与国服线上装备不一致，但至少能跑了**，仍等引擎更新 |
-| Evasion 到混沌那条词缀 | 英文原文已查到：`(40 到 50)% of Evasion Rating also grants Chaos Damage reduction`，GGG stat family 是 `PercentEvasionRatingAppliesToChaosDamage`，出自 1.0 新传奇 **Duskblight**（`/us/Duskblight` 标题 Duskblight Bold Sabatons，`/cn/Duskblight` 标题「幽暗凋零 光鲜战靴」）。**0.25.0 仍缺**：`Modules/ModParser.lua` 里只有护甲那一支（`armour also applies to (%a+) damage`），`PercentEvasion` 零命中；`Data/Uniques` 里也没有 Duskblight。**需要引擎更新才能解析** |
+| Evasion 到混沌那条词缀 | 纯 PoB2 数据缺口，等上游补数据。英文原文已查到：`(40 到 50)% of Evasion Rating also grants Chaos Damage reduction`，GGG stat family 是 `PercentEvasionRatingAppliesToChaosDamage`，出自 1.0 新传奇 `Duskblight`（`/us/Duskblight` 标题是 Duskblight Bold Sabatons，`/cn/Duskblight` 标题是「幽暗凋零 光鲜战靴」）。但 PoB2 0.25.0 的 `Modules/ModParser.lua` 里只有护甲那一支（`:2626` 的 `armour also applies to (%a+) damage`），`PercentEvasion` 全库零命中，缺的是 Evasion 到混沌这一支。同一个传奇的 `+45% of Armour also applies to Chaos Damage` 能翻译成功，所以差的就是 Evasion 这一支。补词典没用，PoB2 解析不了 |
 | 1.0 角色少 11 个天赋节点 | PoB2 的 1_0 树里没有 14354、17386、22820、34570、46213、49123、49308、52660、55625、61963、64768 这 11 个国服已在用的节点。判定口径已改成多数命中（treeVersion 现在正确返回 1_0）。**0.25.0 的 1_0 树仍然缺 10 个**（只有 14354 进了树），仍要等 PoB2 引擎更新 |
+| Duskblight（幽暗凋零）这个传奇 | 纯 PoB2 数据缺口，等上游补数据。PoB2 0.25.0 的 `Data/Uniques/boots.lua` 里没有这个传奇（全文搜索 Duskblight 零命中），所以国服 1.0 的这件鞋的固有机制在 PoB2 侧不生效。它带的词缀是我们喂的，照样生效。G6 的标识符落位把它记成软失败（只警告不阻塞）。 |
+| Earthrend（裂地斩）被插在别的技能插槽里 | 纯 PoB2 机制缺口，等上游支持。1.0 的机制允许把**主动技能**插进另一个技能的插槽，国服样本里「裂地斩」就是插在「召唤侍从」插槽里的主动技能（带 gemTabs 与 gemSockets，属性是 Attack/Sword/Trigger 那套，不是 SupportGem）。PoB2 0.25.0 的 `Classes/ImportTab.lua:1140` 对插槽条目统一按 `<名字> Support` 查，而 `gemForBaseName` 里只有 `earthrend`（它是主动技能）、没有 `earthrend support`，所以 PoB2 自己的 #2769 上报把它列成 unrecognised。这一条 #2769 报得出、我们的 G6 报不出（它只查标识符落位）。 |
 | 四条已知偏差要重新定案 | life +218 / fireResist +11 / dex −10 / evasion −3005。1.0 改了机制，可能不再成立或数值变了。按 `VERSION-UPGRADE.md` Step 4.1 的 8 条复查清单逐条查（查根因是否还成立，不是查偏差数值） |
 | evasion 根因定案 | 只测到「国服闪避 = PoB2 闪避 × 1.30」在 poe2-cn-wegame 一个角色上成立；按 `HARD-CONSTRAINTS.md` 第 6 节，必须在**目标角色上做受控实验**定位，跨角色比较不能替代 |
 | CN 侧改名对齐 | EN 侧 6 条改名已入库，CN 侧新名要等新样本确认；现标注 `cn_pending_new_sample` 与 `cn_unknown` 两态 |
@@ -175,10 +177,10 @@
 
 | 闸门 | 状态 | 原因 |
 |---|---|---|
-| G1 词典完整 | X | PoB2 0.25.0 有 1842 个基底名，词典只覆盖 1725，缺 117 个 1.0 新基底的中文名 |
-| G2 数据完整 | X | 装备 base 15/15、镶嵌物 2/2、珠宝 1/1、天赋节点 102/102；装备词缀 69/71、主动技能 5/12、辅助宝石 14/19 |
-| G3 数值一致 | X | 69/71 = 97.2%，差的就是那两条未翻译词缀 |
-| G6 标识符落位 | X | 12 个 gem 标识符落不进 PoB2 的表（1.0 技能缺中文名）、10 个天赋节点 PoB2 的 1_0 树里没有 |
+| G1 词典完整 | OK | 五个域全部 100%（基底 1842/1842、雕纹 318/318、传奇 437/437、辅助宝石 651/651、技能宝石 575/575） |
+| G2 数据完整 | X | 装备 base 15/15、镶嵌物 2/2、珠宝 1/1、天赋节点 102/102；装备词缀 69/71（差 Evasion 到混沌那一条）、主动技能 10/12、辅助宝石 14/19 |
+| G3 数值一致 | X | 69/71 = 97.2%，差的就是 Evasion 到混沌那一条词缀 |
+| G6 标识符落位 | X | gem 类 0 条；11 个天赋节点 PoB2 的 1_0 树里没有；另有 1 条软警告（幽暗凋零这个传奇不在 PoB2 的 Uniques 库里） |
 | G7 PoB原生build | X | 角色目录里没有 .build 文件 |
 | G4、G5、G8、G9 | OK | |
 
