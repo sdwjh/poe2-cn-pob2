@@ -10,8 +10,9 @@
 | HEAD | 见 `git log -1`（不硬编码：文件在提交前写，提交后自身 hash 就会变，写死必然过期） |
 | branch | `main` |
 | ahead of origin/main | 0（工作区干净，已全部推送） |
-| run_all_tests.py | 757 pass / 0 fail / 2 skipped（2 条是前提不满足的显式跳过，见第五节；网络用例 T10 仍跳过） |
-| 体检判据 | 136 / 159 条判据全过；23 项有红项、共 93 条明细，全部是旧角色产物没更新或 char3 专属（1.0 新角色进来会自然变化） |
+| run_all_tests.py | 753 pass / 1 fail / 2 skipped（引擎升到 0.25.0 后有 1 条红：`test_agent_api` 的 T1 走 `verify_all`，旧角色的 G1 与 G6 变红） |
+| 体检判据 | 130 / 159 条判据全过；29 项有红项、共 106 条明细（其中 J1-1 九条与 J1-7 三条是引擎升版带来的） |
+| PoB2 引擎 | `0.25.0`（2026-12-11 发布；从 dev 分支重拉 408 MiB tarball 再合并，本地补丁已重放：树版本钩子、TradeSiteStats_CN、珠宝传奇） |
 | pre-1.0.0 tag | 指向 `b4d0ded`（1.0 更新前最后一个绿状态，回滚锚点） |
 | 其他 tag | `pre-2026-12-08` -> `78f4240`；`v0.1.0` -> `1e5feee` |
 | 代码规模 | `poe2-kit/` 120 个 py 文件；`poe2-dev/` 27 个 md 文档 |
@@ -42,14 +43,17 @@
 3. **异常原文不许进用户可见输出（traceback 那一类）**。原始 traceback 已在 `2e77169` 折成一行，kit 里也没有 `format_exc`，但异常原文（`str(e)`）还散在 25 个文件 59 处直接拼进 `reason` 与 `unresolved_reason`（例如 `agent_api.py:275`）。建议定一条统一约定：用户可见的 reason 只留一行摘要，异常细节留在产物文件里，再逐处核对。
 4. **验收日志补多候选澄清场景**（J4-9 判红）。`agent_qa_log.md` 里没有「目标命中多个组 -> 模型只提问不给数」这一段，多候选时的交互没有被验收过。
 
-### 等外部条件（现在做不了；共 10 条）
+### 等外部条件（现在做不了；共 13 条）
 
 | 事项 | 卡在哪 |
 |---|---|
 | 1.0 角色的 share_code | 已拿到一个开荒角色的码并跑过转换器（样本在 `samples/poe2-cn-wegame-1.0`）。runbook 步骤 4 已完成，步骤 5 与步骤 6（重算产物与报告、体检）等下面三条解决后再走 |
-| 蒙坦特剑：1.0 新增剑基底的中文名 | 英文名已查到：**Montante**。GGG base id 是 `2HSword13`，poe2db 的 `/us/Two_Hand_Swords` 清单里该 id 的链接指向 `/us/Montante`，`/us/Montante` 与 `/cn/Montante` 双向确认，`/cn/Montante` 的标题就是「蒙坦特剑」。基底属性：物理 67-100、暴击 6.5%、攻速 1.15、隐含 15 到 20% increased Area of Effect for Attacks、需求 56 级 64 力 46 敏（线上装备的 86-129 / 暴击 6.50% / 攻速 1.40 正好是这组基数值加上本地词缀，已逐项核对）。词典已补进 `base_types_cn_en.json`（转换器基底映射 17/17，`lexiconUnresolved` 已空）。**但 PoB2 1.0 的引擎里没有 Montante**（`Data/Bases`、`Data/Uniques`、`Modules`、`Classes` 全库 0 命中），所以基底属性对不上、PoB2 仍认不出这个基底，**等引擎更新**；另外 `build_maps.py --target base` 重建时这条会被冲掉（它按 PoB2 的基底清单爬），要改成稳定来源 |
-| Evasion 到混沌那条词缀 | 英文原文已查到：`(40 到 50)% of Evasion Rating also grants Chaos Damage reduction`，GGG stat family 是 `PercentEvasionRatingAppliesToChaosDamage`，出自 1.0 新传奇 **Duskblight**（`/us/Duskblight` 的标题是 Duskblight Bold Sabatons，`/cn/Duskblight` 的标题是「幽暗凋零 光鲜战靴」）。PoB2 的 `Modules/ModParser.lua:2626` 只有护甲那一支（`armour also applies to (%a+) damage`），**缺 Evasion 那一支**（`PercentEvasion` 在全库 0 命中），所以补词典也没用：PoB2 1.0 的 `Data/Uniques` 里也没有 Duskblight 这个传奇，**需要引擎更新才能解析** |
-| 1.0 角色少 11 个天赋节点 | PoB2 的 1_0 树（5422 个节点）里没有 14354、17386、22820、34570、46213、49123、49308、52660、55625、61963、64768 这 11 个国服已在用的节点。判定口径已改成多数命中（treeVersion 现在正确返回 1_0），但这 11 个节点仍要等 PoB2 引擎更新 |
+| 词典要按 PoB2 0.25.0 重建基底表 | PoB2 0.25.0 的基底名从 1773 变成 1842：34 个旧的武器护甲名（Iron Greatsword、Broad Greatsword、Ancient Greatblade 这类，1.0 换了基底族）加 14 个 Runeforged 与 Runemastered 变体名在 0.25.0 的 itemBases 里已不存在（0.25.0 改成同名不同属性），另有 117 个 1.0 新基底缺中文名。结果是旧角色的 G1 与 G6 变红、G9 的 M2 降到 97.3%、`test_agent_api` 的 T1 失败。要按新引擎重建基底表，要联网查 poe2db 取中文名 |
+| 1.0 技能的 CN→EN 缺 | 召唤侍从、瓦尔战旗、裂地斩、沙暴斩、充能挥砍、轰雷之剑与辅助 剧变、防御姿态 在词典里没有中文名对应，仍是中文，PoB2 认不出。G2 的主动技能只有 5/12、辅助宝石只有 14/19，主输出 DPS 因此是 0。要补词典 |
+| 1.0 角色缺 .build 文件 | G7（PoB原生build）要在角色目录里找 .build 文件，`data/roles/poe2-cn-wegame-1.0/` 里没有，闸门因此红 |
+| 蒙坦特剑：1.0 新增剑基底的中文名 | 英文名 **Montante** 已查实（GGG base id `2HSword13`，poe2db 的 `/us/Two_Hand_Swords` 清单指向 `/us/Montante`，`/cn/Montante` 标题就是「蒙坦特剑」）并已补进 `base_types_cn_en.json`，`lexiconUnresolved` 已空。**PoB2 0.25.0 里也有这个基底**（两个变体：Bejewelled 与 25% increased Melee Strike Range），所以步骤 7 不再崩。但 0.25.0 的属性（物理 48-101 与 81-190、暴击 5 与 7.5、攻速 1.25 与 1）与国服线上（物理 67-100、暴击 6.5、攻速 1.15）对不上，**PoB2 基底属性与国服线上装备不一致，但至少能跑了**，仍等引擎更新 |
+| Evasion 到混沌那条词缀 | 英文原文已查到：`(40 到 50)% of Evasion Rating also grants Chaos Damage reduction`，GGG stat family 是 `PercentEvasionRatingAppliesToChaosDamage`，出自 1.0 新传奇 **Duskblight**（`/us/Duskblight` 标题 Duskblight Bold Sabatons，`/cn/Duskblight` 标题「幽暗凋零 光鲜战靴」）。**0.25.0 仍缺**：`Modules/ModParser.lua` 里只有护甲那一支（`armour also applies to (%a+) damage`），`PercentEvasion` 零命中；`Data/Uniques` 里也没有 Duskblight。**需要引擎更新才能解析** |
+| 1.0 角色少 11 个天赋节点 | PoB2 的 1_0 树里没有 14354、17386、22820、34570、46213、49123、49308、52660、55625、61963、64768 这 11 个国服已在用的节点。判定口径已改成多数命中（treeVersion 现在正确返回 1_0）。**0.25.0 的 1_0 树仍然缺 10 个**（只有 14354 进了树），仍要等 PoB2 引擎更新 |
 | 四条已知偏差要重新定案 | life +218 / fireResist +11 / dex −10 / evasion −3005。1.0 改了机制，可能不再成立或数值变了。按 `VERSION-UPGRADE.md` Step 4.1 的 8 条复查清单逐条查（查根因是否还成立，不是查偏差数值） |
 | evasion 根因定案 | 只测到「国服闪避 = PoB2 闪避 × 1.30」在 poe2-cn-wegame 一个角色上成立；按 `HARD-CONSTRAINTS.md` 第 6 节，必须在**目标角色上做受控实验**定位，跨角色比较不能替代 |
 | CN 侧改名对齐 | EN 侧 6 条改名已入库，CN 侧新名要等新样本确认；现标注 `cn_pending_new_sample` 与 `cn_unknown` 两态 |
@@ -71,7 +75,7 @@
    ```
 
    若计数不同，先 `git log --oneline -5` 与 `git status` 确认工作区状态，再判断是环境问题还是基线变了。
-3. 1.0 角色的 share_code 已拿到并跑过转换器（样本在 `samples/poe2-cn-wegame-1.0`，产物在 `poe2-kit/data/roles/poe2-cn-wegame-1.0`）。前一轮修了两条：quest 61 的映射表补了一条精确条目（`quest_stats_cn_en.json`），`detect_tree_version` 改成多数命中且领先第二名（1.0 角色 102 个 hash 落位 91 对 67，现在正确返回 1_0）。这一轮又查清了两条外部数据：蒙坦特剑的英文名是 Montante（已补词典，`lexiconUnresolved` 已空，未对齐只剩 Evasion 到混沌那一条词缀），Duskblight 的英文原文是 `of Evasion Rating also grants Chaos Damage reduction`。剩下的卡点只有一个：**PoB2 1.0 的引擎数据比国服 1.0 旧**（缺 Montante 基底、缺 Evasion 到混沌那一支解析规则、缺 Duskblight 这个传奇、1_0 树少 11 个节点），要等引擎更新。步骤 7 仍会崩，所以重算产物与报告、体检这两步先不做。
+3. PoB2 引擎已升到 0.25.0，1.0 角色的步骤 7 跑通了（`run_build.py` exit=0，Montante 被认出来）。下一步按第三节做：先按 0.25.0 重建基底词典（117 个新基底缺中文名、48 个旧名要清），再补 1.0 技能的中文名，最后才是重算产物与报告、体检。步骤 7 之后的三步（`build_structure.py`、`run_e2e.py`、`compare_build_to_ladder`）本轮都按设计拒绝执行，因为闸门红（词典与 1.0 技能的数据缺口）。
 4. 动手前的硬约束（每轮都适用）：不碰数据管线、不拉网络、不发 release、不跑 run_e2e、不重建产物、不查 evasion ×1.30 来源、不改 DEVIATION_SIGNATURE。产物在 `poe2-kit/data/roles/<角色>/`，是 gitignored 的运行产物。
 ### 常用入口
 
@@ -140,4 +144,57 @@
 
 复盘新增的回归保护：test_agent_api.py 的 T11 组（7 条断言），覆盖第 3 项和第 5 项。
 
+## 七、1.0 角色首轮跑通（2026-12-13）
 
+这一轮做了两件事：把本地 PoB2 引擎升到 0.25.0，然后用 1.0 开荒角色（样本 `samples/poe2-cn-wegame-1.0`，产物 `poe2-kit/data/roles/poe2-cn-wegame-1.0`）重跑转换与计算。
+
+### 7.1 引擎版本
+
+| 项 | 更新前 | 更新后 |
+|---|---|---|
+| 版本 | dev 分支旧快照（上游 changelog 记不到版本号，manifest 比对 1013 个文件不符） | **0.25.0**（2026-12-11 发布，changelog 头条 VERSION[0.25.0][2026/12/11]） |
+| 基底名数量 | 1773 | 1842 |
+| 天赋树 | 有 1_0 | 有 1_0 |
+| 拉取方式 | `install_poe2_engine.py` 下 408 MiB tarball + `merge_engine_layout.py` 合并 | 同 |
+| patched lua51.dll | PoE2Game 与 PoE2/runtime 各一份，sha1 相同 | 上游 runtime 的 sha1 与本地完全一致，无需还原 |
+| 本地补丁 | 树版本钩子、TradeSiteStats_CN、珠宝传奇 | 合并后用 `apply_engine_patches.py` 重放（幂等） |
+
+### 7.2 run_build 结果：成功
+
+`run_build.py --char data/roles/poe2-cn-wegame-1.0/char_data.json --out data/roles/poe2-cn-wegame-1.0` exit=0，
+之前崩在 Montante（`Unrecognised base in imported item: ????????????`，因为基底没译出中文名被 PoB2 的 sanitizeText 变成问号）的问题消失了，
+0.25.0 的 itemBases 里有 Montante，装备 15 件全部落位。
+
+- ws1：生命 1046、护盾 98、闪避 816、护甲 1352、智 61；ws2：生命 1094，其余同 ws1
+- 主输出 DPS 为 0，主技能组是 Impurity（护符赠送的技能），因为 1.0 的攻击技能在 PoB2 与我们词典里都还没有
+- all_skill_dps 0 行；主输出组的 `Speed` 与 `CritChance` 也是 0
+
+### 7.3 闸门：G1、G2、G3、G6、G7 红
+
+| 闸门 | 状态 | 原因 |
+|---|---|---|
+| G1 词典完整 | X | PoB2 0.25.0 有 1842 个基底名，词典只覆盖 1725，缺 117 个 1.0 新基底的中文名 |
+| G2 数据完整 | X | 装备 base 15/15、镶嵌物 2/2、珠宝 1/1、天赋节点 102/102；装备词缀 69/71、主动技能 5/12、辅助宝石 14/19 |
+| G3 数值一致 | X | 69/71 = 97.2%，差的就是那两条未翻译词缀 |
+| G6 标识符落位 | X | 12 个 gem 标识符落不进 PoB2 的表（1.0 技能缺中文名）、10 个天赋节点 PoB2 的 1_0 树里没有 |
+| G7 PoB原生build | X | 角色目录里没有 .build 文件 |
+| G4、G5、G8、G9 | OK | |
+
+### 7.4 后面三步按设计拒绝执行
+
+- `build_structure.py`：闸门拒绝，不产出结构
+- `run_e2e.py`：端到端拒绝，闸门为红
+- `compare_build_to_ladder`：结构层产物缺失
+
+所以本轮没有产出 `bd_report.md`。闸门是设计上的前置条件，闸门红就不往下跑。
+
+### 7.5 引擎升版带来的连带影响
+
+引擎升版后词典与新引擎不再匹配，旧角色的 G1 与 G6 变红：
+
+- 词典里的 48 个基底名在 0.25.0 的 itemBases 里已不存在（34 个旧的武器护甲名加 14 个 Runeforged 与 Runemastered 变体名）
+- 旧角色的 G9 的 M2 从 100% 降到 97.3%
+- `test_agent_api.py` 的 T1 走完整链，因此红了一条：全量从 757 pass / 0 fail / 2 skipped 变成 753 pass / 1 fail / 2 skipped
+- 体检从 136/159 全过变成 130/159，新增 J1-1 九条与 J1-7 三条
+
+根因都是同一个：词典的基底表要按 0.25.0 重建（见第三节第一条待办）。
