@@ -13,6 +13,7 @@
 ★ 多个角色且未指定 -> 报错并列出候选（★ 不猜哪一个）
 """
 import argparse
+import json
 import os
 import sys
 from pathlib import Path
