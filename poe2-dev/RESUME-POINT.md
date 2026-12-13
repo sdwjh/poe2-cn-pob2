@@ -49,7 +49,7 @@
 |---|---|
 | 1.0 角色的 share_code | 已拿到一个开荒角色的码并跑过转换器（样本在 `samples/poe2-cn-wegame-1.0`）。runbook 步骤 4 已完成，步骤 5 与步骤 6（重算产物与报告、体检）等下面三条解决后再走 |
 | 词典要按 PoB2 0.25.0 重建基底表 | 基底与雕纹已补完（基底 117 条、雕纹 16 条）。重建后覆盖：基底 1842/1842、雕纹 318/318、传奇 437/437 全 100%；辅助宝石 633/651（97.2%）、技能宝石 557/576（96.7%），剩下的 18 与 19 个是 poe2db 上没有对应页的 1 代遗留名（Alchemist's Boon、Arohongui's Bloodmoon、Assassin's Mark、Chayula's Grasp、Companion: {0} 这类），补不了 |
-| 1.0 技能的 CN→EN 缺 | 8 个里补了 8 个：召唤侍从 Summon Squire、裂地斩 Earthrend、沙暴斩 Sand Scour、充能挥砍 Charged Slash、轰雷之剑 Blade Conduit、剧变 Upheaval、防御姿态 Defensive Stance，以及瓦尔战旗 Vaal Standard。瓦尔战旗是 1.0 新升华 Knight 给的战旗技能（国服用四孔非凡宝石下发，图标名 KnightBannerVaalSkill），PoB2 的 1_0 树里有 Grants Skill: Vaal Standard，poe2db 的 /cn/Vaal_Standard 标题正是「瓦尔战旗」，两边对上。主动技能命中 PoB2 Gems 从 5/12 升到 11/12 |
+| 1.0 技能的 CN→EN 缺 | 8 个里补了 8 个：召唤侍从 Summon Squire、裂地斩 Earthrend、沙暴斩 Sand Scour、充能挥砍 Charged Slash、轰雷之剑 Blade Conduit、剧变 Upheaval、防御姿态 Defensive Stance、瓦尔战旗 Vaal Standard。瓦尔战旗是 1.0 新升华 Knight 给的战旗技能（国服用四孔非凡宝石下发），英文名从 PoB2 侧来：1_0 树有 Grants Skill: Vaal Standard，Gems.lua 里也有，poe2db 的 /cn/Vaal_Standard 标题正是「瓦尔战旗」。另外浸血之刃的旧映射 Bloodsoaked Blade 是 1.0 之前的陈旧错名，已按 poe2db 的 /cn/Bloodied_Blade 与 PoB2 的 Gems.lua 改成 Bloodied Blade。主动技能命中 PoB2 Gems 从 5/12 升到 12/12 |
 | 1.0 角色缺 .build 文件 | G7（PoB原生build）要在角色目录里找 .build 文件，`data/roles/poe2-cn-wegame-1.0/` 里没有，闸门因此红 |
 | 旧角色基线已退役 | 旧的 1.0 之前角色（poe2-cn-wegame、char2、char3，treeVersion 0_5）的产物移到 data/roles/_legacy/，样本留在 samples/（词典的映射出处核对 J1-10 要读国服原始数据）。这三条在 0.25.0 引擎下闸门天然红（词典与引擎的基底表对不上、四个旧辅助宝石名在 0.25.0 里已不存在），扫描闸门拒绝，依赖扫描的测试会一片红 |
 | 旧角色的 4 个辅助宝石在 0.25.0 里不存在 | Brutality III、Projectile Acceleration III、Rapid Attacks III、Lightning Penetration 这四个名在 0.25.0 的 Gems.lua 里没有（G6 红），扫描闸门因此拒绝，依赖扫描的测试大面积变红。要么等 PoB2 补回，要么把旧角色的这四条按 0.25.0 的新名重新映射 |
@@ -265,3 +265,14 @@ G1 词典完整、X（辅助与技能宝石两侧的 1 代遗留名补不了）�
 上一轮记「瓦尔战旗在 poe2db 上查不到」，那是查错了地方：它是 1.0 新升华 Knight 给的战旗技能，国服用四孔非凡宝石的形式下发（样本里 frameType=4、gemSockets 四个 W、图标名 KnightBannerVaalSkill），所以 poe2db 的 Skill_Gems 与 Support_Gems 清单页里根本没有它。
 
 正确的英文名从 PoB2 侧来：1_0 树里第 92713 行有 Grants Skill: Vaal Standard，PoB2 0.25.0 的 Gems.lua 里也有 Vaal Standard；poe2db 的 /cn/Vaal_Standard 页标题正是「瓦尔战旗」。两边对上后补进 skills_cn_en.json 与 skill_bulk.json，转换器不再把它留成中文，G6 的 gem 类失败从 13 条降到 12 条。
+
+### 9.6 Bloodsoaked Blade 是我们词典里的陈旧错名
+
+上一轮 G6 剩下的 gem 类失败是 Bloodsoaked Blade。查清了它不是 PoB2 的缺口，而是我们自己的映射陈旧：
+
+- 路径：来自 skill_groups（GetSkills.json 的 skills 数组），不是 passives。那条条目 frameType=4、gemSockets 四个 W，是升华点给技能的下发形态（与瓦尔战旗同形）。
+- 名字：Bloodsoaked Blade 不在 PoE2 的技能体系里，PoB2 0.25.0 的 Gems.lua 与 1_0 树里都没有这个名字，所以查不到是正常的。
+- 真名：poe2db 的 /cn/Bloodied_Blade 页标题正是「浸血之刃」，PoB2 0.25.0 的 Gems.lua 里有 Bloodied Blade，两边对上。
+- 根因：cn_en_map.json 的 byLabel 里 浸血之刃 的 en 字段还停在 Bloodsoaked Blade（1.0 之前的国服市场快照留下的），skills_cn_en.json 也没这条。byLabel 与 skills_cn_en.json 都已改成 Bloodied Blade。
+
+因此没有改 G6 的判定范围：技能组的 typeLine 必须能被 PoB2 的 Gems.lua 查到，否则 PoB2 建不出这个技能组（这是硬失败，不是收录差异），check_id_space.py 对 skills[].typeLine 用 need（硬）与对装备传奇名用 need_soft（软）的区分是对的。改完 G6 的 gem 类失败从 12 条降到 0 条，剩下 11 条全是天赋节点（PoB2 的 1_0 树缺这 11 个）。
