@@ -292,4 +292,21 @@ G1 词典完整、X（辅助与技能宝石两侧的 1 代遗留名补不了）�
 2. 同一个中文名对应两个英文名（GGG 改名或 PoB2 给多等级变体单独取名）：末日将至 对应 Impending Doom（id 是 SkillGemImpendingDoomSupport）与 Imminent Doom（id 是 SkillGemImpendingDoomTwoSupport），定身 对应 Pin 与 Pinned。词典的 en 侧由 cn 侧反转而来（en.setdefault），所以同一个中文名可以挂两条记录：cn 侧取第一条，en 侧两个英文名都在，G1 就都覆盖了。已按这个办法追加两条别名。
 3. 内部占位名：Soul Crystal: {0} 与既有的 Companion: {0}、Spectre: {0} 同类（PoB2 的技能变体模板，不是 GGG 物品），加进 verify_lexicon.py 的 POB2_INTERNAL 豁免集。
 
+全部缺口都已补上（含 Oisin's Oath，见 9.8）。
+
+### 9.7 宝石中文名的全局查法（上一轮漏了三成）
+
+上一轮记「poe2db 上查不到中文名」是查法不对，不是数据缺失。40 个缺口里 37 个是真缺口，全局查法查到 36 个：
+
+- 撇号连写是关键。poe2db 的 slug 把撇号吃掉再连写：Arohongui's Bloodmoon 的 slug 是 Arohonguis_Bloodmoon（不是 Arohongui's_Bloodmoon），Chayula's Grasp 是 Chayulas_Grasp，Oisin's Oath 是 Oisins_Oath。只试单页会全部 404。
+- 两个清单页要宽松解析。/cn/Skill_Gems 与 /cn/Support_Gems 里每个条目形如 <a href="/cn/<slug>">中文名</a>，用 [^<]{1,40} 这种窄正则会漏掉带标签或超长的条目（上一轮就是这里漏的）。宽松解析后两个页共抽到 1287 个条目。
+- autocomplete 全量 JSON 用不上。poe2db 的 autocomplete_cn / autocomplete_tw / autocomplete_us（cn_en_map.json 的 source 里记着地址）只覆盖物品与关键字，不含技能与辅助宝石，40 个缺口只命中 Intimidate 一个（它本身是关键字）。
+- 站内搜索页不是真搜索。/cn/search?q=... 对任何查询都返回同一份 93809 字节的通用页面，不能作为查证依据。
+
+查到的 36 个里有 4 个中文名与词典已有条目重名，处理分三种：
+
+1. PoB2 已删的旧英文名，词典里指向它是陈旧映射，直接改：鸦群密谋 的 Spiraling Conspiracy 改 Spiralling Conspiracy（PoB2 的拼写是双 l），威吓 的 Intimidates 改 Intimidate，活靶子 的 Easy Target 改 Sitting Duck。
+2. 同一个中文名对应两个英文名（GGG 改名或 PoB2 给多等级变体单独取名）：末日将至 对应 Impending Doom（id 是 SkillGemImpendingDoomSupport）与 Imminent Doom（id 是 SkillGemImpendingDoomTwoSupport），定身 对应 Pin 与 Pinned。词典的 en 侧由 cn 侧反转而来（en.setdefault），所以同一个中文名可以挂两条记录：cn 侧取第一条，en 侧两个英文名都在，G1 就都覆盖了。已按这个办法追加两条别名。
+3. 内部占位名：Soul Crystal: {0} 与既有的 Companion: {0}、Spectre: {0} 同类（PoB2 的技能变体模板，不是 GGG 物品），加进 verify_lexicon.py 的 POB2_INTERNAL 豁免集。
+
 剩下真查不到的只有 Oisin's Oath 一个：PoB2 有（id 是 SkillGemOisinsOathSupport，辅助域），poe2db 各种 slug 形态都 404，autocomplete 与清单页也没有。中文名待查，没有猜。
