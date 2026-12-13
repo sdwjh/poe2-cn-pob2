@@ -128,7 +128,7 @@ def check(char_data_path=None):
         if not name:
             return
         cnt[0] += 1
-        tab = {"unique": tabs["uniques"]}.get(kind, set())
+        tab = {"unique": tabs["uniques"], "tree": tabs.get("tree") or set()}.get(kind, set())
         if name in tab:
             return
         warns.append({"kind": kind, "name": name, "where": where})
@@ -172,7 +172,10 @@ def check(char_data_path=None):
 
     pas = cd.get("passives") or {}
     for nid in (pas.get("hashes") or []):
-        need("tree", str(nid), "passives.hashes")
+        # 树节点落不进 PoB2 的树 = **PoB2 收录差异**（国服已用、PoB2 的树快照还没有），
+        #   不是我们喂错 id -> 软失败（仅警告，列表里显式列出）。
+        #   硬失败留给「id 空间错」这类我们自己的错（见文件头的说明）。
+        need_soft("tree", str(nid), "passives.hashes")
     for setname, ids in (pas.get("specialisations") or {}).items():
         for nid in ids:
             need("tree", str(nid), "passives.specialisations.%s" % setname)

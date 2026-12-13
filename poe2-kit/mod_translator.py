@@ -25,6 +25,10 @@ FALLBACKS = [
     (r"^具有 (\d+) 个\[Charm\|咒符\]位$", "has +{N} charm slots"),
     # ModParser:5262  ["immun[ei]t?y? to freeze"]
     (r"^可以免疫\[Freeze\|冻结\]$", "immunity to freeze"),
+    # ModParser:5276  ["cannot be stunned"] = { flag("StunImmune"), }
+    #   国服这条是药剂的 utility 词缀（无 GGG stat id，tradeable stat 清单里没有），
+    #   所以只能走 FALLBACKS 补充映射。
+    (r"^免疫\[Stun\|晕眩\]$", "cannot be stunned"),
     # ModParser 慢速强度
     (r"^你受到的\[Debuff\|异常状态\]的\[Slow\|减速\]强度降低 (\d+)%$",
      "{N}% reduced Slowing Potency of Debuffs on You"),

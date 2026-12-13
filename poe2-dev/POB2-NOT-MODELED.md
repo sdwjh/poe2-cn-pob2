@@ -251,6 +251,30 @@
         }
       ],
       "declared_at": "2026-11-30"
+    },
+    {
+      "cn": "[Evasion|闪避值]的 48% 同样提供[Chaos|混沌伤害]减免",
+      "cn_template": "[Evasion|闪避值]的 N% 同样提供[Chaos|混沌伤害]减免",
+      "stat_id": null,
+      "attribution": "PoB2 数据边界：ModParser 只有护甲那一支，缺 Evasion 到混沌这一支",
+      "evidence": [
+        {
+          "file": "Modules/ModParser.lua",
+          "where": ":2626 ['%+?(%d+)%% of armour also applies to (%a+) damage']（只有护甲这一支）",
+          "note": "同一条鞋的护甲变体 +45% of Armour also applies to Chaos Damage 能翻译成功，差的就是 Evasion 这一支"
+        },
+        {
+          "file": "Modules/ModParser.lua",
+          "where": "search 'PercentEvasion' = 0 命中",
+          "note": "PoB2 0.25.0 全库没有 Evasion 相关的 applies-to 规则"
+        },
+        {
+          "file": "Data/Uniques/boots.lua",
+          "where": "search 'Duskblight' = 0 命中",
+          "note": "该词缀出自 1.0 新传奇 Duskblight（幽暗凋零），PoB2 未收录该传奇"
+        }
+      ],
+      "declared_at": "2026-12-13"
     }
   ],
   "flask_charm_effects": [

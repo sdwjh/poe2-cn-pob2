@@ -288,12 +288,18 @@ def main():
     # E2 辅助宝石
     sup_tot = sup_ok = 0
     sup_bad = []
-    supmap = jload(DICT / "support_gem_cn_en.json", {}) or {}
-    ACTIVE = {"冰墙", "电球", "冰川", "霜墙"}
+    # 对照表用【词典源】support_gem_bulk.json（与 lexicon 的 gem_support 域同源；
+    #   之前读 support_gem_cn_en.json，那是另一份旧表，会把已补的条目报成「无对照」）。
+    supmap = {}
+    for _r in (jload(DICT / "support_gem_bulk.json", []) or []):
+        if _r.get("cn") and _r.get("en"):
+            supmap[_r["cn"]] = _r["en"]
     for s in cn_sk.get("skills", []):
         for si in (s.get("socketedItems") or []):
             cn = si.get("baseType") or ""
-            if cn in ACTIVE:
+            # 主动技能插在插槽里的情况按【国服原始 support 字段】判定，
+            #   不用硬编码技能名白名单（1.0 有「裂地斩」这类主动技能插槽，白名单漏了）。
+            if not si.get("support"):
                 continue
             sup_tot += 1
             en = supmap.get(cn)

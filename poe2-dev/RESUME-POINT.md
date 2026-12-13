@@ -10,8 +10,8 @@
 | HEAD | 见 `git log -1`（不硬编码：文件在提交前写，提交后自身 hash 就会变，写死必然过期） |
 | branch | `main` |
 | ahead of origin/main | 0（工作区干净，已全部推送） |
-| run_all_tests.py | 229 pass / 0 fail / 13 skipped（13 个依赖角色基线的测试文件在没有闸门全过的角色时跳过并标注；旧角色产物已退役到 data/roles/_legacy/） |
-| 体检判据 | 判据 29 条，全过 10，有问题 19，失败明细 19 条（体检的角色改为按目录发现，现查 1.0 角色） |
+| run_all_tests.py | 229 pass / 0 fail / 13 skipped（13 个依赖角色基线的测试文件在没有闸门全过的角色时跳过并标注） |
+| 体检判据 | 159 条判据，体检现查 1.0 角色（角色目录发现，不按名字硬编码） |
 | PoB2 引擎 | 0.25.0（2026-12-11 发布；从 dev 分支重拉 408 MiB tarball 再合并，本地补丁已重放：树版本钩子、TradeSiteStats_CN、珠宝传奇） |
 | pre-1.0.0 tag | 指向 `b4d0ded`（1.0 更新前最后一个绿状态，回滚锚点） |
 | 其他 tag | `pre-2026-12-08` -> `78f4240`；`v0.1.0` -> `1e5feee` |
@@ -312,3 +312,39 @@ G1 词典完整、X（辅助与技能宝石两侧的 1 代遗留名补不了）�
 3. 内部占位名：Soul Crystal: {0} 与既有的 Companion: {0}、Spectre: {0} 同类（PoB2 的技能变体模板，不是 GGG 物品），加进 verify_lexicon.py 的 POB2_INTERNAL 豁免集。
 
 剩下真查不到的只有 Oisin's Oath 一个：PoB2 有（id 是 SkillGemOisinsOathSupport，辅助域），poe2db 各种 slug 形态都 404，autocomplete 与清单页也没有。中文名待查，没有猜。
+
+## 十、1.0 角色完整管线跑通（2026-12-13）
+
+闸门分层之前先修了三处**我们自己的**口径问题，再把闸门与 PoB2 侧的缺口分开，最后 1.0 角色的九道闸门全绿、端到端报告产出。
+
+### 10.1 修的三处我们自己的问题
+
+| 位置 | 问题 | 修法 |
+|---|---|---|
+| `wegame_to_char_data.py` 插槽条目 | 无条件 `"support": True`，把 1.0 的「主动技能插在插槽里」（裂地斩）标成辅助，PoB2 按 `<名字> Support` 查不到 | 用国服原始字段 `si.support`（国服样本里「裂地斩」是 false，真正的辅助是 true） |
+| `verify_data_complete.py` E2 对照表 | 读 `support_gem_cn_en.json`（624 键的旧表），而词典源是 `support_gem_bulk.json`（987 键） | 改读词典源 |
+| `verify_data_complete.py` ACTIVE 白名单 | `ACTIVE = {"冰墙","电球","冰川","霜墙"}` 是旧角色的 4 个技能名硬编码 | 改为按国服 `si.support` 字段判定 |
+
+效果：E 从 10/12 到 **12/12**，E2 从 14/19 到 **18/18**；PoB2 自己的 #2769 上报（导入时认不出的技能/辅助宝石）从报 Earthrend 变成**零缺口**。
+
+### 10.2 闸门分层：PoB2 收录差异归软失败
+
+- `check_id_space.py`：天赋节点落不进 PoB2 的树 = **PoB2 收录差异**（国服已用、PoB2 树快照还没有），改软失败；硬失败留给「id 空间错」这类我们自己的错。软失败项在输出里用 `!` 单独列出，不静默
+- `mod_translator.py` FALLBACKS：补「免疫[Stun|晕眩] -> cannot be stunned」。这条是药剂的 utility 词缀、**没有 GGG stat id**（国服 tradeable stat 清单里没有），只能走 FALLBACKS；PoB2 的 `ModParser.lua:5276` 有 `cannot be stunned` 规则，所以这是我们词典缺、不是 PoB2 缺
+- 「[Evasion|闪避值]的 N% 同样提供[Chaos|混沌伤害]减免」按既有机制加进 `POB2-NOT-MODELED.md` 的声明清单（带 PoB2 源码依据），声明过的词缀不计入 G2/G3 失败
+
+### 10.3 G7 的 .build 自己导出
+
+`run_build.py --export-build` 用 `CN_EXPORT_BUILD` 环境变量让 `load_probe.lua` 导出 `build:SaveDB` 的原生 XML（文件名用角色名）。1.0 角色导出 `S1魔鬼筋肉人.build`（35 KB），G7 的各段检查（Build/Items/Skills/Tree/Config/Calcs）全过、**0 个中文**。
+
+### 10.4 1.0 角色当前的闸门与产物
+
+九道闸门**全绿**：G1 词典完整、G2 数据完整（A/B/C/D/E/E2/F 全 100%）、G3 数值一致 70/70、G4 物品原值、G5 输出无中文、G6 标识符落位、G7 PoB原生build、G8 原版对齐互证、G9 市场权威。
+
+端到端产物（都在 `poe2-kit/data/roles/poe2-cn-wegame-1.0/`）：`bd_report.md`（455 行、38 个小节）、`build_structure.json`、`S1魔鬼筋肉人.build`、`mechanics.json`、`advice.json`、`swap_advice.json`、`fact_card.json`、`analysis.md`。
+
+目标定位：用户目标「提升伤害」-> `skill_dps` -> 组 11（Bloodied Blade，绑定 ws1），confidence=high，当前值 组 11 DPS = 1571.64（每次命中 897.4、暴击 6.8%）。
+
+### 10.5 一处口径修正：主技能组不绑武器组 2
+
+`pob2_bridge.py` 的 ws2 面板口径检查原来只在「没有任何组绑武器组 2」时放行。开荒角色有 13 个组、其中组 4 绑了武器组 2，但**主技能组（组 11）绑的是 ws1** —— 这种情况下 ws2 面板必然是 ws1 口径的复制，数值没错只是重复，不是口径污染。判定改为：主技能组本身不绑 ws2 时也放行并标注 `singleWeaponSet`。

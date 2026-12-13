@@ -929,7 +929,12 @@ def main() -> int:
             _sie = RESOLVE("gem_support", _sib, _sup_map.get(_sib), en_entity(_sib))
             if _sie.endswith(" Support"):
                 _sie = _sie[:-len(" Support")]
-            entry["socketedItems"].append({"typeLine": _sie, "support": True, "properties": sp, "socketedItems": []})
+            # support 用【国服原始字段】（si.support），不是无条件 True：
+            #   1.0 的机制允许把**主动技能**插进另一个技能的插槽（国服样本里「裂地斩」就是，
+            #   它的 support 是 false），PoB2 的 ImportTab:1140 按 typeLine + " Support" 查，
+            #   标错会让 PoB2 查不到这个宝石（#2769 会报 unrecognised）。
+            _si_sup = bool(si.get("support"))
+            entry["socketedItems"].append({"typeLine": _sie, "support": _si_sup, "properties": sp, "socketedItems": []})
         skills.append(entry)
 
     role = json.loads((SAMPLES / "GetRoleInfo.json").read_text(encoding="utf-8"))["role"]

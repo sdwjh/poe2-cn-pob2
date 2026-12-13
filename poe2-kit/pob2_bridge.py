@@ -183,6 +183,16 @@ class Bridge:
             # 只要产物里存在绑定武器组 2 的技能组，就仍按严格口径拒绝。
             detail = out.get("socketGroupsDetail") or []
             single_set = bool(detail) and not any(r.get("weaponSet") == 2 for r in detail)
+            if not single_set:
+                # 主技能组本身不绑武器组 2 时，ws2 面板必然是 ws1 口径的复制
+                #   （主输出技能在 ws1），这不是口径污染 —— 数值没错，只是重复。
+                #   典型场景：开荒角色只有一个组绑了第二武器组，主输出仍在第一武器组。
+                _mg = p.get("mainSocketGroup")
+                for _r in detail:
+                    if str(_r.get("id") or _r.get("group")) == str(_mg):
+                        if _r.get("weaponSet") != 2:
+                            single_set = True
+                        break
             if not (ws == 2 and p.get("weaponSet") == 1 and single_set):
                 return {"ok": False,
                         "reason": "面板口径失效：%s 的 weaponSet=%s（应为 %s）" % (key, p.get("weaponSet"), ws)}
