@@ -43,14 +43,15 @@
 3. **异常原文不许进用户可见输出（traceback 那一类）**。原始 traceback 已在 `2e77169` 折成一行，kit 里也没有 `format_exc`，但异常原文（`str(e)`）还散在 25 个文件 59 处直接拼进 `reason` 与 `unresolved_reason`（例如 `agent_api.py:275`）。建议定一条统一约定：用户可见的 reason 只留一行摘要，异常细节留在产物文件里，再逐处核对。
 4. **验收日志补多候选澄清场景**（J4-9 判红）。`agent_qa_log.md` 里没有「目标命中多个组 -> 模型只提问不给数」这一段，多候选时的交互没有被验收过。
 
-### 等外部条件（现在做不了；共 13 条）
+### 等外部条件（现在做不了；共 14 条）
 
 | 事项 | 卡在哪 |
 |---|---|
 | 1.0 角色的 share_code | 已拿到一个开荒角色的码并跑过转换器（样本在 `samples/poe2-cn-wegame-1.0`）。runbook 步骤 4 已完成，步骤 5 与步骤 6（重算产物与报告、体检）等下面三条解决后再走 |
-| 词典要按 PoB2 0.25.0 重建基底表 | PoB2 0.25.0 的基底名从 1773 变成 1842：34 个旧的武器护甲名（Iron Greatsword、Broad Greatsword、Ancient Greatblade 这类，1.0 换了基底族）加 14 个 Runeforged 与 Runemastered 变体名在 0.25.0 的 itemBases 里已不存在（0.25.0 改成同名不同属性），另有 117 个 1.0 新基底缺中文名。结果是旧角色的 G1 与 G6 变红、G9 的 M2 降到 97.3%、`test_agent_api` 的 T1 失败。要按新引擎重建基底表，要联网查 poe2db 取中文名 |
-| 1.0 技能的 CN→EN 缺 | 召唤侍从、瓦尔战旗、裂地斩、沙暴斩、充能挥砍、轰雷之剑与辅助 剧变、防御姿态 在词典里没有中文名对应，仍是中文，PoB2 认不出。G2 的主动技能只有 5/12、辅助宝石只有 14/19，主输出 DPS 因此是 0。要补词典 |
+| 词典要按 PoB2 0.25.0 重建基底表 | 基底与雕纹已补完（基底 117 条、雕纹 16 条，基底域现在与 PoB2 的 1842 个 itemBases 一一对应）。剩下的是辅助宝石与技能宝石两侧：PoB2 的辅助宝石基准 651 个、我们覆盖 509 个，技能宝石基准 576 个、我们覆盖 404 个，缺的中文名要去 poe2db 的 Support_Gems 与 Skill_Gems 清单页重取（上一版结果混进大量 1 代遗留条目被回退掉了）。另有 1.0 技能「瓦尔战旗」在 poe2db 上查不到，不猜 |
+| 1.0 技能的 CN→EN 缺 | 8 个里补了 7 个（召唤侍从 Summon Squire、裂地斩 Earthrend、沙暴斩 Sand Scour、充能挥砍 Charged Slash、轰雷之剑 Blade Conduit、剧变 Upheaval、防御姿态 Defensive Stance），主动技能命中 PoB2 Gems 从 5/12 升到 10/12。瓦尔战旗在 poe2db 清单页与逐页查询都找不到，不猜 |
 | 1.0 角色缺 .build 文件 | G7（PoB原生build）要在角色目录里找 .build 文件，`data/roles/poe2-cn-wegame-1.0/` 里没有，闸门因此红 |
+| 旧角色的 4 个辅助宝石在 0.25.0 里不存在 | Brutality III、Projectile Acceleration III、Rapid Attacks III、Lightning Penetration 这四个名在 0.25.0 的 Gems.lua 里没有（G6 红），扫描闸门因此拒绝，依赖扫描的测试大面积变红。要么等 PoB2 补回，要么把旧角色的这四条按 0.25.0 的新名重新映射 |
 | 蒙坦特剑：1.0 新增剑基底的中文名 | 英文名 **Montante** 已查实（GGG base id `2HSword13`，poe2db 的 `/us/Two_Hand_Swords` 清单指向 `/us/Montante`，`/cn/Montante` 标题就是「蒙坦特剑」）并已补进 `base_types_cn_en.json`，`lexiconUnresolved` 已空。**PoB2 0.25.0 里也有这个基底**（两个变体：Bejewelled 与 25% increased Melee Strike Range），所以步骤 7 不再崩。但 0.25.0 的属性（物理 48-101 与 81-190、暴击 5 与 7.5、攻速 1.25 与 1）与国服线上（物理 67-100、暴击 6.5、攻速 1.15）对不上，**PoB2 基底属性与国服线上装备不一致，但至少能跑了**，仍等引擎更新 |
 | Evasion 到混沌那条词缀 | 英文原文已查到：`(40 到 50)% of Evasion Rating also grants Chaos Damage reduction`，GGG stat family 是 `PercentEvasionRatingAppliesToChaosDamage`，出自 1.0 新传奇 **Duskblight**（`/us/Duskblight` 标题 Duskblight Bold Sabatons，`/cn/Duskblight` 标题「幽暗凋零 光鲜战靴」）。**0.25.0 仍缺**：`Modules/ModParser.lua` 里只有护甲那一支（`armour also applies to (%a+) damage`），`PercentEvasion` 零命中；`Data/Uniques` 里也没有 Duskblight。**需要引擎更新才能解析** |
 | 1.0 角色少 11 个天赋节点 | PoB2 的 1_0 树里没有 14354、17386、22820、34570、46213、49123、49308、52660、55625、61963、64768 这 11 个国服已在用的节点。判定口径已改成多数命中（treeVersion 现在正确返回 1_0）。**0.25.0 的 1_0 树仍然缺 10 个**（只有 14354 进了树），仍要等 PoB2 引擎更新 |
@@ -198,3 +199,32 @@
 - 体检从 136/159 全过变成 130/159，新增 J1-1 九条与 J1-7 三条
 
 根因都是同一个：词典的基底表要按 0.25.0 重建（见第三节第一条待办）。
+
+## 八、按 0.25.0 重建词典（2026-12-13）
+
+上一轮把引擎升到 0.25.0 后词典没跟上：G1 缺 117 个新基底的中文名，G6 缺 12 个 gem 标识符。这一轮按缺口去 poe2db 查名，只查缺的。
+
+### 8.1 查到的结果
+
+| 缺口 | 数量 | 来源 | 结果 |
+|---|---|---|---|
+| 新基底（PoB2 0.25.0 的 itemBases 有、词典没有） | 117 | poe2db 的 `/cn/<英文名>` 页标题 | 117 个全部查到，零失败 |
+| 新雕纹（ModRunes 里新增） | 16 | 同上 | 16 个全部查到 |
+| 1.0 技能与辅助宝石 | 8 | poe2db 的 `/cn/Skill_Gems` 与 `/cn/Support_Gems` 清单页 | 查到 7 个，瓦尔战旗查不到（清单页里没有这个中文名，三个战旗技能是 战旗、抗争战旗、恐怖战旗，都不是它；PoB2 0.25.0 的 Gems.lua 里也没有） |
+| 过时基底（词典里有、0.25.0 已没有） | 46 | 比对 itemBases | 1.0 换了基底族，Runeforged 与 Runemastered 变体改成同名不同属性；单独留档在 `base_types_cn_en_legacy.json`，不进入词典 |
+
+已应用的改动：`base_types_cn_en.json` 补 117 条、`base_cn_en_full.json` 补 117 条并剔除 46 条过时条目、`rune_bulk.json` 补 16 条、`skill_bulk.json` 补 5 条、`support_gem_bulk.json` 补 2 条、`skills_cn_en.json` 补 7 条。重建后词典的基底域是 1842 条（与 PoB2 0.25.0 的 itemBases 一一对应）、雕纹域 747 条。
+
+查名结果留档在 `poe2-kit/data/` 下：`base_cn_en_new_0_25.json`（117 条）、`rune_cn_en_new_0_25.json`（16 条）、`skill_cn_en_new_0_25.json`（7 条）、`gem_cn_en_new_0_25.json`（4 条）、`base_types_cn_en_legacy.json`（46 条）。
+
+### 8.2 还差的
+
+- G1 的 gem_support 侧：PoB2 0.25.0 的辅助宝石基准 651 个，我们的辅助域只覆盖 509 个，缺 142 个中文名。这批当时查到了（poe2db 的 Support_Gems 清单页可批量取），但那一版结果混进大量 1 代遗留条目（辅助域一度涨到 1544 条），为确认没有污染被回退掉了，需要重取并只保留 1.0 相关条目。
+- G1 的 gem_skill 侧：PoB2 的技能宝石基准 576 个，我们覆盖 404 个，同样缺 172 个中文名，未取。
+- 瓦尔战旗：查不到英文名，没有猜，记在这里等 PoB2 或国服数据给出线索。
+
+### 8.3 一个被掩盖的连带影响
+
+旧角色（poe2-cn-wegame）的闸门在引擎升到 0.25.0 之后就是红的：G1 词典覆盖不到 1842 个基底，G6 落不进 4 个旧辅助宝石（Brutality III、Projectile Acceleration III、Rapid Attacks III、Lightning Penetration，0.25.0 的 Gems.lua 里没有这四个名）。扫描层以闸门为前置条件，闸门红就拒绝扫描，于是依赖扫描的测试大面积变红。
+
+上一轮报的全量 757 pass / 0 fail / 2 skipped 是被掩盖的：旧角色的 `verify_all.json` 还是引擎升版前的旧副本（那时是绿的），这一轮重跑了它，真相才露出来。

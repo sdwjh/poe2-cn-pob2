@@ -1,0 +1,190 @@
+{
+ "note": "PoB2 0.25.0 的 itemBases 里已不存在的基底名。1.0 换了基底族，Runeforged 与 Runemastered 变体改成同名不同属性。这些中文名在国服也不再出现，只在 base_types_cn_en.json 里作历史留档。",
+ "pob2_version": "0.25.0",
+ "entries": [
+  {
+   "cn": "上古巨剑",
+   "en": "Ancient Greatblade"
+  },
+  {
+   "cn": "优雅法器",
+   "en": "Elegant Focus"
+  },
+  {
+   "cn": "喋血之刃",
+   "en": "Vampiric Blade"
+  },
+  {
+   "cn": "堂皇护手",
+   "en": "Grand Mitts"
+  },
+  {
+   "cn": "寒芒巨剑",
+   "en": "Keen Greatsword"
+  },
+  {
+   "cn": "嵌板之衣",
+   "en": "Plated Raiment"
+  },
+  {
+   "cn": "巧妙陷阱",
+   "en": "Intricate Trap"
+  },
+  {
+   "cn": "惩罚者护甲",
+   "en": "Slayer Armour"
+  },
+  {
+   "cn": "术士法器",
+   "en": "Magus Focus"
+  },
+  {
+   "cn": "波刃小刀",
+   "en": "Kris Knife"
+  },
+  {
+   "cn": "波纹巨剑",
+   "en": "Rippled Greatsword"
+  },
+  {
+   "cn": "焰刃巨剑",
+   "en": "Flanged Greatblade"
+  },
+  {
+   "cn": "熏香陷阱",
+   "en": "Incense Trap"
+  },
+  {
+   "cn": "盘曲陷阱",
+   "en": "Coiled Trap"
+  },
+  {
+   "cn": "破片陷阱",
+   "en": "Shrapnel Trap"
+  },
+  {
+   "cn": "磐石巨剑",
+   "en": "Stone Greatsword"
+  },
+  {
+   "cn": "磨难外衣",
+   "en": "Torment Jacket"
+  },
+  {
+   "cn": "秘术短匕",
+   "en": "Arcane Dirk"
+  },
+  {
+   "cn": "符文堂皇护手",
+   "en": "Runeforged Grand Mitts"
+  },
+  {
+   "cn": "符文嵌板之衣",
+   "en": "Runeforged Plated Raiment"
+  },
+  {
+   "cn": "符文师匠启迪长袍",
+   "en": "Runemastered Enlightened Robe"
+  },
+  {
+   "cn": "符文师匠嵌板之衣",
+   "en": "Runemastered Plated Raiment"
+  },
+  {
+   "cn": "符文师匠覆甲帽",
+   "en": "Runemastered Armoured Cap"
+  },
+  {
+   "cn": "符文师匠钢趾靴",
+   "en": "Runemastered Steeltoe Boots"
+  },
+  {
+   "cn": "符文师匠铠装背心",
+   "en": "Runemastered Armoured Vest"
+  },
+  {
+   "cn": "符文惩罚者护甲",
+   "en": "Runeforged Slayer Armour"
+  },
+  {
+   "cn": "符文磨难外衣",
+   "en": "Runeforged Torment Jacket"
+  },
+  {
+   "cn": "符文虔心束衣",
+   "en": "Runeforged Devout Garb"
+  },
+  {
+   "cn": "符文覆甲帽",
+   "en": "Runeforged Armoured Cap"
+  },
+  {
+   "cn": "符文钢趾靴",
+   "en": "Runeforged Steeltoe Boots"
+  },
+  {
+   "cn": "符文铠装背心",
+   "en": "Runeforged Armoured Vest"
+  },
+  {
+   "cn": "符文锁环外套",
+   "en": "Runeforged Mail Coat"
+  },
+  {
+   "cn": "腾龙节杖",
+   "en": "Wyrm Quarterstaff"
+  },
+  {
+   "cn": "蒙福大剑",
+   "en": "Blessed Claymore"
+  },
+  {
+   "cn": "虔信权杖",
+   "en": "Pious Sceptre"
+  },
+  {
+   "cn": "虔心束衣",
+   "en": "Devout Garb"
+  },
+  {
+   "cn": "覆甲帽",
+   "en": "Armoured Cap"
+  },
+  {
+   "cn": "超凡巨剑",
+   "en": "Ultra Greatsword"
+  },
+  {
+   "cn": "钢趾靴",
+   "en": "Steeltoe Boots"
+  },
+  {
+   "cn": "钢铁巨剑",
+   "en": "Iron Greatsword"
+  },
+  {
+   "cn": "铠装背心",
+   "en": "Armoured Vest"
+  },
+  {
+   "cn": "锁环外套",
+   "en": "Mail Coat"
+  },
+  {
+   "cn": "阔刃巨剑",
+   "en": "Broad Greatsword"
+  },
+  {
+   "cn": "飞镖陷阱",
+   "en": "Dart Trap"
+  },
+  {
+   "cn": "鬼灵长杖",
+   "en": "Spriggan Staff"
+  },
+  {
+   "cn": "黑曜巨剑",
+   "en": "Obsidian Greatsword"
+  }
+ ]
+}

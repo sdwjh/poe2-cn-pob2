@@ -124,10 +124,6 @@
   "en": "Ancient Gauntlets"
  },
  {
-  "cn": "上古巨剑",
-  "en": "Ancient Greatblade"
- },
- {
   "cn": "远古护腿",
   "en": "Ancient Leggings"
  },
@@ -164,10 +160,6 @@
   "en": "Apostle Leggings"
  },
  {
-  "cn": "秘术短匕",
-  "en": "Arcane Dirk"
- },
- {
   "cn": "秘法之衣",
   "en": "Arcane Raiment"
  },
@@ -177,7 +169,7 @@
  },
  {
   "cn": "弧刃长剑",
-  "en": "Arced Longsword"
+  "en": "Arced Blade"
  },
  {
   "cn": "弧刃大斧",
@@ -192,16 +184,8 @@
   "en": "Arcing Quarterstaff"
  },
  {
-  "cn": "覆甲帽",
-  "en": "Armoured Cap"
- },
- {
   "cn": "重装利爪",
   "en": "Armoured Claw"
- },
- {
-  "cn": "铠装背心",
-  "en": "Armoured Vest"
  },
  {
   "cn": "芳香权杖",
@@ -400,10 +384,6 @@
   "en": "Bleak Crossbow"
  },
  {
-  "cn": "蒙福大剑",
-  "en": "Blessed Claymore"
- },
- {
   "cn": "放血匕首",
   "en": "Bloodletting Dagger"
  },
@@ -494,10 +474,6 @@
  {
   "cn": "宽沿之盔",
   "en": "Brimmed Helm"
- },
- {
-  "cn": "阔刃巨剑",
-  "en": "Broad Greatsword"
  },
  {
   "cn": "宽首长矛",
@@ -686,10 +662,6 @@
  {
   "cn": "盘曲轻盾",
   "en": "Coiled Buckler"
- },
- {
-  "cn": "盘曲陷阱",
-  "en": "Coiled Trap"
  },
  {
   "cn": "高阶生命药剂",
@@ -912,10 +884,6 @@
   "en": "Dark Staff"
  },
  {
-  "cn": "飞镖陷阱",
-  "en": "Dart Trap"
- },
- {
   "cn": "懦夫护甲",
   "en": "Dastard Armour"
  },
@@ -994,10 +962,6 @@
  {
   "cn": "吞噬权杖",
   "en": "Devouring Sceptre"
- },
- {
-  "cn": "虔心束衣",
-  "en": "Devout Garb"
  },
  {
   "cn": "宝钻",
@@ -1110,10 +1074,6 @@
  {
   "cn": "典雅战弩",
   "en": "Elegant Crossbow"
- },
- {
-  "cn": "优雅法器",
-  "en": "Elegant Focus"
  },
  {
   "cn": "典雅战刃",
@@ -1354,10 +1314,6 @@
  {
   "cn": "石拳",
   "en": "Fists of Stone"
- },
- {
-  "cn": "焰刃巨剑",
-  "en": "Flanged Greatblade"
  },
  {
   "cn": "钉头锤",
@@ -1664,10 +1620,6 @@
   "en": "Grand Manchettes"
  },
  {
-  "cn": "堂皇护手",
-  "en": "Grand Mitts"
- },
- {
   "cn": "恢弘盛装",
   "en": "Grand Regalia"
  },
@@ -1920,10 +1872,6 @@
   "en": "Imperial Robe"
  },
  {
-  "cn": "熏香陷阱",
-  "en": "Incense Trap"
- },
- {
   "cn": "判官王冠",
   "en": "Inquisitor Crown"
  },
@@ -1934,10 +1882,6 @@
  {
   "cn": "精致手套",
   "en": "Intricate Gloves"
- },
- {
-  "cn": "巧妙陷阱",
-  "en": "Intricate Trap"
  },
  {
   "cn": "祈求腰带",
@@ -1958,10 +1902,6 @@
  {
   "cn": "钢铁连枷",
   "en": "Iron Flail"
- },
- {
-  "cn": "钢铁巨剑",
-  "en": "Iron Greatsword"
  },
  {
   "cn": "铁锻胫甲",
@@ -2060,10 +2000,6 @@
   "en": "Kamasan Tiara"
  },
  {
-  "cn": "寒芒巨剑",
-  "en": "Keen Greatsword"
- },
- {
   "cn": "克斯之衣",
   "en": "Keth Raiment"
  },
@@ -2082,10 +2018,6 @@
  {
   "cn": "骑士护手",
   "en": "Knightly Mitts"
- },
- {
-  "cn": "波刃小刀",
-  "en": "Kris Knife"
  },
  {
   "cn": "花边兜帽",
@@ -2232,10 +2164,6 @@
   "en": "Luxurious Slippers"
  },
  {
-  "cn": "术士法器",
-  "en": "Magus Focus"
- },
- {
   "cn": "术士冠冕",
   "en": "Magus Tiara"
  },
@@ -2246,10 +2174,6 @@
  {
   "cn": "拆信刀",
   "en": "Mail Breaker"
- },
- {
-  "cn": "锁环外套",
-  "en": "Mail Coat"
  },
  {
   "cn": "锁链战靴",
@@ -2430,10 +2354,6 @@
  {
   "cn": "黑曜石匕首",
   "en": "Obsidian Dagger"
- },
- {
-  "cn": "黑曜巨剑",
-  "en": "Obsidian Greatsword"
  },
  {
   "cn": "秘术家斗篷",
@@ -2624,10 +2544,6 @@
   "en": "Pious Leggings"
  },
  {
-  "cn": "虔信权杖",
-  "en": "Pious Sceptre"
- },
- {
   "cn": "嵌板腰带",
   "en": "Plate Belt"
  },
@@ -2654,10 +2570,6 @@
  {
   "cn": "坚铁护手",
   "en": "Plated Mitts"
- },
- {
-  "cn": "嵌板之衣",
-  "en": "Plated Raiment"
  },
  {
   "cn": "嵌板长衣",
@@ -2872,10 +2784,6 @@
   "en": "Ringmail Gauntlets"
  },
  {
-  "cn": "波纹巨剑",
-  "en": "Rippled Greatsword"
- },
- {
   "cn": "河流之衣",
   "en": "River Raiment"
  },
@@ -3018,14 +2926,6 @@
  {
   "cn": "符文执政官王冠",
   "en": "Runeforged Archon Crown"
- },
- {
-  "cn": "符文覆甲帽",
-  "en": "Runeforged Armoured Cap"
- },
- {
-  "cn": "符文铠装背心",
-  "en": "Runeforged Armoured Vest"
  },
  {
   "cn": "符文阵列轻盾",
@@ -3412,10 +3312,6 @@
   "en": "Runeforged Detailed Mitts"
  },
  {
-  "cn": "符文虔心束衣",
-  "en": "Runeforged Devout Garb"
- },
- {
   "cn": "符文神礼王冠",
   "en": "Runeforged Divine Crown"
  },
@@ -3740,10 +3636,6 @@
   "en": "Runeforged Grand Manchettes"
  },
  {
-  "cn": "符文堂皇护手",
-  "en": "Runeforged Grand Mitts"
- },
- {
   "cn": "符文恢弘盛装",
   "en": "Runeforged Grand Regalia"
  },
@@ -4048,10 +3940,6 @@
   "en": "Runeforged Magus Tiara"
  },
  {
-  "cn": "符文锁环外套",
-  "en": "Runeforged Mail Coat"
- },
- {
   "cn": "符文锁链战靴",
   "en": "Runeforged Mail Sabatons"
  },
@@ -4238,10 +4126,6 @@
  {
   "cn": "符文嵌板轻盾",
   "en": "Runeforged Plated Buckler"
- },
- {
-  "cn": "符文嵌板之衣",
-  "en": "Runeforged Plated Raiment"
  },
  {
   "cn": "符文嵌板长衣",
@@ -4516,10 +4400,6 @@
   "en": "Runeforged Skycrown Tiara"
  },
  {
-  "cn": "符文惩罚者护甲",
-  "en": "Runeforged Slayer Armour"
- },
- {
   "cn": "符文滑布外衣",
   "en": "Runeforged Sleek Jacket"
  },
@@ -4622,10 +4502,6 @@
  {
   "cn": "符文钢缘便鞋",
   "en": "Runeforged Steelpoint Shoes"
- },
- {
-  "cn": "符文钢趾靴",
-  "en": "Runeforged Steeltoe Boots"
  },
  {
   "cn": "符文缝合手套",
@@ -4750,10 +4626,6 @@
  {
   "cn": "符文音调法器",
   "en": "Runeforged Tonal Focus"
- },
- {
-  "cn": "符文磨难外衣",
-  "en": "Runeforged Torment Jacket"
  },
  {
   "cn": "符文破碎手套",
@@ -5044,14 +4916,6 @@
   "en": "Runemastered Antler Focus"
  },
  {
-  "cn": "符文师匠覆甲帽",
-  "en": "Runemastered Armoured Cap"
- },
- {
-  "cn": "符文师匠铠装背心",
-  "en": "Runemastered Armoured Vest"
- },
- {
   "cn": "符文师匠阵列轻盾",
   "en": "Runemastered Array Buckler"
  },
@@ -5202,10 +5066,6 @@
  {
   "cn": "符文师匠铭刻法器",
   "en": "Runemastered Engraved Focus"
- },
- {
-  "cn": "符文师匠启迪长袍",
-  "en": "Runemastered Enlightened Robe"
  },
  {
   "cn": "符文师匠探索者护甲",
@@ -5528,10 +5388,6 @@
   "en": "Runemastered Plated Buckler"
  },
  {
-  "cn": "符文师匠嵌板之衣",
-  "en": "Runemastered Plated Raiment"
- },
- {
   "cn": "符文师匠彩羽法器",
   "en": "Runemastered Plumed Focus"
  },
@@ -5702,10 +5558,6 @@
  {
   "cn": "符文师匠冷钢之铠",
   "en": "Runemastered Steel Plate"
- },
- {
-  "cn": "符文师匠钢趾靴",
-  "en": "Runemastered Steeltoe Boots"
  },
  {
   "cn": "符文师匠缝合手套",
@@ -6092,10 +5944,6 @@
   "en": "Shortsword"
  },
  {
-  "cn": "破片陷阱",
-  "en": "Shrapnel Trap"
- },
- {
   "cn": "圣地权杖",
   "en": "Shrine Sceptre"
  },
@@ -6174,10 +6022,6 @@
  {
   "cn": "天冠冠冕",
   "en": "Skycrown Tiara"
- },
- {
-  "cn": "惩罚者护甲",
-  "en": "Slayer Armour"
  },
  {
   "cn": "滑布长靴",
@@ -6328,10 +6172,6 @@
   "en": "Splitting Greataxe"
  },
  {
-  "cn": "鬼灵长杖",
-  "en": "Spriggan Staff"
- },
- {
   "cn": "疾奔之腿",
   "en": "Sprinters Leg"
  },
@@ -6380,10 +6220,6 @@
   "en": "Steelpoint Shoes"
  },
  {
-  "cn": "钢趾靴",
-  "en": "Steeltoe Boots"
- },
- {
   "cn": "星辉项链",
   "en": "Stellar Amulet"
  },
@@ -6414,10 +6250,6 @@
  {
   "cn": "巨石连枷",
   "en": "Stone Flail"
- },
- {
-  "cn": "磐石巨剑",
-  "en": "Stone Greatsword"
  },
  {
   "cn": "坚石胫甲",
@@ -6517,7 +6349,7 @@
  },
  {
   "cn": "剑刃长矛",
-  "en": "Sword Spear"
+  "en": "Bladed Spear"
  },
  {
   "cn": "猛禽利爪",
@@ -6644,10 +6476,6 @@
   "en": "Torment Club"
  },
  {
-  "cn": "磨难外衣",
-  "en": "Torment Jacket"
- },
- {
   "cn": "破碎手套",
   "en": "Torn Gloves"
  },
@@ -6760,10 +6588,6 @@
   "en": "Ultimate Mana Flask"
  },
  {
-  "cn": "超凡巨剑",
-  "en": "Ultra Greatsword"
- },
- {
   "cn": "潜能之戒",
   "en": "Unset Ring"
  },
@@ -6814,10 +6638,6 @@
  {
   "cn": "漂泊者护甲",
   "en": "Vagabond Armour"
- },
- {
-  "cn": "喋血之刃",
-  "en": "Vampiric Blade"
  },
  {
   "cn": "浸漆战弩",
@@ -7064,10 +6884,6 @@
   "en": "Wreath Focus"
  },
  {
-  "cn": "腾龙节杖",
-  "en": "Wyrm Quarterstaff"
- },
- {
   "cn": "巨龙鳞外套",
   "en": "Wyrmscale Coat"
  },
@@ -7090,5 +6906,465 @@
  {
   "cn": "天顶长衣",
   "en": "Zenith Vestments"
+ },
+ {
+  "cn": "华丽外套",
+  "en": "Adorned Coat"
+ },
+ {
+  "cn": "亘古节杖",
+  "en": "Aeonic Quarterstaff"
+ },
+ {
+  "cn": "土罐陷阱",
+  "en": "Amphora Trap"
+ },
+ {
+  "cn": "先祖之剑",
+  "en": "Ancestral Sword"
+ },
+ {
+  "cn": "贫血药剂",
+  "en": "Anemic Flask"
+ },
+ {
+  "cn": "护身长剑",
+  "en": "Arming Longsword"
+ },
+ {
+  "cn": "纵火陷阱",
+  "en": "Arsonist's Trap"
+ },
+ {
+  "cn": "平衡长剑",
+  "en": "Balanced Longsword"
+ },
+ {
+  "cn": "篮式陷阱",
+  "en": "Basket Trap"
+ },
+ {
+  "cn": "步兵巨剑",
+  "en": "Bastard Sword"
+ },
+ {
+  "cn": "束带外套",
+  "en": "Belted Coat"
+ },
+ {
+  "cn": "火盆陷阱",
+  "en": "Brazier Trap"
+ },
+ {
+  "cn": "充能短剑",
+  "en": "Charged Dirk"
+ },
+ {
+  "cn": "酋长之弓",
+  "en": "Chieftain Bow"
+ },
+ {
+  "cn": "酋长之剑",
+  "en": "Chieftain Sword"
+ },
+ {
+  "cn": "时序权杖",
+  "en": "Chronal Sceptre"
+ },
+ {
+  "cn": "双刃砍刀",
+  "en": "Claymore"
+ },
+ {
+  "cn": "发条陷阱",
+  "en": "Clockwork Trap"
+ },
+ {
+  "cn": "导管陷阱",
+  "en": "Conduit Trap"
+ },
+ {
+  "cn": "征召之器",
+  "en": "Conscripted Instrument"
+ },
+ {
+  "cn": "贪欲之刃",
+  "en": "Covetous Blade"
+ },
+ {
+  "cn": "新月匕首",
+  "en": "Crescent Dagger"
+ },
+ {
+  "cn": "诅咒之刃",
+  "en": "Cursed Blade"
+ },
+ {
+  "cn": "毁灭护手",
+  "en": "Destroyer Mitts"
+ },
+ {
+  "cn": "恐惧长剑",
+  "en": "Dread Longsword"
+ },
+ {
+  "cn": "德鲁伊长杖",
+  "en": "Druidic Staff"
+ },
+ {
+  "cn": "奢华战弩",
+  "en": "Extravagant Crossbow"
+ },
+ {
+  "cn": "轻羽长靴",
+  "en": "Featherweight Boots"
+ },
+ {
+  "cn": "焰形长剑",
+  "en": "Flamberge"
+ },
+ {
+  "cn": "华彩长剑",
+  "en": "Flourished Longsword"
+ },
+ {
+  "cn": "黄金臂甲",
+  "en": "Golden Bracers"
+ },
+ {
+  "cn": "金色护胫",
+  "en": "Golden Greaves"
+ },
+ {
+  "cn": "金耀之铠",
+  "en": "Golden Plate"
+ },
+ {
+  "cn": "金辉盾牌",
+  "en": "Golden Shield"
+ },
+ {
+  "cn": "哥特长剑",
+  "en": "Gothic Sword"
+ },
+ {
+  "cn": "巨剑",
+  "en": "Greatsword"
+ },
+ {
+  "cn": "重型陷阱",
+  "en": "Heavy Trap"
+ },
+ {
+  "cn": "巫蛊之刃",
+  "en": "Hexed Blade"
+ },
+ {
+  "cn": "神祝长剑",
+  "en": "Holy Longsword"
+ },
+ {
+  "cn": "磨砺匕首",
+  "en": "Honed Dagger"
+ },
+ {
+  "cn": "钩式陷阱",
+  "en": "Hook Trap"
+ },
+ {
+  "cn": "饥渴长剑",
+  "en": "Hungering Longsword"
+ },
+ {
+  "cn": "帝国长剑",
+  "en": "Imperial Sword"
+ },
+ {
+  "cn": "炼狱战弩",
+  "en": "Infernal Crossbow"
+ },
+ {
+  "cn": "精工战弩",
+  "en": "Intricate Crossbow"
+ },
+ {
+  "cn": "颚式陷阱",
+  "en": "Jaw Trap"
+ },
+ {
+  "cn": "卡古兰短剑",
+  "en": "Kalguuran Shortsword"
+ },
+ {
+  "cn": "坎达之剑",
+  "en": "Khanda"
+ },
+ {
+  "cn": "双刃弯刀",
+  "en": "Kopis"
+ },
+ {
+  "cn": "致命陷阱",
+  "en": "Lethal Trap"
+ },
+ {
+  "cn": "轻盈之刃",
+  "en": "Lithe Blade"
+ },
+ {
+  "cn": "满载腰带",
+  "en": "Loaded Belt"
+ },
+ {
+  "cn": "开山砍刀",
+  "en": "Machete"
+ },
+ {
+  "cn": "众神板甲",
+  "en": "Maji Platemail"
+ },
+ {
+  "cn": "大师陷阱",
+  "en": "Masterwork Trap"
+ },
+ {
+  "cn": "机械陷阱",
+  "en": "Mechanised Trap"
+ },
+ {
+  "cn": "午夜短剑",
+  "en": "Midnight Dirk"
+ },
+ {
+  "cn": "熔岩短剑",
+  "en": "Molten Shortsword"
+ },
+ {
+  "cn": "蒙坦特剑",
+  "en": "Montante"
+ },
+ {
+  "cn": "殓骨之剑",
+  "en": "Mortuary Sword"
+ },
+ {
+  "cn": "神谕法器",
+  "en": "Oracular Focus"
+ },
+ {
+  "cn": "华丽小刀",
+  "en": "Ornate Knife"
+ },
+ {
+  "cn": "华丽长剑",
+  "en": "Ornate Longsword"
+ },
+ {
+  "cn": "厚重护甲",
+  "en": "Overclad Armour"
+ },
+ {
+  "cn": "幻影短剑",
+  "en": "Phantom Kris"
+ },
+ {
+  "cn": "虔信节杖",
+  "en": "Pious Quarterstaff"
+ },
+ {
+  "cn": "破甲刺刃",
+  "en": "Plate Piercer"
+ },
+ {
+  "cn": "羽饰便帽",
+  "en": "Plumed Cap"
+ },
+ {
+  "cn": "始源之刃",
+  "en": "Primordial Blade"
+ },
+ {
+  "cn": "普洛斯彼罗的硬币",
+  "en": "Prospero's Coin"
+ },
+ {
+  "cn": "辉光法器",
+  "en": "Radiant Focus"
+ },
+ {
+  "cn": "清算外衣",
+  "en": "Reckoner Jacket"
+ },
+ {
+  "cn": "涟漪长剑",
+  "en": "Rippled Longsword"
+ },
+ {
+  "cn": "仪式匕首",
+  "en": "Ritual Dagger"
+ },
+ {
+  "cn": "仪式之剑",
+  "en": "Ritual Sword"
+ },
+ {
+  "cn": "朽木长桨",
+  "en": "Rotwood Oar"
+ },
+ {
+  "cn": "符文华丽外套",
+  "en": "Runeforged Adorned Coat"
+ },
+ {
+  "cn": "符文弧刃长剑",
+  "en": "Runeforged Arced Blade"
+ },
+ {
+  "cn": "符文步兵巨剑",
+  "en": "Runeforged Bastard Sword"
+ },
+ {
+  "cn": "符文束带外套",
+  "en": "Runeforged Belted Coat"
+ },
+ {
+  "cn": "符文毁灭护手",
+  "en": "Runeforged Destroyer Mitts"
+ },
+ {
+  "cn": "符文厚重护甲",
+  "en": "Runeforged Overclad Armour"
+ },
+ {
+  "cn": "符文羽饰便帽",
+  "en": "Runeforged Plumed Cap"
+ },
+ {
+  "cn": "符文清算外衣",
+  "en": "Runeforged Reckoner Jacket"
+ },
+ {
+  "cn": "符文学者法衣",
+  "en": "Runeforged Scholar's Raiment"
+ },
+ {
+  "cn": "符文黑影束衣",
+  "en": "Runeforged Umbral Garb"
+ },
+ {
+  "cn": "符文师匠华丽外套",
+  "en": "Runemastered Adorned Coat"
+ },
+ {
+  "cn": "符文师匠秘法之衣",
+  "en": "Runemastered Arcane Raiment"
+ },
+ {
+  "cn": "符文师匠扣带裹手",
+  "en": "Runemastered Buckled Wraps"
+ },
+ {
+  "cn": "符文师匠花边兜帽",
+  "en": "Runemastered Lace Hood"
+ },
+ {
+  "cn": "符文师匠羽饰便帽",
+  "en": "Runemastered Plumed Cap"
+ },
+ {
+  "cn": "符文师匠学者法衣",
+  "en": "Runemastered Scholar's Raiment"
+ },
+ {
+  "cn": "符文师匠镶钉长靴",
+  "en": "Runemastered Studded Boots"
+ },
+ {
+  "cn": "符文师匠磨难外衣",
+  "en": "Runemastered Torment Jacket"
+ },
+ {
+  "cn": "符文师匠吸血长剑",
+  "en": "Runemastered Vampiric Longsword"
+ },
+ {
+  "cn": "骑兵马刀",
+  "en": "Sabre"
+ },
+ {
+  "cn": "庇护之剑",
+  "en": "Sanctuary Sword"
+ },
+ {
+  "cn": "锯刃长剑",
+  "en": "Saw Blade"
+ },
+ {
+  "cn": "猩红坠饰",
+  "en": "Scarlet Pendant"
+ },
+ {
+  "cn": "学者法衣",
+  "en": "Scholar's Raiment"
+ },
+ {
+  "cn": "灼热法杖",
+  "en": "Searing Wand"
+ },
+ {
+  "cn": "杀戮之刃",
+  "en": "Slaughter Blade"
+ },
+ {
+  "cn": "套索陷阱",
+  "en": "Snare Trap"
+ },
+ {
+  "cn": "灵体短剑",
+  "en": "Spectral Kris"
+ },
+ {
+  "cn": "风暴匕首",
+  "en": "Storm Dagger"
+ },
+ {
+  "cn": "圣殿战矛",
+  "en": "Temple Spear"
+ },
+ {
+  "cn": "时光之刃",
+  "en": "Temporal Blade"
+ },
+ {
+  "cn": "暮光长剑",
+  "en": "Twilight Longsword"
+ },
+ {
+  "cn": "暴君之刃",
+  "en": "Tyrant Blade"
+ },
+ {
+  "cn": "黑影束衣",
+  "en": "Umbral Garb"
+ },
+ {
+  "cn": "吸血长剑",
+  "en": "Vampiric Longsword"
+ },
+ {
+  "cn": "吸血之剑",
+  "en": "Vampiric Sword"
+ },
+ {
+  "cn": "电能陷阱",
+  "en": "Voltaic Trap"
+ },
+ {
+  "cn": "战弓",
+  "en": "Warbow"
+ },
+ {
+  "cn": "翼形匕首",
+  "en": "Winged Dagger"
  }
 ]
