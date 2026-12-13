@@ -2502,5 +2502,617 @@
  {
   "cn": "轰雷之剑",
   "en": "Blade Conduit"
+ },
+ {
+  "cn": "天降巨锚",
+  "en": "Anchor Drop"
+ },
+ {
+  "cn": "奥术招架",
+  "en": "Arcane Parry"
+ },
+ {
+  "cn": "极寒旋风斩",
+  "en": "Arctic Cyclone"
+ },
+ {
+  "cn": "极寒墓葬",
+  "en": "Arctic Tomb"
+ },
+ {
+  "cn": "光明堡垒",
+  "en": "Bastion of Light"
+ },
+ {
+  "cn": "蝠翼迷雾",
+  "en": "Batwing Brume"
+ },
+ {
+  "cn": "硬壳虫群",
+  "en": "Beetle Swarm"
+ },
+ {
+  "cn": "刃爆",
+  "en": "Blade Plunge"
+ },
+ {
+  "cn": "飞刃风暴",
+  "en": "Blade Vortex"
+ },
+ {
+  "cn": "暗夜之刃",
+  "en": "Blade of Night"
+ },
+ {
+  "cn": "炽燃怒视",
+  "en": "Blazing Glare"
+ },
+ {
+  "cn": "炽焰漩涡",
+  "en": "Blazing Vortex"
+ },
+ {
+  "cn": "月影祝福",
+  "en": "Blessing of Lunaris"
+ },
+ {
+  "cn": "狂野怒火",
+  "en": "Blood Rage"
+ },
+ {
+  "cn": "鲜血容器",
+  "en": "Blood Reservoir"
+ },
+ {
+  "cn": "鲜血献祭",
+  "en": "Blood Sacrifice"
+ },
+ {
+  "cn": "浸血之刃",
+  "en": "Bloodied Blade"
+ },
+ {
+  "cn": "血月晶体",
+  "en": "Bloodmoon Crystals"
+ },
+ {
+  "cn": "猎血潜行",
+  "en": "Bloodstalker"
+ },
+ {
+  "cn": "骨矛大阵",
+  "en": "Bonespear Field"
+ },
+ {
+  "cn": "地堡克星",
+  "en": "Bunkerbuster"
+ },
+ {
+  "cn": "燃烧雕塑",
+  "en": "Burning Effigy"
+ },
+ {
+  "cn": "黑暗斗篷",
+  "en": "Cloak of Darkness"
+ },
+ {
+  "cn": "集束陷阱",
+  "en": "Cluster Trap"
+ },
+ {
+  "cn": "毒蛇鞭击",
+  "en": "Cobra Lash"
+ },
+ {
+  "cn": "震荡陷阱",
+  "en": "Concussive Trap"
+ },
+ {
+  "cn": "能量连接",
+  "en": "Conduit"
+ },
+ {
+  "cn": "应急方案",
+  "en": "Contingency Plan"
+ },
+ {
+  "cn": "撕裂大地",
+  "en": "Crushing Earth"
+ },
+ {
+  "cn": "华丽谢幕",
+  "en": "Curtain Call"
+ },
+ {
+  "cn": "旋风斩",
+  "en": "Cyclone"
+ },
+ {
+  "cn": "蜃景之舞",
+  "en": "Dancing Mirages"
+ },
+ {
+  "cn": "飞镖陷阱",
+  "en": "Dart Traps"
+ },
+ {
+  "cn": "恶魔术士",
+  "en": "Demon Magus"
+ },
+ {
+  "cn": "支配",
+  "en": "Dominate"
+ },
+ {
+  "cn": "双面诡诈",
+  "en": "Duplicity"
+ },
+ {
+  "cn": "回音击",
+  "en": "Echoing Strikes"
+ },
+ {
+  "cn": "黑暗之蚀",
+  "en": "Eclipse"
+ },
+ {
+  "cn": "电殛陷阱",
+  "en": "Electrocution Trap"
+ },
+ {
+  "cn": "强能徽章",
+  "en": "Empower Medallion"
+ },
+ {
+  "cn": "不灭传承",
+  "en": "Enduring Legacy"
+ },
+ {
+  "cn": "迅猛突刺",
+  "en": "Engage"
+ },
+ {
+  "cn": "无尽尖啸",
+  "en": "Eternal Screams"
+ },
+ {
+  "cn": "虚空匕首",
+  "en": "Ethereal Knives"
+ },
+ {
+  "cn": "剔骨",
+  "en": "Eviscerate"
+ },
+ {
+  "cn": "阿格纳之牙",
+  "en": "Fangs of Agnar"
+ },
+ {
+  "cn": "火焰陷阱",
+  "en": "Fire Trap"
+ },
+ {
+  "cn": "火焰行者",
+  "en": "Flamewalker"
+ },
+ {
+  "cn": "冻结陷阱",
+  "en": "Freezing Trap"
+ },
+ {
+  "cn": "霜焰",
+  "en": "Frostflame"
+ },
+ {
+  "cn": "真菌地带",
+  "en": "Fungal Terrain"
+ },
+ {
+  "cn": "电能弹药",
+  "en": "Galvanic Rounds"
+ },
+ {
+  "cn": "间歇冰泉",
+  "en": "Geyser"
+ },
+ {
+  "cn": "黑暗交易",
+  "en": "Grim Bargain"
+ },
+ {
+  "cn": "断头台",
+  "en": "Guillotine"
+ },
+ {
+  "cn": "血流不止",
+  "en": "Haemorrhage"
+ },
+ {
+  "cn": "夏乌拉之捷",
+  "en": "Herald of Chayula"
+ },
+ {
+  "cn": "圣焰羁绊",
+  "en": "Holyflame Link"
+ },
+ {
+  "cn": "荣誉之刃",
+  "en": "Honourbound Blade"
+ },
+ {
+  "cn": "闲置之手",
+  "en": "Idle Hands"
+ },
+ {
+  "cn": "地狱阔步",
+  "en": "Infernal Step"
+ },
+ {
+  "cn": "遁入暗影",
+  "en": "Into The Shadows"
+ },
+ {
+  "cn": "锯齿锋刃",
+  "en": "Jagged Edge"
+ },
+ {
+  "cn": "守焰者",
+  "en": "Keeper of the Flame"
+ },
+ {
+  "cn": "暗光潜行者",
+  "en": "Lightless Stalker"
+ },
+ {
+  "cn": "熔火锻炉",
+  "en": "Molten Forge"
+ },
+ {
+  "cn": "梦魇",
+  "en": "Nightmare"
+ },
+ {
+  "cn": "虚空陷阱",
+  "en": "Null Trap"
+ },
+ {
+  "cn": "橡誓之焰",
+  "en": "Oaksworn Flame"
+ },
+ {
+  "cn": "完美风暴",
+  "en": "Perfect Squall"
+ },
+ {
+  "cn": "连环突刺",
+  "en": "Perforate"
+ },
+ {
+  "cn": "瘟疫齐射",
+  "en": "Pestilent Volley"
+ },
+ {
+  "cn": "剧毒陷阱",
+  "en": "Poison Trap"
+ },
+ {
+  "cn": "力量地脉",
+  "en": "Power Leylines"
+ },
+ {
+  "cn": "蜃影射手",
+  "en": "Projected Mirage"
+ },
+ {
+  "cn": "纵火之契",
+  "en": "Pyromantic Pact"
+ },
+ {
+  "cn": "阳炎辐照",
+  "en": "Radiance"
+ },
+ {
+  "cn": "钢铁之雨",
+  "en": "Rain of Steel"
+ },
+ {
+  "cn": "躯壳复苏",
+  "en": "Raise Husk"
+ },
+ {
+  "cn": "释放毒素",
+  "en": "Release Toxins"
+ },
+ {
+  "cn": "撕裂冲刺",
+  "en": "Rending Dash"
+ },
+ {
+  "cn": "沙之闪现",
+  "en": "Sand Blink"
+ },
+ {
+  "cn": "流沙冲击",
+  "en": "Sandblast"
+ },
+ {
+  "cn": "替罪羔羊",
+  "en": "Scapegoat"
+ },
+ {
+  "cn": "废料回收",
+  "en": "Scrap Collector"
+ },
+ {
+  "cn": "沸腾金属",
+  "en": "Seething Metal"
+ },
+ {
+  "cn": "自我牺牲",
+  "en": "Self Sacrifice"
+ },
+ {
+  "cn": "剧毒蛇主",
+  "en": "Serpent Bearer"
+ },
+ {
+  "cn": "暗影突袭",
+  "en": "Shadow Assault"
+ },
+ {
+  "cn": "暗影萃取",
+  "en": "Shadow Extraction"
+ },
+ {
+  "cn": "暗影幻象",
+  "en": "Shadow Illusion"
+ },
+ {
+  "cn": "暗影步",
+  "en": "Shadowstep"
+ },
+ {
+  "cn": "凛冬碎片",
+  "en": "Shard of Winter"
+ },
+ {
+  "cn": "雷霆震慑",
+  "en": "Shock and Awe"
+ },
+ {
+  "cn": "震爆弹片",
+  "en": "Shockburst Shards"
+ },
+ {
+  "cn": "破片陷阱",
+  "en": "Shrapnel Trap"
+ },
+ {
+  "cn": "幽影",
+  "en": "Shroud"
+ },
+ {
+  "cn": "沙之围城",
+  "en": "Siege of Sands"
+ },
+ {
+  "cn": "穿膛",
+  "en": "Skewer"
+ },
+ {
+  "cn": "凌迟之风",
+  "en": "Slicing Winds"
+ },
+ {
+  "cn": "灵魂萃取",
+  "en": "Soul Extraction"
+ },
+ {
+  "cn": "努葛玛呼之灵",
+  "en": "Spirit of Ngamahu"
+ },
+ {
+  "cn": "索瑞之灵",
+  "en": "Spirits of Solerai"
+ },
+ {
+  "cn": "磐石守卫",
+  "en": "Stone Ward"
+ },
+ {
+  "cn": "风暴歌者",
+  "en": "Storm Caster"
+ },
+ {
+  "cn": "时空凝滞",
+  "en": "Suspend in Time"
+ },
+ {
+  "cn": "撕裂现实",
+  "en": "Tear Through Reality"
+ },
+ {
+  "cn": "雷霆冲击",
+  "en": "Thunderous Impact"
+ },
+ {
+  "cn": "刹那",
+  "en": "Transience"
+ },
+ {
+  "cn": "蝮蛇打击",
+  "en": "Viper Strike"
+ },
+ {
+  "cn": "温暖",
+  "en": "Warmth"
+ },
+ {
+  "cn": "狼人兽群",
+  "en": "Werewolf Pack"
+ },
+ {
+  "cn": "回旋之刃",
+  "en": "Whirling Blades"
+ },
+ {
+  "cn": "亡者低语",
+  "en": "Whispers of the Damned"
+ },
+ {
+  "cn": "裂界斩",
+  "en": "Worldcutter"
+ },
+ {
+  "cn": "乌旗守卫之刃",
+  "en": "Blades of the Blackguard"
+ },
+ {
+  "cn": "鲜血新星",
+  "en": "Blood Nova"
+ },
+ {
+  "cn": "鲜血地面",
+  "en": "Blood Pool"
+ },
+ {
+  "cn": "斗场之血",
+  "en": "Blood of the Arena"
+ },
+ {
+  "cn": "强化壁垒",
+  "en": "Bolstered Bulwark"
+ },
+ {
+  "cn": "埋藏之刃",
+  "en": "Buried Blade"
+ },
+ {
+  "cn": "充能烈焰",
+  "en": "Chargedflame"
+ },
+ {
+  "cn": "怒海导体",
+  "en": "Conduit of the Stormy Seas"
+ },
+ {
+  "cn": "贝达特契约",
+  "en": "Covenant of Beidat"
+ },
+ {
+  "cn": "咕尔契约",
+  "en": "Covenant of Ghorr"
+ },
+ {
+  "cn": "亡者替身",
+  "en": "Dead Ringer"
+ },
+ {
+  "cn": "黑暗吞噬",
+  "en": "Engulf in Darkness"
+ },
+ {
+  "cn": "艾兹麦战旗",
+  "en": "Ezomyte Standard"
+ },
+ {
+  "cn": "噬血之刃",
+  "en": "Feasting Blade"
+ },
+ {
+  "cn": "狂热战吼",
+  "en": "Fervent Cry"
+ },
+ {
+  "cn": "血肉块",
+  "en": "Flesh Chunks"
+ },
+ {
+  "cn": "熔岩者的锻炉",
+  "en": "Forge of the Molten One"
+ },
+ {
+  "cn": "刻纹尖桩",
+  "en": "Graven Stakes"
+ },
+ {
+  "cn": "穿刺之刃",
+  "en": "Impaling Blade"
+ },
+ {
+  "cn": "卡古兰战旗",
+  "en": "Kalguuran Standard"
+ },
+ {
+  "cn": "卡鲁战旗",
+  "en": "Karui Standard"
+ },
+ {
+  "cn": "动能过载",
+  "en": "Kinetic Overload"
+ },
+ {
+  "cn": "魔力蓄能",
+  "en": "Mana Battery"
+ },
+ {
+  "cn": "马拉克斯战旗",
+  "en": "Maraketh Standard"
+ },
+ {
+  "cn": "月华碎影",
+  "en": "Moonbeams"
+ },
+ {
+  "cn": "完美引弓",
+  "en": "Perfect Draw"
+ },
+ {
+  "cn": "快速换位",
+  "en": "Rapid Reposition"
+ },
+ {
+  "cn": "借力打力",
+  "en": "Redirection"
+ },
+ {
+  "cn": "镜像",
+  "en": "Reflection"
+ },
+ {
+  "cn": "大漠之沙",
+  "en": "Sand of the Dunes"
+ },
+ {
+  "cn": "盾牌投掷",
+  "en": "Shield Throw"
+ },
+ {
+  "cn": "时之围城",
+  "en": "Siege of Time"
+ },
+ {
+  "cn": "飞掠石",
+  "en": "Skittering Stone"
+ },
+ {
+  "cn": "风暴猎袭",
+  "en": "Stormhunt"
+ },
+ {
+  "cn": "亚硫酸榴弹",
+  "en": "Sulphite Grenade"
+ },
+ {
+  "cn": "雪峰风暴",
+  "en": "Tempest of the Snowy Peaks"
+ },
+ {
+  "cn": "剧毒芽孢",
+  "en": "Toxic Pustules"
+ },
+ {
+  "cn": "瓦尔战旗",
+  "en": "Vaal Standard"
  }
 ]

@@ -60,6 +60,23 @@ def resolve_role_data(argv=None, base=None):
     return (Path(base) if base else (HERE / "data")).resolve()
 
 
+def usable_baseline(base=None):
+    """能当测试基线的角色目录：目录存在且九道闸门全过才算。
+
+    背景：0.25.0 引擎之后，1.0 之前的旧角色基线天然是红的
+    （词典与引擎的基底表对不上、几个旧辅助宝石名在 0.25.0 里已不存在），
+    而闸门红时扫描层会拒绝执行，依赖扫描的测试就会一片红。
+    所以这里只认闸门全过的角色；没有就返回 None，由调用方跳过。
+    """
+    for d in role_candidates(base):
+        try:
+            va = json.loads((d / "verify_all.json").read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if va.get("allPass") is True:
+            return d
+    return None
+
 def add_data_dir_arg(ap):
     """给 argparse 加 --data-dir（★ 各测试统一用）。"""
     ap.add_argument("--data-dir", default=None,

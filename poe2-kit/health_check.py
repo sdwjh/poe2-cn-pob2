@@ -120,6 +120,16 @@ def main():
     roles = ALL_ROLES
     if a.roles:
         roles = [x.strip() for x in a.roles.split(",") if x.strip()]
+    else:
+        # 角色目录发现：旧的 1.0 之前角色已退役到 data/roles/_legacy/，
+        # 这里按现存的角色目录走（_ 开头的目录不算角色）。
+        _rd = DATA / "roles"
+        if _rd.is_dir():
+            _found = [q.name for q in sorted(_rd.iterdir())
+                      if q.is_dir() and not q.name.startswith("_")
+                      and (q / "char_data.json").is_file()]
+            if _found:
+                roles = _found
     roles = [r for r in roles if (DATA / "roles" / r).is_dir()]
 
     t0 = time.time()

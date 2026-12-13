@@ -3378,5 +3378,501 @@
  {
   "cn": "防御姿态",
   "en": "Defensive Stance"
+ },
+ {
+  "cn": "丰裕残片 I",
+  "en": "Abundant Remnants I"
+ },
+ {
+  "cn": "丰裕残片 II",
+  "en": "Abundant Remnants II"
+ },
+ {
+  "cn": "剧烈腐化",
+  "en": "Acute Affliction"
+ },
+ {
+  "cn": "仙馔 I",
+  "en": "Ambrosia I"
+ },
+ {
+  "cn": "增幅",
+  "en": "Amplification"
+ },
+ {
+  "cn": "先祖优势",
+  "en": "Ancestral Advantage"
+ },
+ {
+  "cn": "先祖强音",
+  "en": "Ancestral Crescendo"
+ },
+ {
+  "cn": "先祖炼狱",
+  "en": "Ancestral Inferno"
+ },
+ {
+  "cn": "护甲粉碎",
+  "en": "Armour Break"
+ },
+ {
+  "cn": "护甲内爆",
+  "en": "Armour Implosion"
+ },
+ {
+  "cn": "大气魔力",
+  "en": "Atmospheric Mana"
+ },
+ {
+  "cn": "誓约无情暴击",
+  "en": "Avowed Inexorable Critical"
+ },
+ {
+  "cn": "弹道学",
+  "en": "Ballistics"
+ },
+ {
+  "cn": "惑敌幽影",
+  "en": "Beguiling Shades"
+ },
+ {
+  "cn": "刀刃爆发",
+  "en": "Blade Eruption"
+ },
+ {
+  "cn": "致盲效能",
+  "en": "Blinding Potency"
+ },
+ {
+  "cn": "鲜血收割",
+  "en": "Blood Reave"
+ },
+ {
+  "cn": "血气",
+  "en": "Bloodthirst"
+ },
+ {
+  "cn": "丰饶",
+  "en": "Bounty"
+ },
+ {
+  "cn": "破坏定身",
+  "en": "Breaking Pin"
+ },
+ {
+  "cn": "爆裂新星",
+  "en": "Burst Nova"
+ },
+ {
+  "cn": "谋定陷阱",
+  "en": "Calculated Traps"
+ },
+ {
+  "cn": "连锁反应",
+  "en": "Chain Reaction"
+ },
+ {
+  "cn": "能量球抑制器",
+  "en": "Charge Inhibitor"
+ },
+ {
+  "cn": "充能电球",
+  "en": "Charged Sparks"
+ },
+ {
+  "cn": "劈砍姿态",
+  "en": "Cleaving Stance"
+ },
+ {
+  "cn": "毒蛇之云",
+  "en": "Cloud Of Vipers"
+ },
+ {
+  "cn": "冰霜抑制器",
+  "en": "Cold Inhibitor"
+ },
+ {
+  "cn": "燃烧",
+  "en": "Combustion"
+ },
+ {
+  "cn": "破裂之境",
+  "en": "Compound Fracture"
+ },
+ {
+  "cn": "隐匿",
+  "en": "Conceal"
+ },
+ {
+  "cn": "黑暗折磨",
+  "en": "Dark Torture"
+ },
+ {
+  "cn": "食死徒",
+  "en": "Deatheater"
+ },
+ {
+  "cn": "朽坏",
+  "en": "Decay"
+ },
+ {
+  "cn": "肢解 I",
+  "en": "Dismember I"
+ },
+ {
+  "cn": "肢解 II",
+  "en": "Dismember II"
+ },
+ {
+  "cn": "耐久度 I",
+  "en": "Durability I"
+ },
+ {
+  "cn": "耐久度 II",
+  "en": "Durability II"
+ },
+ {
+  "cn": "元素汇流",
+  "en": "Elemental Confluence"
+ },
+ {
+  "cn": "元素穿透",
+  "en": "Elemental Penetration"
+ },
+ {
+  "cn": "侵蚀之沙",
+  "en": "Eroding Sands"
+ },
+ {
+  "cn": "增强图腾",
+  "en": "Escalating Totems"
+ },
+ {
+  "cn": "剜除",
+  "en": "Excision"
+ },
+ {
+  "cn": "爆破撤退",
+  "en": "Explosive Retreat"
+ },
+ {
+  "cn": "煽风点火 I",
+  "en": "Fan The Flames I"
+ },
+ {
+  "cn": "寻找弱点",
+  "en": "Find Weakness"
+ },
+ {
+  "cn": "火焰抑制器",
+  "en": "Fire Inhibitor"
+ },
+ {
+  "cn": "愤怒之泉",
+  "en": "Font of Anger"
+ },
+ {
+  "cn": "狂乱速攻",
+  "en": "Frantic Rapid Attacks"
+ },
+ {
+  "cn": "狂怒斩击",
+  "en": "Frenzied Slicing"
+ },
+ {
+  "cn": "新装箭匣",
+  "en": "Fresh Clip"
+ },
+ {
+  "cn": "自冰封边缘",
+  "en": "From the Icy Brink"
+ },
+ {
+  "cn": "电光之刃 I",
+  "en": "Galvanising Blades I"
+ },
+ {
+  "cn": "电光之刃 II",
+  "en": "Galvanising Blades II"
+ },
+ {
+  "cn": "光耀屠杀",
+  "en": "Glorious Carnage"
+ },
+ {
+  "cn": "穿凿",
+  "en": "Gouge"
+ },
+ {
+  "cn": "引雷之柱",
+  "en": "Grounding Rod"
+ },
+ {
+  "cn": "膨胀风暴",
+  "en": "Growing Storm"
+ },
+ {
+  "cn": "沉重投射物 I",
+  "en": "Heavy Projectiles I"
+ },
+ {
+  "cn": "沉重投射物 II",
+  "en": "Heavy Projectiles II"
+ },
+ {
+  "cn": "穿刺之刃 I",
+  "en": "Impaling Blade I"
+ },
+ {
+  "cn": "穿刺之刃 II",
+  "en": "Impaling Blade II"
+ },
+ {
+  "cn": "穿刺之刃 III",
+  "en": "Impaling Blade III"
+ },
+ {
+  "cn": "无情暴击",
+  "en": "Inexorable Critical"
+ },
+ {
+  "cn": "炼狱强化",
+  "en": "Infernal Empowerment"
+ },
+ {
+  "cn": "炼狱火海",
+  "en": "Inferno"
+ },
+ {
+  "cn": "灌注抑制器",
+  "en": "Infusion Inhibitor"
+ },
+ {
+  "cn": "怒火中烧",
+  "en": "Inner Rage"
+ },
+ {
+  "cn": "闪电抑制器",
+  "en": "Lightning Inhibitor"
+ },
+ {
+  "cn": "活体闪电 I",
+  "en": "Living Lightning I"
+ },
+ {
+  "cn": "月华轰击",
+  "en": "Lunar Bombardment"
+ },
+ {
+  "cn": "恶性生长",
+  "en": "Malignant Growth"
+ },
+ {
+  "cn": "魔力迸发",
+  "en": "Mana Burst"
+ },
+ {
+  "cn": "死亡印记 I",
+  "en": "Mark for Death I"
+ },
+ {
+  "cn": "虹吸印记 I",
+  "en": "Mark of Siphoning I"
+ },
+ {
+  "cn": "从容节省弹药",
+  "en": "Measured Ammo Conservation"
+ },
+ {
+  "cn": "多重陷阱",
+  "en": "Multitrap"
+ },
+ {
+  "cn": "新星投射物",
+  "en": "Nova Projectiles"
+ },
+ {
+  "cn": "开放创口",
+  "en": "Open Wound"
+ },
+ {
+  "cn": "开放创口 II",
+  "en": "Open Wound II"
+ },
+ {
+  "cn": "过度增幅",
+  "en": "Overamplification"
+ },
+ {
+  "cn": "超载引导",
+  "en": "Overchannel"
+ },
+ {
+  "cn": "无上狂怒",
+  "en": "Overpowering Fury"
+ },
+ {
+  "cn": "弥漫亵渎",
+  "en": "Pervasive Profanity"
+ },
+ {
+  "cn": "迷踪",
+  "en": "Phasing"
+ },
+ {
+  "cn": "预设引信",
+  "en": "Planned Fuse"
+ },
+ {
+  "cn": "极地电球",
+  "en": "Polar Sparks"
+ },
+ {
+  "cn": "实用魔法",
+  "en": "Practical Magic"
+ },
+ {
+  "cn": "亵渎",
+  "en": "Profanity"
+ },
+ {
+  "cn": "投射物加速",
+  "en": "Projectile Acceleration"
+ },
+ {
+  "cn": "持久触电",
+  "en": "Prolonged Electrocution"
+ },
+ {
+  "cn": "傀儡大师 I",
+  "en": "Puppet Master I"
+ },
+ {
+  "cn": "傀儡大师 II",
+  "en": "Puppet Master II"
+ },
+ {
+  "cn": "纯粹残暴",
+  "en": "Pure Brutality"
+ },
+ {
+  "cn": "淬灭",
+  "en": "Quench"
+ },
+ {
+  "cn": "快速箭匣",
+  "en": "Rapid Clip"
+ },
+ {
+  "cn": "无休晕眩",
+  "en": "Relentless Stun"
+ },
+ {
+  "cn": "残片效能",
+  "en": "Remnant Potency"
+ },
+ {
+  "cn": "残片共鸣",
+  "en": "Remnant Resonance"
+ },
+ {
+  "cn": "援护",
+  "en": "Reprieve"
+ },
+ {
+  "cn": "坚韧幽影 I",
+  "en": "Resilient Shades I"
+ },
+ {
+  "cn": "坚韧幽影 II",
+  "en": "Resilient Shades II"
+ },
+ {
+  "cn": "黄沙与死亡",
+  "en": "Sand and Death"
+ },
+ {
+  "cn": "沙暴",
+  "en": "Sandstorm"
+ },
+ {
+  "cn": "焚躯烈焰 III",
+  "en": "Searing Flame III"
+ },
+ {
+  "cn": "震地剧变",
+  "en": "Seismic Upheaval"
+ },
+ {
+  "cn": "锐化之刃",
+  "en": "Sharpened Blades"
+ },
+ {
+  "cn": "碎裂招架",
+  "en": "Shattering Parry"
+ },
+ {
+  "cn": "变幻快速施法",
+  "en": "Shifting Rapid Casting"
+ },
+ {
+  "cn": "感电传导 I",
+  "en": "Shock Conduction I"
+ },
+ {
+  "cn": "探测机兽",
+  "en": "Skitterbots"
+ },
+ {
+  "cn": "幻灵搓射",
+  "en": "Spectral Staggershot"
+ },
+ {
+  "cn": "幻灵双射",
+  "en": "Spectral Twinshot"
+ },
+ {
+  "cn": "碎裂寒冰",
+  "en": "Splintering Ice"
+ },
+ {
+  "cn": "晕眩锤锻",
+  "en": "Stunforged"
+ },
+ {
+  "cn": "强控",
+  "en": "Subjugation"
+ },
+ {
+  "cn": "奇袭",
+  "en": "Surprise Attack"
+ },
+ {
+  "cn": "断层地面",
+  "en": "Tectonic Ground"
+ },
+ {
+  "cn": "杀戮快感 I",
+  "en": "Thrill of the Kill I"
+ },
+ {
+  "cn": "摇晃地面",
+  "en": "Unstable Ground"
+ },
+ {
+  "cn": "吸血主义",
+  "en": "Vampirism"
+ },
+ {
+  "cn": "无常幽影",
+  "en": "Volatile Shades"
+ },
+ {
+  "cn": "衰败魔蛊",
+  "en": "Wasting Hex"
+ },
+ {
+  "cn": "疾风刃",
+  "en": "Wind Blades"
  }
 ]
