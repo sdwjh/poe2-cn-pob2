@@ -36,9 +36,14 @@ def _char():
 
 
 def _pick_group(char, n=None, min_supports=1):
-    """★ 找一个带辅助的技能组（★ 不写死组号）。"""
+    """找一个带辅助的技能组（不写死组号）。
+
+    辅助的定义直接用生产代码的（ms._group_supports）：
+    1.0 允许把**主动技能**插进另一个技能的插槽，那类条目不是辅助；
+    混进来会让「替换辅助」变成「删主动技能」。
+    """
     for i, sk in enumerate(char.get("skills") or []):
-        sups = [si.get("typeLine") for si in (sk.get("socketedItems") or [])]
+        _gi, sups = ms._group_supports(char, i)
         if n is not None:
             if len(sups) == n:
                 return i, sups
@@ -53,7 +58,7 @@ def _pick_groups(char, min_supports=1):
     """★ 多个带辅助的技能组（★ 不写死组号）。"""
     out = []
     for i, sk in enumerate(char.get("skills") or []):
-        sups = [si.get("typeLine") for si in (sk.get("socketedItems") or [])]
+        _gi, sups = ms._group_supports(char, i)
         if len(sups) >= min_supports:
             out.append((i, sups))
     return out
@@ -69,7 +74,8 @@ _add = next((x for x in ("Elemental Armament III", "Elemental Armament I", "Verg
 _v = ms.build_support_swap_variant(_c, _i, remove_support=_rm, add_support=_add)
 check("1 变体 accepted=true", _v.get("accepted") is True, str(_v)[:180])
 _vc = ms.apply_variant(_c, _v, {})
-_new_sups = [si.get("typeLine") for si in _vc["skills"][_i].get("socketedItems") or []]
+_new_sups = [si.get("typeLine") for si in _vc["skills"][_i].get("socketedItems") or []
+                if si.get("support")]
 check("1 移除的辅助不见了", _rm not in _new_sups, str(_new_sups))
 check("1 加入的辅助在组里", _add in _new_sups, str(_new_sups))
 check("1 其他辅助没动",

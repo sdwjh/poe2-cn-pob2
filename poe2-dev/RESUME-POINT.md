@@ -43,7 +43,7 @@
 3. **异常原文不许进用户可见输出（traceback 那一类）**。原始 traceback 已在 `2e77169` 折成一行，kit 里也没有 `format_exc`，但异常原文（`str(e)`）还散在 25 个文件 59 处直接拼进 `reason` 与 `unresolved_reason`（例如 `agent_api.py:275`）。建议定一条统一约定：用户可见的 reason 只留一行摘要，异常细节留在产物文件里，再逐处核对。
 4. **验收日志补多候选澄清场景**（J4-9 判红）。`agent_qa_log.md` 里没有「目标命中多个组 -> 模型只提问不给数」这一段，多候选时的交互没有被验收过。
 
-### 等外部条件（现在做不了；共 16 条）
+### 等外部条件（现在做不了；共 17 条）
 
 | 事项 | 卡在哪 |
 |---|---|
@@ -56,6 +56,7 @@
 | 蒙坦特剑：1.0 新增剑基底的中文名 | 英文名 **Montante** 已查实（GGG base id `2HSword13`，poe2db 的 `/us/Two_Hand_Swords` 清单指向 `/us/Montante`，`/cn/Montante` 标题就是「蒙坦特剑」）并已补进 `base_types_cn_en.json`，`lexiconUnresolved` 已空。**PoB2 0.25.0 里也有这个基底**（两个变体：Bejewelled 与 25% increased Melee Strike Range），所以步骤 7 不再崩。但 0.25.0 的属性（物理 48-101 与 81-190、暴击 5 与 7.5、攻速 1.25 与 1）与国服线上（物理 67-100、暴击 6.5、攻速 1.15）对不上，**PoB2 基底属性与国服线上装备不一致，但至少能跑了**，仍等引擎更新 |
 | Evasion 到混沌那条词缀 | 纯 PoB2 数据缺口，等上游补数据。英文原文已查到：`(40 到 50)% of Evasion Rating also grants Chaos Damage reduction`，GGG stat family 是 `PercentEvasionRatingAppliesToChaosDamage`，出自 1.0 新传奇 `Duskblight`（`/us/Duskblight` 标题是 Duskblight Bold Sabatons，`/cn/Duskblight` 标题是「幽暗凋零 光鲜战靴」）。但 PoB2 0.25.0 的 `Modules/ModParser.lua` 里只有护甲那一支（`:2626` 的 `armour also applies to (%a+) damage`），`PercentEvasion` 全库零命中，缺的是 Evasion 到混沌这一支。同一个传奇的 `+45% of Armour also applies to Chaos Damage` 能翻译成功，所以差的就是 Evasion 这一支。补词典没用，PoB2 解析不了 |
 | 1.0 角色少 11 个天赋节点 | PoB2 的 1_0 树里没有 14354、17386、22820、34570、46213、49123、49308、52660、55625、61963、64768 这 11 个国服已在用的节点。判定口径已改成多数命中（treeVersion 现在正确返回 1_0）。**0.25.0 的 1_0 树仍然缺 10 个**（只有 14354 进了树），仍要等 PoB2 引擎更新 |
+| 扫描层的候选池与辅助替换表是旧角色的 | `scan/candidates.json` 的 10 件装备候选全是旧角色的基底（War Spear / Solar Amulet / Prismatic Ring…），1.0 角色的 15 件装备基底一个都不匹配 -> 装备替换变体 0 个；`SUPPORT_SWAPS` / `CONTROL_SWAPS` 是硬编码表，不含 1.0 角色的辅助名（Upheaval / Rage I / Rapid Attacks I…）-> 辅助组合替换变体 0 个。后果：报告的「定向扫描」与「形态变更实测」两节是空的（2026-12-13 用户视角验证实测）。报告的「换装建议」走市场候选（430 件），不受影响 |
 | Duskblight（幽暗凋零）这个传奇 | 纯 PoB2 数据缺口，等上游补数据。PoB2 0.25.0 的 `Data/Uniques/boots.lua` 里没有这个传奇（全文搜索 Duskblight 零命中），所以国服 1.0 的这件鞋的固有机制在 PoB2 侧不生效。它带的词缀是我们喂的，照样生效。G6 的标识符落位把它记成软失败（只警告不阻塞）。 |
 | Earthrend（裂地斩）被插在别的技能插槽里 | 纯 PoB2 机制缺口，等上游支持。1.0 的机制允许把**主动技能**插进另一个技能的插槽，国服样本里「裂地斩」就是插在「召唤侍从」插槽里的主动技能（带 gemTabs 与 gemSockets，属性是 Attack/Sword/Trigger 那套，不是 SupportGem）。PoB2 0.25.0 的 `Classes/ImportTab.lua:1140` 对插槽条目统一按 `<名字> Support` 查，而 `gemForBaseName` 里只有 `earthrend`（它是主动技能）、没有 `earthrend support`，所以 PoB2 自己的 #2769 上报把它列成 unrecognised。这一条 #2769 报得出、我们的 G6 报不出（它只查标识符落位）。 |
 | 四条已知偏差要重新定案 | life +218 / fireResist +11 / dex −10 / evasion −3005。1.0 改了机制，可能不再成立或数值变了。按 `VERSION-UPGRADE.md` Step 4.1 的 8 条复查清单逐条查（查根因是否还成立，不是查偏差数值） |
@@ -349,3 +350,41 @@ G1 词典完整、X（辅助与技能宝石两侧的 1 代遗留名补不了）�
 ### 10.5 一处口径修正：主技能组不绑武器组 2
 
 `pob2_bridge.py` 的 ws2 面板口径检查原来只在「没有任何组绑武器组 2」时放行。开荒角色有 13 个组、其中组 4 绑了武器组 2，但**主技能组（组 11）绑的是 ws1** —— 这种情况下 ws2 面板必然是 ws1 口径的复制，数值没错只是重复，不是口径污染。判定改为：主技能组本身不绑 ws2 时也放行并标注 `singleWeaponSet`。
+
+## 十一、1.0 角色的用户视角验证（2026-12-13）
+
+验证方法：跑一次完整的 run_e2e（83 秒，不复用扫描产物），读 bd_report.md（473 行、38 个小节），
+看它能不能回答两个问题：这个角色的 DPS 靠什么、该换什么。
+
+### 11.1 结论：主线答得上来
+
+**DPS 靠什么**：
+
+- 主输出：Bloodied Blade（组 11 / 武器组 1），DPS 1571.64
+- 消融实测逐组归因：组 4 Pounce 与组 12 Blade Conduit 各 -304.19（-19.35%），其余 10 组 Δ=0（无影响）
+- 提升方向梯度表 12 条，每条带实测单位收益（最高：技能/辅助宝石等级 DPS +91.00/级）
+
+**该换什么**：
+
+- 换装建议一节：候选 430 件、槽位 18 个、实测 449 次（2493 ms），自检 16 个槽位异常 0
+- 15 条带 Δ主DPS、ΔEHP、关联维度的具体建议，前三条：
+  明恩的慧心 换到 Ring 2 → 主 DPS +947.2；灵魂甲胄 换到 Body Armour → +887.8；原初之罪 换到 Ring 2 → +735.0
+
+### 11.2 答不上来的部分（缺口在数据层，不在框架）
+
+| 报告小节 | 状态 | 原因 |
+|---|---|---|
+| 定向扫描 | 只有 3 个候选（全是珠宝），Top 0 | 装备替换变体 0 个、辅助组合变体 0 个 |
+| 形态变更实测（辅助组合 / 天赋节点 / 组合变更） | 三节全空 | 同上 |
+| 在售市场 / 按缺口找装备 / Pareto 前沿 | 未跑 | market_swap.json / market_gap.json / pareto.json 没产出 |
+
+变体扫描这一支为空的两个根因（都是**旧角色的数据**，不是代码问题）：
+
+1. `scan/candidates.json` 是旧角色的候选池（War Spear、Winged Spear、Solar Amulet、Prismatic Ring、
+   Emerald Ring、Sapphire Ring、Utility Belt），1.0 角色的 15 件装备基底一个都不匹配 → 装备替换变体 0 个。
+   注：报告的「换装建议」用的是市场候选（430 件），不受这个影响。
+2. `SUPPORT_SWAPS` / `CONTROL_SWAPS` 是硬编码表，不含 1.0 角色的辅助名（Upheaval、Rage I、Rapid Attacks I 等）
+   → 辅助组合替换变体 0 个。
+
+另有 6 处「原因未验证（不猜）」：都是 DPS=0 的 secondary_damage 组（组 1/5 的 Earthrend、组 9 Sand Scour、
+组 10 Charged Slash、组 12 Blade Conduit）。组 12 既 DPS=0 又对主输出有 -304.19 的消融贡献，两处都如实写出。

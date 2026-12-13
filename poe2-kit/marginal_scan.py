@@ -271,7 +271,10 @@ def _group_supports(char, group_id, idx_map=None):
         _i = group_id
     if _i is None or not (0 <= _i < len(_skills)):
         return None, None
-    return _i, [si.get("typeLine") for si in (_skills[_i].get("socketedItems") or [])]
+    # 只取辅助：1.0 允许把**主动技能**插进另一个技能的插槽（国服样本里「裂地斩」就是），
+    # 所以插槽里的条目不全是辅助，必须按 support 标志过滤。
+    return _i, [si.get("typeLine") for si in (_skills[_i].get("socketedItems") or [])
+               if si.get("support")]
 
 
 def build_support_swap_variant(char, group_id, remove_support=None, add_support=None,
@@ -569,8 +572,14 @@ def load_candidates(data_dir=None):
     data_dir 为 None 时按运行期解析的产物目录取；不再用 import 时求值的全局 SCAN。
     """
     _scan = _resolve_scan_dir(data_dir)
-    j = json.loads((_scan / "candidates.json").read_text(encoding="utf-8"))
-    return ({e["name"]: e for e in j["equip"]}, {e["name"]: e for e in j["jewels"]})
+    # 候选池是**可选输入**：没有它就只是没有装备/珠宝替换变体，
+    # 不该让整轮扫描崩掉（缺文件 -> 空池）。
+    try:
+        j = json.loads((_scan / "candidates.json").read_text(encoding="utf-8"))
+    except Exception:
+        return ({}, {})
+    return ({e["name"]: e for e in (j.get("equip") or [])},
+            {e["name"]: e for e in (j.get("jewels") or [])})
 
 
 def _candidates(data_dir=None):
@@ -686,7 +695,7 @@ def apply_variant(base, v, idx_map):
     if v["kind"] == "support":
         sk = c["skills"][idx_map[v["group"]]]
         for si in sk.get("socketedItems", []):
-            if si.get("typeLine") == v["old"]:
+            if si.get("support") and si.get("typeLine") == v["old"]:
                 si["typeLine"] = v["new"]
                 break
         else:
@@ -704,7 +713,7 @@ def apply_variant(base, v, idx_map):
         _add = v.get("added")
         _pos = None
         for _k2, _si in enumerate(_items):
-            if _rm and _si.get("typeLine") == _rm:
+            if _rm and _si.get("support") and _si.get("typeLine") == _rm:
                 _pos = _k2
                 break
         if _rm and _pos is None:
@@ -1016,15 +1025,26 @@ def main():
     scan_dir = _resolve_scan_dir(data_dir)
 
     # 结构层：主输出组 / 扫描目标组全部来自 build_structure.json（不硬编码组号）
+    # 结构文件跟着角色目录走（--data-dir 隔离）：
+    # 角色目录没有才退回 kit 根目录的旧版布局。
+    # 不跟着走会读到别的角色（或过期）的结构层 -> 扫描口径与角色对不上。
+    _st_path = a.structure
+    if not _st_path:
+        _role_st = data_dir / "build_structure.json"
+        _st_path = _role_st if _role_st.is_file() else STRUCTURE_FILE
     try:
-        structure = load_structure(a.structure)
+        structure = load_structure(_st_path)
     except RuntimeError as e:
         print("%s" % e)
         return 2
     main_id = structure["main_damage_skill"]["socket_group_id"]
     main_skill = structure["main_damage_skill"].get("skill_name") or ""
     main_ws = structure["main_damage_skill"].get("weapon_set")
-    all_variants = build_variants(structure)
+    # 变体按【当前角色】生成（装备/珠宝的槽位与物品名）：
+    # 静态表 EQUIP_VARIANTS/JEWEL_VARIANTS 写死的是旧角色的槽位，
+    # 换角色就会对不存在的槽位报错并中止整个扫描。
+    base_char = json.loads((data_dir / "char_data.json").read_text(encoding="utf-8"))
+    all_variants = build_variants(structure, char=base_char)
     by_id = {v["id"]: v for v in all_variants}
     if a.ids.strip() == "*":
         ids = [v["id"] for v in all_variants]
@@ -1082,7 +1102,6 @@ def main():
         print("结构层缺 weapon_set_usage 主组，终止")
         return 2
 
-    base_char = json.loads((data_dir / "char_data.json").read_text(encoding="utf-8"))
     # 组号 -> skills 下标映射（仅 support 变体需要；经桥接层签名匹配）
     idx_map = {}
     for v in variants:
