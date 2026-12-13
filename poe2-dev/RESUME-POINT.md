@@ -48,7 +48,7 @@
 | 事项 | 卡在哪 |
 |---|---|
 | 1.0 角色的 share_code | 已拿到一个开荒角色的码并跑过转换器（样本在 `samples/poe2-cn-wegame-1.0`）。runbook 步骤 4 已完成，步骤 5 与步骤 6（重算产物与报告、体检）等下面三条解决后再走 |
-| 词典要按 PoB2 0.25.0 重建基底表 | 基底与雕纹已补完（基底 117 条、雕纹 16 条）。重建后覆盖：基底 1842/1842、雕纹 318/318、传奇 437/437 全 100%；辅助宝石 633/651（97.2%）、技能宝石 557/576（96.7%），剩下的 18 与 19 个是 poe2db 上没有对应页的 1 代遗留名（Alchemist's Boon、Arohongui's Bloodmoon、Assassin's Mark、Chayula's Grasp、Companion: {0} 这类），补不了 |
+| 词典要按 PoB2 0.25.0 重建基底表 | 基底、雕纹、宝石四个域**全部 100%**（基底 1842/1842、雕纹 318/318、传奇 437/437、辅助宝石 651/651、技能宝石 575/575），G1 转绿。取名办法记在第九节：poe2db 的英文名页面要按撇号连写（Arohongui's Bloodmoon 的 slug 是 Arohonguis_Bloodmoon），用两个清单页加逐页多形态 slug 查；只查单页会漏掉三成 |
 | 1.0 技能的 CN→EN 缺 | 8 个里补了 8 个：召唤侍从 Summon Squire、裂地斩 Earthrend、沙暴斩 Sand Scour、充能挥砍 Charged Slash、轰雷之剑 Blade Conduit、剧变 Upheaval、防御姿态 Defensive Stance、瓦尔战旗 Vaal Standard。瓦尔战旗是 1.0 新升华 Knight 给的战旗技能（国服用四孔非凡宝石下发），英文名从 PoB2 侧来：1_0 树有 Grants Skill: Vaal Standard，Gems.lua 里也有，poe2db 的 /cn/Vaal_Standard 标题正是「瓦尔战旗」。另外浸血之刃的旧映射 Bloodsoaked Blade 是 1.0 之前的陈旧错名，已按 poe2db 的 /cn/Bloodied_Blade 与 PoB2 的 Gems.lua 改成 Bloodied Blade。主动技能命中 PoB2 Gems 从 5/12 升到 12/12 |
 | 1.0 角色缺 .build 文件 | G7（PoB原生build）要在角色目录里找 .build 文件，`data/roles/poe2-cn-wegame-1.0/` 里没有，闸门因此红 |
 | 旧角色基线已退役 | 旧的 1.0 之前角色（poe2-cn-wegame、char2、char3，treeVersion 0_5）的产物移到 data/roles/_legacy/，样本留在 samples/（词典的映射出处核对 J1-10 要读国服原始数据）。这三条在 0.25.0 引擎下闸门天然红（词典与引擎的基底表对不上、四个旧辅助宝石名在 0.25.0 里已不存在），扫描闸门拒绝，依赖扫描的测试会一片红 |
@@ -276,3 +276,20 @@ G1 词典完整、X（辅助与技能宝石两侧的 1 代遗留名补不了）�
 - 根因：cn_en_map.json 的 byLabel 里 浸血之刃 的 en 字段还停在 Bloodsoaked Blade（1.0 之前的国服市场快照留下的），skills_cn_en.json 也没这条。byLabel 与 skills_cn_en.json 都已改成 Bloodied Blade。
 
 因此没有改 G6 的判定范围：技能组的 typeLine 必须能被 PoB2 的 Gems.lua 查到，否则 PoB2 建不出这个技能组（这是硬失败，不是收录差异），check_id_space.py 对 skills[].typeLine 用 need（硬）与对装备传奇名用 need_soft（软）的区分是对的。改完 G6 的 gem 类失败从 12 条降到 0 条，剩下 11 条全是天赋节点（PoB2 的 1_0 树缺这 11 个）。
+
+### 9.7 宝石中文名的全局查法（上一轮漏了三成）
+
+上一轮记「poe2db 上查不到中文名」是查法不对，不是数据缺失。40 个缺口里 37 个是真缺口，全局查法查到 36 个：
+
+- 撇号连写是关键。poe2db 的 slug 把撇号吃掉再连写：Arohongui's Bloodmoon 的 slug 是 Arohonguis_Bloodmoon（不是 Arohongui's_Bloodmoon），Chayula's Grasp 是 Chayulas_Grasp，Oisin's Oath 是 Oisins_Oath。只试单页会全部 404。
+- 两个清单页要宽松解析。/cn/Skill_Gems 与 /cn/Support_Gems 里每个条目形如 <a href="/cn/<slug>">中文名</a>，用 [^<]{1,40} 这种窄正则会漏掉带标签或超长的条目（上一轮就是这里漏的）。宽松解析后两个页共抽到 1287 个条目。
+- autocomplete 全量 JSON 用不上。poe2db 的 autocomplete_cn / autocomplete_tw / autocomplete_us（cn_en_map.json 的 source 里记着地址）只覆盖物品与关键字，不含技能与辅助宝石，40 个缺口只命中 Intimidate 一个（它本身是关键字）。
+- 站内搜索页不是真搜索。/cn/search?q=... 对任何查询都返回同一份 93809 字节的通用页面，不能作为查证依据。
+
+查到的 36 个里有 4 个中文名与词典已有条目重名，处理分三种：
+
+1. PoB2 已删的旧英文名，词典里指向它是陈旧映射，直接改：鸦群密谋 的 Spiraling Conspiracy 改 Spiralling Conspiracy（PoB2 的拼写是双 l），威吓 的 Intimidates 改 Intimidate，活靶子 的 Easy Target 改 Sitting Duck。
+2. 同一个中文名对应两个英文名（GGG 改名或 PoB2 给多等级变体单独取名）：末日将至 对应 Impending Doom（id 是 SkillGemImpendingDoomSupport）与 Imminent Doom（id 是 SkillGemImpendingDoomTwoSupport），定身 对应 Pin 与 Pinned。词典的 en 侧由 cn 侧反转而来（en.setdefault），所以同一个中文名可以挂两条记录：cn 侧取第一条，en 侧两个英文名都在，G1 就都覆盖了。已按这个办法追加两条别名。
+3. 内部占位名：Soul Crystal: {0} 与既有的 Companion: {0}、Spectre: {0} 同类（PoB2 的技能变体模板，不是 GGG 物品），加进 verify_lexicon.py 的 POB2_INTERNAL 豁免集。
+
+剩下真查不到的只有 Oisin's Oath 一个：PoB2 有（id 是 SkillGemOisinsOathSupport，辅助域），poe2db 各种 slug 形态都 404，autocomplete 与清单页也没有。中文名待查，没有猜。

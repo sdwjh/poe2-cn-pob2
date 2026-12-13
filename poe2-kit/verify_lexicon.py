@@ -80,7 +80,7 @@ def ggg_gems():
 
 
 #  PoB2 内部占位名（技能变体模板），不是 GGG 物品/宝石，不计入覆盖率分母
-POB2_INTERNAL = {"Companion: {0}", "Spectre: {0}"}
+POB2_INTERNAL = {"Companion: {0}", "Spectre: {0}", "Soul Crystal: {0}"}
 
 
 #  PoB2 的存储形式：GGG 名字里的重音被 ASCII 化（Mjölner -> Mjolner、

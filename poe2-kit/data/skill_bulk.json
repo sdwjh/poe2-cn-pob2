@@ -1321,7 +1321,7 @@
  },
  {
   "cn": "鸦群密谋",
-  "en": "Spiraling Conspiracy"
+  "en": "Spiralling Conspiracy"
  },
  {
   "cn": "灵魂容器",
@@ -2109,7 +2109,7 @@
  },
  {
   "cn": "威吓",
-  "en": "Intimidates"
+  "en": "Intimidate"
  },
  {
   "cn": "咒祈",
@@ -3114,5 +3114,69 @@
  {
   "cn": "瓦尔战旗",
   "en": "Vaal Standard"
+ },
+ {
+  "cn": "亚欧红古的血月",
+  "en": "Arohongui's Bloodmoon"
+ },
+ {
+  "cn": "暗影印记",
+  "en": "Assassin's Mark"
+ },
+ {
+  "cn": "卡迪甘的杰作",
+  "en": "Cadigan's Masterwork"
+ },
+ {
+  "cn": "烛匠之焰",
+  "en": "Candlemaker's Incinerate"
+ },
+ {
+  "cn": "夏乌拉之握",
+  "en": "Chayula's Grasp"
+ },
+ {
+  "cn": "科塔席契约",
+  "en": "Covenant of K'Tash"
+ },
+ {
+  "cn": "幻梦者之途",
+  "en": "Dreamer's Path"
+ },
+ {
+  "cn": "角斗士的勇武",
+  "en": "Gladiator's Prowess"
+ },
+ {
+  "cn": "伊泽洛的原型",
+  "en": "Izaro's Prototype"
+ },
+ {
+  "cn": "解放者战车",
+  "en": "Liberator's Chariot"
+ },
+ {
+  "cn": "马雷格罗的萃取",
+  "en": "Maligaro's Extraction"
+ },
+ {
+  "cn": "山岳之醒",
+  "en": "Mountain's Wake"
+ },
+ {
+  "cn": "海妖之鳞",
+  "en": "Siren's Scales"
+ },
+ {
+  "cn": "塔萨里奥之冲刺",
+  "en": "Tasalio's Charge"
+ },
+ {
+  "cn": "毒蛇之咬",
+  "en": "Viper's Bite"
+ },
+ {
+  "cn": "织网者陷阱",
+  "en": "Weaver's Trap"
  }
 ]
