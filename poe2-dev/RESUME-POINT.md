@@ -47,8 +47,8 @@
 | 事项 | 卡在哪 |
 |---|---|
 | 1.0 角色的 share_code | 已拿到一个开荒角色的码并跑过转换器（样本在 `samples/poe2-cn-wegame-1.0`）。runbook 步骤 4 已完成，步骤 5 与步骤 6（重算产物与报告、体检）等下面三条解决后再走 |
-| 蒙坦特剑：1.0 新增剑基底的中文名 | PoB2 1.0 没有 rune-forged 剑变体（`Data/Bases/sword.lua` 的 13 个双手剑都没有 `increased Area of Effect for Attacks` 这个隐含，只有 mace 的 Runeforged 与 Runemastered Wooden Club 有）；活着的 1.0 属性（暴击 6.50%、攻速 1.40）与 PoB2 的双手剑（暴击 5、攻速 1.25 到 1.35）对不上，按序号猜成 Ultra Greatsword 会静默算错。需要英文名或 PoB2 引擎更新，等联网或引擎数据 |
-| Evasion 到混沌那条词缀 | 出自 1.0 新传奇 幽暗凋零（GGG id Duskblight）。PoB2 的 `Modules/ModParser.lua` 只有护甲那一支（`:2626`），缺 Evasion 那一支；PoB2 1.0 的 `Data/Uniques` 里也没有这个传奇。需要 1.0 的 stat 原文或该传奇的英文定义，等联网或引擎数据 |
+| 蒙坦特剑：1.0 新增剑基底的中文名 | 英文名已查到：**Montante**。GGG base id 是 `2HSword13`，poe2db 的 `/us/Two_Hand_Swords` 清单里该 id 的链接指向 `/us/Montante`，`/us/Montante` 与 `/cn/Montante` 双向确认，`/cn/Montante` 的标题就是「蒙坦特剑」。基底属性：物理 67-100、暴击 6.5%、攻速 1.15、隐含 15 到 20% increased Area of Effect for Attacks、需求 56 级 64 力 46 敏（线上装备的 86-129 / 暴击 6.50% / 攻速 1.40 正好是这组基数值加上本地词缀，已逐项核对）。词典已补进 `base_types_cn_en.json`（转换器基底映射 17/17，`lexiconUnresolved` 已空）。**但 PoB2 1.0 的引擎里没有 Montante**（`Data/Bases`、`Data/Uniques`、`Modules`、`Classes` 全库 0 命中），所以基底属性对不上、PoB2 仍认不出这个基底，**等引擎更新**；另外 `build_maps.py --target base` 重建时这条会被冲掉（它按 PoB2 的基底清单爬），要改成稳定来源 |
+| Evasion 到混沌那条词缀 | 英文原文已查到：`(40 到 50)% of Evasion Rating also grants Chaos Damage reduction`，GGG stat family 是 `PercentEvasionRatingAppliesToChaosDamage`，出自 1.0 新传奇 **Duskblight**（`/us/Duskblight` 的标题是 Duskblight Bold Sabatons，`/cn/Duskblight` 的标题是「幽暗凋零 光鲜战靴」）。PoB2 的 `Modules/ModParser.lua:2626` 只有护甲那一支（`armour also applies to (%a+) damage`），**缺 Evasion 那一支**（`PercentEvasion` 在全库 0 命中），所以补词典也没用：PoB2 1.0 的 `Data/Uniques` 里也没有 Duskblight 这个传奇，**需要引擎更新才能解析** |
 | 1.0 角色少 11 个天赋节点 | PoB2 的 1_0 树（5422 个节点）里没有 14354、17386、22820、34570、46213、49123、49308、52660、55625、61963、64768 这 11 个国服已在用的节点。判定口径已改成多数命中（treeVersion 现在正确返回 1_0），但这 11 个节点仍要等 PoB2 引擎更新 |
 | 四条已知偏差要重新定案 | life +218 / fireResist +11 / dex −10 / evasion −3005。1.0 改了机制，可能不再成立或数值变了。按 `VERSION-UPGRADE.md` Step 4.1 的 8 条复查清单逐条查（查根因是否还成立，不是查偏差数值） |
 | evasion 根因定案 | 只测到「国服闪避 = PoB2 闪避 × 1.30」在 poe2-cn-wegame 一个角色上成立；按 `HARD-CONSTRAINTS.md` 第 6 节，必须在**目标角色上做受控实验**定位，跨角色比较不能替代 |
@@ -71,7 +71,7 @@
    ```
 
    若计数不同，先 `git log --oneline -5` 与 `git status` 确认工作区状态，再判断是环境问题还是基线变了。
-3. 1.0 角色的 share_code 已拿到并跑过转换器（样本在 `samples/poe2-cn-wegame-1.0`，产物在 `poe2-kit/data/roles/poe2-cn-wegame-1.0`）。这一轮修了两条：quest 61 的映射表补了一条精确条目（`quest_stats_cn_en.json`），`detect_tree_version` 改成多数命中且领先第二名（1.0 角色 102 个 hash 落位 91 对 67，现在正确返回 1_0）。剩下三条在第三节，都要联网或 PoB2 引擎更新：蒙坦特剑没有英文名，PoB2 认不出这个基底，步骤 7 仍会崩，所以重算产物与报告、体检这两步先不做。
+3. 1.0 角色的 share_code 已拿到并跑过转换器（样本在 `samples/poe2-cn-wegame-1.0`，产物在 `poe2-kit/data/roles/poe2-cn-wegame-1.0`）。前一轮修了两条：quest 61 的映射表补了一条精确条目（`quest_stats_cn_en.json`），`detect_tree_version` 改成多数命中且领先第二名（1.0 角色 102 个 hash 落位 91 对 67，现在正确返回 1_0）。这一轮又查清了两条外部数据：蒙坦特剑的英文名是 Montante（已补词典，`lexiconUnresolved` 已空，未对齐只剩 Evasion 到混沌那一条词缀），Duskblight 的英文原文是 `of Evasion Rating also grants Chaos Damage reduction`。剩下的卡点只有一个：**PoB2 1.0 的引擎数据比国服 1.0 旧**（缺 Montante 基底、缺 Evasion 到混沌那一支解析规则、缺 Duskblight 这个传奇、1_0 树少 11 个节点），要等引擎更新。步骤 7 仍会崩，所以重算产物与报告、体检这两步先不做。
 4. 动手前的硬约束（每轮都适用）：不碰数据管线、不拉网络、不发 release、不跑 run_e2e、不重建产物、不查 evasion ×1.30 来源、不改 DEVIATION_SIGNATURE。产物在 `poe2-kit/data/roles/<角色>/`，是 gitignored 的运行产物。
 ### 常用入口
 
