@@ -42,11 +42,14 @@
 3. **异常原文不许进用户可见输出（traceback 那一类）**。原始 traceback 已在 `2e77169` 折成一行，kit 里也没有 `format_exc`，但异常原文（`str(e)`）还散在 25 个文件 59 处直接拼进 `reason` 与 `unresolved_reason`（例如 `agent_api.py:275`）。建议定一条统一约定：用户可见的 reason 只留一行摘要，异常细节留在产物文件里，再逐处核对。
 4. **验收日志补多候选澄清场景**（J4-9 判红）。`agent_qa_log.md` 里没有「目标命中多个组 -> 模型只提问不给数」这一段，多候选时的交互没有被验收过。
 
-### 等外部条件（现在做不了；共 7 条）
+### 等外部条件（现在做不了；共 10 条）
 
 | 事项 | 卡在哪 |
 |---|---|
-| 1.0 角色的 share_code | 唯一的硬阻塞。拿到后按 `VERSION-UPGRADE.md` runbook 步骤 4 到 6 跑：`pipeline_formal.py <share_code>`、重算产物与报告、`health_check.py` 体检 |
+| 1.0 角色的 share_code | 已拿到一个开荒角色的码并跑过转换器（样本在 `samples/poe2-cn-wegame-1.0`）。runbook 步骤 4 已完成，步骤 5 与步骤 6（重算产物与报告、体检）等下面三条解决后再走 |
+| 蒙坦特剑：1.0 新增剑基底的中文名 | PoB2 1.0 没有 rune-forged 剑变体（`Data/Bases/sword.lua` 的 13 个双手剑都没有 `increased Area of Effect for Attacks` 这个隐含，只有 mace 的 Runeforged 与 Runemastered Wooden Club 有）；活着的 1.0 属性（暴击 6.50%、攻速 1.40）与 PoB2 的双手剑（暴击 5、攻速 1.25 到 1.35）对不上，按序号猜成 Ultra Greatsword 会静默算错。需要英文名或 PoB2 引擎更新，等联网或引擎数据 |
+| Evasion 到混沌那条词缀 | 出自 1.0 新传奇 幽暗凋零（GGG id Duskblight）。PoB2 的 `Modules/ModParser.lua` 只有护甲那一支（`:2626`），缺 Evasion 那一支；PoB2 1.0 的 `Data/Uniques` 里也没有这个传奇。需要 1.0 的 stat 原文或该传奇的英文定义，等联网或引擎数据 |
+| 1.0 角色少 11 个天赋节点 | PoB2 的 1_0 树（5422 个节点）里没有 14354、17386、22820、34570、46213、49123、49308、52660、55625、61963、64768 这 11 个国服已在用的节点。判定口径已改成多数命中（treeVersion 现在正确返回 1_0），但这 11 个节点仍要等 PoB2 引擎更新 |
 | 四条已知偏差要重新定案 | life +218 / fireResist +11 / dex −10 / evasion −3005。1.0 改了机制，可能不再成立或数值变了。按 `VERSION-UPGRADE.md` Step 4.1 的 8 条复查清单逐条查（查根因是否还成立，不是查偏差数值） |
 | evasion 根因定案 | 只测到「国服闪避 = PoB2 闪避 × 1.30」在 poe2-cn-wegame 一个角色上成立；按 `HARD-CONSTRAINTS.md` 第 6 节，必须在**目标角色上做受控实验**定位，跨角色比较不能替代 |
 | CN 侧改名对齐 | EN 侧 6 条改名已入库，CN 侧新名要等新样本确认；现标注 `cn_pending_new_sample` 与 `cn_unknown` 两态 |
@@ -68,7 +71,7 @@
    ```
 
    若计数不同，先 `git log --oneline -5` 与 `git status` 确认工作区状态，再判断是环境问题还是基线变了。
-3. 现在的下一步是等 1.0 角色的 share_code，这是唯一的硬阻塞。拿到后按 `ALIGN-1.0-DATA.md` 步骤 4 到 6 走：`pipeline_formal.py <share_code>` 取样本、重算产物与报告、`health_check.py` 体检。在此之前不要动数据管线，也不要重跑旧角色的产物。
+3. 1.0 角色的 share_code 已拿到并跑过转换器（样本在 `samples/poe2-cn-wegame-1.0`，产物在 `poe2-kit/data/roles/poe2-cn-wegame-1.0`）。这一轮修了两条：quest 61 的映射表补了一条精确条目（`quest_stats_cn_en.json`），`detect_tree_version` 改成多数命中且领先第二名（1.0 角色 102 个 hash 落位 91 对 67，现在正确返回 1_0）。剩下三条在第三节，都要联网或 PoB2 引擎更新：蒙坦特剑没有英文名，PoB2 认不出这个基底，步骤 7 仍会崩，所以重算产物与报告、体检这两步先不做。
 4. 动手前的硬约束（每轮都适用）：不碰数据管线、不拉网络、不发 release、不跑 run_e2e、不重建产物、不查 evasion ×1.30 来源、不改 DEVIATION_SIGNATURE。产物在 `poe2-kit/data/roles/<角色>/`，是 gitignored 的运行产物。
 ### 常用入口
 

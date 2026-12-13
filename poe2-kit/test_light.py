@@ -305,6 +305,49 @@ def test_tree_version():
           _ver != "" and _hit == _tot, "识别为 %s，落位 %d/%d" % (_ver, _hit, _tot))
 
 
+    # 多数口径：只在 1_0 树里的节点 + 若干 PoB2 树没有的 hash -> 选 1_0
+    _n05 = _ed.tree_nodes(version="0_5")
+    _n10 = _ed.tree_nodes(version="1_0")
+    _others = set()
+    for _v in ("0_1", "0_2", "0_3", "0_4", "0_5"):
+        _others |= _ed.tree_nodes(version=_v)
+    _excl = sorted(_n10 - _others)[:30]
+    _unknown = ["99900001", "99900002", "99900003", "99900004", "99900005"]
+    if _excl:
+        _v2, _h2, _t2 = _ed.detect_tree_version(_excl + _unknown)
+        check("多数命中且领先第二名 -> 返回领先的那棵树",
+              _v2 == "1_0" and _h2 == len(_excl) and _t2 == len(_excl) + len(_unknown),
+              "识别为 %s，落位 %d/%d" % (_v2, _h2, _t2))
+    # 装得下全部 hash：取最新的一棵（旧口径不变）
+    _common = sorted(_n05 & _n10)[:5]
+    if _common:
+        _v3, _h3, _t3 = _ed.detect_tree_version(_common)
+        check("装得下全部 hash 时取最新的一棵树",
+              _v3 == "1_0" and _h3 == _t3,
+              "识别为 %s，落位 %d/%d" % (_v3, _h3, _t3))
+    # 并列且都装不下：不猜
+    if _common:
+        _v4, _h4, _t4 = _ed.detect_tree_version(_common[:1] + ["99900009"])
+        check("并列且都装不下时不猜（返回空串）",
+              _v4 == "" and _h4 < _t4,
+              "识别为 %r，落位 %d/%d" % (_v4, _h4, _t4))
+
+
+def test_quest_map():
+    """任务奖励映射表：1.0 的新形态要能查到精确条目。"""
+    _rows = json.loads((HERE / "data" / "quest_stats_cn_en.json").read_text(encoding="utf-8"))
+    _qmap = {str(r.get("cn")): str(r.get("en")) for r in _rows}
+    _cn = "61 [BrokenFace|Broken Boss Faces]"
+    check("quest 新形态有精确映射（%s）" % _cn,
+          _qmap.get(_cn) == "61 Broken Boss Faces",
+          "查到 %r" % _qmap.get(_cn))
+    _old = [_qmap.get(k) for k in ("52 个[BrokenFace|毁面首领]",
+                                   "57 个[BrokenFace|毁面首领]",
+                                   "58 个[BrokenFace|毁面首领]")]
+    check("同型旧条目的英文形态一致（数字 + Broken Boss Faces）",
+          bool(_old) and all(v and v.endswith("Broken Boss Faces") for v in _old),
+          str(_old))
+
 def main():
     test_lexicon()
     test_resolve_goal()
@@ -313,6 +356,7 @@ def main():
     test_static()
     test_gate_refusal()
     test_tree_version()
+    test_quest_map()
 
 
     print()

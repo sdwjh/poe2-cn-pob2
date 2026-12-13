@@ -226,22 +226,40 @@ def _tree_nodes_from_lua(path):
 def detect_tree_version(hashes, engine=None):
     """按天赋 hash 反查角色数据所属的树版本。
 
-    做法：逐个树版本看它是否包含**全部** hash，取能包含的最新的那个。
-    这是自验证的：角色数据来自哪个版本，那个版本的树就装得下它的全部节点。
+    口径：**命中节点最多的那棵**，且要领先第二名；装得下全部 hash 的版本优先
+    （取最新的一棵，保持旧口径的确定性）。
 
-    返回 (版本, 落位数, 总数)；一个版本都装不下时返回 ("", 0, 总数)。
+    为什么不再要求「必须装下全部 hash」：1.0 上线后国服角色的部分节点比 PoB2 的
+    树快照还新。实测 1.0 开荒角色 102 个 hash 里，1_0 树落位 91 个、0_5 落位 67 个，
+    另有 11 个两边都没有：14354、17386、22820、34570、46213、49123、49308、52660、
+    55625、61963、64768。严格口径会把这类角色判成空版本，引擎退回默认树，
+    35 个节点直接落空。
+
+    注意：多数口径**不代表树数据完整**——上面那 11 个节点 PoB2 的 1_0 树仍然没有，
+    用 1_0 树算出来的天赋分配会比国服少这 11 个节点。
+
+    返回 (版本, 落位数, 总数)；装不下又分不出领先者时返回 ("", 命中数, 总数)。
     """
     _hs = [str(h) for h in (hashes or [])]
     if not _hs:
         return ("", 0, 0)
-    _best = ("", 0, len(_hs))
+    _scores = []
     for _v in tree_versions(engine):
         _nodes = tree_nodes(engine, _v)
         if not _nodes:
             continue
         _hit = sum(1 for h in _hs if h in _nodes)
-        if _hit == len(_hs):
-            _best = (_v, _hit, len(_hs))
-        elif _hit > _best[1]:
-            _best = ("", _hit, len(_hs))
-    return _best
+        _scores.append((_v, _hit))
+    if not _scores:
+        return ("", 0, len(_hs))
+    _best_hit = max(_h for _v, _h in _scores)
+    # 装得下全部 hash：取最新的那棵（tree_versions 是从旧到新）
+    _full = [_v for _v, _h in _scores if _best_hit == len(_hs) and _h == _best_hit]
+    if _full:
+        return (_full[-1], _best_hit, len(_hs))
+    # 多数口径：命中最多且要领先第二名
+    _sorted = sorted(_scores, key=lambda _x: -_x[1])
+    _second = _sorted[1][1] if len(_sorted) > 1 else 0
+    if _sorted[0][1] <= _second:
+        return ("", _sorted[0][1], len(_hs))
+    return (_sorted[0][0], _sorted[0][1], len(_hs))
