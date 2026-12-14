@@ -391,6 +391,17 @@ def main():
     # 5) 结构层
 
 
+    # 6) Pareto 前沿（扫描后处理：读 records_full.jsonl，出 pareto.json）
+    #    放在扫描之后：它要拿实测记录才能算前沿与组合。
+    _pareto = REPO / "poe2-dev" / "pareto_scan.py"
+    if not _pareto.is_file():
+        print("--- 步骤 pareto --- 跳过（找不到 poe2-dev/pareto_scan.py）", flush=True)
+        results.append({"step": "pareto", "ok": True, "skipped": "pareto_scan.py 不存在", "seconds": 0.0})
+    else:
+        ok, _ = run_step("pareto", [PY, str(_pareto)], env, args.dry_run, results)
+        if not ok and not args.allow_partial:
+            return 2
+
     # 7) 事实层
     if args.skip_facts:
         print("--- 步骤 facts --- 跳过（--skip-facts）", flush=True)

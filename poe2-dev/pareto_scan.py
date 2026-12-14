@@ -14,8 +14,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+# 桥接层与扫描层在 poe2-kit 下（本文件在 poe2-dev/，原来导入不到）
+sys.path.insert(0, str(HERE.parent / "poe2-kit"))
 from pob2_bridge import Bridge  # noqa: E402
 import marginal_scan as ms  # noqa: E402
+
+# 管线脚本（run_build.py / scan_all_dps.py）在 poe2-kit 下
+KIT = HERE.parent / "poe2-kit"
 
 DATA, SCAN = ms.DATA, ms.SCAN
 PY = sys.executable
@@ -124,10 +129,19 @@ def main():
     # 组合验证用的变体表：同样由 build_structure.json 派生（不硬编码组号）
     try:
         structure = ms.load_structure()
+        structure_path = ms._resolve_data_dir() / "build_structure.json"
+        if not structure_path.is_file():
+            structure_path = ms.STRUCTURE_FILE
     except RuntimeError as e:
         print("%s" % e)
         return 1
-    structure_variants = {v["id"]: v for v in ms.build_variants(structure)}
+    # 变体表按**当前角色**生成（不带 char 会退回写死旧角色的静态表）
+    _char = None
+    try:
+        _char = json.loads((Path(DATA) / "char_data.json").read_text(encoding="utf-8"))
+    except Exception:
+        _char = None
+    structure_variants = {v["id"]: v for v in ms.build_variants(structure, char=_char)}
     main_id = structure["main_damage_skill"]["socket_group_id"]
     main_ws = structure["main_damage_skill"].get("weapon_set")
 
@@ -160,9 +174,9 @@ def main():
         wsu = structure.get("weapon_set_usage") or {}
         ws1_group = (wsu.get("ws1") or {}).get("mainGroup")
         ws2_group = (wsu.get("ws2") or {}).get("mainGroup")
-        for cmd in ([PY, str(HERE / "run_build.py"), "--char", str(cdir / "char_data.json"), "--out", str(cdir),
+        for cmd in ([PY, str(KIT / "run_build.py"), "--char", str(cdir / "char_data.json"), "--out", str(cdir),
                      "--ws1-group", str(ws1_group), "--ws2-group", str(ws2_group)],
-                    [PY, str(HERE / "scan_all_dps.py"), str(cdir / "char_data.json"), "--out", str(cdir)]):
+                    [PY, str(KIT / "scan_all_dps.py"), str(cdir / "char_data.json"), "--out", str(cdir)]):
             rr = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
             if rr.returncode != 0:
                 print("组合 %s 管线失败: %s" % (name, (rr.stdout or "")[-200:]))
@@ -201,7 +215,7 @@ def main():
             "survivalTotal": round(ms.survival_score(p1["panel"]) + ms.survival_score(p2["panel"]), 1),
             "sourceTools": ["get_main_dps", "get_panel_by_weapon_set(ws1)", "get_panel_by_weapon_set(ws2)", "get_dps_rows"],
             "repro": {"char": str(cdir / "char_data.json"),
-                      "structure": str(ms.STRUCTURE_FILE),
+                      "structure": str(structure_path),
                       "swaps": [{"id": r["id"], "original": r["original"], "replacement": r["replacement"],
                                  "socketGroupId": r.get("socketGroupId"), "weaponSet": r.get("weaponSet")} for r in picked],
                       "cmds": ["run_build.py --char <组合> --out <目录> --ws1-group %s --ws2-group %s"

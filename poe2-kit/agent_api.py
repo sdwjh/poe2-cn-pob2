@@ -742,40 +742,31 @@ def run_combined_measurement(changes, data_dir=None, structure_path=None, scan_d
 
 
 SWAP_LEVEL_NOTE = "加入的辅助未指定等级，按 0 级计算"
-SWAP_NO_EFFECT_NOTE = ("加入的辅助在 char_data 里只有 SupportGem 空标记，缺效果类别属性，"
-                       "PoB2 无法施加效果：本次 Δ 不代表真实收益（变体构造待补）")
+SWAP_NO_EFFECT_NOTE = ("加入的这颗辅助 PoB2 认不出来（名字不在它的辅助表里），"
+                       "整颗会被跳过：本次 Δ 不代表真实收益")
 
 
 def _swap_gem_has_effect(rec):
-    """**新增的那颗**辅助在 char_data 里是否带效果类别属性。
+    """**新增的那颗**辅助 PoB2 能不能解析（能不能生效的真正判据）。
 
-    真实装备的辅助是 {"name": "SupportGem, Cold"} 这样带类别的；
-    只有 {"name": "SupportGem"} 空标记的话，PoB2 认不出它给什么效果，
-    无论等级品质都是 Δ=0（那是构造缺口，不是数据结论）。
+    PoB2 导入插槽宝石时按 **名字 + " Support"** 去它自己的辅助表里查
+    （ImportTab.lua:1201-1203）：查到就用它自己的效果定义，查不到整颗跳过
+    （进 unrecognisedGems）。所以判据是「名字在不在 PoB2 的辅助表里」，
+    与 char_data 里带不带效果类别属性无关。
 
-    只看新增的那颗（同组其它辅助本来就带类别，不算数）；
     找不到这颗时返回 None（不猜、不下结论）。
     """
     _added = str(rec.get("added") or "")
     if not _added:
         return None
-    _cp = ((rec.get("repro") or {}).get("char")) or ""
-    if not _cp:
-        return None
     try:
-        _cd = json.loads(Path(_cp).read_text(encoding="utf-8"))
+        import marginal_scan as _ms
+        _fams = _ms.pob2_support_families()
     except Exception:
         return None
-    for _sk in (_cd.get("skills") or []):
-        for _si in (_sk.get("socketedItems") or []):
-            if str(_si.get("typeLine") or "") != _added:
-                continue
-            for _p in (_si.get("properties") or []):
-                _n = str(_p.get("name") or "")
-                if _n.startswith("SupportGem,"):
-                    return True
-            return False
-    return None
+    if not _fams:
+        return None
+    return _added in _fams
 
 def _annotate_swap_level(rec):
     """给 support_swap 记录补两条必要的标注（都不改扫描层的记录文件）。

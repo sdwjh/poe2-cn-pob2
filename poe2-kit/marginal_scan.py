@@ -1153,8 +1153,16 @@ def survival_score(panel):
 
 
 def load_structure(path=None):
-    """读取 build_structure.json（build_structure.py 的输出）。"""
-    p = Path(path) if path else STRUCTURE_FILE
+    """读取 build_structure.json（build_structure.py 的输出）。
+
+    不给路径时按**当前角色目录**找（与 main() 同一规则），角色目录没有才退回
+    kit 根目录的旧版布局 —— 结构层跟着角色走，才不会被别的角色的结构污染。
+    """
+    if path:
+        p = Path(path)
+    else:
+        _role_st = _resolve_data_dir() / "build_structure.json"
+        p = _role_st if _role_st.is_file() else STRUCTURE_FILE
     if not p.is_file():
         raise RuntimeError("结构文件不存在：%s（先跑 build_structure.py）" % p)
     st = json.loads(p.read_text(encoding="utf-8"))

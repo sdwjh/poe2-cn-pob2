@@ -706,3 +706,51 @@ python poe2-kit/run_role_pipeline.py --role <角色> --share %POE2_SHARE_CODE%
 **历史里仍有分享码**：本轮只改了 HEAD，**没有改 git 历史**。
 历史 commit 里的分享码如果还没过期，就还能被拿到。
 要彻底清除需要 `git filter-repo` 重写历史并强推 —— 那是协作层面的动作，本轮没做，也没被要求做。
+
+### 15.1 扫描层按当前角色生成（2026-12-15）
+
+这一件做完后，报告的三节都有数据了：定向扫描、形态变更实测、Pareto 前沿。
+
+#### 候选池与辅助替换表本来就是按角色的
+
+| 生成物 | 谁生成 | 口径 |
+|---|---|---|
+| 装备/珠宝候选池 | `build_role_candidates.py` | 按当前角色的装备基底，从 PoB2 自己的 uniqueDB 里取同基底的传奇；PoB2 里没有的基底跳过并记录 |
+| 辅助替换候选 | `marginal_scan.support_swap_candidates()` | 按当前角色的辅助宝石，从 PoB2 的 Gems.lua 里取**同 gemFamily** 的其它辅助；PoB2 里没有的跳过并记录 |
+| 形态变更变体 | `marginal_scan.build_form_variants()` | 辅助组合替换 / 天赋节点增删 / 组合变更，都按当前角色生成 |
+
+实测：当前角色 68 个变体，其中辅助替换跳过 3 条并写明原因
+（Defensive Stance / Heightened Charges / Momentum 在 PoB2 里没有同族的其它辅助）。
+
+#### 真正修掉的四个问题
+
+1. **`marginal_scan.load_structure()` 不带路径时读 kit 根目录**，而角色产物在
+   `data/roles/<角色>/` 下 —— 组合验证与 Pareto 扫描因此找不到结构层。
+   改成按**当前角色目录**优先（与 main() 同一规则）。
+
+2. **`poe2-dev/pareto_scan.py` 导入不到 `pob2_bridge` / `marginal_scan`**，
+   调用 `run_build.py` / `scan_all_dps.py` 时也用了 poe2-dev 下的路径（脚本在 poe2-kit 下）。
+   补上 poe2-kit 的 sys.path 与脚本路径。
+
+3. **`pareto_scan.py` 的变体表没带 char**，会退回写死旧角色的静态表。改成带当前角色生成。
+
+4. **报告里那条「PoB2 无法施加效果」是误判**。
+   PoB2 导入插槽宝石时按**名字 + " Support"** 去它自己的辅助表里查
+   （ImportTab.lua:1201-1203），查到就用它自己的效果定义，查不到整颗跳过。
+   所以判据是「名字在不在 PoB2 的辅助表里」，与 char_data 里带不带效果类别属性无关。
+   证据：同一个替换，保留原属性与只写空标记两条路径测出的 Δ 完全一样（-552.7）。
+   改完之后形态变更实测不再挂着「本次 Δ 不代表真实收益」的假提示。
+
+#### Pareto 前沿接进管线
+
+`run_role_pipeline.py` 加了 pareto 步骤（放在扫描之后，它要拿实测记录才算前沿与组合）。
+产物是角色目录下的 `scan/pareto.json`，`get_pareto()` 直读，键是 baseline / combo_surv / combo_dps。
+
+当前角色的结果：
+
+| 组合 | ΔDPS | 生存 | 成员 |
+|---|---|---|---|
+| combo_surv | -0.0 | 40952.1 | 1 项 |
+| combo_dps | 1323.7 | 10298.1 | 14 项 |
+
+两个组合都经管线复算验证过，组合之间无支配关系。
