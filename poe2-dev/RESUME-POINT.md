@@ -550,3 +550,29 @@ J1-10 的违规数从 15 条降到 **0 条**。其中 9 条是「当前角色恰
 | 技能 | 11 个（主输出 **组 8 Eviscerate，DPS 9505.59**） |
 | 副输出 | 组 6 Engage 2918、组 11 Sand Scour 2182、组 7 Herald of Blood 1569、组 10 Earthrend 938、组 12 Sword Slash 751、组 3 Parry 254 |
 | 机制依赖 | ascendancy_override 一种（升华节点 7 个） |
+
+### 14.7 旧样本删干净后的收尾
+
+样本目录删掉之后，代码与文档里还有指向它们的引用，一并处理：
+
+| 位置 | 原来 | 现在 |
+|---|---|---|
+| `wegame_to_char_data.py` 的 SAMPLES | samples/poe2-cn-wegame | samples/poe2-cn-wegame-1.0 |
+| `health_check.py` 的 ALL_ROLES | 三个旧角色 | 只留 poe2-cn-wegame-1.0 |
+| `pipeline_formal.py` 的 --samples 缺省 | poe2-cn-wegame-single | poe2-cn-wegame-1.0 |
+| `verify_items.py` 的 LEGACY 基线 | char1 + char2 | 只留当前角色 |
+| verify_items / verify_panel / README-QUICKSTART 示例 | 指向旧样本 | 指向当前样本 |
+
+**`samples/minimal` 夹具也按新角色重建了**。它原本是 1.0 之前角色的数据
+（Spear Stab / Twister / Herald of Ice），是 `test_light.py` 推导结构层的输入。
+新夹具按当前角色的 **19 个真实技能组**生成：11 个来自 char_data，8 个是引擎合成的组
+（PoB2 0.26.0 导入时会自己建组）。这样推导出的结构与真实构筑一致，
+重名技能有三组（Kalguuran Standard / Summon Squire / Sword Slash）。
+
+`test_light.py` 改了两处，**断言语义没动**：
+
+- L2.1 的唯一技能名 Twister -> Eviscerate（当前角色唯一命中的技能）
+- L5.3 的护栏从「marginal_scan.py 里不能出现 Twister / group=11」
+  改成「不能出现 Eviscerate / group=8」，护栏跟着角色走，不让它变成空转
+
+验证：test_light 48 通过 0 失败 0 跳过（重名路径仍然在跑，没有被跳过）。
