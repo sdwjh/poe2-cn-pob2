@@ -683,13 +683,13 @@ J1-10 的违规数从 15 条降到 **0 条**。其中 9 条是「当前角色恰
 
 1. 环境变量 `POE2_SHARE_CODE`
 2. 本次进程记住的码（`--share` 刚换连接时）
-3. 本地文件 `poe2-kit/data/current_share_code.local.txt`（★ 在 .gitignore 里，★ 真实码只留在这台机器上）
-4. 仓库里的 `poe2-kit/data/current_share_code.txt`（★ 只是占位，★ 除非手动填）
+3. 本地文件 `poe2-kit/data/current_share_code.local.txt`（在 .gitignore 里，真实码只留在这台机器上）
+4. 仓库里的 `poe2-kit/data/current_share_code.txt`（只是占位，除非手动填）
 
 仓库里的 `poe2-kit/data/current_share_code.txt` **只是占位**，内容是「在此填入你的分享码，或设环境变量 POE2_SHARE_CODE」，
 不含真实分享码。
 
-`set_current_share_code()` 把真实码写进 `poe2-kit/data/current_share_code.local.txt`（★ 在 .gitignore 里），
+`set_current_share_code()` 把真实码写进 `poe2-kit/data/current_share_code.local.txt`（在 .gitignore 里），
 被跟踪的那个文件保持占位。**本地流程没有副作用**：跑完 `--share` 之后，下次运行照样能从本地文件读到码，
 不用每次手动设环境变量。
 

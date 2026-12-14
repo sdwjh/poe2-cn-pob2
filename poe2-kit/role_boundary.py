@@ -40,7 +40,7 @@ SHARE_POINTER = "current_share_code.txt"
 SHARE_ENV = "POE2_SHARE_CODE"
 SHARE_PLACEHOLDER = "在此填入你的分享码，或设环境变量 POE2_SHARE_CODE"
 
-# 本地落盘用的文件（★ 进 .gitignore，★ 真实码只留在这台机器上，★ 不进仓库）
+# 本地落盘用的文件（进 .gitignore，真实码只留在这台机器上，不进仓库）
 SHARE_LOCAL_POINTER = "current_share_code.local.txt"
 
 # 本进程记住的当前连接码（不落盘）
@@ -91,7 +91,7 @@ def set_current_role(name):
 def set_current_share_code(code):
     """记录当前连接的 share_code。
 
-    真实码写进**本地文件**（current_share_code.local.txt，★ 进 .gitignore），
+    真实码写进**本地文件**（current_share_code.local.txt，进 .gitignore），
     被跟踪的指针文件保持占位 —— 仓库里不留真实分享码。
     本地流程照旧：跑完 --share 之后，下次运行仍能从本地文件读到码。
     """
