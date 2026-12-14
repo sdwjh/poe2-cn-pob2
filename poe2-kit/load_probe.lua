@@ -432,7 +432,7 @@ for gi, sg in ipairs(build.skillsTab.socketGroupList or {}) do
 		group = gi, label = sg.label or "",
 		boundWeaponSet = (sg.set1 ~= false and sg.set2 ~= false) and "both" or (sg.set2 and "ws2" or "ws1"),
 		includeInFullDPS = sg.includeInFullDPS == true,
-		activeSkill = nil, supports = {},
+		activeSkill = nil, otherActiveSkills = {}, supports = {},
 	}
 	for _, gem in ipairs(sg.gemList or {}) do
 		local gd = gem.gemData
@@ -447,7 +447,14 @@ for gi, sg in ipairs(build.skillsTab.socketGroupList or {}) do
 		if gem.support then
 			gf.supports[#gf.supports+1] = entry
 		else
-			gf.activeSkill = entry
+			-- 一组里可能有多个主动技能（1.0 允许把主动技能插进另一个技能的插槽）。
+			-- 组的**主技能**取第一个（PoB2 的 gemList 把本组技能放最前），
+			-- 其余记进 otherActiveSkills —— 如实记录，不覆盖、不猜。
+			if gf.activeSkill then
+				gf.otherActiveSkills[#gf.otherActiveSkills+1] = entry
+			else
+				gf.activeSkill = entry
+			end
 		end
 	end
 	report.groupFacts[#report.groupFacts+1] = gf

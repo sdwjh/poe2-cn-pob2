@@ -648,6 +648,10 @@ def build_form_variants(char, structure, swaps):
             out.append({"id": "combined_0", "kind": "combined", "variant_type": "combined",
                         "dim": "组合变更", "changes": _changes, "accepted": False, "reason": _why})
     return out
+# 消融跳过的组（PoB2 引擎侧合成的组不在 char_data 里）
+_ABLATION_SKIPPED = []
+
+
 def build_variants(structure, include_ablation=False, char=None):
     """由 build_structure.json 推导扫描变体（不硬编码组号）。
 
@@ -701,11 +705,22 @@ def build_variants(structure, include_ablation=False, char=None):
     # ③ 技能组消融（输出源定位）：逐个移除非主输出组，看主输出组 DPS 掉多少。
     #    组号来自结构层，不硬编码；主输出组不消融（它是基线本身）。
     if include_ablation:
+        # 只消融**char_data 里真的存在**的组：PoB2 0.26.0 起，导入 1.0 角色会
+        # 由引擎侧合成一些组（默认武器攻击技能、升华授予的 Standard 技能），
+        # 它们不在 char_data 里 —— 消融无从下手（找不到要删的技能），如实跳过。
+        _skill_names = None
+        if char is not None:
+            _skill_names = set(str(sk.get("typeLine") or "") for sk in (char.get("skills") or []))
         for gid, g in sorted(groups.items()):
             if gid == main_id:
                 continue
+            _nm = str(g.get("active_skill") or "")
+            if _skill_names is not None and _nm not in _skill_names:
+                _ABLATION_SKIPPED.append({"group": gid, "active_skill": _nm,
+                                          "reason": "该组是 PoB2 引擎侧合成的，char_data 里没有对应的技能"})
+                continue
             out.append(dict(id="abl_g%s" % gid, dim="技能组消融", kind="group_remove",
-                            group=gid, old=g.get("active_skill"), new=None,
+                            group=gid, old=_nm, new=None,
                             role=g.get("role")))
     return out
 
@@ -1278,7 +1293,11 @@ def main():
         for _v in build_variants(structure, char=base_char, include_ablation=True):
             if _v["id"] not in _have:
                 _bvars.append(_v)
-                _have.add(_v["id"])
+                _have.add(_v["id"])        # 消融跳过的组：如实打印（PoB2 引擎侧合成的组不在 char_data 里，消融无从下手）
+        if _ABLATION_SKIPPED:
+            print("消融跳过 %d 组（PoB2 引擎侧合成，char_data 里没有对应技能）：" % len(_ABLATION_SKIPPED))
+            for _s in _ABLATION_SKIPPED:
+                print("    组 %s %s —— %s" % (_s["group"], _s["active_skill"], _s["reason"]))
         # ★ support 变体需要「组号 -> char_data skills 下标」映射（★ 与慢路径同一套，★ 用桥接层签名匹配）
         for _v in _bvars:
             if _v["kind"] in ("support", "group_remove") and _v["group"] not in idx_map:
