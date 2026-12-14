@@ -516,12 +516,13 @@ else:
 
         _role_name = None
 
-    _sc_path = HERE / "data" / "current_share_code.txt"
-    SHARE = _sc_path.read_text(encoding="utf-8").strip() if _sc_path.is_file() else ""
+    # 分享码从环境变量 POE2_SHARE_CODE 读（仓库里的指针文件只是占位）
+    import role_boundary as _rb
+    SHARE = _rb.current_share_code()
 
     if not SHARE:
 
-        print("SKIP T10 --share 没有边界指针 data/current_share_code.txt")
+        print("SKIP T10 --share 没有分享码（设环境变量 POE2_SHARE_CODE）")
 
     else:
 

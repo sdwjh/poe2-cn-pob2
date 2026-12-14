@@ -36,7 +36,23 @@ def check(name, cond, detail=""):
 # ---------- 1 指针是唯一真相来源 ----------
 _s = rb.show()
 check("1 有当前角色", bool(_s.get("role")), str(_s)[:140])
-check("1 有当前连接码", bool(_s.get("share_code")), str(_s)[:140])
+# 分享码：仓库里只放占位，真实码从环境变量 POE2_SHARE_CODE 读
+#   （一条断言守住三件事：文件是占位、环境变量优先、没有环境变量时不把占位当成码）
+_pointer_file = (HERE / "data" / rb.SHARE_POINTER)
+_venv = os.environ.get(rb.SHARE_ENV, "")
+os.environ[rb.SHARE_ENV] = "ENVTESTCODE"
+_env_wins = rb.current_share_code() == "ENVTESTCODE"
+if _venv:
+    os.environ[rb.SHARE_ENV] = _venv
+else:
+    os.environ.pop(rb.SHARE_ENV, None)
+check("1 分享码：指针文件只放占位，真实码从环境变量 POE2_SHARE_CODE 读",
+      rb.SHARE_PLACEHOLDER in _pointer_file.read_text(encoding="utf-8")
+      and _env_wins
+      and rb.current_share_code() != rb.SHARE_PLACEHOLDER,
+      "占位=%s 环境变量优先=%s 当前=%s"
+      % (rb.SHARE_PLACEHOLDER in _pointer_file.read_text(encoding="utf-8"),
+         _env_wins, rb.current_share_code()))
 check("1 角色目录在 data/roles/ 下",
       (rb.role_dir().name == _s["role"]) and ("roles" in rb.role_dir().parts), str(rb.role_dir()))
 check("1 样本目录在 samples/ 下", "samples" in rb.sample_dir().parts, str(rb.sample_dir()))

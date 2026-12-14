@@ -20,6 +20,7 @@
 """
 import argparse
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -33,6 +34,14 @@ SAMPLES_DIR = ROOT / "samples"
 # 指针文件名（两个都放在 kit/data/ 下，它们能进 git，边界可复现）
 ROLE_POINTER = "current_role.txt"
 SHARE_POINTER = "current_share_code.txt"
+
+# 分享码是「能拿到角色数据的凭据」，真实码不进仓库。
+#   真实码从环境变量 POE2_SHARE_CODE 读；仓库里的指针文件只放占位。
+SHARE_ENV = "POE2_SHARE_CODE"
+SHARE_PLACEHOLDER = "在此填入你的分享码，或设环境变量 POE2_SHARE_CODE"
+
+# 本进程记住的当前连接码（不落盘）
+_CURRENT_SHARE = ""
 
 # 样本目录里的这几个不是角色样本，不参与「丢弃旧角色」
 SAMPLE_KEEP = ("minimal",)
@@ -51,8 +60,21 @@ def current_role_name():
 
 
 def current_share_code():
-    """当前连接的 share_code。"""
-    return _read(DATA / SHARE_POINTER)
+    """当前连接的 share_code。
+
+    优先读环境变量 POE2_SHARE_CODE；没有才回退到 data/current_share_code.txt。
+    仓库里的那个文件**只是占位** —— 分享码是能拿到角色数据的凭据，不该进仓库。
+    占位内容原样返回时按「没有码」处理（空串），免得把占位当成码去抓数据。
+    """
+    _env = os.environ.get(SHARE_ENV, "").strip()
+    if _env:
+        return _env
+    if _CURRENT_SHARE:
+        return _CURRENT_SHARE
+    _file = _read(DATA / SHARE_POINTER)
+    if not _file or _file == SHARE_PLACEHOLDER:
+        return ""
+    return _file
 
 
 def set_current_role(name):
@@ -61,8 +83,15 @@ def set_current_role(name):
 
 
 def set_current_share_code(code):
+    """记录当前连接的 share_code。
+
+    **不把真实码写进被跟踪的指针文件**：仓库里那个文件是占位，真实码从
+    环境变量 POE2_SHARE_CODE 读。本次连接的码只在进程内记住（_CURRENT_SHARE）。
+    """
+    global _CURRENT_SHARE
+    _CURRENT_SHARE = str(code).strip()
     DATA.mkdir(parents=True, exist_ok=True)
-    (DATA / SHARE_POINTER).write_text(str(code).strip() + "\n", encoding="utf-8")
+    (DATA / SHARE_POINTER).write_text(SHARE_PLACEHOLDER + "\n", encoding="utf-8")
 
 
 def role_dir(name=None):

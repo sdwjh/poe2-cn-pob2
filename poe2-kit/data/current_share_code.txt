@@ -1,1 +1,1 @@
-REMOVED_SHARE_CODE
+在此填入你的分享码，或设环境变量 POE2_SHARE_CODE

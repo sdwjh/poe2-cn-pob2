@@ -90,6 +90,7 @@
 | 列全 PoB2 认不出的技能/基底/树节点 | `python poe2-kit/import_gaps.py --data-dir <角色目录>`（一条命令列出引擎导入时报不出、PoB2 侧没有的条目，分「纯 PoB2 缺口」与「我们词典可补」两类；加 `--json` 出结构化清单） |
 | 跨角色回归（会重建产物，慎跑） | `python poe2-kit/regress.py --sample <角色名>` |
 | 单角色产物目录解析 | `python poe2-kit/test_paths.py` 相关函数，或设 `POE2_DATA_DIR` |
+| 分享码（当前连接） | 设环境变量 `POE2_SHARE_CODE`；`poe2-kit/data/current_share_code.txt` 只是占位，真实码不进仓库 |
 | 升级前自检 | `python poe2-kit/upgrade_check.py` |
 | 1.0 升级清单 | `poe2-dev/VERSION-UPGRADE.md` |
 | 偏差证据链 | `poe2-dev/DEVIATIONS.md` |
@@ -671,3 +672,32 @@ J1-10 的违规数从 15 条降到 **0 条**。其中 9 条是「当前角色恰
 原来的断言要求「全部落位」，那是把引擎侧缺口算成转换层的问题，已改成断言版本一致。
 
 验证：九道闸门全绿，全量测试 **693 通过 / 0 失败 / 2 跳过**（之前是 688/45）。
+
+
+### 14.10 分享码改成从环境变量读（2026-12-14）
+
+分享码是「能拿到角色数据的凭据」，虽然是只读免登录，但放进公开仓库等于把那个角色的数据公开了。
+`samples/` 的原始样本不进仓库也是同一个原因。
+
+现在的读取顺序（`poe2-kit/role_boundary.py` 的 `current_share_code()`）：
+
+1. 环境变量 `POE2_SHARE_CODE`
+2. 没有环境变量时回退读 `poe2-kit/data/current_share_code.txt`（兼容现有流程）
+
+仓库里的 `poe2-kit/data/current_share_code.txt` **只是占位**，内容是「在此填入你的分享码，或设环境变量 POE2_SHARE_CODE」，
+不含真实分享码。`set_current_share_code()` 也不再把真实码写进这个被跟踪的文件 ——
+它只在进程内记住本次连接的码，文件保持占位。
+
+用法：
+
+```
+set POE2_SHARE_CODE=<你的分享码>            # Windows PowerShell
+export POE2_SHARE_CODE=<你的分享码>           # bash / zsh
+python poe2-kit/run_role_pipeline.py --role <角色> --share %POE2_SHARE_CODE%
+```
+
+未设环境变量时，`test_agent_api.py` 的 T10 网络 smoke 会跳过并打印原因。
+
+**历史里仍有分享码**：本轮只改了 HEAD，**没有改 git 历史**。
+历史 commit 里的分享码如果还没过期，就还能被拿到。
+要彻底清除需要 `git filter-repo` 重写历史并强推 —— 那是协作层面的动作，本轮没做，也没被要求做。
