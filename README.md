@@ -9,8 +9,8 @@ English: A user-goal-driven Path of Building 2 calculator for Path of Exile 2 Ch
 # 1. 一句话算你的角色（WeGame 分享码，免登录只读）
 python poe2-kit/run_e2e.py --share <share_code>
 
-# 2. 按目标算：你说提升旋龙，就只算旋龙
-python poe2-kit/run_e2e.py --data-dir <目录> --goal "提升旋龙伤害"
+# 2. 按目标算：你说提升哪个技能，就只算哪个技能
+python poe2-kit/run_e2e.py --data-dir <目录> --goal "提升<技能名>伤害"
 
 # 3. 跑测试（自动跳过 --share 网络用例）
 python poe2-kit/run_all_tests.py
@@ -23,7 +23,7 @@ python poe2-kit/run_all_tests.py
 **poe2brain** 走国际服 poe.ninja 数据和 MCP 工具链；**本项目**解决的是两件不同的事：
 
 1. **国服 WeGame 数据源 → PoB2 的 100% 保真转换**，四道闸门全绿才算通过；
-2. **用户目标驱动的定向计算** —— 你说"提升旋龙"，就只算旋龙，不猜你的主输出是什么。
+2. **用户目标驱动的定向计算** —— 你说"提升哪个技能"，就只算那个技能，不猜你的主输出是什么。
 
 | | poe2brain | 本项目 |
 |---|---|---|
@@ -47,7 +47,7 @@ python poe2-kit/run_all_tests.py
 | WeGame 导入 | 支持；社区反馈其导入可能存在需要手动修正的情况 | **四道闸门 G1~G4 前置校验**（词典完整 / 数据完整 / 数值逐位一致 / 物品原值），转换器 `--strict` 词典零未解析才放行 —— 把保真度变成**可验证的** |
 | PoB2 不建模的机制 | SKILL.md 要求把未模拟机制 tag 为 `[PoB2未模拟]` | `pob2_not_modeled` 结构化声明清单：每条带 **PoB2 源码文件+行号依据**，闸门据声明放行；无依据不得进清单（防放水） |
 | 跨武器组联动 | 支持双武器组（allocMode 0/1/2） | 显式边界告知：`pob2_computation_boundaries` 标注 true/false/partial；跨组增益 PoB2 算不了时明说（issue #510），不假装能算 |
-| 目标来源 | Agent 自主诊断，可能"猜你想提升什么" | `resolve_goal` 确定性定位：用户说"提升旋龙"就只算旋龙，多候选/未找到走**澄清**，不猜 |
+| 目标来源 | Agent 自主诊断，可能"猜你想提升什么" | `resolve_goal` 确定性定位：用户说"提升哪个技能"就只算那个技能，多候选/未找到走**澄清**，不猜 |
 | 授权 | GPL-3.0 | MIT（本项目代码） |
 
 差异一句话：**前置校验 vs 后置诊断** —— pob4agents 由 Agent 在计算后诊断并标注边界；
@@ -131,17 +131,17 @@ bd_report.md 已写出: .../poe2-kit/bd_report.md
 主输出口径: 组 11 / 武器组 2 / 每次命中 377165.6 / 暴击 64.6% / DPS 1447736.4613753
 ```
 
-### 2. 按目标算：你说提升旋龙，就只算旋龙
+### 2. 按目标算：你说提升哪个技能，就只算哪个技能
 
 ```bash
-python poe2-kit/run_e2e.py --data-dir <目录> --goal "提升旋龙伤害"
+python poe2-kit/run_e2e.py --data-dir <目录> --goal "提升<技能名>伤害"
 ```
 
 预期输出（节选）：
 
 ```text
 bd_report.md（按用户目标计算）已写出: .../poe2-kit/bd_report.md
-目标定位: 提升旋龙伤害 -> skill_dps | 扫描 10 条按目标排序
+目标定位: 提升<技能名>伤害 -> skill_dps | 扫描 10 条按目标排序
 ```
 
 报告结构：**目标定位 → 当前值 → 定向扫描 Top N（按你的目标变化排序）→ 面板副作用 → PoB2 边界提示**；

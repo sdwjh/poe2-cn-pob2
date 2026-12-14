@@ -99,7 +99,7 @@ for gi, g in pairs(groups) do
 	if not g.swap and g.dps > bestDps then bestDps = g.dps; best = gi end
 end
 -- ★ 按武器组过滤：游戏内面板反映的是【当前激活的武器组】。
---   同名技能组可能有不同 weaponSet（如 char1 的组3/组4 都是 Spear Throw，
+--   同名技能组可能有不同 weaponSet（如两个组都是同一个技能，
 --   但组4 是 weaponSet=2），选错会让所有防御数值改变。
 local bestWs = nil
 for gi, g in pairs(groups) do

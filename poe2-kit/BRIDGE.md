@@ -38,13 +38,13 @@ char_data.json ──(scan_all_dps.py：19 组 × 2 武器组)──> all_skill_
 | 工具 | 返回 | 口径说明 |
 |---|---|---|
 | `check_gates()` | 闸门 + strict 状态 | 任一红 => `refused:true` |
-| `get_main_dps()` | 主输出 DPS **四元组** | 组 11 / 武器组 2 / 每次命中 377166 / 暴击 64.6%（旋龙 Twister 1447736，当前管线口径；旧 561746 为旧管线产物，见 HANDOFF §31）；缺项即失败。**数据源**：读 `all_skill_dps.json` 的 DPS 最高行（不读 panels）——fixture 改写 all_skill_dps.json 时四元组校验才会一致；panels 只供 `get_panel_by_weapon_set()` |
+| `get_main_dps()` | 主输出 DPS **四元组** | 组 8 / 武器组 1 / 每次命中 3244.8 / 暴击 5.9%（Eviscerate 9505.59，当前管线口径）；缺项即失败。**数据源**：读 `all_skill_dps.json` 的 DPS 最高行（不读 panels）——fixture 改写 all_skill_dps.json 时四元组校验才会一致；panels 只供 `get_panel_by_weapon_set()` |
 | `get_panel_by_weapon_set(ws)` | ws1 或 ws2 面板 | 两套面板实测不同：ws1 Int 196 Ev 10016 Ar 2508 ES 3639 Spirit 167 / ws2 Int 191 Ev 8551 Ar 2283 ES 3416 Spirit 267 |
 | `get_skill_groups()` | 19 组 + 辅助宝石连接 | `weaponSetLabel`=静态绑定(Both/Set1/Set2)；`effectiveWeaponSet`=扫描口径（该组技能实际生效的武器组） |
 | `get_equipped_items()` | 16 装备（PoB2 英文口径） | unique 名+base 全英文；稀有名被 PoB2 自身破坏（见 §4），附 `cnName` 管线原始名对照 |
 | `get_jewels()` | 7 珠宝 + 天赋树影响标注 | `affectsTree` 由 PoB2 解析的 GGG 原版措辞判定：Ritual Jewel(共鸣) / Split Personality(职业起点) / Time-Lost Emerald ×2(天赋数值改写) |
 | `get_known_deviations()` | 四条已知偏差 | 生命 +218 / 火抗 +11 / 敏捷 −10 / 闪避 −3005，全部归属 PoB2 侧，**不追、勿修** |
-| `get_dps_rows()` | 全部 DPS 扫描行 | 供边际收益扫描提取指定技能行（如 Twister）；不猜测、不排序改写；行按 (socket 组, 武器组) 唯一（生产者 scan_all_dps.py 的去重键，见「结构提取层」章节） |
+| `get_dps_rows()` | 全部 DPS 扫描行 | 供边际收益扫描提取指定技能行；不猜测、不排序改写；行按 (socket 组, 武器组) 唯一（生产者 scan_all_dps.py 的去重键，见「结构提取层」章节） |
 | `get_build_state()` | 构建状态快照 | `allocatedNodes`（=155 基线）+ 珠宝 `jewelRadiusIndex/jewelRadiusLabel/conquered`；供珠宝替换校验（半径/征服态不得被无意改动） |
 | `get_group_facts()` | 每组结构事实 | `boundWeaponSet`(both/ws1/ws2) + 主动技能 `gemType`/`tags`/`skillTypes` + 辅助宝石类型；结构层 role 判定的唯一依据 |
 | `get_alloc_mode_facts()` | allocMode 分布 | ws1/ws2/共用 三桶的天赋节点（allocMode=1/2/0），即"哪些节点属于哪个武器组" |
@@ -165,7 +165,7 @@ python poe2/build_structure.py --data-dir DIR --out X # 指定产物目录/输�
 
 `all_skill_dps.json` 的行**必须按 (socket 组, 武器组) 唯一**，不得按技能名去重。
 历史缺陷：`scan_all_dps.py` 旧版按技能名去重（`best[skill]`），同名技能出现在多个组时
-（Spear Stab 在组 1 与组 19、Spear Throw 在组 3 与组 4）只保留一行，导致组 1 / 组 3
+（同名技能可能落在多个组里）只保留一行，导致部分组
 在 `dps_by_group` 里没有 DPS。已修复为按 `(gi, ws)` 去重（`diag_wsscan.lua` 本就逐组 ×
 逐武器组输出，修复后产物 34 行 = 19 组各自绑定武器组的并集）。
 

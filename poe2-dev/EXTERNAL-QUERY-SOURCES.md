@@ -24,7 +24,7 @@ poe2-mcp 的数据是 GGG 口径，和本项目第 1 层（国服连接 → PoB2
 
 | 问题 | 归谁回答 |
 |---|---|
-| 「Twister 和 Garukhan's Resolve 是什么关系」 | poe2-mcp |
+| 「某个技能和某个辅助宝石是什么关系」 | poe2-mcp |
 | 「这个 stat id 出现在哪些基底上」 | poe2-mcp |
 | 「这个天赋节点是不是关键点」 | poe2-mcp |
 | 「换成这件装备主输出掉多少」 | PoB2 实测（`run_build.py` / `run_variant_measurement`） |

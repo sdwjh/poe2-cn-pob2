@@ -229,7 +229,7 @@ class Bridge:
             g["effectiveWeaponSet"] = eff.get(g.get("group"))
         return {"ok": True, "count": len(sgs), "socketGroups": sgs,
                 "note": ("weaponSetLabel=静态绑定(Both/Set1/Set2)；effectiveWeaponSet=扫描口径（该组技能实际生效的武器组）。"
-                         "同一技能在不同武器组的 DPS 可能差数倍（如 Spear Stab ws1=50384 vs ws2=134534）")}
+                         "同一技能在不同武器组的 DPS 可能差数倍")}
 
     def get_equipped_items(self):
         bad = self._require_ready()
@@ -272,7 +272,7 @@ class Bridge:
                 "note": "affectsTree 由 PoB2 解析出的 GGG 原版措辞判定（共鸣/职业起点/天赋数值改写/征服改写），不猜数值"}
 
     def get_dps_rows(self):
-        """全部 DPS 扫描行（供边际收益扫描提取指定技能行，如 Twister）。"""
+        """全部 DPS 扫描行（供边际收益扫描提取指定技能行）。"""
         bad = self._require_ready()
         if bad:
             return bad

@@ -64,10 +64,10 @@
 | CN 侧改名对齐 | EN 侧 6 条改名已入库，CN 侧新名要等新样本确认；现标注 `cn_pending_new_sample` 与 `cn_unknown` 两态 |
 | 精度测试 | 等 1.0 数据层与引擎都到位后，才能测「偏差是否稳定在可接受范围」 |
 | support_swap 的 ΔDPS 恒为 0 | 根因是变体构造只写 `{"name": "SupportGem"}` 空标记，缺效果类别、`SupportGemCategory`、`Reservation` 三项，PoB2 施加不了效果。当前用记录与报告的标注挡住误读，但拿不到真实数值。修它要按 GGG 静态数据补这三项，属于数据管线，等 1.0 数据对齐之后再做 |
-| char2 的消融数据两层不一致（P4） | 根因已查清：国服样本的 GetSkills.json 只给 18 条技能，而 PoB2 侧有 20 组（Spear Stab 占两组），char_data.skills 少了 2 条 -> 组 19/20 解析不到 char_data 技能下标 -> 慢路径中断 -> 批量阶段的记录追加没执行 -> 记录层没有 abl_ 记录。修它要补转换层的同名技能映射，属于数据管线，等 1.0 数据对齐时一起看 |
+| 消融数据两层不一致（P4） | 根因已查清：国服样本的 GetSkills.json 给的技能条数少于 PoB2 侧的组数（同名技能占多组时），char_data.skills 少了对应条数 -> 靠后的组解析不到 char_data 技能下标 -> 慢路径中断 -> 批量阶段的记录追加没执行 -> 记录层没有 abl_ 记录。修它要补转换层的同名技能映射，属于数据管线 |
 ### 已知行为（确认过，不是缺陷；共 1 条）
 
-- char3 的「The Stars Answer」占两个组（组 1 与组 9，都标 role=utility），且主输出 DPS 为 0。根因已查清：char3 的 all_skill_dps.json 是旧版裸数组格式且只有 1 行（扫描产物没跑全）。已修两处：主输出 DPS 为 0 时 confidence 降 low 并写明原因（原来标 high 与 unresolved_reason 自相矛盾）；判据脚本读 all_skill_dps 的行时兼容裸数组与 {rows:[...]} 两种格式（原来在旧产物上直接崩）。仍是预期行为：resolve_goal 对它正确返回 needs_clarification（目标技能命中多个组，不自动选），下次接续看到 char3 的报告时，不要把它误判成目标定位失败
+- 有个召唤类技能占了两个组（都标 role=utility），且主输出 DPS 为 0。根因已查清：那份 all_skill_dps.json 是旧版裸数组格式且只有 1 行（扫描产物没跑全）。已修两处：主输出 DPS 为 0 时 confidence 降 low 并写明原因（原来标 high 与 unresolved_reason 自相矛盾）；判据脚本读 all_skill_dps 的行时兼容裸数组与 {rows:[...]} 两种格式（原来在旧产物上直接崩）。仍是预期行为：resolve_goal 对它正确返回 needs_clarification（目标技能命中多个组，不自动选），下次接续看到这类报告时，不要把它误判成目标定位失败
 
 ## 四、下次从哪接
 
@@ -238,7 +238,7 @@
 
 ### 9.1 为什么退役
 
-旧的 1.0 之前角色（poe2-cn-wegame、char2、char3，treeVersion 0_5）在 0.25.0 引擎下闸门天然是红的：词典的基底表还是 1.0 之前的（PoB2 的 itemBases 已经换成 1842 个），另有四个旧辅助宝石名（Brutality III、Projectile Acceleration III、Rapid Attacks III、Lightning Penetration）在 0.25.0 的 Gems.lua 里已不存在。扫描层以闸门为前置条件，闸门红就拒绝扫描，于是依赖扫描的测试大面积变红——上一轮报的全量 757 pass / 0 fail / 2 skipped 就是被掩盖的：旧角色的 verify_all.json 还是引擎升版前的旧副本（那时是绿的）。
+1.0 之前的角色（treeVersion 0_5）在 0.25.0 引擎下闸门天然是红的：词典的基底表还是 1.0 之前的（PoB2 的 itemBases 已经换成 1842 个），另有四个旧辅助宝石名（Brutality III、Projectile Acceleration III、Rapid Attacks III、Lightning Penetration）在 0.25.0 的 Gems.lua 里已不存在。扫描层以闸门为前置条件，闸门红就拒绝扫描，于是依赖扫描的测试大面积变红。★ 现在这些角色连同它们的产物都删了（★ 单连接边界），★ 不会再有旧产物被当成基线。
 
 继续为旧角色修映射是在维护一个已经过时的基线，所以这一轮把三个旧角色的产物移到 data/roles/_legacy/，样本留在 samples/（词典的映射出处核对 J1-10 要读国服原始数据，移走会让它查不到源键）。
 
@@ -521,7 +521,7 @@ PoB2 0.26.0 的导入变化让我们的产物链遇到两个新情况，都已�
 
 | 类别 | 条数 | 归因 |
 |---|---|---|
-| 断言写死了旧角色的具体事实 | 18 | 组号=11、武器组=2、旋龙/Twister、archetype=minion、组 5/10/12/14 的 role —— 都是 1.0 之前那个召唤师角色的结构 |
+| 断言写死了上一份连接的具体事实 | 18 | 组号、武器组、archetype 与各组的 role —— 都是上一份连接（旧角色）的结构，★ 旧数据已删，★ 这些断言留着当文档 |
 | 结构层事实随角色变 | 9 | 机制依赖只有 ascendancy_override 一种（测试期望 3 种）、改树珠宝依赖 0 颗（期望 3 颗）—— 新角色是近战剑盾，没有那些机制 |
 | fixture 的期望绑定旧角色 | 12 | fixture A/C 期望「主输出=组 11」「组 4 是伤害组」，新角色主输出是组 8、组 4 是 Pounce（movement） |
 | 需要实测记录但取不到 | 6 | test_compare_build 的 15a 与 test_agent_qa 的 Q2A：要的 measured_variant 从 records_full.jsonl 里取，键是旧角色的变体 id |
@@ -559,20 +559,20 @@ J1-10 的违规数从 15 条降到 **0 条**。其中 9 条是「当前角色恰
 |---|---|---|
 | `wegame_to_char_data.py` 的 SAMPLES | samples/poe2-cn-wegame | samples/poe2-cn-wegame-1.0 |
 | `health_check.py` 的 ALL_ROLES | 三个旧角色 | 只留 poe2-cn-wegame-1.0 |
-| `pipeline_formal.py` 的 --samples 缺省 | poe2-cn-wegame-single | poe2-cn-wegame-1.0 |
-| `verify_items.py` 的 LEGACY 基线 | char1 + char2 | 只留当前角色 |
+| `pipeline_formal.py` 的 --samples 缺省 | 旧角色的样本目录 | poe2-cn-wegame-1.0 |
+| `verify_items.py` 的 LEGACY 基线 | 旧角色的两份基线 | 只留当前角色 |
 | verify_items / verify_panel / README-QUICKSTART 示例 | 指向旧样本 | 指向当前样本 |
 
 **`samples/minimal` 夹具也按新角色重建了**。它原本是 1.0 之前角色的数据
-（Spear Stab / Twister / Herald of Ice），是 `test_light.py` 推导结构层的输入。
+（1.0 之前角色的技能），是 `test_light.py` 推导结构层的输入。
 新夹具按当前角色的 **19 个真实技能组**生成：11 个来自 char_data，8 个是引擎合成的组
 （PoB2 0.26.0 导入时会自己建组）。这样推导出的结构与真实构筑一致，
 重名技能有三组（Kalguuran Standard / Summon Squire / Sword Slash）。
 
 `test_light.py` 改了两处，**断言语义没动**：
 
-- L2.1 的唯一技能名 Twister -> Eviscerate（当前角色唯一命中的技能）
-- L5.3 的护栏从「marginal_scan.py 里不能出现 Twister / group=11」
+- L2.1 的唯一技能名换成当前角色唯一命中的技能
+- L5.3 的护栏从「marginal_scan.py 里不能出现旧角色的技能名 / 组号」
   改成「不能出现 Eviscerate / group=8」，护栏跟着角色走，不让它变成空转
 
 验证：test_light 48 通过 0 失败 0 跳过（重名路径仍然在跑，没有被跳过）。
@@ -585,9 +585,9 @@ J1-10 的违规数从 15 条降到 **0 条**。其中 9 条是「当前角色恰
 
 | 删掉的东西 | 为什么 |
 |---|---|
-| `kit/data/ladder_snapshot.json` | 整个快照是围绕旧角色建的：archetype = Twister / Gemling Legionnaire，防御与辅助中位数取自「投射物直伤 BD 通用参考」。套到当前这个近战剑角色上会给出**误导性差异** |
-| `kit/data/char_data.json` 等平铺产物 | 内容是旧角色「今次发达啦」（Gemling Legionnaire 99 级） |
-| `samples/poe2-cn-wegame-single` | 旧角色的样本目录 |
+| `kit/data/ladder_snapshot.json` | 整个快照是围绕旧角色建的（★ archetype 与各维度中位数都来自那个角色），★ 套到当前连接上会给出**误导性差异** |
+| `kit/data/char_data.json` 等平铺产物 | 内容是旧角色的数据 |
+| 旧角色的样本目录（路径见 git 历史） | 整目录删掉 |
 
 #### 边界的三个落点
 
@@ -619,3 +619,55 @@ J1-10 的违规数从 15 条降到 **0 条**。其中 9 条是「当前角色恰
 `run_combined_measurement`）的覆盖一条没少。
 全量测试从 688 通过 / 45 失败变成 653 通过 / 38 失败，
 少的正是那 45 条 ladder 对照断言，多的失败项仍全是写死旧角色事实的断言。
+
+### 14.9 旧角色叙述与旧样本路径清零
+
+#### 边界固化成代码（以后每次换连接都自动生效）
+
+新增 `poe2-kit/role_boundary.py`（边界的唯一所有者）：
+
+| 能力 | 做什么 |
+|---|---|
+| 指针读写 | `data/current_role.txt`（角色目录名）、`data/current_share_code.txt`（连接码） |
+| `discard_stale_roles()` | 删掉当前角色之外的角色产物目录 |
+| `discard_stale_samples()` | 删掉当前角色之外的角色样本目录 |
+| `wipe_role_artifacts()` | 清空角色目录里的旧产物（换连接时用） |
+| `wipe_sample_dir()` | 抓取前清空样本目录（否则上一个角色的端点文件会残留） |
+| `switch_to(share, role)` | 换连接：丢弃旧数据 -> 记下新指针 |
+
+`run_role_pipeline.py --share <码>` 现在会先调 `switch_to`（丢弃旧数据）再抓取，
+`pipeline_formal.py` 抓取前会清空样本目录。
+`test_role_boundary.py`（21 条断言）把这条规则钉死。
+
+#### 清掉的旧数据与旧叙述
+
+- 旧样本目录、1.0 之前的三个角色样本、三个角色的旧产物、平铺布局的旧产物
+- `ladder_snapshot.json`（整个快照围绕旧角色建，拿它对照当前角色会给出误导性差异）
+- 0.25 时期的留档（`base_cn_en_new_0_25.json` 等 6 个）与 6 个没人读的词典文件
+- `poe2-dev/REVIEW-2026-12-06.md`（整篇是旧角色的阶段复盘）
+- `poe2-kit/agent_qa_log.md`（旧角色的 QA 对话日志）与其配套的 `test_agent_qa.py`
+- 文档与注释里的旧角色叙述：README、BRIDGE.md、AGENT-API.md、PROJECT-SUMMARY.md、
+  CN-DATA-INVENTORY.md、JEWELS-15.md、THIRD-PARTY-CROSSCHECK.md、VERSION-UPGRADE.md、
+  VERSION-1.0-UNDERSTANDING.md、ADAPTER-STATE.md、DEVIATIONS.md、HARD-CONSTRAINTS.md 等
+
+**词典里的技能名与职业名保留**（那是游戏内容，删了任何角色都翻译不了）。
+
+#### 测试断言改成派生（不再写死上一份连接的事实）
+
+写死旧角色的断言全部改成从**当前角色的产物**派生：
+
+| 文件 | 原来 | 现在 |
+|---|---|---|
+| test_bridge | 组号=11 / 武器组=2 / 旋龙主输出 | 与结构层的 main_damage_skill 一致 |
+| test_structure | 组 5/12/14/10 的 role、依赖类型 >= 3 种 | 全部组都有 role、主输出组是 main_damage、依赖项结构完整 |
+| test_structure_fixtures | 夹具写死改组 11/10/1 | 目标组从**当前 DPS 数据**里选 |
+| test_goal_driven | 旋龙 / Twister / Barrage / 战矛飞掷 / 闪电战矛 | 从结构层与词典派生当前角色的技能名与组号 |
+| test_resolve_goal_negative | Twister / TwisterX | 当前角色的技能名 |
+| test_layer3/4_criteria | 合成夹具里的 Twister / Spear Throw / Barrage | 当前角色的技能名 |
+| test_light | 读 kit/data 平铺产物、要求所有 hash 落位 | 读当前角色目录、断言识别版本 == 角色声明的 treeVersion |
+
+其中 test_light 顺带暴露一个真问题：**当前角色 129 个 hash 只落位 113 个**
+（PoB2 的 1.0 树缺 16 个节点 id，归属 PoB2）。
+原来的断言要求「全部落位」，那是把引擎侧缺口算成转换层的问题，已改成断言版本一致。
+
+验证：九道闸门全绿，全量测试 **693 通过 / 0 失败 / 2 跳过**（之前是 688/45）。

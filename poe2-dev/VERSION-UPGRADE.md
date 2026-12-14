@@ -175,7 +175,7 @@ python poe2-kit/verify_panel.py     # ★ 对比腾讯 GetRoleKeyData 面板与 
 
 ### 4.1　★ 1.0 后第一批要复查的结论（★ 查「根因是否还成立」，★ 不是「偏差数值」）★
 
-> ★ **为什么第一批查根因**：★ 1.0 改了天赋树（500+ 节点）、★ 暴击体系、★ Gemling Legionnaire 升华。
+> ★ **为什么第一批查根因**：★ 1.0 改了天赋树（500+ 节点）、★ 暴击体系、★ 升华体系。
 > ★ 偏差**数值**变了只是表层；★ 真正要确认的是**「当初定位的那个根因在新版还在不在」**：
 > ★ 根因被 PoB2 修好 -> ★ 偏差消失 -> ★ 这条就不该再留在偏差表里（★ 留着会永久掩盖新问题）；
 > ★ 根因换了 -> ★ 数值变了但归属不变 -> ★ 偏差表要重写。
@@ -188,7 +188,7 @@ python poe2-kit/verify_panel.py     # ★ 对比腾讯 GetRoleKeyData 面板与 
 | ④ | evasion −3005 | ★ **未定位**（★ 实测特征：×1.30 乘性因子）★ | ★ quest 奖励 / more 因子被重做 |
 | ⑤ | TreeData 版本 | ★ 0_5（★ 引擎/声明/目录三处一致）★ | ★ 1.0 会加版本目录（★ 0_6?）★ |
 | ⑥ | ascendancyFacts 节点 | ★ Advanced Thaumaturgy 的节点效果 | ★ Gemling 升华大砍 -> ★ 节点 id/效果都变 |
-| ⑦ | ladder archetype 匹配 | ★ `ladder_snapshot.json`（★ 7.87% / 9766）★ | ★ Twister Gemling 可能不再是主流 |
+| ⑦ | ladder archetype 匹配 | ★ 已删除（★ 单连接边界内不做外部对照）★ | ★ 不适用 |
 | ⑧ | DEVIATION_SIGNATURE | ★ 四条（★ 与 T13c 断言必须同步）★ | ★ 任一条消失/新增 -> ★ 两处一起改 |
 
 ---
@@ -196,7 +196,7 @@ python poe2-kit/verify_panel.py     # ★ 对比腾讯 GetRoleKeyData 面板与 
 #### ① life +218（生命）
 
 - **当前结论**：★ PoB2 把 **Virtuous Barrier** 的 Mote 数近似成「当前技能组宝石个数」——★ PoB2 的 `CalcSetup.lua:2270` 统计时**排除**了 `fromNode`/`fromTree`/`fromItem` 来源的技能宝石（★ 升华天赋技能、装备授予技能），★ 而游戏里这些宝石同样贡献宝石数 -> ★ PoB2 的生命偏高 +218。★ ★ 我们的 `patchMoteCountAllGems`（A8）试过按「全部技能宝石」重算，★ 实测生命 1944 -> **3063**（★ **方向相反**）-> ★ 判为「机制猜测」，★ 停用。
-- **1.0 后为什么可能变**：★ Gemling Legionnaire 升华被大砍 -> ★ **贡献 Mote 的宝石集合会变** -> ★ PoB2 的近似与游戏的实际差值跟着变；★ 若 1.0 的技能数据把这类宝石也算进去，★ PoB2 可能直接跟上，★ **偏差消失**。
+- **1.0 后为什么可能变**：★ 升华被大砍 -> ★ **贡献 Mote 的宝石集合会变** -> ★ PoB2 的近似与游戏的实际差值跟着变；★ 若 1.0 的技能数据把这类宝石也算进去，★ PoB2 可能直接跟上，★ **偏差消失**。
 - **怎么复查**：
   ```bash
   python poe2-kit/verify_panel.py            # ★ ws1 的 life：cn / pob2 / delta
@@ -232,7 +232,7 @@ python poe2-kit/verify_panel.py     # ★ 对比腾讯 GetRoleKeyData 面板与 
 
 #### ④ evasion −3005（闪避）★ ★ **风险最高的一条（★ 根因尚未定位）**
 
-- **当前结论**：★ **未定位**。★ 已定量的事实：**国服闪避 = PoB2 闪避 × 1.30**（★ ★ 只测到 poe2-cn-wegame 这一个角色：★ 13021/10016 = 1.29998；★ ★ char2 是**不同 BD**（★ `spell` vs `projectile`）、★ 按 `HARD-CONSTRAINTS.md` §6.1/§6.3 **不可比**，★ 不能拿来做「两个角色都成立」的论据）。★ ★ 已排除两个候选：★ (a)「未上限冷/雷抗 -> 闪避」——★ 适配层 A7 注入后本角色 10016 -> 13043（★ +0.17% 像命中）★ 但 char2 -> 20259（★ **过头 20.3%**）★ 且抗性是角色相关的 -> ★ **机制不成立**；★ (b)「敏捷 -> 闪避」——★ 引擎只解析 `NoDexBonusToEvasion` flag、**没有实现**（★ `ModParser.lua:2380-2381`）★ 实测注入后只 +659 -> ★ **不成立**。★ ★ 完整实验记录见 `ADAPTER-STATE.md` 的 A7 行。
+- **当前结论**：★ **未定位**。★ 已定量的事实：**国服闪避 = PoB2 闪避 × 1.30**（★ ★ 只在一个样本上量到过这个比值；★ ★ 另一个样本是**不同 BD**（★ `spell` vs `projectile`）、★ 按 `HARD-CONSTRAINTS.md` §6.1/§6.3 **不可比**，★ 不能拿来做「两个样本都成立」的论据）。★ ★ 已排除两个候选：★ (a)「未上限冷/雷抗 -> 闪避」——★ 适配层 A7 注入后一个样本看着像命中（★ 误差 +0.17%）★ 但另一个样本**过头 20.3%**★ 且抗性是角色相关的 -> ★ **机制不成立**；★ (b)「敏捷 -> 闪避」——★ 引擎只解析 `NoDexBonusToEvasion` flag、**没有实现**（★ `ModParser.lua:2380-2381`）★ 实测注入后只 +659 -> ★ **不成立**。★ ★ 完整实验记录见 `ADAPTER-STATE.md` 的 A7 行。
 - **1.0 后为什么可能变**：★ 1.0 重做了 **quest 奖励**与「more（总增）」因子——★ 而 ×1.30 这个特征**正好像 quest 汇总拆分或 more 因子少算一份**的形状（★ 30% 这个数字在国服 `quest_stats` 里就出现过：「全局护甲/闪避/护盾提高 30%」）-> ★ **1.0 后这个比值可能变、可能自愈、也可能换形**。★ ★ 且「×1.30」这个特征**只在 poe2-cn-wegame 上测到过一次**，★ 所以它**不能**被当成通用因子、★ 也**不能**被当成某条抗性驱动的。
 - **怎么复查**：★ ★ **对两个角色各跑一次面板对比，★ 看 CN/PoB2 比值是否仍是 1.3000**：
   ```bash
@@ -240,7 +240,7 @@ python poe2-kit/verify_panel.py     # ★ 对比腾讯 GetRoleKeyData 面板与 
   # ★ 换第二个角色再跑一次（★ 至少两个角色，★ 否则分不清是角色特定还是通用因子）
   ```
   ★ 预期：★ **两个角色都还是 1.3000**（★ 结论不变）★ 或 **比值变了/消失了**（★ 根因需重新定位）。
-- **复查失败的处置**：★ 比值**仍是 1.3000** -> ★ 结论不变（★ 仍归 PoB2、★ 不追勿修）；★ 比值**变了** -> ★ **重新定位**（★ 优先查 quest 汇总拆分与 more 因子，★ 两条线索见 `ADAPTER-STATE.md`）；★ 比值**消失（两边相等）** -> ★ 从签名+断言移除。★ ★ **不要为了凑 13021 去改适配层**（★ A7 已证会引入 char2 回归）。
+- **复查失败的处置**：★ 比值**仍是 1.3000** -> ★ 结论不变（★ 仍归 PoB2、★ 不追勿修）；★ 比值**变了** -> ★ **重新定位**（★ 优先查 quest 汇总拆分与 more 因子，★ 两条线索见 `ADAPTER-STATE.md`）；★ 比值**消失（两边相等）** -> ★ 从签名+断言移除。★ ★ **不要为了凑实测值去改适配层**（★ A7 已证会引入另一个样本的回归）。
 
 #### ⑤ TreeData 版本
 
@@ -259,7 +259,7 @@ python poe2-kit/verify_panel.py     # ★ 对比腾讯 GetRoleKeyData 面板与 
 #### ⑥ ascendancyFacts 的节点效果（★ Gemling Advanced Thaumaturgy 被大改）
 
 - **当前结论**：★ `pob2_output.json` 的 `ascendancyFacts.nodes` 里有 Gemling 的节点效果；★ 结构层（`build_structure.py`）从它派生结论；★ 1.0 前我们已把 **Advanced Thaumaturgy** 标成 `ascendancy_override` 类机制依赖（★ `mechanic_dependencies` 里那条）。
-- **1.0 后为什么可能变**：★ **Gemling Legionnaire 升华大砍** -> ★ 节点 id / 效果 / 数值都会变 -> ★ 结构层那条 `ascendancy_override` 结论的**依据（★ 节点效果）可能不再成立**。
+- **1.0 后为什么可能变**：★ **升华大砍** -> ★ 节点 id / 效果 / 数值都会变 -> ★ 结构层那条 `ascendancy_override` 结论的**依据（★ 节点效果）可能不再成立**。
 - **怎么复查**：
   ```bash
   python poe2-kit/run_build.py --char data/roles/<角色>/char_data.json --out data/roles/<角色> --ws1-group <N> --ws2-group <N>
@@ -271,8 +271,8 @@ python poe2-kit/verify_panel.py     # ★ 对比腾讯 GetRoleKeyData 面板与 
 
 #### ⑦ ladder_snapshot.json 的 archetype 匹配
 
-- **当前结论**：★ `ladder_snapshot.json` 的 `archetype` = {skill: Twister, ascendancy: Gemling Legionnaire, ladder_share: "7.87%", sample_size: 9766, source: "poe2lens 2026-12-08", source_type: same_archetype}；★ `defense` 段另有一组 share/sample；★ `compare_build_to_ladder` 直接读它出 `ladder_share` / `sample_size`。
-- **1.0 后为什么可能变**：★ 1.0 后 **Twister Gemling 可能不再是主流** -> ★ 匹配到的样本群变了 -> ★ `ladder_share` 7.87% 与 `sample_size` 9766 **都失效**；★ 而 `sample_size` 直接决定**置信度分层**（★ `_ladder_conf`）-> ★ 报告里的结论会跟着变。
+- **当前结论**：★ 这块**已不在边界内**（★ 单连接边界：只算当前连接的数据，★ 不做外部对照）。★ 对照快照随旧角色数据一起删除，★ `compare_build_to_ladder` 现在明确返回「不在边界内」。
+- **1.0 后为什么可能变**：★ 不适用（★ 这条路径已整体移除，★ 不再依赖任何样本群）。
 - **怎么复查**：
   ```bash
   # ★ 重抄快照后：
@@ -329,13 +329,13 @@ python poe2-kit/verify_panel.py     # ★ 对比腾讯 GetRoleKeyData 面板与 
 
 **做什么**：用真实角色产物跑端到端，★ 确认定位→扫描→报告链路在新数据上仍成立。
 
-角色：★ 旧角色（组 11 旋龙直伤）、★ char3（Spirit Walker 召唤单武器组）、★ char4（萨满图腾双武器组）。
+角色：★ 当时的三个样本（★ 直伤单武器组、★ 召唤单武器组、★ 图腾双武器组）；★ ★ 这些样本已随旧数据删除，★ 现在只有当前连接。
 
 **命令**：
 
 ```bash
 python poe2-kit/run_e2e.py --data-dir <各角色产物目录> --goal "<对应目标>"
-# 例：--goal "提升旋龙伤害" / "提升Mace Strike伤害" / "提升Flame Wall伤害"
+# 例：--goal "提升<主输出技能名>伤害" / "提升<另一个技能名>伤害"
 ```
 
 **预期**：★ 闸门全绿；★ `--goal` 能定位并出 `bd_report.md`（★ Top N 按目标变化排序）；
@@ -449,10 +449,10 @@ git status                            # ★ 回到干净状态
   ★   - test_goal_driven.py / test_attribution.py：读 kit 根目录的旧静态 build_structure.json
   ★   - test_scan.py：deviation_flags 没传 structure（★ 且当前角色实测无偏差 -> count=0）
   ★ 修完 -> 293 pass / 6 fail；★ ★ 剩下 6 项**都是「前提失效」不是代码坏了**：
-  ★   - 3 项 resolve_goal 模糊匹配（★ 词典里没有 TwisterX/sparkling/GrenadeX -> 兜底命中相似名）
+  ★   - 3 项 resolve_goal 模糊匹配（★ 词典里没有那个技能名 -> 兜底命中相似名）
   ★   - T7b/T13a 需要多组记录或已知偏差字段（★ 当前角色 count=0）
   ★   - bridge includeInFullDps 19/20（★ 全组扫描只覆盖 19 个组）
-★ ★ **红项归类演练**：★ 把角色 char_data.json 的技能名改成不存在的（Twister -> TwisterX），
+★ ★ **红项归类演练**：★ 把角色 char_data.json 的技能名改成不存在的（<技能名> -> <技能名>X），
   ★   ★ 红项落在 **bridge + agent_api + goal_driven** 三层（★ 不是「structure 层」）-> ★ 归类表已改：
   ★   ★ 「先分数据变了 vs 代码坏了」要**在每一层里**做，★ 不能在 bridge 层就写死「代码坏了」。
 ★ 还原：★ char_data.json 已从备份还原（★ git status 干净）。
@@ -462,8 +462,8 @@ git status                            # ★ 回到干净状态
 
 ```
 ★ resolve_goal 的三个「默默命中」（★ 真 bug，已修）：
-  现象：★ "提升 TwisterX / sparkling / GrenadeX 伤害" 三者都返回
-        target=组11(Twister) confidence=high needs_clarification=False
+  现象：★ "提升 <技能名>X / <另一个不存在的名字> / <第三个不存在的名字> 伤害" 三者都返回
+        target=<该技能所在组> confidence=high needs_clarification=False
   根因：★ 不是相似度误判（★ _en_word_hit 的词边界是对的，★ twisterx 不命中 twister）；
         ★ 是**兜底路径**：★ resolve_goal 只判断「文本里有没有点名**词典里有的**技能名」
         （★ _named_skill），★ 于是「点了构筑里没有的名字」与「压根没点名技能」被混为一谈，
@@ -474,7 +474,7 @@ git status                            # ★ 回到干净状态
         ★ token 与技能名的比对用**词边界**（★ 复用 _en_word_hit 的规则）；
         ★ 通用词（dps/damage/dot/…）排除。
   修后：★ 三个输入都 -> ok=False kind=None needs_clarification=True；
-        ★ "提升 Twister 伤害" 仍精确命中组 11（★ 没误伤）。
+        ★ "提升 <技能名> 伤害" 仍精确命中那一组（★ 没误伤）。
 
 ★ 6 项剩余红的逐项判断（★ 不是笼统的「前提失效所以不管」）：
   | 红项 | 前提 | 当前为什么不满足 | 改法 |
@@ -523,7 +523,7 @@ git status                            # ★ 回到干净状态
 ### confidence 语义分层（2026-12-08，★ 本轮）
 
 ★ **问题**：★ 只按样本量判 confidence -> ★ 「同 BD 的 500 样本」和「通用参考的 500 样本」可信度一样；
-★ Agent 看到 high 会以为是 Twister Gemling 的**真实中位数**。
+★ Agent 看到 high 会以为是**真实中位数**。
 
 ★ **改法**：
 - ★ confidence 改成**两维**：★ `source_type`（same_archetype / generic_reference / unknown）× 样本量；

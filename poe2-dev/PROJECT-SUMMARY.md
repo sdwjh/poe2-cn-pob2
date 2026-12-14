@@ -11,7 +11,7 @@
 |---|---|
 | ★ 国服数据要人肉翻译成 PoB2 | ★ 12 个 WeGame 端点 → 逐项对齐 GGG 的 id / base 名 / stat id → `char_data.json` |
 | ★ 「我这构筑到底强不强」没人算得清 | ★ headless PoB2 精确计算（两次独立进程分算 ws1/ws2）→ 面板 / DPS / 归因 |
-| ★ 通用 build 工具给的是「你的 DPS 靠什么」 | ★ **按你说出的目标**算（例：提升旋龙伤害）→ 只扫这条目标的变体 |
+| ★ 通用 build 工具给的是「你的 DPS 靠什么」 | ★ **按你说出的目标**算（例：提升主输出技能伤害）→ 只扫这条目标的变体 |
 | ★ 模型容易编数字 | ★ 工具层无 LLM；★ 数字只能来自 PoB2 实测；★ 判据层逐条核对「数字有没有来源」 |
 | ★ 提升建议缺市场对照 | ★ 逐件装到槽位实测 ΔDPS/ΔEHP → 对国服官方交易站在售快照 → 深链直达 |
 
@@ -101,7 +101,7 @@ WeGame 分享码（公开只读）
 3. ★ **PoB2 算不了跨武器组联动增益**（★ issue #510）→ ★ 明说算不了，★ 不假装能算 |
 4. ★ **数据层随游戏版本变**：★ 词典 / stat_templates / 适配层补丁都绑定当前版本，★ **版本更新后必须重跑**（★ 见 `VERSION-UPGRADE.md`）|
 5. ★ **市场是快照**：★ 在售列表随时变，★ 报告里每条都带抓取时间与「下单前自己确认」 |
-6. ★ **BD 形态对照**：★ 同 BD 样本（★ archetype 占比）已接入，★ 但防御/辅助/Keystone 的具体中位数当前为**通用参考**（★ confidence=medium），★ 非 Twister Gemling 精确同 BD 数据。★ 待 12 号后从 poe2lens/poe.ninja 接入同 BD 统计。
+6. ★ **BD 形态对照**：★ 单连接边界内**不做**（★ 对照数据来自旧角色，★ 已随旧数据删除）。★ 报告里的所有数字都来自当前连接的 PoB2 实测。
 7. ★ **仅 Windows 跑通**：★ PoB2 无头宿主用 ctypes 加载 `lua51.dll` |
 
 ---
@@ -151,7 +151,7 @@ poe2-cn-pob2/
 python poe2-kit/run_e2e.py --share <share_code>
 
 # 按目标算
-python poe2-kit/run_e2e.py --data-dir <角色产物目录> --goal "提升旋龙伤害"
+python poe2-kit/run_e2e.py --data-dir <角色产物目录> --goal "提升主输出技能伤害"
 
 # 全部测试（--share 网络用例自动跳过）
 python poe2-kit/run_all_tests.py
@@ -161,7 +161,7 @@ python poe2-kit/regress.py --sample poe2-cn-wegame
 
 
 # ★ 形态级变体实测（★ 辅助组合替换 / 天赋节点增删）
-python poe2-kit/marginal_scan.py --ids "" --support-swap "11:Garukhan's Resolve=Elemental Armament III" \
+python poe2-kit/marginal_scan.py --ids "" --support-swap "<组号>:<原辅助>=<新辅助>" \
     --passive-toggle ",14429" --data-dir poe2-kit/data/roles/<角色> --tag full
 #    ★ --ids 留空 = 只跑 CLI 指定的形态变体；★ 规格：GROUP:REMOVE=ADD[:LV[:Q]] / ADD,REMOVE(hash)
 

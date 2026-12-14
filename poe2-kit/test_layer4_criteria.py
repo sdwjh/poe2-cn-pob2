@@ -123,7 +123,7 @@ _LOG_OK = ("## Q1 主输出是什么\n\n"
            "- `main_output.dps_quadruple = {group: 11, weaponSet: 2, avgHit: 377165.6, crit: 64.6}`\n"
            "- `main_dps.dps = 1447736.4613753`\n\n"
            "**回答文本**：\n"
-           "> 你的主输出技能是 Twister，位于技能组 11、武器组 2。四元组：每次命中 377,165.6、"
+           "> 你的主输出技能是 Eviscerate，位于技能组 11、武器组 2。四元组：每次命中 377,165.6、"
            "暴击率 64.6%、DPS 1,447,736.46。\n\n")
 _v3 = cl4.violations_j4_3(_LOG_OK)
 check("J4-3 回答数字都有工具来源 -> 无违规", not _v3, str(_v3)[:200])
@@ -163,21 +163,21 @@ check("J4-4 失败信息含四段与 REQUIRED_SECTIONS",
       (_v4a[0]["text"][:200] if _v4a else "无违规"))
 
 # ==================== J4-5 交叉引用一致性 ====================
-_ST5 = {"skill_groups": [{"id": 11, "active_skill": "Twister"},
-                          {"id": 4, "active_skill": "Spear Throw"}]}
+_ST5 = {"skill_groups": [{"id": 11, "active_skill": "Eviscerate"},
+                          {"id": 4, "active_skill": "Engage"}]}
 _REPORT_GRP = ("## 伤害结构（主输出 / 次要伤害 / 触发）\n\n"
-               "- 组 11 | Twister | role=main_damage | DPS=1507355.74 | 口径=组 11\n"
-               "- 组 4 | Spear Throw | role=secondary_damage | DPS=未扫描 | 口径=未扫描")
+               "- 组 11 | Eviscerate | role=main_damage | DPS=1507355.74 | 口径=组 11\n"
+               "- 组 4 | Engage | role=secondary_damage | DPS=未扫描 | 口径=未扫描")
 _v5 = cl4.violations_j4_5(_REPORT_GRP, _ST5)
 check("J4-5 组号技能名一致 -> 无违规", not _v5, str(_v5)[:200])
 
 # 故意违规 F：报告说组 11 是别的技能
-_REPORT_BAD_GRP = _REPORT_GRP.replace("组 11 | Twister", "组 11 | 别的技能")
+_REPORT_BAD_GRP = _REPORT_GRP.replace("组 11 | Eviscerate", "组 11 | 别的技能")
 _v5a = cl4.violations_j4_5(_REPORT_BAD_GRP, _ST5)
 check("J4-5 故意违规（组名与结构层不一致）-> 判据点名", len(_v5a) == 1, str(_v5a)[:200])
 check("J4-5 点名的组号正确且含两侧技能名",
       bool(_v5a) and "11" in _v5a[0]["text"] and "别的技能" in _v5a[0]["text"]
-      and "Twister" in _v5a[0]["text"], str(_v5a)[:200])
+      and "Eviscerate" in _v5a[0]["text"], str(_v5a)[:200])
 
 # ==================== J4-8 报告数字都要有产物出处 ====================
 _d48a = {'dps': 1507355.7407086, 'dex': 171.0, 'groups': 20}

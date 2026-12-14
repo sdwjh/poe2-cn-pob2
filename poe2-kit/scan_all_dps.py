@@ -58,8 +58,8 @@ def main():
         return 1
     j = json.loads(lines[-1])
     # 去重键 = (socket 组, 武器组)，不再按技能名去重。
-    # 旧版按技能名去重会丢行：同名技能出现在多个组（如 Spear Stab 在组 1 与组 19、
-    # Spear Throw 在组 3 与组 4）时只保留一行，导致其余组在 dps_by_group 里没有 DPS。
+    # 旧版按技能名去重会丢行：同名技能出现在多个组（如同一个技能占了组 1 与组 19、
+    # 组 3 与组 4）时只保留一行，导致其余组在 dps_by_group 里没有 DPS。
     best = {}
     for d in j.get("rows", []):
         k = (d.get("gi"), d.get("ws"))

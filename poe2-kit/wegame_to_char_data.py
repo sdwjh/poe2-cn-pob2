@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """WeGame(PoE2 国服助手) 数据 -> PoB2 可导入的 charData（英文）。
 
-输入: samples/poe2-cn-wegame/*.json
+输入: samples/<当前角色>/*.json
 输出: poe2/data/char_data.json  (PoB2 ImportTab 期望的 charData 结构)
 """
 from __future__ import annotations
@@ -240,8 +240,8 @@ def conv_granted_skills(gs_list, translate_skill):
     配合 ModParser:3599-3600 的规则：
         ["grants skill: %D+"]              -> grantedExtraSkill(skill, 1)
         ["grants skill: level (%d+) (.+)"]  -> grantedExtraSkill(skill, num)
-    即最终文本要是 "grants skill: level 25 Spear Throw" ->
-        name = "grants skill"，level 部分 = "level 25 Spear Throw"。
+    即最终文本要是 "grants skill: level 25 Eviscerate" ->
+        name = "grants skill"，level 部分 = "level 25 Eviscerate"。
 
     国服给的是 {"name": "获得技能", "values": [["战矛飞掷", 25]]}：
     "获得技能" -> "grants skill"；技能名走词典转英文；等级用国服给的第二个值。
@@ -541,7 +541,7 @@ def main() -> int:
             #   国服 API 是给这个布尔的（我们此前没传 -> 该装备的词缀强度算错）。
             "sanctified": bool(e.get("sanctified")),
             # ★ grantedSkills（获得技能）：PoB2 侧 ImportTab:1552-1562 + ModParser:3599-3600
-            #   需要形态 {"name":"grants skill","values":[["level 25 Spear Throw", 25]]}；
+            #   需要形态 {"name":"grants skill","values":[["level 25 Eviscerate", 25]]}；
             #   国服给的是 {"name":"获得技能","values":[["战矛飞掷",25]]} -> 这里换形态。
             "grantedSkills": conv_granted_skills(e.get("grantedSkills"), lambda cn: RESOLVE("gem_skill", cn, None) or en_entity(cn)),
             "properties": [{"name": en_prop(p.get("name", "")), "values": _conv_prop_values(p.get("values", [])), "displayMode": p.get("displayMode", 0), "type": p.get("type", 0)} for p in (e.get("properties") or [])],
@@ -562,7 +562,7 @@ def main() -> int:
             #   GAME 模式雕纹组合匹配（Item.lua:1464 findRuneCombination maxRunes=0）直接返回，
             #   聚合值 +810 永远匹配不到符文组合 -> 符文魔力（含 200% 加成）全部丢失。
             #   原样透传国服 sockets 即可（与原版字段结构一致）。
-            #   ★ 但 socketedItems 里的【技能宝石】（如 The Stars Answer）不能进 item.runes：
+            #   但 socketedItems 里的【技能宝石】（如 Summon Squire）不能进 item.runes：
             #     ImportSocketedItems 会把非珠宝的 socketedItem 一律 t_insert 进 item.runes，
             #     而技能宝石不在 ModRunes -> canRebuildRunes=false -> UpdateRunes 不重建 ->
             #     符文词缀丢失。所以技能宝石要从 socketedItems 里剔除（它由技能组另行提供）。
@@ -940,7 +940,7 @@ def main() -> int:
     role = json.loads((SAMPLES / "GetRoleInfo.json").read_text(encoding="utf-8"))["role"]
     # ★ class 必须传【升华名】：PoB2 的 ImportFromNodeList 用 ascendNameMap[className] 同时解析
     #   classId 和 ascendClassId；传基础职业名会让 ascendClassId=0，升华专属天赋节点全被跳过。
-    #   国服的 role.class_name 本来就是英文升华名（"Gemling Legionnaire"），直接用。
+    #   国服的 role.class_name 本来就是英文升华名（例 "Knight"），直接用。
     raw_class = role.get("class_name", "")
     asc_map = json.loads((DATA / "ascendancy_to_class.json").read_text(encoding="utf-8"))["ascendancyToClass"]
     base_class = asc_map.get(raw_class, raw_class)

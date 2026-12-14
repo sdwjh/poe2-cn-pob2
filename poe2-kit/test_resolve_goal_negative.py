@@ -22,6 +22,12 @@ sys.path.insert(0, str(HERE))
 import test_paths  # noqa: E402
 os.environ["POE2_DATA_DIR"] = str(test_paths.resolve_role_data())
 import agent_api as api  # noqa: E402
+import json  # noqa: E402
+
+# 技能名从**当前角色的结构层**派生（不写死组号与技能名，换连接也成立）
+_ROLE = test_paths.resolve_role_data()
+_ST = json.loads((_ROLE / "build_structure.json").read_text(encoding="utf-8"))
+_MAIN_SKILL = (_ST.get("main_damage_skill") or {}).get("skill_name")
 
 PASS = FAIL = 0
 
@@ -54,13 +60,13 @@ def must_clarify(tag, goal):
 
 print("--- A 技能名不存在（英文）---")
 must_clarify("A1 英文不存在", "提升 Zzzznotaskill 伤害")
-must_clarify("A2 英文不存在（像真名）", "提升 TwisterX 伤害")
+must_clarify("A2 英文不存在（像真名）", "提升 %sX 伤害" % _MAIN_SKILL)
 
 print("--- B 技能名不存在（中文）---")
 must_clarify("B1 中文不存在", "提升 不存在的技能伤害")
 
 print("--- C 词边界不符（已修的三个，★ 回归用例）---")
-must_clarify("C1 TwisterX", "提升 TwisterX 伤害")
+must_clarify("C1 %sX" % _MAIN_SKILL, "提升 %sX 伤害" % _MAIN_SKILL)
 must_clarify("C2 sparkling", "提升 sparkling 伤害")
 must_clarify("C3 GrenadeX", "提升 GrenadeX 伤害")
 
@@ -92,7 +98,7 @@ must_clarify("G1 空输入", "")
 must_clarify("G2 纯符号", "???")
 
 print("--- H 正常输入不受影响（★ 防过度拦截）---")
-_r = api.resolve_goal("提升 Twister 伤害")
+_r = api.resolve_goal("提升 %s 伤害" % _MAIN_SKILL)
 check("H1 正常技能名仍精确命中",
       _r.get("ok") and _r.get("confidence") == "high"
       and _r.get("target", {}).get("socket_group_id") is not None,

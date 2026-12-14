@@ -79,7 +79,7 @@ local modList = modLib.parseMod(grantedSkills)
 ["grants skill: %D+"]             = function(_, skill) return grantedExtraSkill(skill, 1) end
 ["grants skill: level (%d+) (.+)"] = function(num, _, skill) return grantedExtraSkill(skill, num) end
 ```
-=> 最终文本必须是 `"grants skill: level 25 Spear Throw"` 这种形状。
+=> 最终文本必须是 `"grants skill: level 25 Eviscerate"` 这种形状。
 注意：`grants skill: spear throw` 在 ModParser 里是 **display-only**（注释：
 granted by CharacterMeleeSkills）-> 喂了不会改变数值，这是**正常**的。
 

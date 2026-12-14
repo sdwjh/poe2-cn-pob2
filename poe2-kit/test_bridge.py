@@ -24,6 +24,12 @@ PASS = 0
 
 # ★ 角色产物目录（★ 桥接层测试必须读角色目录，★ 不是 kit/data）
 REAL = test_paths.resolve_role_data()
+# 期望值从**当前角色的结构层**派生（不写死组号与技能名，换连接也成立）
+_ST = json.loads((REAL / "build_structure.json").read_text(encoding="utf-8"))
+_MAIN = _ST.get("main_damage_skill") or {}
+_EXP_GROUP = _MAIN.get("socket_group_id")
+_EXP_WS = _MAIN.get("weapon_set")
+_EXP_SKILL = _MAIN.get("skill_name")
 
 def fixture(mutate=None):
     """复制真实产物到临时目录；mutate(fname, obj) 可改内容。"""
@@ -49,13 +55,13 @@ def main():
     b = Bridge(REAL)
     r = b.get_main_dps()
     check("ok", r.get("ok"), str(r)[:120])
-    check("组号=11", r.get("group") == 11, str(r.get("group")))
-    check("武器组=2", r.get("weaponSet") == 2, str(r.get("weaponSet")))
+    check("组号与结构层一致", r.get("group") == _EXP_GROUP, "%s vs %s" % (r.get("group"), _EXP_GROUP))
+    check("武器组与结构层一致", r.get("weaponSet") == _EXP_WS, "%s vs %s" % (r.get("weaponSet"), _EXP_WS))
     check("每次命中>0", (r.get("avgHit") or 0) > 0, str(r.get("avgHit")))
     check("暴击率>0", (r.get("crit") or 0) > 0, str(r.get("crit")))
     cal = r.get("caliber") or ""
     check("口径含四元组", all(k in cal for k in ("组", "武器组", "每次命中", "暴击")), cal)
-    check("旋龙主输出", r.get("skill") == "Twister", str(r.get("skill")))
+    check("主输出技能与结构层一致", r.get("skill") == _EXP_SKILL, "%s vs %s" % (r.get("skill"), _EXP_SKILL))
 
     print("T2 ws1/ws2 面板分列且不同")
     p1 = b.get_panel_by_weapon_set(1)
@@ -120,9 +126,9 @@ def main():
     print("T7 技能组口径（静态绑定 + 扫描有效武器组）")
     sg = b.get_skill_groups()
     check("ok", sg.get("ok"), str(sg)[:120])
-    g11 = next((g for g in sg.get("socketGroups", []) if g.get("group") == 11), None)
-    check("组11 有效武器组=2", g11 and g11.get("effectiveWeaponSet") == 2, str(g11 and g11.get("effectiveWeaponSet")))
-    check("组11 静态标签存在", g11 and g11.get("weaponSetLabel") in ("Both", "Set 1", "Set 2"), str(g11 and g11.get("weaponSetLabel")))
+    g11 = next((g for g in sg.get("socketGroups", []) if g.get("group") == _EXP_GROUP), None)
+    check("主输出组有效武器组与结构层一致", g11 and g11.get("effectiveWeaponSet") == _EXP_WS, str(g11 and g11.get("effectiveWeaponSet")))
+    check("主输出组静态标签存在", g11 and g11.get("weaponSetLabel") in ("Both", "Set 1", "Set 2"), str(g11 and g11.get("weaponSetLabel")))
     it = b.get_equipped_items()
     check("items ok", it.get("ok"), str(it)[:120])
     rare = [x for x in it.get("items", []) if x.get("cnName")]

@@ -356,7 +356,7 @@ PoB2 的 unique 库（447 条）**全是装备/武器/首饰，没有一颗珠�
 在售 8 件珠宝 -> 映射不全跳过 0 件 -> 角色有同款插槽 6 件 -> 全部实测完成
 PoB2 内部确认换装生效：Jewel 2491 的词缀从基线的 "+3 to Level of all Frost Wall Skills"
   变成市场那颗的 "++1 to Level of all Shockwave Totem Skills"
-ΔDPS = 0（真实结论：这两颗的词缀对 Twister 都没用）
+ΔDPS = 0（真实结论：这两颗的词缀对当前连接的主输出技能都没用）
 ```
 
 ## 七、市场物品 -> GGG 原版文本：三个映射来源（都有依据）

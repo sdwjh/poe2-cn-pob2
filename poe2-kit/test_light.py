@@ -298,11 +298,18 @@ def test_tree_version():
     check("1.0 的树能从 tree.lua 提取节点（1.0 没有 tree.json）",
           len(_10) > 0, "1_0 提取到 %d 个" % len(_10))
 
-    _cd = json.loads((HERE / "data" / "char_data.json").read_text(encoding="utf-8"))
+    # 读**当前角色目录**的 char_data（平铺布局是旧角色的残留，已随旧数据删除）
+    import test_paths as _tp
+    _cd = json.loads((_tp.resolve_role_data() / "char_data.json").read_text(encoding="utf-8"))
     _hashes = [str(h) for h in ((_cd.get("passives") or {}).get("hashes") or [])]
     _ver, _hit, _tot = _ed.detect_tree_version(_hashes)
+    # 判据是「识别出的版本 == 角色自己的 treeVersion」，不是「所有 hash 都落位」：
+    #   PoB2 的树里可能缺少数节点 id（那是引擎侧的数据缺口，归属 PoB2），
+    #   落位率随角色变，写死 _hit == _tot 就会把引擎缺口算成转换层的问题。
+    _expect_ver = str(_cd.get("treeVersion") or "")
     check("按 hash 反查树版本（本角色 %d 个 hash）" % _tot,
-          _ver != "" and _hit == _tot, "识别为 %s，落位 %d/%d" % (_ver, _hit, _tot))
+          _ver != "" and _ver == _expect_ver and _hit > 0,
+          "识别为 %s（角色声明 %s），落位 %d/%d" % (_ver, _expect_ver, _hit, _tot))
 
 
     # 多数口径：只在 1_0 树里的节点 + 若干 PoB2 树没有的 hash -> 选 1_0

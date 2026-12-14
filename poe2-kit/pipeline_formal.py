@@ -137,6 +137,10 @@ def main():
     #   （绝对路径给测试用：★ 让抓取落在临时目录里，★ 不碰仓库的 samples/）
     _s = Path(args.samples)
     sdir = _s if _s.is_absolute() else (ROOT / "samples" / args.samples)
+    # 抓取前先清空目标目录：否则上一个角色的端点文件会残留（换连接时尤其危险）
+    if sdir.is_dir():
+        shutil.rmtree(sdir, ignore_errors=True)
+    sdir.mkdir(parents=True, exist_ok=True)
     # ★ 角色隔离：产物目录可能不是 kit/data（POE2_DATA_DIR 指向别处），
     #   而共享词典（基础类型/词缀/技能…）住在 kit/data -> 先复制过去，
     #   否则转换器会因「找不到 base_types_cn_en.json」失败（实测踩过）。

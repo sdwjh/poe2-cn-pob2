@@ -1,8 +1,8 @@
 ﻿# PoE2 15 种传奇珠宝 完整对照与 PoB2 支持状态
 
-角色：今次发达啦 Lv99　样本：`samples/poe2-cn-wegame-char3/`
+当前连接：见 `kit/data/current_role.txt` 与 `kit/data/current_share_code.txt`（★ 只看当前连接的数据）
 
-| # | CN 名 | PoB2 unique 名 | base | GGG 原版效果 | 对天赋树的影响 | PoB2 支持 | 本角色 |
+| # | CN 名 | PoB2 unique 名 | base | GGG 原版效果 | 对天赋树的影响 | PoB2 支持 | 当前连接 |
 |---|---|---|---|---|---|---|---|
 | 1 | **抗衡黑暗** | Against the Darkness | Time-Lost Diamond | 2 个随机珠宝词缀（Random Jewel Modifiers ×2） | 视随机词缀 | ModParser 无数值规则 | — |
 | 2 | **可控变形** | Controlled Metamorphosis | Diamond | 半径可变(8档)；**范围内天赋点可脱离树连接分配**；-(20-5)% 元素抗性 | ★★★ 直接改变天赋点分配 | ModParser:5604-5616 radiusIndex + :5599 AllocateFromNodeRadius | ★有 PassiveJewel_20 |

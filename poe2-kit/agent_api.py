@@ -88,7 +88,7 @@ def _resolve_structure_path(structure_path=None):
 
     刻意不兜底到 kit 根目录那份旧的 build_structure.json：那份是别的角色的，
     拿它当当前角色的结构层，组号与技能名来自别的角色、数值来自当前角色，
-    同一份报告里两个角色混着说（组 11 同时是 Twister 和 Barrage）。
+    同一份报告里两个技能混着说（同一个组同时是两个技能的来源）。
     """
     if structure_path:
         return Path(structure_path)
@@ -1168,7 +1168,7 @@ _NAMING_WORDS = ("技能", "天赋", "词缀", "装备", "宝石", "辅助")
 def _en_word_hit(name, low_text):
     """英文技能名按词边界匹配：前后不能是字母（避免 spark 命中 sparkling）。
 
-    只约束首尾字符的边界，中间空格照常（如 "Spear Throw"）。
+    只约束首尾字符的边界，中间空格照常（如 "Rapid Attacks II"）。
     """
     if not name:
         return False
@@ -2102,7 +2102,7 @@ def resolve_goal(goal_text, structure_path=None):
     if not text:
         return {"ok": False, "kind": None, "target": None, "candidates": [],
                 "confidence": "low", "needs_clarification": True,
-                "question": "目标为空。请用一句话说明目标（如：提升旋龙伤害 / 让角色更硬 / 降低魔力消耗）。",
+                "question": "目标为空。请用一句话说明目标（如：提升<技能名>伤害 / 让角色更硬 / 降低魔力消耗）。",
                 "unresolved_reason": "空目标"}
     # ① 跨武器组联动：PoB2 算不了（issue #510），不假装能算
     if any(w in low for w in WS_HINTS) and any(h in low for h in CROSS_SET_HINTS):
@@ -2154,7 +2154,7 @@ def resolve_goal(goal_text, structure_path=None):
     #   不存在的技能X的伤害"），原有语义是**澄清**（不猜），不能被这里抢走。
     _named_skill = any((cn and len(cn) >= 2 and cn in text) for cn in cn2en) or                     any(_en_word_hit(en, low) for en in en2cn)
     # ★ 文本里点了「像技能名的词」（★ 英文 token），★ 但没对上任何技能组
-    #   -> ★ 说明用户点了一个**构筑里没有**的名字（★ 如 TwisterX / sparkling / GrenadeX）
+    #   -> 说明用户点了一个**构筑里没有**的名字（如 <技能名>X / <另一个名字>）
     #   -> ★ 走**澄清**（★ 不猜），★ 不能被下面的「通用 DPS/伤害目标」兜底抢走
     #   ★ 那是「用户压根没点名技能」才走的路径（★ 如只说「提升伤害」）
     _token_named = False
@@ -2172,7 +2172,7 @@ def resolve_goal(goal_text, structure_path=None):
         break
     # ★ 中文侧：★ 明确说了「技能/天赋/词缀/装备/宝石」，★ 但那个名字**不在词典里**
     #   -> ★ 也是「点名了构筑里没有的东西」-> ★ 走澄清（★ 不猜）
-    #   ★ 保守规则（★ 只在有指称词时才判）：★ 否则「提升旋龙伤害」这类正常说法会被误伤
+    #   保守规则（只在有指称词时才判）：否则「提升<技能名>伤害」这类正常说法会被误伤
     _cn_named = False
     if any(w in text for w in _NAMING_WORDS):
         for _seg in re.findall(r"[\u4e00-\u9fff]{2,}", text):

@@ -78,17 +78,17 @@ check("4 需要外部对照的维度说明是单连接边界",
 # ---------- 16 prefer 语义（★ 多条命中怎么取舍）----------
 _bk16 = tempfile.mkdtemp(prefix="ladder_pref_")
 _rows16 = [
-    {"id": "v1", "variant_type": "support_swap", "group_id": 11,
-     "removed": "Garukhan's Resolve", "added": "Elemental Armament II",
+    {"id": "v1", "variant_type": "support_swap", "group_id": 8,
+     "removed": "Rapid Attacks II", "added": "Momentum",
      "accepted": True, "delta_dps": -500000.0, "delta_ehp": 0.0, "effectKind": "dps_change"},
-    {"id": "v2", "variant_type": "support_swap", "group_id": 11,
-     "removed": "Garukhan's Resolve", "added": "Elemental Armament III",
+    {"id": "v2", "variant_type": "support_swap", "group_id": 8,
+     "removed": "Rapid Attacks II", "added": "Stoicism II",
      "accepted": True, "delta_dps": -860000.0, "delta_ehp": 0.0, "effectKind": "dps_change"}]
 _d16 = os.path.join(_bk16, "rec")
 os.makedirs(_d16, exist_ok=True)
 Path(_d16, "records_full.jsonl").write_text(
     "\n".join(json.dumps(r, ensure_ascii=False) for r in _rows16) + "\n", encoding="utf-8")
-_q16 = {"variant_type": "support_swap", "group_id": 11, "removed": "Garukhan's Resolve"}
+_q16 = {"variant_type": "support_swap", "group_id": 8, "removed": "Rapid Attacks II"}
 _best16 = api.get_measured_variant(scan_dir=_d16, prefer="best", **_q16)
 _worst16 = api.get_measured_variant(scan_dir=_d16, prefer="worst", **_q16)
 _mag16 = api.get_measured_variant(scan_dir=_d16, prefer="magnitude", **_q16)
@@ -105,7 +105,7 @@ check("16 默认就是 best", (_def16 or {}).get("delta_dps") == -500000.0, str(
 _r17a = api.run_variant_measurement("equip_swap", add="X")
 check("17 变体类型不合法 -> ok=false + reason",
       _r17a.get("ok") is False and bool(_r17a.get("reason")), str(_r17a)[:160])
-_r17b = api.run_variant_measurement("support_swap", group_id=11, remove="Y")
+_r17b = api.run_variant_measurement("support_swap", group_id=8, remove="Y")
 check("17 support_swap 缺 add -> 「必须指定要加入的辅助」",
       _r17b.get("ok") is False and ("必须指定要加入的辅助" in (_r17b.get("reason") or "")),
       str(_r17b)[:160])
@@ -118,7 +118,7 @@ check("17 support_swap 缺 group_id -> ok=false + reason",
       _r17d.get("ok") is False and bool(_r17d.get("reason")), str(_r17d)[:160])
 
 # ---------- 18 不自动推荐替换目标 ----------
-_r18 = api.run_variant_measurement("support_swap", group_id=11, remove="Garukhan's Resolve")
+_r18 = api.run_variant_measurement("support_swap", group_id=8, remove="Rapid Attacks II")
 check("18 add 为空 -> ok=false + 「必须指定要加入的辅助」",
       _r18.get("ok") is False and ("必须指定要加入的辅助" in (_r18.get("reason") or "")),
       str(_r18)[:160])
@@ -134,8 +134,8 @@ os.makedirs(os.path.join(_dd19, "scan"), exist_ok=True)
 def _fake_runner(argv):
     """★ 模拟 marginal_scan：★ 把一条实测记录写回 records_full.jsonl。"""
     _rec = os.path.join(_dd19, "scan", "records_full.jsonl")
-    _row = {"id": "supswap_fake", "variant_type": "support_swap", "group_id": 11,
-            "removed": "Garukhan's Resolve", "added": "Elemental Armament III",
+    _row = {"id": "supswap_fake", "variant_type": "support_swap", "group_id": 8,
+            "removed": "Rapid Attacks II", "added": "Stoicism II",
             "accepted": True, "delta_dps": -860403.5, "delta_ehp": 0.0,
             "effectKind": "dps_change"}
     with open(_rec, "a", encoding="utf-8") as _fh:
@@ -143,14 +143,14 @@ def _fake_runner(argv):
     return 0, "ok", ""
 
 
-_r19 = api.run_variant_measurement("support_swap", group_id=11, remove="Garukhan's Resolve",
-                                  add="Elemental Armament III", data_dir=_dd19, runner=_fake_runner)
+_r19 = api.run_variant_measurement("support_swap", group_id=8, remove="Rapid Attacks II",
+                                  add="Stoicism II", data_dir=_dd19, runner=_fake_runner)
 check("19 实测成功 -> ok=true + record.delta_dps",
       _r19.get("ok") is True and (_r19.get("record") or {}).get("delta_dps") == -860403.5,
       str(_r19)[:200])
 check("19 返回 duration_seconds（★ Agent 知道花了多久）",
       isinstance(_r19.get("duration_seconds"), (int, float)), str(_r19)[:160])
-_mv19 = api.get_measured_variant("support_swap", group_id=11, removed="Garukhan's Resolve",
+_mv19 = api.get_measured_variant("support_swap", group_id=8, removed="Rapid Attacks II",
                                 scan_dir=os.path.join(_dd19, "scan"))
 check("19 写回后 get_measured_variant 能读到", (_mv19 or {}).get("delta_dps") == -860403.5,
       str(_mv19)[:200])
@@ -170,7 +170,7 @@ _d21 = os.path.join(_bk21, "rec")
 os.makedirs(_d21, exist_ok=True)
 _rec21 = {"id": "combined_x", "variant_type": "combined", "accepted": True,
           "delta_dps": 8900.2, "delta_ehp": -120.0, "effectKind": "dps_change",
-          "changes": [{"kind": "support_swap", "group_id": 11, "remove": "A", "add": "B"},
+          "changes": [{"kind": "support_swap", "group_id": 8, "remove": "A", "add": "B"},
                       {"kind": "passive_toggle", "add_hashes": [12345], "remove_hashes": []}]}
 Path(_d21, "records_full.jsonl").write_text(json.dumps(_rec21, ensure_ascii=False) + "\n", encoding="utf-8")
 _mv21 = api.get_measured_variant("combined", scan_dir=_d21,

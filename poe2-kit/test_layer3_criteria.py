@@ -27,8 +27,8 @@ def check(name, cond, detail=""):
 
 # ★ 合成结构层：★ 三个伤害类组 + 一个 trigger 组
 ST = {"skill_groups": [
-        {"id": 11, "active_skill": "Twister", "role": "main_damage"},
-        {"id": 4, "active_skill": "Spear Throw", "role": "secondary_damage"},
+        {"id": 11, "active_skill": "Eviscerate", "role": "main_damage"},
+        {"id": 4, "active_skill": "Engage", "role": "secondary_damage"},
         {"id": 10, "active_skill": "Cast on Elemental Ailment", "role": "trigger"}
        ],
       "known_deviations": {"items": [{"key": "life"}]}}
@@ -95,13 +95,13 @@ check("J3-4 故意违规（null 但无 reason）-> 判据点名", len(_v4c) == 1
 
 # ==================== J3-6 触发链 ====================
 _sec_ok = ("- 触发节点 | 组 10 | Cast on Elemental Ailment | role=trigger"
-           " | 机制依据: skill_types=Triggers; tags=trigger | 触发对象: 组 11（Twister）")
+           " | 机制依据: skill_types=Triggers; tags=trigger | 触发对象: 组 11（Eviscerate）")
 _v6 = cl3.violations_j3_6(_sec_ok, ST)
 check("J3-6 正常触发链 -> 无违规", not _v6, str(_v6)[:150])
 
 # 故意违规 A：节点没有机制依据
 _sec_bad = ("- 触发节点 | 组 10 | Cast on Elemental Ailment | role=trigger"
-            " | 机制依据: （无） | 触发对象: 组 11（Twister）")
+            " | 机制依据: （无） | 触发对象: 组 11（Eviscerate）")
 _v6b = cl3.violations_j3_6(_sec_bad, ST)
 check("J3-6 故意违规（节点无机制依据）-> 判据点名", len(_v6b) == 1, str(_v6b)[:200])
 check("J3-6 点名的节点 id 正确",
@@ -113,14 +113,14 @@ check("J3-6 失败信息含四段与 Triggers 字样",
 
 # 故意违规 B：节点组号不在结构层
 _sec_bad2 = ("- 触发节点 | 组 99 | 凭空组 | role=trigger"
-             " | 机制依据: tags=trigger | 触发对象: 组 11（Twister）")
+             " | 机制依据: tags=trigger | 触发对象: 组 11（Eviscerate）")
 _v6c = cl3.violations_j3_6(_sec_bad2, ST)
 check("J3-6 故意违规（节点组号不存在）-> 判据点名", len(_v6c) == 1, str(_v6c)[:200])
 
 # ==================== J3-8 伤害结构 ====================
-_dmg_ok = ("- 组 11 | Twister | role=main_damage | DPS=1507355.74"
+_dmg_ok = ("- 组 11 | Eviscerate | role=main_damage | DPS=1507355.74"
            " | 口径=组 11 / 武器组 2 / 每次命中 392697.6 / 暴击 64.6%\n"
-           "- 组 4 | Spear Throw | role=secondary_damage | DPS=未扫描"
+           "- 组 4 | Engage | role=secondary_damage | DPS=未扫描"
            " | 口径=未扫描（★ 本次扫描未覆盖该组）\n"
            "- 组 10 | Cast on Elemental Ailment | role=trigger | DPS=未扫描"
            " | 口径=未扫描（★ 本次扫描未覆盖该组）")
@@ -128,7 +128,7 @@ _v8 = cl3.violations_j3_8(_dmg_ok, ST)
 check("J3-8 正常伤害结构 -> 无违规", not _v8, str(_v8)[:150])
 
 # 故意违规 C：漏列一个伤害组
-_dmg_bad = ("- 组 11 | Twister | role=main_damage | DPS=1507355.74"
+_dmg_bad = ("- 组 11 | Eviscerate | role=main_damage | DPS=1507355.74"
             " | 口径=组 11 / 武器组 2\n"
             "- 组 10 | Cast on Elemental Ailment | role=trigger | DPS=未扫描"
             " | 口径=未扫描")
@@ -182,7 +182,7 @@ check("J3-9 故意违规（已知偏差未标注）-> 判据点名", len(_v9c) >
 _st_ok2 = {"main_damage_skill": {
     "socket_group_id": 11, "weapon_set": 2,
     "dps_quadruple": {"group": 11, "weaponSet": 2, "avgHit": 392697.6, "crit": 64.6}}}
-_asd_ok = {"rows": [{"skill": "Twister", "dps": 1507355.7, "group": 11, "weaponSet": 2,
+_asd_ok = {"rows": [{"skill": "Eviscerate", "dps": 1507355.7, "group": 11, "weaponSet": 2,
                      "avgHit": 392697.63653082, "crit": 64.633191}]}
 _v2 = cl3.violations_j3_2(_st_ok2, _asd_ok)
 check("J3-2 声明与实测一致 -> 无违规", not _v2, str(_v2)[:200])
@@ -194,7 +194,7 @@ _v2a = cl3.violations_j3_2(_st_ok2, _asd_bad)
 check("J3-2 故意违规（声明与实测不一致）-> 判据点名", len(_v2a) == 1, str(_v2a)[:200])
 
 # 故意违规 B：四元组 avgHit 与实测对不上
-_asd_bad2 = {"rows": [{"skill": "Twister", "dps": 1507355.7, "group": 11, "weaponSet": 2,
+_asd_bad2 = {"rows": [{"skill": "Eviscerate", "dps": 1507355.7, "group": 11, "weaponSet": 2,
                         "avgHit": 1.0, "crit": 64.633191}]}
 _v2b = cl3.violations_j3_2(_st_ok2, _asd_bad2)
 check("J3-2 故意违规（四元组数值对不上）-> 判据点名", len(_v2b) >= 1, str(_v2b)[:200])
@@ -208,7 +208,7 @@ check("J3-2 故意违规（没显式声明 group/ws）-> 判据点名", len(_v2c
 _st_ok11 = {"skill_groups": [
     {"id": 2, "role": "utility", "rule": "utility_skill_type", "active_skill": "Barrier",
      "evidence": {"matchedSkillTypes": ["Buff", "HasReservation"], "gemType": "Buff"}},
-    {"id": 7, "role": "utility", "rule": "utility_skill_type", "active_skill": "Barrage",
+    {"id": 7, "role": "utility", "rule": "utility_skill_type", "active_skill": "Summon Squire",
      "evidence": {"matchedSkillTypes": ["Buff", "ConsumesCharges"], "gemType": "Spell"}}]}
 _v11 = cl3.violations_j3_11(_st_ok11)
 check("J3-11 正面依据 + 互不相同 -> 无违规", not _v11, str(_v11)[:200])

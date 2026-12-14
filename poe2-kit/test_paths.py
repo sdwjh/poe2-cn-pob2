@@ -34,26 +34,27 @@ def _has_artifacts(d):
     return any((d / m).is_file() for m in MARKERS)
 
 
-def current_role_name(base=None):
-    """边界指针：data/current_role.txt 里的角色目录名。"""
-    b = Path(base) if base else (HERE / "data")
-    f = b / "current_role.txt"
-    try:
-        return f.read_text(encoding="utf-8").strip() or None
-    except Exception:
-        return None
-
-
-def current_role_dir(base=None):
-    """边界指针指向的角色目录；不存在返回 None。"""
-    n = current_role_name(base)
-    if not n:
-        return None
-    b = Path(base) if base else (HERE / "data")
-    d = b / "roles" / n
-    return d if d.is_dir() else None
-
-
+def current_role_name(base=None):
+    """边界指针：data/current_role.txt 里的角色目录名（归 role_boundary 管，这里只转出）。"""
+    if base:
+        try:
+            return (Path(base) / "current_role.txt").read_text(encoding="utf-8").strip() or None
+        except Exception:
+            return None
+    import role_boundary
+    return role_boundary.current_role_name() or None
+
+
+def current_role_dir(base=None):
+    """边界指针指向的角色目录；不存在返回 None。"""
+    n = current_role_name(base)
+    if not n:
+        return None
+    b = Path(base) if base else (HERE / "data")
+    d = b / "roles" / n
+    return d if d.is_dir() else None
+
+
 def role_candidates(base=None):
     """列出有产物的角色目录（★ 按名字排序，★ 确定性）。"""
     b = Path(base) if base else (HERE / "data")

@@ -131,7 +131,7 @@ PoB2 上游自带 `src/HeadlessWrapper.lua`（原生无头封装），但本项�
 ## 六、运行结果（已跑通）
 
 ```
-主技能: Spear Throw | 装备 16 | 技能组 19 | 天赋节点 109/107
+主技能: Eviscerate | 装备 17 | 技能组 19 | 天赋节点 113/129
 护甲 2239  护盾 2423  闪避 7862  生命 1543  魔力 510  精魂 100
 TotalDPS = 29,832.09   CombinedDPS = 30,642.16   侧栏统计 119 条
 ```
@@ -175,7 +175,7 @@ python poe2\run_lua.py poe2-engine\PoE2Game poe2\load_probe.lua poe2\data\char_d
 WeGame 数值不猜（闸门）、用户指令不猜（澄清）、PoB2 数值只来自 PoB2。
 
 ```
-用户："提升旋龙伤害"
+用户："提升<技能名>伤害"
   → resolve_goal（词典+关键词表，不调 LLM）→ skill_dps 组 11（high）
   → scan_for_goal：复用 marginal_scan 变体构造，按组 11 的 ΔDPS 排序 Top N（不以全局主输出组排序）
   → 报告：目标定位 → 当前值 → 定向扫描 → 面板副作用 → PoB2 边界提示
@@ -194,7 +194,7 @@ WeGame 数值不猜（闸门）、用户指令不猜（澄清）、PoB2 数值�
 两处边界（目标模式输出层，不改归因层语义）：
 - **已知偏差标注**：面板副作用里的 life/fireResist/dex 差值含 PoB2 已知偏差，输出时标为
   `{value, known_deviation:true, note}`，报告另有说明行「仅供参考，不代表真实变化」。
-- **英文名词边界**：英文技能名按词边界匹配，「TwisterX」不命中 Twister、「sparkling」不命中 Spark。
+- **英文名词边界**：英文技能名按词边界匹配，「<技能名>X」不命中 <技能名>、「<另一个名字>」不命中同前缀的技能。
 
 ---
 

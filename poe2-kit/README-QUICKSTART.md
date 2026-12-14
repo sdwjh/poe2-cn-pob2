@@ -62,7 +62,7 @@ python run_build.py                 # PoB2 无头计算 -> data/pob2_output.json
 python scan_all_dps.py              # 分武器组 DPS -> data/all_skill_dps.json
 python build_structure.py --data-dir data   # 结构层 -> build_structure.json
 python run_e2e.py --data-dir data    # 端到端 -> bd_report.md
-python run_e2e.py --data-dir data --goal "提升旋龙伤害"   # 用户目标驱动模式
+python run_e2e.py --data-dir data --goal "提升<技能名>伤害"   # 用户目标驱动模式
 ```
 
 目标模式（--goal）会跑完整扫描管线（62 个变体逐个跑 PoB2，约 20-40 分钟）。

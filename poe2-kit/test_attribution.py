@@ -161,8 +161,16 @@ def real_tests():
     check("真实6 每条记录归因字段齐全", not miss, str(miss[:4]))
     # 源码无硬编码组号/技能名（归因不靠猜）
     src = (HERE / "marginal_scan.py").read_text(encoding="utf-8")
+    # 护栏跟着**当前角色**走（技能名与组号从结构层派生，换连接也成立）
+    import test_paths as _tp
+    _rl = _tp.resolve_role_data()
+    _st = json.loads((_rl / "build_structure.json").read_text(encoding="utf-8"))
+    _mn = (_st.get("main_damage_skill") or {}).get("skill_name") or ""
+    _mg = (_st.get("main_damage_skill") or {}).get("socket_group_id")
     check("真实7 marginal_scan 无硬编码组号/技能名",
-          "Twister" not in src and "group=11" not in src and "group = 11" not in src)
+          bool(_mn) and _mn not in src
+          and ("group=%s" % _mg) not in src and ("group = %s" % _mg) not in src,
+          "技能=%s 组=%s" % (_mn, _mg))
     # 已知偏差标注（不判失败）
     check("真实7b 偏差标注", all("knownDeviationNote" in r for r in recs))
 

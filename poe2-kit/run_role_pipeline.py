@@ -223,6 +223,19 @@ def main():
         print("角色目录解析失败：%s" % str(_e)[:120])
         return 2
 
+    # 边界：拿到新连接 -> 旧数据一律丢弃（角色产物、角色样本都清），
+    #   再重新抓取、重新算。这条规则长期有效，不是只清一次。
+    if args.share and not args.dry_run:
+        import role_boundary as rb
+        _sw = rb.switch_to(args.share, args.role)
+        print("边界：换连接 -> 角色 %s" % _sw["role"])
+        if _sw["discarded_roles"]:
+            print("  丢弃旧角色产物目录: %s" % "、".join(_sw["discarded_roles"]))
+        if _sw["discarded_samples"]:
+            print("  丢弃旧角色样本目录: %s" % "、".join(_sw["discarded_samples"]))
+        rb.wipe_role_artifacts(args.role)
+        print("  已清空该角色目录里的旧产物（换连接后重新算）")
+
     print("=== 角色全链编排 ===")
     print("角色目录：%s" % dd)
     print("dry-run：%s" % ("是" if args.dry_run else "否"), flush=True)

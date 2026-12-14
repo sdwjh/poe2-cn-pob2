@@ -1,6 +1,6 @@
 # 国服（WeGame）角色数据清单 —— 我们实际拿到了什么
 
-> 全部来自真实样本 `samples/poe2-cn-wegame/`（今次发达啦 / Gemling Legionnaire / lvl 99）的原始响应，
+> 全部来自**当前连接**的原始响应（样本目录 `samples/poe2-cn-wegame-1.0/`；★ 当前角色与连接码见 `kit/data/current_role.txt` 与 `kit/data/current_share_code.txt`），
 > 不含推测。**PoB2 的接口需求见 `skills/poe2-cn-interface/SKILL.md`。**
 
 ## 1. 端点总览
@@ -10,10 +10,10 @@
 | `GetRoleInfo.json` | 1KB | 角色身份：name / level / class_name / class_id / league_id / account_name |
 | `GetRoleKeyData.json` | 1KB | 面板原值 = **A 级验收基准** |
 | `GetPanelAttr.json` | 1KB | 腾讯 AI 面板（部分 estimated_* 是算出来的，仅参考） |
-| `GetEquipments.json` | 78KB | 装备 + 插槽物 + 词缀 + 属性 |
-| `GetSkills.json` | 216KB | 技能 + 辅助宝石 + 技能属性 |
-| `GetJewels.json` | 5KB | 珠宝（7 颗） |
-| `GetTalentTree.json` | 12KB | 天赋（见 §3） |
+| `GetEquipments.json` | 38KB | 装备 + 插槽物 + 词缀 + 属性 |
+| `GetSkills.json` | 57KB | 技能 + 辅助宝石 + 技能属性 |
+| `GetJewels.json` | <1KB | 珠宝（本连接 1 颗） |
+| `GetTalentTree.json` | 6KB | 天赋（见 §3） |
 
 ## 2. 珠宝 —— **有词条和数值**
 
@@ -34,30 +34,30 @@
   -> 「范围内的核心天赋」少算。
   现在：词条里有「升级为 X」就喂 `Variable`（PoB2 会 defer，从 mod 的
   `timeLostJewelRadiusOverride` 读出 2/3/4，见 `Item.lua:1823-1825`），否则喂 GGG 默认的 `Small`。
-  实测：本角色 `jewelRadiusIndex` 由 1 变 **4**；数值无变化（这两个插槽周围没有核心天赋），
+  实测：半径从 Small 升到 Very Large 时 `jewelRadiusIndex` 由 1 变 **4**（数值取决于周围有没有核心天赋），
   但对有核心天赋的角色影响很大。
 
 ## 3. 天赋树
 
 | 字段 | 有无 | 说明 |
 |---|---|---|
-| `hashes` | 有（107） | **已分配的节点 ID —— 直接就是 GGG 原版节点 ID**（已验证 155 个 ID 全部存在于 PoB2 的 `TreeData/0_5/tree.json`，0 缺失） |
-| `skill_overrides` | 有（43） | 升华技能覆盖的「任意属性」节点选了哪个属性（力量 16 / 智慧 13 / 敏捷 14） |
-| `specialisations` | 有（set1 / set2，各 24） | **升华的两套专精**；PoB2 的 `ImportTab:948-952` 把 `setN` 解释成**武器组 N** |
-| `quest_stats` | 有（14） | 任务加成（中文原文，需翻译成 GGG 措辞） |
-| `jewel_data` | 有（7 个插槽） | 珠宝插槽 |
+| `hashes` | 有（129） | **已分配的节点 ID —— 直接就是 GGG 原版节点 ID**（1.0 的树在 PoB2 的 `TreeData/1_0/tree.json`） |
+| `skill_overrides` | 有（39） | 升华技能覆盖的「任意属性」节点选了哪个属性（力量 16 / 智慧 13 / 敏捷 14） |
+| `specialisations` | 有（本连接为空） | **升华的两套专精**；PoB2 的 `ImportTab:948-952` 把 `setN` 解释成**武器组 N** |
+| `quest_stats` | 有（1） | 任务加成（中文原文，需翻译成 GGG 措辞） |
+| `jewel_data` | 有（1 个插槽） | 珠宝插槽 |
 | `hashes_ex` | **无**（空） | PoB2 也不用 |
 | `mastery_effects` | **无** | ★ **精通（Mastery）效果** —— PoB2 的 `PassiveSpec:420` 规定 Mastery 节点必须选了效果才分配 |
 | `alternate_ascendancy` | **无** | 第二升华（PoB2 传 0） |
 
-★ 精通缺口的影响：本角色 PoB2 分配的节点类型为
-  `Normal 108 / Notable 39 / Socket 7 / Keystone 1 / ClassStart 1 / AscendClassStart 1`，**Mastery 0**
-  -> 本角色无影响；**其他角色若分配了精通节点，PoB2 会不分配它（少算精通效果）**。
+★ 精通缺口的影响：PoB2 分配的节点类型里
+  **Mastery 0**（本连接没分配精通节点）
+  -> **别的连接若分配了精通节点，PoB2 会不分配它（少算精通效果）**。
   这是**接口未暴露**（不是国服数据缺），如实标注，不补偿。
 
 ## 4. 「1、2 套天赋」的准确答案
 
-- **普通天赋树只有一套**（`hashes` 107 个）。PoE2 没有 PoE1 那种双天赋树。
+- **普通天赋树只有一套**（本连接 `hashes` 129 个）。PoE2 没有 PoE1 那种双天赋树。
 - **两套的是升华专精**：`specialisations.set1` / `set2`，各 24 个节点。
   PoB2 把 `setN` 当成**武器组 N**（`ImportTab:948-952`），
   所以双武器组共用一套普通天赋，但**升华专精分武器组**。

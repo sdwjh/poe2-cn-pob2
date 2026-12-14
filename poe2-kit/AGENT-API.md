@@ -140,10 +140,10 @@ spirit / mana / life / energyShield / evasion / armour。
 **用户目标定位（词典+关键词表映射，不调 LLM）**。用户是 BD 的权威，工具只负责把用户
 明确说出的目标精确对应到 PoB2 可计算的对象；未命中就澄清，**不猜**。
 
-- 输入：自由中文目标句（如"提升旋龙伤害"、"让角色更硬"、"降低魔力消耗"）。
+- 输入：自由中文目标句（如"提升<技能名>伤害"、"让角色更硬"、"降低魔力消耗"）。
 - 词典来源：`poe2/data/lexicon.json` 的 `gem_skill` 域（CN↔EN 技能名双向匹配），
   对照 `build_structure.json` 的 19 个 `skill_groups[].active_skill` 与 `supports[]`。
-- **英文名按词边界匹配**（首尾字母前后不能是字母）："TwisterX" 不命中 Twister、"sparkling" 不命中
+- **英文名按词边界匹配**（首尾字母前后不能是字母）："<技能名>X" 不命中 <技能名>、"<另一个名字>" 不命中
   Spark；正常写法（含空格的多词名）照常命中。中文按词典 CN 全名匹配。
 - 输出：`{ok, kind, target, candidates, confidence, needs_clarification, question, unresolved_reason}`。
 - `kind` 枚举：
@@ -246,7 +246,7 @@ python poe2-kit/market_probe.py --matrix --fetch         # 搜在售物品（经
 ```
 python run_e2e.py --char <char_data.json>          # 跑完整链
 python run_e2e.py --data-dir <已有产物目录> [--scan-dir <扫描目录>]   # 复用产物
-python run_e2e.py --data-dir <目录> --goal "提升旋龙伤害" [--scan-reuse]   # 用户目标驱动报告
+python run_e2e.py --data-dir <目录> --goal "提升<技能名>伤害" [--scan-reuse]   # 用户目标驱动报告
 python run_e2e.py --share <share_code>             # WeGame 标识走 pipeline_formal 转换器
 > `--share` 状态：**已 smoke 测试**（test_agent_api T10，真实 share_code j60oEd09…，网络可达时完整链产出报告；
 > 依赖 WeGame 网络，离线时转换器失败优雅退出 exit 2；pipeline_formal 覆写 data/ 转换产物，测试备份还原）。

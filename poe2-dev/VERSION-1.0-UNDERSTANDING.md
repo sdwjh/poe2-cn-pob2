@@ -35,7 +35,7 @@
 
 ### 1.3　升华
 
-- ★ **Gemling Legionnaire 升华大砍**（★ **来源：已知摘要**；★ PN 的升华段落**未获取** → ★ 「★ 完整 PN 待获取」）★
+- ★ **1.0 的升华改动**（★ **来源：已知摘要**；★ PN 的升华段落**未获取** → ★ 「★ 完整 PN 待获取」）★
 
 ### 1.4　其他（★ ★ 本节来自 PN 正文实测抓取，★ 可信度高于摘要）★
 
@@ -122,7 +122,7 @@
 | ★ Gemling 升华大砍 | ★ **ascendancyFacts**（★ `pob2_output.ascendancyFacts.nodes`）★ | ★ 节点 id 与效果文本 |
 | ★ | ★ **结构层机制依赖**（★ `mechanic_dependencies` 里的 `ascendancy_override`）★ | ★ 它引用的节点效果依据可能不再成立 |
 | ★ | ★ **known_deviations（life +218）** | ★ Virtuous Barrier 的 Mote 计数根因（★ 贡献宝石的集合）★ 会变 |
-| ★ | ★ **ladder_snapshot.json** | ★ archetype 匹配（★ Twister / Gemling）★ 的样本群与 `sample_size` |
+| ★ | ★ **外部对照快照** | ★ 已删除（★ 单连接边界内不做 ladder 对照，★ 对照数据属于旧角色） |
 | ★ 新 Unique（数十件）| ★ **unique 词条库**（★ `pob2_uniques*.json` / `unique_bulk.json`）★ | ★ 新增条目 |
 | ★ | ★ **市场层**（★ J5 判据的物品池）★ | ★ 可出现的物品集合 |
 | ★ Unique 改名 | ★ **unique 词条库的键名** ★ | ★ 改名 = 旧键失效，★ 词缀链会对不上 |
@@ -164,7 +164,7 @@
 |---|---|---|---|
 | 1 | ★ **天赋树改动的完整清单**（★ 500+ 新节点的具体节点与效果）★ | ★ PN 天赋树段落（★ 待突破 100 KB 抓取上限）★ 或 poe2db `Passive_Skill_Tree` 数据页 | ★ §1.1 + §3 |
 | 2 | ★ **暴击体系重做的具体规则** | ★ PN 暴击段落 / poe2db | ★ §1.2 + §3 |
-| 3 | ★ **Gemling Legionnaire 升华的具体改动**（★ 节点 id / 效果 / 砍掉了什么）★ | ★ PN 升华段落 / poe2db `Ascendancy Classes` | ★ §1.3 + §3 |
+| 3 | ★ **1.0 升华的具体改动**（★ 节点 id / 效果 / 砍掉了什么）★ | ★ PN 升华段落 / poe2db `Ascendancy Classes` | ★ §1.3 + §3 |
 | 4 | ★ **Unique 的完整重做清单**（★ 抓取截断处之后的部分）★ | ★ PN 版本页剩余部分 | ★ §1.4 表格 |
 | 5 | ★ **新词缀 / 新基础类型的国服对应** | ★ 国服数据（★ 需 share_code 走 `pipeline_formal.py`）★ | ★ §2 + §3 |
 | 6 | ★ **Duelist 职业在国服侧的存在形态**（★ 国服是否同步、有哪些技能）★ | ★ 国服数据 | ★ §1.4 + §2 |

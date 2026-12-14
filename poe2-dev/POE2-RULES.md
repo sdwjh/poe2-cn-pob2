@@ -112,7 +112,7 @@
 | 项 | 状态 | 查证方式 |
 |---|---|---|
 | 图腾类技能（Spell Totem）不建为技能组 | PoB2 不把 companion/图腾建成 socket group → 伤害算不出 | `python poe2-kit/ground.py "Spell Totem"` |
-| 召唤物（companion）伤害不进 build 主输出 | 同上 | `python poe2-kit/ground.py "The Stars Answer"` |
+| 召唤物（companion）伤害不进 build 主输出 | 同上 | `python poe2-kit/ground.py "<召唤技能名>"` |
 | 特定词缀文本对齐但数值不生效 | GGG 数据有、ModParser 无规则 → `data_only` | `python poe2-kit/ground.py "<英文措辞>"` |
 
 > 本表与 `poe2-dev/POB2-NOT-MODELED.md` 互补：那份是"声明清单"，这份是"怎么自己查"。

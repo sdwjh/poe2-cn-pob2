@@ -2,7 +2,7 @@
 
 > 对象：`https://poe2db.tw/cn/account`（把 WeGame 一键分享网址转成 `.build`）
 > 目的：搞清它的原理，并用**同一角色**的第三方转换结果交叉验证我们的转换。
-> 调研时间：2026-12-03；样本角色：今次发达啦 / Gemling Legionnaire / lvl 99（与 `samples/poe2-cn-wegame/` 同一个）
+> 调研时间：2026-12-03；★ 输入侧与我们的 share_code 是同一个 64 位码（★ 与具体角色无关）
 
 ## 1. 它的完整链路（已逐步验证）
 
@@ -22,7 +22,7 @@
 
 ```json
 {
-  "name": "今次发达啦 Lv.99 ",
+  "name": "<角色名> Lv.<等级> ",
   "author": "poe2db.tw",
   "ascendancy": "Mercenary3",
   "passives": [ {"id":"dexterity46"}, ... 155 ],
@@ -49,7 +49,7 @@
 从 poe2db 页面解出 **425 条**中文词缀，与我们的 `GetEquipments.json` + `GetSkills.json` 对比：
 
 - **339 条只有 poe2db 有** -> 全是**辅助宝石的 `gemTabs[].pages[].stats`**
-  （例：`22% 的几率额外产生一个旋龙`、`你每有 10 点敏捷，该技能的召唤生物攻击速度提高 1%`）。
+  （例：`22% 的几率额外产生一个召唤物`、`你每有 10 点敏捷，该技能的召唤生物攻击速度提高 1%`）。
   **我们不需要喂它们**：PoB2 的辅助宝石效果来自**它自己的 `Data/Gems.lua`**
   （按 gem 名 + 品质查 statMap），我们只要给对**名字与品质**即可。
 - **辅助宝石品质我们喂对了**：主技能 Quality（如 Wind Dancer +23%）✓；

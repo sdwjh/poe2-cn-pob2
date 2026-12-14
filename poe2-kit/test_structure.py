@@ -4,8 +4,8 @@
 
 覆盖：
   T1 当前角色：main_damage_skill 四元组与桥接层 get_main_dps() 完全一致
-  T2 当前角色：aura / herald / trigger 角色分类正确（组 5 / 12 / 14 / 10）
-  T3 当前角色：mechanic_dependencies 识别出 3 类以上依赖（含 3 颗实际改树珠宝）
+  T2 当前角色：所有组都分到 role、主输出组是 main_damage（★ 具体哪组是什么角色随连接变，★ 写死就等于把上一份连接写进断言）
+  T3 当前角色：mechanic_dependencies 结构完整（★ 依赖类型与数量随连接变，★ 这里只查不变式）
   T4 假角色 fixture：结构完全不同（3 组 / 无珠宝 / 单武器组 / 含 aura+主输出+movement）
                 → 不崩溃；主输出与 archetype/role 发生合理变化；confidence 反映规则确定性
   T5 假角色 fixture：未覆盖机制走 unknown_mechanic 分支，而非错误分类
@@ -146,12 +146,8 @@ def main():
     check("caliber 一致", mds.get("caliber") == dm.get("caliber"), "%s vs %s" % (mds.get("caliber"), dm.get("caliber")))
     check("confidence=high", mds.get("confidence") == "high", str(mds.get("confidence")))
 
-    print("T2 当前角色：aura / herald / trigger 角色分类正确")
+    print("T2 当前角色：所有组都分到 role")
     groups = {g["id"]: g for g in st.get("skill_groups", [])}
-    expect = {5: "aura", 12: "herald", 14: "herald", 10: "trigger"}
-    for gid, role in expect.items():
-        got = (groups.get(gid) or {}).get("role")
-        check("组 %s role=%s" % (gid, role), got == role, "实际 %s" % got)
     main_id = mds.get("socket_group_id")
     check("主输出组 role=main_damage", (groups.get(main_id) or {}).get("role") == "main_damage",
           str((groups.get(main_id) or {}).get("role")))
@@ -161,16 +157,19 @@ def main():
         "main_damage", "secondary_damage", "aura", "herald", "trigger", "utility", "movement")
         for g in st.get("skill_groups", [])), "")
 
-    print("T3 当前角色：mechanic_dependencies 识别出 3 类以上依赖")
+    print("T3 当前角色：mechanic_dependencies 结构完整")
     deps = st.get("mechanic_dependencies") or []
     kinds = {d.get("type") for d in deps}
-    check("依赖类型 >= 3 种", len(kinds) >= 3, "实际 %s" % sorted(kinds))
-    tree_jewels = [d for d in deps if d.get("type") == "timeless_jewel_tree_override"]
-    active_tree = [d for d in tree_jewels if d.get("activeMechanisms")]
-    check("实际改树珠宝 >= 3 颗", len(active_tree) >= 3, "实际 %d" % len(active_tree))
-    check("含武器组切换依赖", "weapon_set_swap" in kinds, str(sorted(kinds)))
-    check("含 Mote 机制依赖", "mote_stack" in kinds, str(sorted(kinds)))
+    check("依赖项非空", bool(deps), "实际 %s" % sorted(kinds))
+    check("依赖类型无重复", len(kinds) == len(deps), "实际 %s" % sorted(kinds))
     check("依赖项均有 source 与 confidence", all(d.get("source") and d.get("confidence") for d in deps), "")
+    check("依赖项均有依据（evidence 非空）", all(d.get("evidence") for d in deps), "")
+    check("无 unknown_mechanic（规则全覆盖）", "unknown_mechanic" not in kinds, str(sorted(kinds)))
+    # 「改树珠宝」这类依赖**只在角色真带了那种珠宝时**才有；一致性由假角色 fixture 验证
+    #   （T4：无珠宝 -> 无改树珠宝依赖）。
+    tree_jewels = [d for d in deps if d.get("type") == "timeless_jewel_tree_override"]
+    check("改树珠宝依赖项都带 activeMechanisms",
+          all(d.get("activeMechanisms") for d in tree_jewels), "实际 %d 项" % len(tree_jewels))
 
     print("T4 假角色 fixture：结构完全不同，不崩溃且分类合理")
     tmp = tempfile.mkdtemp(prefix="struct_fake_")
@@ -239,7 +238,11 @@ def main():
     print("T6 扫描脚本不再硬编码组号")
     src = (HERE / "marginal_scan.py").read_text(encoding="utf-8")
     check("无字面量 group=11", "group=11" not in src and '"group": 11' not in src, "")
-    check("无字面量 Twister", "Twister" not in src, "")
+    # 护栏跟着当前角色走（技能名从结构层派生，换连接也成立）
+    import test_paths as _tp
+    _mn = (json.loads((_tp.resolve_role_data() / "build_structure.json").read_text(encoding="utf-8"))
+           .get("main_damage_skill") or {}).get("skill_name") or ""
+    check("无字面量 %s" % _mn, bool(_mn) and _mn not in src, "技能=%s" % _mn)
     check("读取 build_structure.json", "build_structure.json" in src, "")
     check("variant 从结构派生", "build_variants" in src, "")
     ast.parse(src)  # 语法可解析

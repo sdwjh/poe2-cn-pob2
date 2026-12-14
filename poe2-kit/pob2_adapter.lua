@@ -279,7 +279,7 @@ end
 --     Data/CharacterMeleeSkills.lua: "Metadata/Items/Gem/SkillGemPlayerDefaultSpear"
 --     Data/Gems.lua:               "Metadata/Items/Gems/SkillGemPlayerDefaultSpear"
 --     => 21 个 melee skill id 里 12 个在 Gems.lua 里查不到；
---     而 Classes/ImportTab.lua:1163 的 Spear Stab 特判正是走 characterMeleeSkills，
+--     而 Classes/ImportTab.lua:1163 的近战技能特判正是走 characterMeleeSkills，
 --     拿到的 gemId 无效 => 战矛突刺识别不出来（技能名显示 "?"），
 --     也无法用 baseTypeName 兜底（特判在 gemForBaseName 之后覆盖了它）。
 --     修法：在适配层把 characterMeleeSkills 的 id 前缀修正为 Gems.lua 的实际键。
