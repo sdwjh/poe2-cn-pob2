@@ -46,10 +46,12 @@ if _venv:
     os.environ[rb.SHARE_ENV] = _venv
 else:
     os.environ.pop(rb.SHARE_ENV, None)
-check("1 分享码：指针文件只放占位，真实码从环境变量 POE2_SHARE_CODE 读",
+check("1 分享码：仓库指针只放占位，环境变量优先，本地文件兜底",
       rb.SHARE_PLACEHOLDER in _pointer_file.read_text(encoding="utf-8")
       and _env_wins
-      and rb.current_share_code() != rb.SHARE_PLACEHOLDER,
+      and rb.current_share_code() != rb.SHARE_PLACEHOLDER
+      and (not (rb.DATA / rb.SHARE_LOCAL_POINTER).is_file()
+           or bool((rb.DATA / rb.SHARE_LOCAL_POINTER).read_text(encoding="utf-8").strip())),
       "占位=%s 环境变量优先=%s 当前=%s"
       % (rb.SHARE_PLACEHOLDER in _pointer_file.read_text(encoding="utf-8"),
          _env_wins, rb.current_share_code()))
@@ -65,7 +67,8 @@ check("1 磁盘上的角色样本只有当前角色",
 _tmp = Path(tempfile.mkdtemp(prefix="rb_test_"))
 # 指针文件也是真实文件 -> 备份后还原（★ 测试不能改项目的边界）
 _ptr_backup = {}
-for _pf in (rb.DATA / rb.ROLE_POINTER, rb.DATA / rb.SHARE_POINTER):
+for _pf in (rb.DATA / rb.ROLE_POINTER, rb.DATA / rb.SHARE_POINTER,
+            rb.DATA / rb.SHARE_LOCAL_POINTER):
     _ptr_backup[_pf] = _pf.read_bytes() if _pf.is_file() else None
 try:
     _roles = _tmp / "roles"

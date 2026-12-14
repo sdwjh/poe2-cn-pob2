@@ -90,7 +90,7 @@
 | 列全 PoB2 认不出的技能/基底/树节点 | `python poe2-kit/import_gaps.py --data-dir <角色目录>`（一条命令列出引擎导入时报不出、PoB2 侧没有的条目，分「纯 PoB2 缺口」与「我们词典可补」两类；加 `--json` 出结构化清单） |
 | 跨角色回归（会重建产物，慎跑） | `python poe2-kit/regress.py --sample <角色名>` |
 | 单角色产物目录解析 | `python poe2-kit/test_paths.py` 相关函数，或设 `POE2_DATA_DIR` |
-| 分享码（当前连接） | 设环境变量 `POE2_SHARE_CODE`；`poe2-kit/data/current_share_code.txt` 只是占位，真实码不进仓库 |
+| 分享码（当前连接） | 真实码在 `poe2-kit/data/current_share_code.local.txt`（gitignore）或环境变量 `POE2_SHARE_CODE`；仓库里的 `current_share_code.txt` 只是占位 |
 | 升级前自检 | `python poe2-kit/upgrade_check.py` |
 | 1.0 升级清单 | `poe2-dev/VERSION-UPGRADE.md` |
 | 偏差证据链 | `poe2-dev/DEVIATIONS.md` |
@@ -682,11 +682,16 @@ J1-10 的违规数从 15 条降到 **0 条**。其中 9 条是「当前角色恰
 现在的读取顺序（`poe2-kit/role_boundary.py` 的 `current_share_code()`）：
 
 1. 环境变量 `POE2_SHARE_CODE`
-2. 没有环境变量时回退读 `poe2-kit/data/current_share_code.txt`（兼容现有流程）
+2. 本次进程记住的码（`--share` 刚换连接时）
+3. 本地文件 `poe2-kit/data/current_share_code.local.txt`（★ 在 .gitignore 里，★ 真实码只留在这台机器上）
+4. 仓库里的 `poe2-kit/data/current_share_code.txt`（★ 只是占位，★ 除非手动填）
 
 仓库里的 `poe2-kit/data/current_share_code.txt` **只是占位**，内容是「在此填入你的分享码，或设环境变量 POE2_SHARE_CODE」，
-不含真实分享码。`set_current_share_code()` 也不再把真实码写进这个被跟踪的文件 ——
-它只在进程内记住本次连接的码，文件保持占位。
+不含真实分享码。
+
+`set_current_share_code()` 把真实码写进 `poe2-kit/data/current_share_code.local.txt`（★ 在 .gitignore 里），
+被跟踪的那个文件保持占位。**本地流程没有副作用**：跑完 `--share` 之后，下次运行照样能从本地文件读到码，
+不用每次手动设环境变量。
 
 用法：
 

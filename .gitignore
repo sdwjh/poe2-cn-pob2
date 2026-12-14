@@ -69,6 +69,8 @@ poe2-kit/data/panels/
 
 # ★ 工具使用时间（★ 运行时产物：★ mark_tool_used 原子写入；★ 不进仓库）
 poe2-kit/data/tool_usage.json
+# 分享码的真实值只留在这台机器上，不进仓库
+poe2-kit/data/current_share_code.local.txt
 poe2-kit/data/pipeline_formal.json
 poe2-dev/HEALTH-REPORT.md
 poe2-kit/data/health_check.json
