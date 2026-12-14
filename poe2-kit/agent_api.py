@@ -2283,7 +2283,9 @@ def scan_for_goal(goal_text, scan_dims=None, top_n=10, reuse=False, structure_pa
     if not r.get("ok") or r.get("needs_clarification"):
         return r
     import marginal_scan as ms  # 复用变体构造与执行，不另写一套扫描逻辑
-    structure = ms.load_structure(structure_path)
+    # 结构层路径要走角色隔离解析（structure_path 为 None 时取当前角色目录里的），
+    # 不能直接传给 load_structure（它默认读 kit 根目录 -> 找不到）。
+    structure = ms.load_structure(_resolve_structure_path(structure_path))
     # char_data 传给变体构造：装备/珠宝变体按**当前角色**动态生成（不写死槽位/物品名）
     _char_path = DATA / "char_data.json"
     _char = json.loads(_char_path.read_text(encoding="utf-8")) if _char_path.is_file() else None

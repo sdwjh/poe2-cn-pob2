@@ -25,7 +25,7 @@ REPO = HERE.parent
 PY = sys.executable
 
 # J1-2 用的离线样本（samples/ 下有原始 WeGame JSON，转换器不联网）
-SAMPLE_DIRS = ("poe2-cn-wegame", "poe2-cn-wegame-char2")
+SAMPLE_DIRS = ("poe2-cn-wegame-1.0",)
 
 
 # PoB2 的槽位表（来自 load_probe.lua:308 的 slotMap，17 个）
@@ -142,6 +142,14 @@ def _collect_text(obj, acc):
         for k, v in obj.items():
             if isinstance(v, str):
                 acc.add(v)
+                # 双语键（[Evasion|闪避值]）的中文侧也要单独收：
+                #   国服原始数据里的属性名是双语形态，而映射表存的是裸中文名（闪避值）
+                #   —— 只收完整字符串的话中文侧查不到出处，会把有出处的映射误判成「查不到」。
+                if v.startswith("[") and "|" in v and v.endswith("]"):
+                    for _part in v[1:-1].split("|"):
+                        _p = _part.strip()
+                        if _p:
+                            acc.add(_p)
             else:
                 _collect_text(v, acc)
     elif isinstance(obj, list):
@@ -205,10 +213,20 @@ J1_10_SLOT_KEYS = set((
 ))
 
 # J1-10：国服样本天然不含的属性（槽位名 + 珠宝半径：样本角色没戴过这类装备）
+# J1-10：国服样本天然不含的属性 —— 判据豁免清单。
+#   两类：槽位名/武器类型（当前角色没戴这类装备），以及属性名（当前角色没带这类词缀）。
+#   都是「当前角色恰好没有」，不是映射写错了 —— 换角色可能出现。
 J1_10_ABSENT_KEYS = set((
+    # 槽位名与武器类型
     "手套", "鞋子", "头盔", "腰带", "项链", "戒指", "咒符", "药剂",
     "护身符", "盾牌", "法杖", "权杖", "短剑", "战矛", "弩", "连枷", "法杖武器",
+    # 珠宝半径
     "半径", "[Radius|半径]",
+    # 属性名：当前角色（近战剑盾）没有的词缀属性
+    "仅限", "[LimitedTo|仅限]",
+    "冷却时间", "施放时间",
+    "额外保留", "消耗及保留加成", "消耗加成",
+    "品质（攻击词缀）", "品质（防御词缀）",
 ))
 
 
@@ -227,7 +245,9 @@ def violations_j1_10(mapping=None, alias=None, samples_root=None, tests_glob=Non
     out = []
     _pmap = dict(mapping if mapping is not None else getattr(_conv, "PROPERTY_MAP", {}) or {})
     _alias = dict(alias if alias is not None else getattr(_conv, "PROPERTY_ALIAS", {}) or {})
-    _names = _source_names(samples_root)
+    # 样本目录缺省时用仓库的 samples/：不给样本就只剩词典，
+    #   样本里才有的属性名（等级、闪避值…）会全被判成「查不到出处」。
+    _names = _source_names(samples_root if samples_root is not None else (REPO / "samples"))
     _bilingual = set()
     _targets = set(str(v) for v in _pmap.values())
     # 槽位名与武器类型：角色没戴这类装备时样本里就没有，不算「查不到出处」

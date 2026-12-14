@@ -23,7 +23,8 @@ bd_report.md
 
 # poe2-kit 下的扫描产物（变体目录）；candidates.json 是候选池源码，必须保留
 poe2-kit/data/scan/*/
-!poe2-kit/data/scan/candidates.json
+# 候选池由 build_role_candidates.py 按当前角色生成，不再跟踪旧角色的手工候选池
+poe2-kit/data/scan/candidates.json
 
 # ---- 样本（只保留最小样本）----
 samples/*/
@@ -68,5 +69,6 @@ poe2-kit/data/panels/
 
 # ★ 工具使用时间（★ 运行时产物：★ mark_tool_used 原子写入；★ 不进仓库）
 poe2-kit/data/tool_usage.json
+poe2-kit/data/pipeline_formal.json
 poe2-dev/HEALTH-REPORT.md
 poe2-kit/data/health_check.json

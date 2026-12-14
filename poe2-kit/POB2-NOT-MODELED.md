@@ -171,6 +171,84 @@
        "note": "该词缀出自 1.0 新传奇 Duskblight（幽暗凋零），PoB2 未收录该传奇"}
      ],
      "declared_at": "2026-12-13"
+    },
+    {
+     "cn": "[ParriedDebuff|被招架]额外持续 +1 秒",
+     "attribution": "PoB2 数据边界：1.0 招架（Parry）机制的词缀行没有解析规则（只有同名 stat）",
+     "evidence": [
+      {"file": "Data/ModCache.lua",
+       "where": "L9251 'Parried Debuff lasts for an additional +1 second'",
+       "note": "词条原文在引擎里，但只是缓存条目"},
+      {"file": "Modules/ModParser.lua",
+       "where": "L519 ['parried debuff duration'] = 'ParryDebuffDuration'",
+       "note": "只有 stat 名映射，没有这条词缀行的规则 -> 解析不出来"}
+     ],
+     "declared_at": "2026-12-14"
+    },
+    {
+     "cn": "被敌人[Hit|击中]时产生 1 点[Glory|荣耀]",
+     "attribution": "PoB2 数据边界：1.0 荣耀（Glory）机制没有词缀行解析规则",
+     "evidence": [
+      {"file": "Data/ModItemExclusive.lua",
+       "where": "L142 'Generate 1 Glory when Hit by an Enemy'",
+       "note": "英文原文在引擎里"},
+      {"file": "Modules/ModParser.lua",
+       "where": "search 'Glory' = 0 命中",
+       "note": "解析器里没有任何 Glory 规则"}
+     ],
+     "declared_at": "2026-12-14"
+    },
+    {
+     "cn": "每当你[Consume|消耗]一个[Charges|狂怒球]，获得 1 点[DaressosDance|德瑞索之舞]",
+     "attribution": "PoB2 数据边界：1.0 德瑞索之舞（Daressos Dance）机制没有词缀行解析规则",
+     "evidence": [
+      {"file": "Data/ModItemExclusive.lua",
+       "where": "L1900 \"Gain 1 Daresso's Dance whenever you Consume a Frenzy Charge\"",
+       "note": "英文原文在引擎里"},
+      {"file": "Modules/ModParser.lua",
+       "where": "search 'Daresso' = 0 命中",
+       "note": "解析器里没有 Daresso 规则"}
+     ],
+     "declared_at": "2026-12-14"
+    },
+    {
+     "cn": "受到[Hit|击中]的伤害时，失去 1 点[DaressosDance|德瑞索之舞]",
+     "attribution": "PoB2 数据边界：1.0 德瑞索之舞（Daressos Dance）机制没有词缀行解析规则",
+     "evidence": [
+      {"file": "Data/ModItemExclusive.lua",
+       "where": "L1901 \"Lose 1 Daresso's Dance when you take damage from a Hit\"",
+       "note": "英文原文在引擎里"},
+      {"file": "Modules/ModParser.lua",
+       "where": "search 'Daresso' = 0 命中",
+       "note": "解析器里没有 Daresso 规则"}
+     ],
+     "declared_at": "2026-12-14"
+    },
+    {
+     "cn": "每有 5% 的几率[Deflect|偏转]该[Hit|击中]，+5% 的[Armour|护甲]同样作用于[ElementalDamage|元素伤害]",
+     "attribution": "PoB2 数据边界：护甲作用于元素伤害的基础规则有，但「按偏转几率」这个变体没有",
+     "evidence": [
+      {"file": "Data/ModCache.lua",
+       "where": "L1327 '+5% of Armour also applies to Elemental Damage per 5% Chance to Deflect that Hit'",
+       "note": "英文原文在引擎里"},
+      {"file": "Modules/ModParser.lua",
+       "where": "L359 ['armour also applies to elemental damage']",
+       "note": "只有基础规则，没有 per X% Chance to Deflect 的变体"}
+     ],
+     "declared_at": "2026-12-14"
+    },
+    {
+     "cn": "副手装备时，迅猛突刺[Hit|击中]时会施加[ParriedDebuff|被招架]\n主手装备时，[Hit|击中]时不会移除[ParriedDebuff|被招架][Debuff|减益]\n主手装备时，所有[Hit|击中]均视作[Consume|消耗]了[ParriedDebuff|被招架][Debuff|减益]",
+     "attribution": "PoB2 数据边界：这条 1.0 招架机制词缀在引擎里连英文原文都没有",
+     "evidence": [
+      {"file": "Data/ModCache.lua",
+       "where": "search 'Parried Debuff' + 'off hand' = 0 命中",
+       "note": "引擎的 ModCache 里没有这条词缀"},
+      {"file": "Modules/ModParser.lua",
+       "where": "search 'Parried Debuff' = 0 命中（只有 stat 名）",
+       "note": "解析器也没有这条词缀行"}
+     ],
+     "declared_at": "2026-12-14"
     }
   ]
 }

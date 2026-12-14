@@ -11,7 +11,8 @@
                   联网用 pipeline_formal.py <share_code>（必须显式给 --share）。
   2 build         run_build.py -> pob2_output.json（PoB2 计算，两进程分算 ws1/ws2）
   3 scan_dps      scan_all_dps.py -> all_skill_dps.json（全组 DPS）
-  4 scan_variants marginal_scan.py --ids '*' --batch --tag full -> scan/ + records_full.jsonl
+  4 candidates    build_role_candidates.py -> scan/candidates.json（按当前角色的基底生成）
+  5 scan_variants marginal_scan.py --ids '*' --batch --tag full -> scan/ + records_full.jsonl
   5 structure     build_structure.py -> build_structure.json
   6 gates         verify_all.py -> verify_all.json（九道闸门）
   7 facts         make_fact_card / poe2_advice / measure_flask_water -> fact_card / advice / flask_water
@@ -93,15 +94,18 @@ def variant_ids(dd, structure_path, char_path):
     import marginal_scan as ms
     _st = json.loads(Path(structure_path).read_text(encoding="utf-8"))
     _ch = json.loads(Path(char_path).read_text(encoding="utf-8"))
-    _by_id = [v.get("id") for v in ms.build_variants(_st) if v.get("id")]
+    # 必须与 marginal_scan.main() 同一口径（它用 build_variants(structure, char=base_char)）：
+    #   辅助替换候选按角色生成 -> 不带 char 的旧口径会算出完全不同的 id 集合。
+    _core = [v.get("id") for v in ms.build_variants(_st, char=_ch) if v.get("id")]
     _all = [v.get("id") for v in ms.build_variants(_st, char=_ch, include_ablation=True) if v.get("id")]
-    _seen = set(_by_id)
+    # by_id = 核心变体（扫描的 --ids 能引用的）+ 批量路径自动补的那些
+    _seen = set(_core)
+    _by_id = list(_core)
     for _i in _all:
         if _i not in _seen:
             _by_id.append(_i)
             _seen.add(_i)
-    _batch_only = [i for i in _all if i not in set(ms.build_variants(_st) and
-                                                  [v.get("id") for v in ms.build_variants(_st)] or [])]
+    _batch_only = [i for i in _all if i not in set(_core)]
     return _all, _by_id, _batch_only
 
 
@@ -273,6 +277,15 @@ def main():
     if not ok:
         return 2
 
+    # 4) 九道闸门（**必须在结构层之前**：结构层是「闸门通过才产出」的，
+    #    顺序反了会在全新角色目录上直接失败 —— 旧目录里残留的 verify_all.json 会把它掩盖）
+    ok, _ = run_step("gates",
+                     [PY, str(HERE / "verify_all.py"), "--data-dir", str(dd)],
+                     env, args.dry_run, results)
+    if not ok:
+        return 2
+
+    # 5) 结构层
     ok, _ = run_step("structure",
                      [PY, str(HERE / "build_structure.py"),
                       "--data-dir", str(dd),
@@ -288,6 +301,13 @@ def main():
     #     缺产物的变体交给 scan_slow 按片跑（每片有界，中途被杀不丢已完成的部分）。
     #   消融变体（abl_*）不能走 --ids（不在 by_id 里，传了会 exit 2），
     #     只能由 --batch 自动补充 -> 它们留在 scan_batch 里。
+    # 4a) 按当前角色生成候选池（扫描的装备/珠宝替换变体从它取候选）
+    ok, _ = run_step("candidates",
+                     [PY, str(HERE / "build_role_candidates.py"),
+                      "--data-dir", str(dd)],
+                     env, args.dry_run, results)
+    if not ok:
+        return 2
     if args.skip_scan:
         print("--- 步骤 scan_variants --- 跳过（--skip-scan）", flush=True)
         results.append({"step": "scan_variants", "ok": True, "skipped": "--skip-scan", "seconds": 0.0})
@@ -357,12 +377,6 @@ def main():
 
     # 5) 结构层
 
-    # 6) 九道闸门
-    ok, _ = run_step("gates",
-                     [PY, str(HERE / "verify_all.py"), "--data-dir", str(dd)],
-                     env, args.dry_run, results)
-    if not ok:
-        return 2
 
     # 7) 事实层
     if args.skip_facts:

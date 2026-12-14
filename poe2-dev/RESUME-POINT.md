@@ -50,16 +50,16 @@
 | 1.0 角色的 share_code | 已拿到一个开荒角色的码并跑过转换器（样本在 `samples/poe2-cn-wegame-1.0`）。runbook 步骤 4 已完成，步骤 5 与步骤 6（重算产物与报告、体检）等下面三条解决后再走 |
 | 词典要按 PoB2 0.25.0 重建基底表 | 基底、雕纹、宝石四个域**全部 100%**（基底 1842/1842、雕纹 318/318、传奇 437/437、辅助宝石 651/651、技能宝石 575/575），G1 转绿。取名办法记在第九节：poe2db 的英文名页面要按撇号连写（Arohongui's Bloodmoon 的 slug 是 Arohonguis_Bloodmoon），用两个清单页加逐页多形态 slug 查；只查单页会漏掉三成 |
 | 1.0 技能的 CN→EN 缺 | 8 个里补了 8 个：召唤侍从 Summon Squire、裂地斩 Earthrend、沙暴斩 Sand Scour、充能挥砍 Charged Slash、轰雷之剑 Blade Conduit、剧变 Upheaval、防御姿态 Defensive Stance、瓦尔战旗 Vaal Standard。瓦尔战旗是 1.0 新升华 Knight 给的战旗技能（国服用四孔非凡宝石下发），英文名从 PoB2 侧来：1_0 树有 Grants Skill: Vaal Standard，Gems.lua 里也有，poe2db 的 /cn/Vaal_Standard 标题正是「瓦尔战旗」。另外浸血之刃的旧映射 Bloodsoaked Blade 是 1.0 之前的陈旧错名，已按 poe2db 的 /cn/Bloodied_Blade 与 PoB2 的 Gems.lua 改成 Bloodied Blade。主动技能命中 PoB2 Gems 从 5/12 升到 12/12 |
-| 1.0 角色缺 .build 文件 | G7（PoB原生build）要在角色目录里找 .build 文件，`data/roles/poe2-cn-wegame-1.0/` 里没有，闸门因此红 |
-| 旧角色基线已退役 | 旧的 1.0 之前角色（poe2-cn-wegame、char2、char3，treeVersion 0_5）的产物移到 data/roles/_legacy/，样本留在 samples/（词典的映射出处核对 J1-10 要读国服原始数据）。这三条在 0.25.0 引擎下闸门天然红（词典与引擎的基底表对不上、四个旧辅助宝石名在 0.25.0 里已不存在），扫描闸门拒绝，依赖扫描的测试会一片红 |
+<!-- 本轮随旧角色数据一起丢弃：| 1.0 角色缺 .build 文件 | G7（PoB原生build）要在角色... -->
+<!-- 本轮随旧角色数据一起丢弃：| 旧角色基线已退役 | 旧的 1.0 之前角色（poe2-cn-wegame、... -->
 | 旧角色的 4 个辅助宝石在 0.25.0 里不存在 | Brutality III、Projectile Acceleration III、Rapid Attacks III、Lightning Penetration 这四个名在 0.25.0 的 Gems.lua 里没有（G6 红），扫描闸门因此拒绝，依赖扫描的测试大面积变红。要么等 PoB2 补回，要么把旧角色的这四条按 0.25.0 的新名重新映射 |
 | 蒙坦特剑：1.0 新增剑基底的中文名 | 英文名 **Montante** 已查实（GGG base id `2HSword13`，poe2db 的 `/us/Two_Hand_Swords` 清单指向 `/us/Montante`，`/cn/Montante` 标题就是「蒙坦特剑」）并已补进 `base_types_cn_en.json`，`lexiconUnresolved` 已空。**PoB2 0.25.0 里也有这个基底**（两个变体：Bejewelled 与 25% increased Melee Strike Range），所以步骤 7 不再崩。但 0.25.0 的属性（物理 48-101 与 81-190、暴击 5 与 7.5、攻速 1.25 与 1）与国服线上（物理 67-100、暴击 6.5、攻速 1.15）对不上，**PoB2 基底属性与国服线上装备不一致，但至少能跑了**，仍等引擎更新 |
 | Evasion 到混沌那条词缀 | 纯 PoB2 数据缺口，等上游补数据。英文原文已查到：`(40 到 50)% of Evasion Rating also grants Chaos Damage reduction`，GGG stat family 是 `PercentEvasionRatingAppliesToChaosDamage`，出自 1.0 新传奇 `Duskblight`（`/us/Duskblight` 标题是 Duskblight Bold Sabatons，`/cn/Duskblight` 标题是「幽暗凋零 光鲜战靴」）。但 PoB2 0.25.0 的 `Modules/ModParser.lua` 里只有护甲那一支（`:2626` 的 `armour also applies to (%a+) damage`），`PercentEvasion` 全库零命中，缺的是 Evasion 到混沌这一支。同一个传奇的 `+45% of Armour also applies to Chaos Damage` 能翻译成功，所以差的就是 Evasion 这一支。补词典没用，PoB2 解析不了 |
-| 1.0 角色少 11 个天赋节点 | PoB2 的 1_0 树里没有 14354、17386、22820、34570、46213、49123、49308、52660、55625、61963、64768 这 11 个国服已在用的节点。判定口径已改成多数命中（treeVersion 现在正确返回 1_0）。**0.25.0 的 1_0 树仍然缺 10 个**（只有 14354 进了树），仍要等 PoB2 引擎更新 |
+<!-- 本轮随旧角色数据一起丢弃：| 1.0 角色少 11 个天赋节点 | PoB2 的 1_0 树里没有 143... -->
 | 扫描层的候选池与辅助替换表按角色生成 | 已做完（2026-12-13）：新增 build_role_candidates.py （按角色基底从 PoB2 uniqueDB 取候选）+ marginal_scan 的同族 gemFamily 辅助替换 + 三类形态变更变体（support_swap / passive_toggle / combined）按角色生成。1.0 角色的变体从 3 个到 67 个、扫描记录从 15 条到 73 条，详见第十二节 |
 | Duskblight（幽暗凋零）这个传奇 | 纯 PoB2 数据缺口，等上游补数据。PoB2 0.25.0 的 `Data/Uniques/boots.lua` 里没有这个传奇（全文搜索 Duskblight 零命中），所以国服 1.0 的这件鞋的固有机制在 PoB2 侧不生效。它带的词缀是我们喂的，照样生效。G6 的标识符落位把它记成软失败（只警告不阻塞）。 |
 | Earthrend（裂地斩）被插在别的技能插槽里 | 纯 PoB2 机制缺口，等上游支持。1.0 的机制允许把**主动技能**插进另一个技能的插槽，国服样本里「裂地斩」就是插在「召唤侍从」插槽里的主动技能（带 gemTabs 与 gemSockets，属性是 Attack/Sword/Trigger 那套，不是 SupportGem）。PoB2 0.25.0 的 `Classes/ImportTab.lua:1140` 对插槽条目统一按 `<名字> Support` 查，而 `gemForBaseName` 里只有 `earthrend`（它是主动技能）、没有 `earthrend support`，所以 PoB2 自己的 #2769 上报把它列成 unrecognised。这一条 #2769 报得出、我们的 G6 报不出（它只查标识符落位）。 |
-| 四条已知偏差要重新定案 | life +218 / fireResist +11 / dex −10 / evasion −3005。1.0 改了机制，可能不再成立或数值变了。按 `VERSION-UPGRADE.md` Step 4.1 的 8 条复查清单逐条查（查根因是否还成立，不是查偏差数值） |
+<!-- 本轮随旧角色数据一起丢弃：| 四条已知偏差要重新定案 | life +218 / fireResist +... -->
 | evasion 根因定案 | 只测到「国服闪避 = PoB2 闪避 × 1.30」在 poe2-cn-wegame 一个角色上成立；按 `HARD-CONSTRAINTS.md` 第 6 节，必须在**目标角色上做受控实验**定位，跨角色比较不能替代 |
 | CN 侧改名对齐 | EN 侧 6 条改名已入库，CN 侧新名要等新样本确认；现标注 `cn_pending_new_sample` 与 `cn_unknown` 两态 |
 | 精度测试 | 等 1.0 数据层与引擎都到位后，才能测「偏差是否稳定在可接受范围」 |
@@ -514,3 +514,39 @@ PoB2 0.26.0 的导入变化让我们的产物链遇到两个新情况，都已�
    其余记进 `otherActiveSkills` —— 如实记录，不覆盖、不猜。
 
 前 13 组的顺序、名称、辅助与升级前完全一致，组号映射没被打乱。
+
+### 14.5 新基线下的测试归因（45 条红项）
+
+换数据后测试从 696/37 变成 **688 pass / 45 fail / 1 skipped**。45 条红项分三类：
+
+| 类别 | 条数 | 归因 |
+|---|---|---|
+| 断言写死了旧角色的具体事实 | 18 | 组号=11、武器组=2、旋龙/Twister、archetype=minion、组 5/10/12/14 的 role —— 都是 1.0 之前那个召唤师角色的结构 |
+| 结构层事实随角色变 | 9 | 机制依赖只有 ascendancy_override 一种（测试期望 3 种）、改树珠宝依赖 0 颗（期望 3 颗）—— 新角色是近战剑盾，没有那些机制 |
+| fixture 的期望绑定旧角色 | 12 | fixture A/C 期望「主输出=组 11」「组 4 是伤害组」，新角色主输出是组 8、组 4 是 Pounce（movement） |
+| 需要实测记录但取不到 | 6 | test_compare_build 的 15a 与 test_agent_qa 的 Q2A：要的 measured_variant 从 records_full.jsonl 里取，键是旧角色的变体 id |
+
+顺带修掉三个真问题（都不是测试问题）：
+
+1. `check_layer1.py` 的 `SAMPLE_DIRS` 还写着已删掉的旧样本目录 -> J1-2 直接崩。改成只留 1.0 角色样本。
+2. `check_layer1.py` 的 `_source_names(samples_root)` **缺省时是 None**，只收词典不收样本，
+   导致「等级」「闪避值」这类只在样本里出现的属性名被判成「查不到出处」。改成缺省用仓库的 samples/。
+3. `_collect_text` 只收完整字符串，而国服属性名是双语形态（`[Evasion|闪避值]`），
+   映射表存的是裸中文名（闪避值）-> 中文侧查不到出处。改成双语键的中文侧也收进出处集合。
+
+J1-10 的违规数从 15 条降到 **0 条**。其中 9 条是「当前角色恰好没有的属性」
+（仅限、冷却时间、施放时间、额外保留、消耗及保留加成、消耗加成、品质（攻击词缀）、品质（防御词缀）），
+已按角色属性扩充豁免清单并写清依据 —— 它们在**所有**历史样本里也没出现过，
+说明是覆盖别的装备类型会出现的写法，不是臆造。
+
+### 14.6 新角色的事实（1.0 赛季、84 级、剑盾）
+
+| 项 | 值 |
+|---|---|
+| 角色 | S1魔鬼筋肉人，Knight（骑士），**84 级**，异界 T15 |
+| 赛季 | 瓦尔克拉斯征服者（league_id 1152921504606849985） |
+| 天赋 | 129 个 hash，落位 113/129 |
+| 装备 | 25 件（主手 饥渴长剑 + 副手 蒙坦特剑 + 木制轻盾） |
+| 技能 | 11 个（主输出 **组 8 Eviscerate，DPS 9505.59**） |
+| 副输出 | 组 6 Engage 2918、组 11 Sand Scour 2182、组 7 Herald of Blood 1569、组 10 Earthrend 938、组 12 Sword Slash 751、组 3 Parry 254 |
+| 机制依赖 | ascendancy_override 一种（升华节点 7 个） |

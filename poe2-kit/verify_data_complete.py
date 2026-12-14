@@ -290,10 +290,12 @@ def main():
     sup_bad = []
     # 对照表用【词典源】support_gem_bulk.json（与 lexicon 的 gem_support 域同源；
     #   之前读 support_gem_cn_en.json，那是另一份旧表，会把已补的条目报成「无对照」）。
+    # 一个中文名可能对应**多个** PoB2 英文名（国服同名不同等级：定身 = Pin 与 Pinned；
+    #   生命偷取 III = Life Leech III 与 Oisins Oath），所以收集全部候选，任一命中即算对齐。
     supmap = {}
     for _r in (jload(DICT / "support_gem_bulk.json", []) or []):
         if _r.get("cn") and _r.get("en"):
-            supmap[_r["cn"]] = _r["en"]
+            supmap.setdefault(_r["cn"], []).append(_r["en"])
     for s in cn_sk.get("skills", []):
         for si in (s.get("socketedItems") or []):
             cn = si.get("baseType") or ""
@@ -302,18 +304,18 @@ def main():
             if not si.get("support"):
                 continue
             sup_tot += 1
-            en = supmap.get(cn)
-            if not en:
+            ens = supmap.get(cn) or []
+            if not ens:
                 sup_bad.append("%s: 无对照" % cn); continue
             found = False
             for x in cd.get("skills", []):
                 for y in (x.get("socketedItems") or []):
-                    if (y.get("typeLine") or "") == en:
+                    if (y.get("typeLine") or "") in ens:
                         found = True
             if found:
                 sup_ok += 1
             else:
-                sup_bad.append("%s -> %s 未进 char_data" % (cn, en))
+                sup_bad.append("%s -> %s 未进 char_data" % (cn, " / ".join(ens)))
     print("\n[E2] 辅助宝石(英文名)     : %d/%d = %.1f%%" % (sup_ok, sup_tot, 100.0 * sup_ok / max(1, sup_tot)))
     for f in sup_bad[:6]:
         print("      X " + f)
