@@ -138,7 +138,7 @@ def test_resolve_goal():
         dup = [n for n in names if sum(1 for g in st["skill_groups"]
                                           if g["active_skill"] == n) > 1]
         # 1) 唯一命中 -> skill_dps / high
-        uniq = "Twister"
+        uniq = "Eviscerate"
         r = api.resolve_goal("提升%s伤害" % uniq, structure_path=sp)
         check("L2.1 中文唯一命中 -> skill_dps/high",
               r.get("ok") and r.get("kind") == "skill_dps" and r.get("confidence") == "high"
@@ -245,7 +245,7 @@ def test_static():
     check("L5.2 agent_api 无 all_skill_dps.json 字面", "all_skill_dps.json" not in src)
     src2 = (HERE / "marginal_scan.py").read_text(encoding="utf-8")
     check("L5.3 marginal_scan 无硬编码组号/技能名",
-          "Twister" not in src2 and "group=11" not in src2 and "group = 11" not in src2)
+          "Eviscerate" not in src2 and "group=8" not in src2 and "group = 8" not in src2)
     # L5.4 护栏自证：每条规则都必须仍会触发（空转的护栏等于没有护栏）
     import guardrails
     st = guardrails.self_test()

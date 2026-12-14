@@ -120,7 +120,7 @@ def build_parser():
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("share_code", nargs="?", help="国服分享码")
-    p.add_argument("--samples", default="poe2-cn-wegame-single",
+    p.add_argument("--samples", default="poe2-cn-wegame-1.0",
                    help="samples/ 下的原始样本目录名")
     p.add_argument("--strict", action="store_true",
                    help="透传严格模式给转换器")

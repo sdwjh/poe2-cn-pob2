@@ -10,7 +10,7 @@
 用法:
   python poe2-kit/verify_panel.py
       当前角色：data/char_data.json，样本目录按角色身份(name+level)在 samples/ 下自动匹配
-  python poe2-kit/verify_panel.py --samples samples/poe2-cn-wegame-char3 --ws 2
+  python poe2-kit/verify_panel.py --samples samples/poe2-cn-wegame-1.0 --ws 2
       指定样本目录与武器组口径
 
 武器组口径（--ws）：

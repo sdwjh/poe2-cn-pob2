@@ -1,735 +1,60 @@
 {
+ "treeVersion": "1_0",
  "character": {
-  "name": "Sample Character",
-  "class": "Gemling Legionnaire",
-  "baseClass": "Mercenary",
-  "level": 99,
-  "league": "1152921504606849089",
-  "accountName": "sample-account"
+  "name": "S1魔鬼筋肉人",
+  "class": "Knight",
+  "baseClass": "Knight",
+  "level": 84,
+  "league": "1152921504606849985",
+  "leagueName": "瓦尔克拉斯征服者",
+  "accountName": "雷刻杀尸#2160"
  },
- "class": "Gemling Legionnaire",
- "level": 99,
+ "class": "Knight",
+ "level": 84,
  "equipment": [
   {
-   "inventoryId": "Gloves",
+   "inventoryId": "Helm",
    "frameType": 2,
-   "name": "恶行 护手",
-   "typeLine": "Secured Wraps",
-   "baseType": "Secured Wraps",
-   "ilvl": 84,
-   "id": "afc26d6216f691d36099b38678f8a25a09554481e99e3d5dd4c2506ec257f526",
+   "name": "Paragon Greathelm",
+   "typeLine": "Paragon Greathelm",
+   "baseType": "Paragon Greathelm",
+   "ilvl": 81,
+   "id": "40fdebb2e3987e76d157698a7ffb5ade43f22cdeeaca33de707baaa6ce96c3c8",
    "x": 0,
    "y": 0,
    "corrupted": false,
-   "desecrated": true,
-   "fractured": true,
+   "desecrated": false,
+   "fractured": false,
+   "sanctified": false,
+   "grantedSkills": [],
    "properties": [
     {
-     "name": "Gloves",
+     "name": "Helmet",
      "values": [],
      "displayMode": 0,
      "type": 109
     },
     {
-     "name": "Quality",
+     "name": "Armour",
      "values": [
       [
-       "+20%",
+       "382",
        1
       ]
      ],
      "displayMode": 0,
-     "type": 6
-    },
-    {
-     "name": "Evasion Rating",
-     "values": [
-      [
-       "113",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 17
-    },
-    {
-     "name": "Energy Shield",
-     "values": [
-      [
-       "35",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 18
+     "type": 16
     }
    ],
    "cnArmour": {
-    "Evasion": 113,
-    "EnergyShield": 35
+    "Armour": 382
    },
    "requirements": [
     {
      "name": "Level",
      "values": [
       [
-       "80",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 62
-    },
-    {
-     "name": "Dexterity",
-     "values": [
-      [
-       "55",
-       0
-      ]
-     ],
-     "displayMode": 1,
-     "type": 64
-    },
-    {
-     "name": "Intelligence",
-     "values": [
-      [
-       "55",
-       0
-      ]
-     ],
-     "displayMode": 1,
-     "type": 65
-    }
-   ],
-   "sockets": [
-    {
-     "group": 0,
-     "type": "rune"
-    },
-    {
-     "group": 1,
-     "type": "rune"
-    }
-   ],
-   "explicitMods": [
-    {
-     "description": "16% increased Attack Speed",
-     "flags": {
-      "fractured": true
-     }
-    },
-    {
-     "description": "Adds 17 to 30 Physical Damage to Attacks",
-     "flags": {}
-    },
-    {
-     "description": "Adds 20 to 36 Fire damage to Attacks",
-     "flags": {}
-    },
-    {
-     "description": "+2 to Level of all Projectile Skills",
-     "flags": {}
-    },
-    {
-     "description": "34% increased Critical Damage Bonus",
-     "flags": {}
-    },
-    {
-     "description": "37% increased Projectile Speed",
-     "flags": {
-      "desecrated": true
-     }
-    }
-   ],
-   "implicitMods": [],
-   "socketedItems": [
-    {
-     "inventoryId": "",
-     "frameType": 5,
-     "name": "",
-     "typeLine": "Kolr's Hunt",
-     "baseType": "Kolr's Hunt",
-     "ilvl": 0,
-     "id": "774196fe6c9e296398b8773d713d46e130b76e35265bc8012abcbcb412a280da",
-     "x": 0,
-     "y": 0,
-     "corrupted": false,
-     "desecrated": false,
-     "fractured": false,
-     "properties": [
-      {
-       "name": "Stack Size",
-       "values": [
-        [
-         "1/10",
-         0
-        ]
-       ],
-       "displayMode": 0,
-       "type": 32
-      },
-      {
-       "name": "Rune",
-       "values": [],
-       "displayMode": 0,
-       "type": 0
-      },
-      {
-       "name": "Limited to",
-       "values": [
-        [
-         "1",
-         0
-        ]
-       ],
-       "displayMode": 0,
-       "type": 0
-      }
-     ],
-     "cnArmour": {},
-     "requirements": [],
-     "sockets": [],
-     "explicitMods": [
-      {
-       "description": "Can roll Marksman modifiers",
-       "flags": {}
-      }
-     ],
-     "implicitMods": [],
-     "socketedItems": [],
-     "runeMods": []
-    },
-    {
-     "inventoryId": "",
-     "frameType": 5,
-     "name": "",
-     "typeLine": "Idol of Sirrius",
-     "baseType": "Idol of Sirrius",
-     "ilvl": 0,
-     "id": "3fe9543ef28d14821b865b143395a3a6b4d2eddb8df84175a1b5b5c6172b781a",
-     "x": 0,
-     "y": 0,
-     "corrupted": false,
-     "desecrated": false,
-     "fractured": false,
-     "properties": [
-      {
-       "name": "Stack Size",
-       "values": [
-        [
-         "1/10",
-         0
-        ]
-       ],
-       "displayMode": 0,
-       "type": 32
-      },
-      {
-       "name": "Idol",
-       "values": [],
-       "displayMode": 0,
-       "type": 0
-      },
-      {
-       "name": "Limited to",
-       "values": [
-        [
-         "1",
-         0
-        ]
-       ],
-       "displayMode": 0,
-       "type": 0
-      }
-     ],
-     "cnArmour": {},
-     "requirements": [
-      {
-       "name": "Level",
-       "values": [
-        [
-         "50",
-         0
-        ]
-       ],
-       "displayMode": 0,
-       "type": 62
-      }
-     ],
-     "sockets": [],
-     "explicitMods": [
-      {
-       "description": "8% increased Attack Speed",
-       "flags": {}
-      },
-      {
-       "description": "Allies in your Presence have 8% increased Movement Speed",
-       "flags": {}
-      }
-     ],
-     "implicitMods": [],
-     "socketedItems": [],
-     "runeMods": []
-    }
-   ],
-   "runeMods": [
-    "8% increased Attack Speed",
-    "Can roll Marksman modifiers",
-    "20% increased Projectile Damage",
-    "20% reduced Slowing Potency of Debuffs on You"
-   ]
-  },
-  {
-   "inventoryId": "Ring",
-   "frameType": 2,
-   "name": "荣耀 之旋",
-   "typeLine": "Unset Ring",
-   "baseType": "Unset Ring",
-   "ilvl": 81,
-   "id": "de38f58117e7666c9f80e5b892c5162fb33929d7fde373e4ccf5543fa3a91766",
-   "x": 0,
-   "y": 0,
-   "corrupted": false,
-   "desecrated": true,
-   "fractured": false,
-   "properties": [
-    {
-     "name": "Ring",
-     "values": [],
-     "displayMode": 0,
-     "type": 109
-    },
-    {
-     "name": "Quality",
-     "values": [
-      [
-       "+20%",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 6
-    }
-   ],
-   "cnArmour": {},
-   "requirements": [
-    {
-     "name": "Level",
-     "values": [
-      [
-       "60",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 62
-    }
-   ],
-   "sockets": [],
-   "explicitMods": [
-    {
-     "description": "Adds 18 to 33 Fire damage to Attacks",
-     "flags": {}
-    },
-    {
-     "description": "Adds 1 to 80 Lightning damage to Attacks",
-     "flags": {}
-    },
-    {
-     "description": "+16% to all Elemental Resistances",
-     "flags": {}
-    },
-    {
-     "description": "+38% to Lightning Resistance",
-     "flags": {}
-    },
-    {
-     "description": "9% increased Attack Speed",
-     "flags": {
-      "crafted": true
-     }
-    },
-    {
-     "description": "Adds 12 to 21 Physical Damage to Attacks",
-     "flags": {
-      "desecrated": true
-     }
-    }
-   ],
-   "implicitMods": [
-    {
-     "description": "Grants 1 additional Skill Slot"
-    }
-   ],
-   "socketedItems": [],
-   "runeMods": []
-  },
-  {
-   "inventoryId": "Flask",
-   "frameType": 3,
-   "name": "Rite of Passage",
-   "typeLine": "Golden Charm",
-   "baseType": "Golden Charm",
-   "ilvl": 80,
-   "id": "030e9b9b371f7f6f1302080fd85d522f120dfcf57adcc8ebfe105a2bad5891ba",
-   "x": 2,
-   "y": 0,
-   "corrupted": false,
-   "desecrated": false,
-   "fractured": false,
-   "properties": [
-    {
-     "name": "Charm",
-     "values": [],
-     "displayMode": 0,
-     "type": 109
-    },
-    {
-     "name": "持续 {0} 秒",
-     "values": [
-      [
-       "1",
-       0
-      ]
-     ],
-     "displayMode": 3,
-     "type": 0
-    },
-    {
-     "name": "每次使用会从 {1} 充能次数中消耗 {0} 次",
-     "values": [
-      [
-       "80",
-       0
-      ],
-      [
-       "80",
-       0
-      ]
-     ],
-     "displayMode": 3,
-     "type": 0
-    },
-    {
-     "name": "目前有 {0} 充能次数",
-     "values": [
-      [
-       "80",
-       0
-      ]
-     ],
-     "displayMode": 3,
-     "type": 0
-    }
-   ],
-   "cnArmour": {},
-   "enUniqueMods": [],
-   "requirements": [
-    {
-     "name": "Level",
-     "values": [
-      [
-       "50",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 62
-    }
-   ],
-   "sockets": [],
-   "explicitMods": [
-    {
-     "description": "Possessed by Spirit Of The Wolf for 16 seconds on use",
-     "flags": {}
-    },
-    {
-     "description": "15% increased Rarity of Items found"
-    }
-   ],
-   "implicitMods": [
-    {
-     "description": "Used when you kill a Rare or Unique enemy"
-    }
-   ],
-   "socketedItems": [],
-   "runeMods": []
-  },
-  {
-   "inventoryId": "Flask",
-   "frameType": 3,
-   "name": "The Fall of the Axe",
-   "typeLine": "Silver Charm",
-   "baseType": "Silver Charm",
-   "ilvl": 81,
-   "id": "7b7c787797896b74f7eee2106a04ecb832f5963d4177bc3a4f76d4df599868f0",
-   "x": 3,
-   "y": 0,
-   "corrupted": false,
-   "desecrated": false,
-   "fractured": false,
-   "properties": [
-    {
-     "name": "艾兹麦 咒符",
-     "values": [],
-     "displayMode": 0,
-     "type": 109
-    },
-    {
-     "name": "持续 {0} 秒",
-     "values": [
-      [
-       "3",
-       0
-      ]
-     ],
-     "displayMode": 3,
-     "type": 0
-    },
-    {
-     "name": "每次使用会从 {1} 充能次数中消耗 {0} 次",
-     "values": [
-      [
-       "20",
-       0
-      ],
-      [
-       "40",
-       0
-      ]
-     ],
-     "displayMode": 3,
-     "type": 0
-    },
-    {
-     "name": "目前有 {0} 充能次数",
-     "values": [
-      [
-       "20",
-       0
-      ]
-     ],
-     "displayMode": 3,
-     "type": 0
-    }
-   ],
-   "cnArmour": {},
-   "enUniqueMods": [],
-   "requirements": [
-    {
-     "name": "Level",
-     "values": [
-      [
-       "10",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 62
-    }
-   ],
-   "sockets": [],
-   "explicitMods": [
-    {
-     "description": "Grants Onslaught during effect",
-     "flags": {}
-    },
-    {
-     "description": "Your speed is unaffected by Slows"
-    }
-   ],
-   "implicitMods": [
-    {
-     "description": "Used when you are affected by a Slow"
-    }
-   ],
-   "socketedItems": [],
-   "runeMods": []
-  },
-  {
-   "inventoryId": "Flask",
-   "frameType": 3,
-   "name": "Nascent Hope",
-   "typeLine": "Thawing Charm",
-   "baseType": "Thawing Charm",
-   "ilvl": 82,
-   "id": "f253002f7109a9e96a358832d6adaf70282e379e78edc9f09305d468f96dbcc1",
-   "x": 4,
-   "y": 0,
-   "corrupted": false,
-   "desecrated": false,
-   "fractured": false,
-   "properties": [
-    {
-     "name": "Charm",
-     "values": [],
-     "displayMode": 0,
-     "type": 109
-    },
-    {
-     "name": "持续 {0} 秒",
-     "values": [
-      [
-       "3",
-       0
-      ]
-     ],
-     "displayMode": 3,
-     "type": 0
-    },
-    {
-     "name": "每次使用会从 {1} 充能次数中消耗 {0} 次",
-     "values": [
-      [
-       "40",
-       0
-      ],
-      [
-       "40",
-       0
-      ]
-     ],
-     "displayMode": 3,
-     "type": 0
-    },
-    {
-     "name": "目前有 {0} 充能次数",
-     "values": [
-      [
-       "40",
-       0
-      ]
-     ],
-     "displayMode": 3,
-     "type": 0
-    }
-   ],
-   "cnArmour": {},
-   "enUniqueMods": [],
-   "requirements": [
-    {
-     "name": "Level",
-     "values": [
-      [
-       "12",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 62
-    }
-   ],
-   "sockets": [],
-   "explicitMods": [
-    {
-     "description": "+23% Chance to gain a Charge when you kill an enemy",
-     "flags": {}
-    },
-    {
-     "description": "Energy Shield Recharge starts on use",
-     "flags": {}
-    },
-    {
-     "description": "immunity to freeze"
-    }
-   ],
-   "implicitMods": [
-    {
-     "description": "Used when you become Frozen"
-    }
-   ],
-   "socketedItems": [],
-   "runeMods": []
-  },
-  {
-   "inventoryId": "Weapon",
-   "frameType": 2,
-   "name": "心灵 刀锋",
-   "typeLine": "Soaring Spear",
-   "baseType": "Soaring Spear",
-   "ilvl": 81,
-   "id": "9040e499c808fab3be5e087c83b2fe4923eb5104f4362d473c1240cf43420d83",
-   "x": 0,
-   "y": 0,
-   "corrupted": true,
-   "desecrated": false,
-   "fractured": false,
-   "properties": [
-    {
-     "name": "Spear",
-     "values": [],
-     "displayMode": 0,
-     "type": 109
-    },
-    {
-     "name": "Quality",
-     "values": [
-      [
-       "+20%",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 6
-    },
-    {
-     "name": "Physical伤害",
-     "values": [
-      [
-       "42-78",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 9
-    },
-    {
-     "name": "ElementalDamage伤害",
-     "values": [
-      [
-       "22-32",
-       4
-      ],
-      [
-       "2-57",
-       6
-      ]
-     ],
-     "displayMode": 0,
-     "type": 10
-    },
-    {
-     "name": "Critical率",
-     "values": [
-      [
-       "5.00%",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 12
-    },
-    {
-     "name": "Attacks per Second",
-     "values": [
-      [
-       "2.62",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 13
-    }
-   ],
-   "cnArmour": {},
-   "requirements": [
-    {
-     "name": "Level",
-     "values": [
-      [
-       "70",
+       "75",
        0
       ]
      ],
@@ -740,327 +65,64 @@
      "name": "Strength",
      "values": [
       [
-       "41",
+       "107",
        0
       ]
      ],
      "displayMode": 1,
      "type": 63
-    },
-    {
-     "name": "Dexterity",
-     "values": [
-      [
-       "115",
-       0
-      ]
-     ],
-     "displayMode": 1,
-     "type": 64
-    }
-   ],
-   "sockets": [
-    {
-     "group": 0,
-     "type": "rune"
-    },
-    {
-     "group": 1,
-     "type": "rune"
-    },
-    {
-     "group": 2,
-     "type": "rune"
-    }
-   ],
-   "explicitMods": [
-    {
-     "description": "Adds 22 to 32 Fire Damage",
-     "flags": {}
-    },
-    {
-     "description": "Adds 2 to 57 Lightning Damage",
-     "flags": {}
-    },
-    {
-     "description": "28% increased Attack Speed",
-     "flags": {}
-    },
-    {
-     "description": "25% increased Stun Duration",
-     "flags": {}
-    },
-    {
-     "description": "23% increased effect of Socketed Augment Items",
-     "flags": {
-      "crafted": true
-     }
-    },
-    {
-     "description": "+389 to Accuracy Rating",
-     "flags": {
-      "crafted": true
-     }
-    },
-    {
-     "description": "8% increased Attack Speed",
-     "flags": {
-      "crafted": true
-     }
-    }
-   ],
-   "implicitMods": [],
-   "socketedItems": [
-    {
-     "inventoryId": "",
-     "frameType": 5,
-     "name": "",
-     "typeLine": "Soul Core of Quipolatl",
-     "baseType": "Soul Core of Quipolatl",
-     "ilvl": 0,
-     "id": "74946c455c417987dcaebb7a2a6a1de06fefbbbcbd1e84ac63a0a2457a292cb6",
-     "x": 0,
-     "y": 0,
-     "corrupted": false,
-     "desecrated": false,
-     "fractured": false,
-     "properties": [
-      {
-       "name": "Stack Size",
-       "values": [
-        [
-         "1/10",
-         0
-        ]
-       ],
-       "displayMode": 0,
-       "type": 32
-      },
-      {
-       "name": "SoulCore",
-       "values": [],
-       "displayMode": 0,
-       "type": 0
-      }
-     ],
-     "cnArmour": {},
-     "requirements": [],
-     "sockets": [],
-     "explicitMods": [
-      {
-       "description": "5% increased Attack Speed",
-       "flags": {}
-      },
-      {
-       "description": "15% reduced Slowing Potency of Debuffs on You",
-       "flags": {}
-      }
-     ],
-     "implicitMods": [],
-     "socketedItems": [],
-     "runeMods": []
-    },
-    {
-     "inventoryId": "",
-     "frameType": 5,
-     "name": "",
-     "typeLine": "Soul Core of Quipolatl",
-     "baseType": "Soul Core of Quipolatl",
-     "ilvl": 0,
-     "id": "9cfc260e38dc5b47527656b2a05e991517d28d4be4f288d64f7a9f77ab72df2c",
-     "x": 0,
-     "y": 0,
-     "corrupted": false,
-     "desecrated": false,
-     "fractured": false,
-     "properties": [
-      {
-       "name": "Stack Size",
-       "values": [
-        [
-         "1/10",
-         0
-        ]
-       ],
-       "displayMode": 0,
-       "type": 32
-      },
-      {
-       "name": "SoulCore",
-       "values": [],
-       "displayMode": 0,
-       "type": 0
-      }
-     ],
-     "cnArmour": {},
-     "requirements": [],
-     "sockets": [],
-     "explicitMods": [
-      {
-       "description": "5% increased Attack Speed",
-       "flags": {}
-      },
-      {
-       "description": "15% reduced Slowing Potency of Debuffs on You",
-       "flags": {}
-      }
-     ],
-     "implicitMods": [],
-     "socketedItems": [],
-     "runeMods": []
-    },
-    {
-     "inventoryId": "",
-     "frameType": 5,
-     "name": "",
-     "typeLine": "Soul Core of Quipolatl",
-     "baseType": "Soul Core of Quipolatl",
-     "ilvl": 0,
-     "id": "922fa1cca0434d0891b741b3fdbd96810f501237c82f310022bd5e060ea544a6",
-     "x": 0,
-     "y": 0,
-     "corrupted": false,
-     "desecrated": false,
-     "fractured": false,
-     "properties": [
-      {
-       "name": "Stack Size",
-       "values": [
-        [
-         "1/10",
-         0
-        ]
-       ],
-       "displayMode": 0,
-       "type": 32
-      },
-      {
-       "name": "SoulCore",
-       "values": [],
-       "displayMode": 0,
-       "type": 0
-      }
-     ],
-     "cnArmour": {},
-     "requirements": [],
-     "sockets": [],
-     "explicitMods": [
-      {
-       "description": "5% increased Attack Speed",
-       "flags": {}
-      },
-      {
-       "description": "15% reduced Slowing Potency of Debuffs on You",
-       "flags": {}
-      }
-     ],
-     "implicitMods": [],
-     "socketedItems": [],
-     "runeMods": []
-    }
-   ],
-   "runeMods": [
-    "18% increased Attack Speed"
-   ]
-  },
-  {
-   "inventoryId": "Ring2",
-   "frameType": 2,
-   "name": "心灵 螺旋",
-   "typeLine": "Unset Ring",
-   "baseType": "Unset Ring",
-   "ilvl": 81,
-   "id": "cfd4097a662ea608ba5364d16078c6a41c1233bd441f2ec124a85ee686936ad2",
-   "x": 0,
-   "y": 0,
-   "corrupted": false,
-   "desecrated": true,
-   "fractured": false,
-   "properties": [
-    {
-     "name": "Ring",
-     "values": [],
-     "displayMode": 0,
-     "type": 109
-    },
-    {
-     "name": "Quality",
-     "values": [
-      [
-       "+20%",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 6
-    }
-   ],
-   "cnArmour": {},
-   "requirements": [
-    {
-     "name": "Level",
-     "values": [
-      [
-       "60",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 62
     }
    ],
    "sockets": [],
    "explicitMods": [
     {
-     "description": "Adds 34 to 49 Fire damage to Attacks",
+     "description": "7% increased Armour",
      "flags": {}
     },
     {
-     "description": "Adds 4 to 85 Lightning damage to Attacks",
+     "description": "+299 to Accuracy Rating",
      "flags": {}
     },
     {
-     "description": "+32 to Dexterity",
+     "description": "+9 to maximum Life",
      "flags": {}
     },
     {
-     "description": "+14% to all Elemental Resistances",
+     "description": "+32 to maximum Mana",
      "flags": {}
     },
     {
-     "description": "Adds 25 to 43 Cold damage to Attacks",
-     "flags": {
-      "desecrated": true
-     }
+     "description": "+33 to Strength",
+     "flags": {}
     },
     {
-     "description": "9% increased Attack Speed",
-     "flags": {
-      "crafted": true
-     }
+     "description": "+26% to Cold Resistance",
+     "flags": {}
+    },
+    {
+     "description": "+30% to Lightning Resistance",
+     "flags": {}
     }
    ],
-   "implicitMods": [
-    {
-     "description": "Grants 1 additional Skill Slot"
-    }
-   ],
+   "implicitMods": [],
    "socketedItems": [],
    "runeMods": []
   },
   {
    "inventoryId": "Belt",
-   "frameType": 3,
-   "name": "Mageblood",
-   "typeLine": "Utility Belt",
-   "baseType": "Utility Belt",
-   "ilvl": 79,
-   "id": "1596d3d6bbd1237a0a21f6f042aadc6a083234fb3339944567ef332540717294",
+   "frameType": 2,
+   "name": "Fine Belt",
+   "typeLine": "Fine Belt",
+   "baseType": "Fine Belt",
+   "ilvl": 76,
+   "id": "4062429321b57dc95eaa2e3ab2e2fa540417fdd3f2f727c5c690836d4cccefa3",
    "x": 0,
    "y": 0,
    "corrupted": false,
    "desecrated": false,
    "fractured": false,
+   "sanctified": false,
+   "grantedSkills": [],
    "properties": [
     {
      "name": "Belt",
@@ -1070,13 +132,12 @@
     }
    ],
    "cnArmour": {},
-   "enUniqueMods": [],
    "requirements": [
     {
      "name": "Level",
      "values": [
       [
-       "55",
+       "62",
        0
       ]
      ],
@@ -1087,73 +148,68 @@
    "sockets": [],
    "explicitMods": [
     {
-     "description": "Legacy of Bismuth",
+     "description": "+17 to Armour",
      "flags": {}
     },
     {
-     "description": "Legacy of Amethyst",
+     "description": "+46 to maximum Mana",
      "flags": {}
     },
     {
-     "description": "Legacy of Jade",
+     "description": "36% increased Flask Life Recovery rate",
      "flags": {}
     },
     {
-     "description": "Legacy of Silver",
+     "description": "+31 to Strength",
      "flags": {}
     },
     {
-     "description": "All Mage's Legacies have 43% increased effect per duplicate Mage's Legacy you have",
+     "description": "+19% to Fire Resistance",
+     "flags": {}
+    },
+    {
+     "description": "+15% to Lightning Resistance",
      "flags": {}
     }
    ],
    "implicitMods": [
     {
-     "description": "has +3 charm slots"
+     "description": "has +2 charm slots"
     },
     {
-     "description": "+20% of Flask Recovery applied Instantly"
+     "description": "Flasks gain 0.25 charges per Second"
     }
    ],
    "socketedItems": [],
    "runeMods": []
   },
   {
-   "inventoryId": "BodyArmour",
+   "inventoryId": "Gloves",
    "frameType": 3,
-   "name": "Loreweave",
-   "typeLine": "Ornate Ringmail",
-   "baseType": "Ornate Ringmail",
-   "ilvl": 79,
-   "id": "82ea6c4276ae6ca1b6b290bc4683b4c0601e2f191ec3cb77f262e69d859f1eb1",
+   "name": "Jarngreipr",
+   "typeLine": "Ringmail Gauntlets",
+   "baseType": "Ringmail Gauntlets",
+   "ilvl": 25,
+   "id": "5e1c5aed277aa2dc95671c21c2390918eee045488deceeb2137e2e407088a5bb",
    "x": 0,
    "y": 0,
-   "corrupted": true,
+   "corrupted": false,
    "desecrated": false,
    "fractured": false,
+   "sanctified": false,
+   "grantedSkills": [],
    "properties": [
     {
-     "name": "Armour",
+     "name": "Gloves",
      "values": [],
      "displayMode": 0,
      "type": 109
     },
     {
-     "name": "Quality",
-     "values": [
-      [
-       "+20%",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 6
-    },
-    {
      "name": "Armour",
      "values": [
       [
-       "899",
+       "21",
        1
       ]
      ],
@@ -1161,505 +217,65 @@
      "type": 16
     },
     {
-     "name": "Energy Shield",
-     "values": [
-      [
-       "264",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 18
-    }
-   ],
-   "cnArmour": {
-    "Armour": 899,
-    "EnergyShield": 264
-   },
-   "enUniqueMods": [],
-   "requirements": [
-    {
-     "name": "Level",
-     "values": [
-      [
-       "50",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 62
-    },
-    {
-     "name": "Strength",
-     "values": [
-      [
-       "45",
-       0
-      ]
-     ],
-     "displayMode": 1,
-     "type": 63
-    },
-    {
-     "name": "Intelligence",
-     "values": [
-      [
-       "45",
-       0
-      ]
-     ],
-     "displayMode": 1,
-     "type": 65
-    }
-   ],
-   "sockets": [
-    {
-     "group": 0,
-     "type": "rune"
-    },
-    {
-     "group": 1,
-     "type": "rune"
-    }
-   ],
-   "explicitMods": [
-    {
-     "description": "Adds 2 to 9 Physical Damage to Attacks",
-     "flags": {}
-    },
-    {
-     "description": "+208 to Accuracy Rating",
-     "flags": {}
-    },
-    {
-     "description": "+25 to maximum Mana",
-     "flags": {}
-    },
-    {
-     "description": "11% increased Rarity of Items found",
-     "flags": {}
-    },
-    {
-     "description": "+5% to Quality of all Skills",
-     "flags": {}
-    },
-    {
-     "description": "9% increased Cast Speed",
-     "flags": {}
-    },
-    {
-     "description": "Your Maximum Resistances are 80%",
-     "flags": {}
-    },
-    {
-     "description": "You gain Onslaught for 4 seconds on Kill",
-     "flags": {}
-    },
-    {
-     "description": "Enemies Chilled by your Hits can be Shattered as though Frozen",
-     "flags": {}
-    },
-    {
-     "description": "Wind Skills which can be boosted by Elemental Ground Surfaces count as being boosted by ShockedGround|感电地面 Ground",
-     "flags": {}
-    }
-   ],
-   "implicitMods": [],
-   "socketedItems": [
-    {
-     "inventoryId": "",
-     "frameType": 5,
-     "name": "",
-     "typeLine": "Idol of Eramir",
-     "baseType": "Idol of Eramir",
-     "ilvl": 0,
-     "id": "e3d84f6732389dd049f7e2fb693e9868cf10fb105512a28c035cf4f33c9b7bc4",
-     "x": 0,
-     "y": 0,
-     "corrupted": false,
-     "desecrated": false,
-     "fractured": false,
-     "properties": [
-      {
-       "name": "Stack Size",
-       "values": [
-        [
-         "1/10",
-         0
-        ]
-       ],
-       "displayMode": 0,
-       "type": 32
-      },
-      {
-       "name": "Idol",
-       "values": [],
-       "displayMode": 0,
-       "type": 0
-      },
-      {
-       "name": "Limited to",
-       "values": [
-        [
-         "1",
-         0
-        ]
-       ],
-       "displayMode": 0,
-       "type": 0
-      }
-     ],
-     "cnArmour": {},
-     "requirements": [
-      {
-       "name": "Level",
-       "values": [
-        [
-         "50",
-         0
-        ]
-       ],
-       "displayMode": 0,
-       "type": 62
-      }
-     ],
-     "sockets": [],
-     "explicitMods": [
-      {
-       "description": "Skills have 10% chance to not remove Charges but still count as consuming them",
-       "flags": {}
-      },
-      {
-       "description": "Allies in your Presence share Charges with you",
-       "flags": {}
-      }
-     ],
-     "implicitMods": [],
-     "socketedItems": [],
-     "runeMods": []
-    },
-    {
-     "inventoryId": "",
-     "frameType": 5,
-     "name": "",
-     "typeLine": "Fox Idol",
-     "baseType": "Fox Idol",
-     "ilvl": 0,
-     "id": "231a72c405fc86b6ba52fe9560a0edac868be31135bf7589f563d8403bac67e1",
-     "x": 0,
-     "y": 0,
-     "corrupted": false,
-     "desecrated": false,
-     "fractured": false,
-     "properties": [
-      {
-       "name": "Stack Size",
-       "values": [
-        [
-         "1/10",
-         0
-        ]
-       ],
-       "displayMode": 0,
-       "type": 32
-      },
-      {
-       "name": "Idol",
-       "values": [],
-       "displayMode": 0,
-       "type": 0
-      },
-      {
-       "name": "Limited to",
-       "values": [
-        [
-         "1",
-         0
-        ]
-       ],
-       "displayMode": 0,
-       "type": 0
-      }
-     ],
-     "cnArmour": {},
-     "requirements": [],
-     "sockets": [],
-     "explicitMods": [
-      {
-       "description": "Idols socketed in this item gain the benefits of their Bonded modifiers",
-       "flags": {}
-      },
-      {
-       "description": "50% increased Presence Area of Effect",
-       "flags": {}
-      }
-     ],
-     "implicitMods": [],
-     "socketedItems": [],
-     "runeMods": []
-    }
-   ],
-   "runeMods": [
-    "Skills have 10% chance to not remove Charges but still count as consuming them",
-    "Idols socketed in this item gain the benefits of their Bonded modifiers",
-    "5% to Quality of all Skills",
-    "15% chance for Charms you use to not consume Charges"
-   ]
-  },
-  {
-   "inventoryId": "Flask",
-   "frameType": 3,
-   "name": "Lavianga's Spirits",
-   "typeLine": "Gargantuan Mana Flask",
-   "baseType": "Gargantuan Mana Flask",
-   "ilvl": 76,
-   "id": "533d0691c457cb449c936641c21d43dffd4786182e8edaffad14574fedcf5b0a",
-   "x": 1,
-   "y": 0,
-   "corrupted": true,
-   "desecrated": false,
-   "fractured": false,
-   "properties": [
-    {
-     "name": "Flask",
-     "values": [],
-     "displayMode": 0,
-     "type": 109
-    },
-    {
-     "name": "Quality",
-     "values": [
-      [
-       "+23%",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 6
-    },
-    {
-     "name": "每 {1} 秒回复 {0} 魔力",
-     "values": [
-      [
-       "68",
-       1
-      ],
-      [
-       "2",
-       0
-      ]
-     ],
-     "displayMode": 3,
-     "type": 0
-    },
-    {
-     "name": "每次使用会从 {1} 充能次数中消耗 {0} 次",
-     "values": [
-      [
-       "10",
-       0
-      ],
-      [
-       "75",
-       0
-      ]
-     ],
-     "displayMode": 3,
-     "type": 0
-    },
-    {
-     "name": "目前有 {0} 充能次数",
-     "values": [
-      [
-       "75",
-       0
-      ]
-     ],
-     "displayMode": 3,
-     "type": 0
-    }
-   ],
-   "cnArmour": {},
-   "enUniqueMods": [],
-   "requirements": [
-    {
-     "name": "Level",
-     "values": [
-      [
-       "49",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 62
-    }
-   ],
-   "sockets": [],
-   "explicitMods": [
-    {
-     "description": "This Flask cannot be Used but applies its Effect constantly",
-     "flags": {}
-    },
-    {
-     "description": "70% reduced Amount Recovered",
-     "flags": {}
-    }
-   ],
-   "implicitMods": [],
-   "socketedItems": [],
-   "runeMods": []
-  },
-  {
-   "inventoryId": "Boots",
-   "frameType": 13,
-   "name": "末日 盟誓",
-   "typeLine": "Runeforged Daggerfoot Shoes",
-   "baseType": "Runeforged Daggerfoot Shoes",
-   "ilvl": 81,
-   "id": "5a3265bf01ac7b75caabfeb5abce8410b413705bb08590e13ab410252fcf19ca",
-   "x": 0,
-   "y": 0,
-   "corrupted": false,
-   "desecrated": true,
-   "fractured": true,
-   "properties": [
-    {
-     "name": "Boots",
-     "values": [],
-     "displayMode": 0,
-     "type": 109
-    },
-    {
-     "name": "Quality",
-     "values": [
-      [
-       "+20%",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 6
-    },
-    {
      "name": "Evasion Rating",
      "values": [
       [
-       "282",
+       "17",
        1
       ]
      ],
      "displayMode": 0,
      "type": 17
-    },
-    {
-     "name": "Energy Shield",
-     "values": [
-      [
-       "85",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 18
-    },
-    {
-     "name": "Runic Ward",
-     "values": [
-      [
-       "233",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 54
     }
    ],
    "cnArmour": {
-    "Evasion": 282,
-    "EnergyShield": 85,
-    "Ward": 233
+    "Armour": 21,
+    "Evasion": 17
    },
+   "enUniqueMods": [],
    "requirements": [
     {
      "name": "Level",
      "values": [
       [
-       "80",
+       "30",
        0
       ]
      ],
      "displayMode": 0,
      "type": 62
-    },
-    {
-     "name": "Dexterity",
-     "values": [
-      [
-       "59",
-       0
-      ]
-     ],
-     "displayMode": 1,
-     "type": 64
-    },
-    {
-     "name": "Intelligence",
-     "values": [
-      [
-       "59",
-       0
-      ]
-     ],
-     "displayMode": 1,
-     "type": 65
     }
    ],
    "sockets": [
     {
      "group": 0,
      "type": "rune"
-    },
-    {
-     "group": 1,
-     "type": "rune"
     }
    ],
    "explicitMods": [
     {
-     "description": "Skills have 15% chance to not remove Charges but still count as consuming them",
-     "flags": {
-      "fractured": true
-     }
-    },
-    {
-     "description": "32% increased Movement Speed",
+     "description": "50% increased Evasion Rating",
      "flags": {}
     },
     {
-     "description": "+76 to Evasion Rating",
+     "description": "50% increased Armour",
      "flags": {}
     },
     {
-     "description": "+23 to maximum Energy Shield",
+     "description": "Adds 3 to 6 Physical Damage to Attacks",
      "flags": {}
     },
     {
-     "description": "78% increased Evasion Rating ||| 78% increased Energy Shield",
+     "description": "+44 to maximum Life",
      "flags": {}
     },
     {
-     "description": "+30 to Intelligence",
+     "description": "5% increased Attack Speed",
      "flags": {}
     },
     {
-     "description": "21% reduced Slowing Potency of Debuffs on You",
+     "description": "Strength can satisfy other Attribute Requirements of Melee Weapons and Melee Skills",
      "flags": {}
-    },
-    {
-     "description": "40% increased Skill Effect Duration",
-     "flags": {
-      "desecrated": true
-     }
     }
    ],
    "implicitMods": [],
@@ -1667,72 +283,18 @@
     {
      "inventoryId": "",
      "frameType": 5,
-     "name": "",
-     "typeLine": "Uhtred's Sidereus",
-     "baseType": "Uhtred's Sidereus",
-     "ilvl": 0,
-     "id": "1858c3ef2742363c2339c0196b9279e7d449d82332dcd2c829a48129020d59b1",
-     "x": 0,
-     "y": 0,
-     "corrupted": false,
-     "desecrated": false,
-     "fractured": false,
-     "properties": [
-      {
-       "name": "Stack Size",
-       "values": [
-        [
-         "1/10",
-         0
-        ]
-       ],
-       "displayMode": 0,
-       "type": 32
-      },
-      {
-       "name": "Rune",
-       "values": [],
-       "displayMode": 0,
-       "type": 0
-      },
-      {
-       "name": "Limited to",
-       "values": [
-        [
-         "1",
-         0
-        ]
-       ],
-       "displayMode": 0,
-       "type": 0
-      }
-     ],
-     "cnArmour": {},
-     "requirements": [],
-     "sockets": [],
-     "explicitMods": [
-      {
-       "description": "Can roll Chronomancy modifiers",
-       "flags": {}
-      }
-     ],
-     "implicitMods": [],
-     "socketedItems": [],
-     "runeMods": []
-    },
-    {
-     "inventoryId": "",
-     "frameType": 5,
-     "name": "",
+     "name": "Greater Glacial Rune",
      "typeLine": "Greater Glacial Rune",
      "baseType": "Greater Glacial Rune",
      "ilvl": 0,
-     "id": "6132018576f9fbc1fc80b3f5b8a3df653e1b042ca68897a6e64ca2c623e01716",
+     "id": "93bc3b97ec095108d40f6b89b346016755e79efc08b2cdf12488b0c8f90d58fe",
      "x": 0,
      "y": 0,
      "corrupted": false,
      "desecrated": false,
      "fractured": false,
+     "sanctified": false,
+     "grantedSkills": [],
      "properties": [
       {
        "name": "Stack Size",
@@ -1773,7 +335,7 @@
        "flags": {}
       },
       {
-       "description": "Gain 10% of Damage as Extra Cold Damage",
+       "description": "Gain 16% of Damage as Extra Cold Damage",
        "flags": {}
       },
       {
@@ -1788,88 +350,53 @@
    ],
    "runeMods": [
     "+18% to Cold Resistance",
-    "Can roll Chronomancy modifiers",
     "Bonded: 20 to maximum Life",
-    "Bonded: 20 to maximum Mana",
-    "Bonded: 10% increased Cooldown Recovery Rate"
+    "Bonded: 20 to maximum Mana"
    ]
   },
   {
-   "inventoryId": "Weapon2",
+   "inventoryId": "Boots",
    "frameType": 2,
-   "name": "劲风 刀锋",
-   "typeLine": "Akoyan Spear",
-   "baseType": "Akoyan Spear",
-   "ilvl": 81,
-   "id": "3a2a334c01a4a1525d4cf365db1bb49fab7823c44950507733ec1e44b6f8da67",
+   "name": "Monument Greaves",
+   "typeLine": "Monument Greaves",
+   "baseType": "Monument Greaves",
+   "ilvl": 69,
+   "id": "433bd9c91442413a0abe016ac761df0d8f9b363a9dfec4a73fed8b635cbbce5a",
    "x": 0,
    "y": 0,
    "corrupted": false,
-   "desecrated": true,
-   "fractured": true,
+   "desecrated": false,
+   "fractured": false,
+   "sanctified": false,
+   "grantedSkills": [],
    "properties": [
     {
-     "name": "Spear",
+     "name": "Boots",
      "values": [],
      "displayMode": 0,
      "type": 109
     },
     {
-     "name": "Physical伤害",
+     "name": "Armour",
      "values": [
       [
-       "39-72",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 9
-    },
-    {
-     "name": "ElementalDamage伤害",
-     "values": [
-      [
-       "95-152",
-       4
-      ],
-      [
-       "4-227",
-       6
-      ]
-     ],
-     "displayMode": 0,
-     "type": 10
-    },
-    {
-     "name": "Critical率",
-     "values": [
-      [
-       "11.99%",
+       "249",
        1
       ]
      ],
      "displayMode": 0,
-     "type": 12
-    },
-    {
-     "name": "Attacks per Second",
-     "values": [
-      [
-       "1.60",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 13
+     "type": 16
     }
    ],
-   "cnArmour": {},
+   "cnArmour": {
+    "Armour": 249
+   },
    "requirements": [
     {
      "name": "Level",
      "values": [
       [
-       "78",
+       "54",
        0
       ]
      ],
@@ -1880,74 +407,44 @@
      "name": "Strength",
      "values": [
       [
-       "50",
+       "72",
        0
       ]
      ],
      "displayMode": 1,
      "type": 63
-    },
-    {
-     "name": "Dexterity",
-     "values": [
-      [
-       "127",
-       0
-      ]
-     ],
-     "displayMode": 1,
-     "type": 64
-    },
-    {
-     "name": "Intelligence",
-     "values": [
-      [
-       "90",
-       0
-      ]
-     ],
-     "displayMode": 1,
-     "type": 65
     }
    ],
    "sockets": [
     {
      "group": 0,
      "type": "rune"
-    },
-    {
-     "group": 1,
-     "type": "rune"
     }
    ],
    "explicitMods": [
     {
-     "description": "+4.99% to Critical Hit Chance",
-     "flags": {
-      "fractured": true
-     }
-    },
-    {
-     "description": "Adds 95 to 152 Fire Damage",
+     "description": "30% increased Movement Speed",
      "flags": {}
     },
     {
-     "description": "Adds 4 to 227 Lightning Damage",
+     "description": "21% increased Armour",
      "flags": {}
     },
     {
-     "description": "98% increased Elemental Damage with Attacks",
+     "description": "+13 to maximum Mana",
      "flags": {}
     },
     {
-     "description": "+22% to Critical Damage Bonus",
+     "description": "+25 to Strength",
      "flags": {}
     },
     {
-     "description": "+4 to Level of all Projectile Skills",
-     "flags": {
-      "desecrated": true
-     }
+     "description": "+8% to Cold Resistance",
+     "flags": {}
+    },
+    {
+     "description": "+20% to Lightning Resistance",
+     "flags": {}
     }
    ],
    "implicitMods": [],
@@ -1955,16 +452,18 @@
     {
      "inventoryId": "",
      "frameType": 5,
-     "name": "",
-     "typeLine": "Saqawal's Rune of the Sky",
-     "baseType": "Saqawal's Rune of the Sky",
+     "name": "Greater Storm Rune",
+     "typeLine": "Greater Storm Rune",
+     "baseType": "Greater Storm Rune",
      "ilvl": 0,
-     "id": "a0303d5b25cd8ff93fd35583ccef1d8ed3f004eac3acdc2dce347864c13fe2f8",
+     "id": "3fd8d652f0a9991f1d0f8c130e083f4a7395022f17ebf4dfd9de604533bfe1b3",
      "x": 0,
      "y": 0,
      "corrupted": false,
      "desecrated": false,
      "fractured": false,
+     "sanctified": false,
+     "grantedSkills": [],
      "properties": [
       {
        "name": "Stack Size",
@@ -1982,17 +481,6 @@
        "values": [],
        "displayMode": 0,
        "type": 0
-      },
-      {
-       "name": "Limited to",
-       "values": [
-        [
-         "1",
-         0
-        ]
-       ],
-       "displayMode": 0,
-       "type": 0
       }
      ],
      "cnArmour": {},
@@ -2001,7 +489,7 @@
        "name": "Level",
        "values": [
         [
-         "50",
+         "30",
          0
         ]
        ],
@@ -2012,60 +500,15 @@
      "sockets": [],
      "explicitMods": [
       {
-       "description": "Gain 5% of Damage as Extra Damage of all Elements",
+       "description": "Adds 1 to 30 Lightning Damage",
        "flags": {}
       },
       {
-       "description": "Gain 5% of Damage as Extra Damage of all Elements",
-       "flags": {}
-      }
-     ],
-     "implicitMods": [],
-     "socketedItems": [],
-     "runeMods": []
-    },
-    {
-     "inventoryId": "",
-     "frameType": 5,
-     "name": "",
-     "typeLine": "Soul Core of Citaqualotl",
-     "baseType": "Soul Core of Citaqualotl",
-     "ilvl": 0,
-     "id": "35292ef3dac6133fa2a82691b7aab7004783fa09ceaffea05fce45c26335fb00",
-     "x": 0,
-     "y": 0,
-     "corrupted": false,
-     "desecrated": false,
-     "fractured": false,
-     "properties": [
-      {
-       "name": "Stack Size",
-       "values": [
-        [
-         "1/10",
-         0
-        ]
-       ],
-       "displayMode": 0,
-       "type": 32
-      },
-      {
-       "name": "SoulCore",
-       "values": [],
-       "displayMode": 0,
-       "type": 0
-      }
-     ],
-     "cnArmour": {},
-     "requirements": [],
-     "sockets": [],
-     "explicitMods": [
-      {
-       "description": "40% increased Elemental Damage with Attacks",
+       "description": "Gain 16% of Damage as Extra Lightning Damage",
        "flags": {}
       },
       {
-       "description": "+6% to all Elemental Resistances",
+       "description": "+18% to Lightning Resistance",
        "flags": {}
       }
      ],
@@ -2075,41 +518,32 @@
     }
    ],
    "runeMods": [
-    "40% increased Elemental Damage with Attacks",
-    "Gain 5% of Damage as Extra Damage of all Elements",
-    "Bonded: 8% chance to gain an additional random Charge when you gain a Charge"
+    "+18% to Lightning Resistance",
+    "Bonded: 20 to maximum Life",
+    "Bonded: 20 to maximum Mana"
    ]
   },
   {
-   "inventoryId": "Amulet",
+   "inventoryId": "Ring2",
    "frameType": 2,
-   "name": "遗忘 宝符",
-   "typeLine": "Solar Amulet",
-   "baseType": "Solar Amulet",
-   "ilvl": 81,
-   "id": "adabe0c941578a1bff2e9a1096f82e55aa03229a7c6a0b1c89bbbbb9c43eee5e",
+   "name": "Pearl Ring",
+   "typeLine": "Pearl Ring",
+   "baseType": "Pearl Ring",
+   "ilvl": 80,
+   "id": "18de24f6f098caa63e6101dc0aeb6bebd28180fc0ce070a60a3d3f182087f842",
    "x": 0,
    "y": 0,
    "corrupted": false,
-   "desecrated": true,
-   "fractured": true,
+   "desecrated": false,
+   "fractured": false,
+   "sanctified": false,
+   "grantedSkills": [],
    "properties": [
     {
-     "name": "Amulet",
+     "name": "Ring",
      "values": [],
      "displayMode": 0,
      "type": 109
-    },
-    {
-     "name": "Quality",
-     "values": [
-      [
-       "+40%",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 6
     }
    ],
    "cnArmour": {},
@@ -2129,42 +563,21 @@
    "sockets": [],
    "explicitMods": [
     {
-     "description": "+50 to Spirit",
-     "flags": {
-      "fractured": true
-     }
-    },
-    {
-     "description": "78% increased maximum Energy Shield",
+     "description": "Adds 4 to 68 Lightning damage to Attacks",
      "flags": {}
     },
     {
-     "description": "+3 to Level of all Projectile Skills",
+     "description": "+31% to Fire Resistance",
      "flags": {}
     },
     {
-     "description": "+20 to all Attributes",
+     "description": "+38% to Cold Resistance",
      "flags": {}
-    },
-    {
-     "description": "+5% to Quality of all Skills",
-     "flags": {
-      "desecrated": true
-     }
-    },
-    {
-     "description": "44% increased Global Armour, Evasion and Energy Shield",
-     "flags": {
-      "crafted": true
-     }
-    },
-    {
-     "description": "Allocates Thaumaturgic Generator"
     }
    ],
    "implicitMods": [
     {
-     "description": "+17 to Spirit"
+     "description": "10% increased Cast Speed"
     }
    ],
    "socketedItems": [],
@@ -2172,17 +585,19 @@
   },
   {
    "inventoryId": "Flask",
-   "frameType": 3,
-   "name": "Blood of the Warrior",
-   "typeLine": "Gargantuan Life Flask",
-   "baseType": "Gargantuan Life Flask",
-   "ilvl": 79,
-   "id": "c9eda77f9d97e473a30606eacbaed2c65fd2aaf077c84b26837bfd0a66bc2426",
-   "x": 0,
+   "frameType": 0,
+   "name": "Transcendent Mana Flask",
+   "typeLine": "Transcendent Mana Flask",
+   "baseType": "Transcendent Mana Flask",
+   "ilvl": 60,
+   "id": "43f43f7fafadaa1ac44db730a2ec080a2ce19d5e0e48e0635a3fb6757879a5c4",
+   "x": 1,
    "y": 0,
-   "corrupted": true,
+   "corrupted": false,
    "desecrated": false,
    "fractured": false,
+   "sanctified": false,
+   "grantedSkills": [],
    "properties": [
     {
      "name": "Flask",
@@ -2191,26 +606,15 @@
      "type": 109
     },
     {
-     "name": "Quality",
+     "name": "{1} 秒内回复 {0} 魔力",
      "values": [
       [
-       "+23%",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 6
-    },
-    {
-     "name": "{1} 秒内回复 {0} 生命",
-     "values": [
-      [
-       "87",
-       1
+       "285",
+       0
       ],
       [
-       "7.50",
-       1
+       "3.50",
+       0
       ]
      ],
      "displayMode": 3,
@@ -2235,7 +639,7 @@
      "name": "目前有 {0} 充能次数",
      "values": [
       [
-       "65",
+       "75",
        0
       ]
      ],
@@ -2244,13 +648,96 @@
     }
    ],
    "cnArmour": {},
-   "enUniqueMods": [],
    "requirements": [
     {
      "name": "Level",
      "values": [
       [
-       "40",
+       "50",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "sockets": [],
+   "explicitMods": [],
+   "implicitMods": [],
+   "socketedItems": [],
+   "runeMods": []
+  },
+  {
+   "inventoryId": "Flask",
+   "frameType": 1,
+   "name": "Ultimate Life Flask",
+   "typeLine": "Ultimate Life Flask",
+   "baseType": "Ultimate Life Flask",
+   "ilvl": 70,
+   "id": "f7e00070945e1f1c1a26b62f84f1e82a1e3478d3c67894b18cfcf0628e1ebf09",
+   "x": 0,
+   "y": 0,
+   "corrupted": false,
+   "desecrated": false,
+   "fractured": false,
+   "sanctified": false,
+   "grantedSkills": [],
+   "properties": [
+    {
+     "name": "Flask",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "{1} 秒内回复 {0} 生命",
+     "values": [
+      [
+       "920",
+       0
+      ],
+      [
+       "3",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 0
+    },
+    {
+     "name": "每次使用会从 {1} 充能次数中消耗 {0} 次",
+     "values": [
+      [
+       "10",
+       0
+      ],
+      [
+       "102",
+       1
+      ]
+     ],
+     "displayMode": 3,
+     "type": 0
+    },
+    {
+     "name": "目前有 {0} 充能次数",
+     "values": [
+      [
+       "102",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 0
+    }
+   ],
+   "cnArmour": {},
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "60",
        0
       ]
      ],
@@ -2261,27 +748,11 @@
    "sockets": [],
    "explicitMods": [
     {
-     "description": "90% reduced Life Recovery Rate",
+     "description": "+62% more Recovery if used while on Low Life",
      "flags": {}
     },
     {
-     "description": "Effect is not removed when Unreserved Life is Filled",
-     "flags": {}
-    },
-    {
-     "description": "+22% of Damage taken during effect Recouped as Life",
-     "flags": {}
-    },
-    {
-     "description": "Gain 5 Rage when Hit by an Enemy during effect",
-     "flags": {}
-    },
-    {
-     "description": "No Inherent loss of Rage during effect",
-     "flags": {}
-    },
-    {
-     "description": "50% increased Duration (Flask)",
+     "description": "37% increased Charges",
      "flags": {}
     }
    ],
@@ -2290,21 +761,977 @@
    "runeMods": []
   },
   {
-   "inventoryId": "Helm",
+   "inventoryId": "Amulet",
    "frameType": 2,
-   "name": "恶魔 阳光之冠",
-   "typeLine": "Ancestral Tiara",
-   "baseType": "Ancestral Tiara",
-   "ilvl": 81,
-   "id": "e9c3c745a26cda833529d6c5d577dc9faf574b4137cf00ad8fcf9be4ba6d7d7b",
+   "name": "Lunar Amulet",
+   "typeLine": "Lunar Amulet",
+   "baseType": "Lunar Amulet",
+   "ilvl": 70,
+   "id": "8533adf4250eab7037741dccd3ebc754412306643b2b869f711df2f04f25f21c",
    "x": 0,
    "y": 0,
    "corrupted": false,
-   "desecrated": true,
-   "fractured": true,
+   "desecrated": false,
+   "fractured": false,
+   "sanctified": false,
+   "grantedSkills": [],
    "properties": [
     {
-     "name": "Helmet",
+     "name": "Amulet",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    }
+   ],
+   "cnArmour": {},
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "48",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "sockets": [],
+   "explicitMods": [
+    {
+     "description": "32% increased Evasion Rating",
+     "flags": {}
+    },
+    {
+     "description": "+24 to maximum Life",
+     "flags": {}
+    },
+    {
+     "description": "+34 to Spirit",
+     "flags": {}
+    },
+    {
+     "description": "+2 to Level of all Melee Skills",
+     "flags": {}
+    },
+    {
+     "description": "+32% to Cold Resistance",
+     "flags": {}
+    },
+    {
+     "description": "+15% to Lightning Resistance",
+     "flags": {}
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+24 to maximum Energy Shield"
+    }
+   ],
+   "socketedItems": [],
+   "runeMods": []
+  },
+  {
+   "inventoryId": "Weapon2",
+   "frameType": 3,
+   "name": "翠绿獠牙",
+   "typeLine": "Sanctuary Sword",
+   "baseType": "Sanctuary Sword",
+   "ilvl": 72,
+   "id": "dd1a520e50fb9fad954ddf1af797e25badc4aad9695c7c87eabc193937caf0a0",
+   "x": 0,
+   "y": 0,
+   "corrupted": false,
+   "desecrated": false,
+   "fractured": false,
+   "sanctified": false,
+   "grantedSkills": [],
+   "properties": [
+    {
+     "name": "Sword",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "Physical伤害",
+     "values": [
+      [
+       "20-34",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical率",
+     "values": [
+      [
+       "5.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.62",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    }
+   ],
+   "cnArmour": {},
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "10",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Strength",
+     "values": [
+      [
+       "11",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "Dexterity",
+     "values": [
+      [
+       "15",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    }
+   ],
+   "sockets": [
+    {
+     "group": 0,
+     "type": "rune"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Adds 10 to 17 Physical Damage",
+     "flags": {}
+    },
+    {
+     "description": "12% increased Attack Speed",
+     "flags": {}
+    },
+    {
+     "description": "+16 to Dexterity",
+     "flags": {}
+    }
+   ],
+   "implicitMods": [],
+   "socketedItems": [],
+   "runeMods": []
+  },
+  {
+   "inventoryId": "Flask",
+   "frameType": 1,
+   "name": "Stone Charm",
+   "typeLine": "Stone Charm",
+   "baseType": "Stone Charm",
+   "ilvl": 11,
+   "id": "d0add584eecca34d1abe5b8fd5c988486656bfb9723c36f967f39fee5d9581b6",
+   "x": 2,
+   "y": 0,
+   "corrupted": false,
+   "desecrated": false,
+   "fractured": false,
+   "sanctified": false,
+   "grantedSkills": [],
+   "properties": [
+    {
+     "name": "Charm",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "持续 {0} 秒",
+     "values": [
+      [
+       "3",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 0
+    },
+    {
+     "name": "每次使用会从 {1} 充能次数中消耗 {0} 次",
+     "values": [
+      [
+       "20",
+       0
+      ],
+      [
+       "40",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 0
+    },
+    {
+     "name": "目前有 {0} 充能次数",
+     "values": [
+      [
+       "40",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 0
+    }
+   ],
+   "cnArmour": {},
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "8",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "sockets": [],
+   "explicitMods": [
+    {
+     "description": "Gains 0.15 Charges per Second",
+     "flags": {}
+    },
+    {
+     "description": "cannot be stunned"
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "Used when you become Stunned"
+    }
+   ],
+   "socketedItems": [],
+   "runeMods": []
+  },
+  {
+   "inventoryId": "Flask",
+   "frameType": 1,
+   "name": "Silver Charm",
+   "typeLine": "Silver Charm",
+   "baseType": "Silver Charm",
+   "ilvl": 39,
+   "id": "73d5f53b1daf11f7b0204dda374712e51146103326a30173e5f24b0049b0b75e",
+   "x": 3,
+   "y": 0,
+   "corrupted": false,
+   "desecrated": false,
+   "fractured": false,
+   "sanctified": false,
+   "grantedSkills": [],
+   "properties": [
+    {
+     "name": "Charm",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "持续 {0} 秒",
+     "values": [
+      [
+       "3",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 0
+    },
+    {
+     "name": "每次使用会从 {1} 充能次数中消耗 {0} 次",
+     "values": [
+      [
+       "20",
+       0
+      ],
+      [
+       "40",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 0
+    },
+    {
+     "name": "目前有 {0} 充能次数",
+     "values": [
+      [
+       "40",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 0
+    }
+   ],
+   "cnArmour": {},
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "28",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "sockets": [],
+   "explicitMods": [
+    {
+     "description": "Also grants 169 Guard",
+     "flags": {}
+    },
+    {
+     "description": "+30% Chance to gain a Charge when you kill an enemy",
+     "flags": {}
+    },
+    {
+     "description": "Your speed is unaffected by Slows"
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "Used when you are affected by a Slow"
+    }
+   ],
+   "socketedItems": [],
+   "runeMods": []
+  },
+  {
+   "inventoryId": "Flask",
+   "frameType": 1,
+   "name": "Thawing Charm",
+   "typeLine": "Thawing Charm",
+   "baseType": "Thawing Charm",
+   "ilvl": 36,
+   "id": "98d40cfa8f16e54675d79f9fd7730858b74c9af861cfd929bfc05c0dde28cc6a",
+   "x": 4,
+   "y": 0,
+   "corrupted": false,
+   "desecrated": false,
+   "fractured": false,
+   "sanctified": false,
+   "grantedSkills": [],
+   "properties": [
+    {
+     "name": "Charm",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "持续 {0} 秒",
+     "values": [
+      [
+       "3",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 0
+    },
+    {
+     "name": "每次使用会从 {1} 充能次数中消耗 {0} 次",
+     "values": [
+      [
+       "32",
+       1
+      ],
+      [
+       "40",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 0
+    },
+    {
+     "name": "目前有 {0} 充能次数",
+     "values": [
+      [
+       "40",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 0
+    }
+   ],
+   "cnArmour": {},
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "12",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "sockets": [],
+   "explicitMods": [
+    {
+     "description": "18% reduced Flask Charges used",
+     "flags": {}
+    },
+    {
+     "description": "immunity to freeze"
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "Used when you become Frozen"
+    }
+   ],
+   "socketedItems": [],
+   "runeMods": []
+  },
+  {
+   "inventoryId": "Offhand",
+   "frameType": 2,
+   "name": "Montante",
+   "typeLine": "Montante",
+   "baseType": "Montante",
+   "ilvl": 56,
+   "id": "c946f002dec074149ba7905195fb4e67956910db2fef48a6a5d94764538980ef",
+   "x": 0,
+   "y": 0,
+   "corrupted": false,
+   "desecrated": false,
+   "fractured": false,
+   "sanctified": false,
+   "grantedSkills": [],
+   "properties": [
+    {
+     "name": "Sword",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+2%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Physical伤害",
+     "values": [
+      [
+       "86-129",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "ElementalDamage伤害",
+     "values": [
+      [
+       "17-32",
+       4
+      ],
+      [
+       "5-146",
+       6
+      ]
+     ],
+     "displayMode": 0,
+     "type": 10
+    },
+    {
+     "name": "Critical率",
+     "values": [
+      [
+       "6.50%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.40",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    }
+   ],
+   "cnArmour": {},
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "56",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Strength",
+     "values": [
+      [
+       "64",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "Dexterity",
+     "values": [
+      [
+       "46",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    }
+   ],
+   "sockets": [
+    {
+     "group": 0,
+     "type": "rune"
+    },
+    {
+     "group": 1,
+     "type": "rune"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "26% increased Physical Damage",
+     "flags": {}
+    },
+    {
+     "description": "Adds 17 to 32 Fire Damage",
+     "flags": {}
+    },
+    {
+     "description": "Adds 3 to 86 Lightning Damage",
+     "flags": {}
+    },
+    {
+     "description": "+59 to Accuracy Rating",
+     "flags": {}
+    },
+    {
+     "description": "22% increased Attack Speed",
+     "flags": {}
+    },
+    {
+     "description": "+2 to Level of all Melee Skills",
+     "flags": {}
+    },
+    {
+     "description": "+27 to Dexterity",
+     "flags": {}
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "20% increased Area of Effect for Attacks"
+    }
+   ],
+   "socketedItems": [
+    {
+     "inventoryId": "",
+     "frameType": 5,
+     "name": "Greater Storm Rune",
+     "typeLine": "Greater Storm Rune",
+     "baseType": "Greater Storm Rune",
+     "ilvl": 0,
+     "id": "8f53e5e2900db338eb96d061dedcd22c8042d66b07a1817c1536208accde5b3d",
+     "x": 0,
+     "y": 0,
+     "corrupted": false,
+     "desecrated": false,
+     "fractured": false,
+     "sanctified": false,
+     "grantedSkills": [],
+     "properties": [
+      {
+       "name": "Stack Size",
+       "values": [
+        [
+         "1/10",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 32
+      },
+      {
+       "name": "Rune",
+       "values": [],
+       "displayMode": 0,
+       "type": 0
+      }
+     ],
+     "cnArmour": {},
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "30",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      }
+     ],
+     "sockets": [],
+     "explicitMods": [
+      {
+       "description": "Adds 1 to 30 Lightning Damage",
+       "flags": {}
+      },
+      {
+       "description": "Gain 16% of Damage as Extra Lightning Damage",
+       "flags": {}
+      },
+      {
+       "description": "+18% to Lightning Resistance",
+       "flags": {}
+      }
+     ],
+     "implicitMods": [],
+     "socketedItems": [],
+     "runeMods": []
+    },
+    {
+     "inventoryId": "",
+     "frameType": 5,
+     "name": "Greater Storm Rune",
+     "typeLine": "Greater Storm Rune",
+     "baseType": "Greater Storm Rune",
+     "ilvl": 0,
+     "id": "d5db4b2b02bad6d330115cce0023cf6a65ac37effec223450c80e828940b13f9",
+     "x": 0,
+     "y": 0,
+     "corrupted": false,
+     "desecrated": false,
+     "fractured": false,
+     "sanctified": false,
+     "grantedSkills": [],
+     "properties": [
+      {
+       "name": "Stack Size",
+       "values": [
+        [
+         "1/10",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 32
+      },
+      {
+       "name": "Rune",
+       "values": [],
+       "displayMode": 0,
+       "type": 0
+      }
+     ],
+     "cnArmour": {},
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "30",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      }
+     ],
+     "sockets": [],
+     "explicitMods": [
+      {
+       "description": "Adds 1 to 30 Lightning Damage",
+       "flags": {}
+      },
+      {
+       "description": "Gain 16% of Damage as Extra Lightning Damage",
+       "flags": {}
+      },
+      {
+       "description": "+18% to Lightning Resistance",
+       "flags": {}
+      }
+     ],
+     "implicitMods": [],
+     "socketedItems": [],
+     "runeMods": []
+    }
+   ],
+   "runeMods": [
+    "Adds 2 to 60 Lightning Damage",
+    "Bonded: 60% increased Magnitude of Shock you inflict"
+   ]
+  },
+  {
+   "inventoryId": "Offhand2",
+   "frameType": 3,
+   "name": "Nocturne",
+   "typeLine": "Wooden Buckler",
+   "baseType": "Wooden Buckler",
+   "ilvl": 54,
+   "id": "26fc19194d1466d3561bacda91bcf46ad718800426a44ea648284859a1fc3ef8",
+   "x": 0,
+   "y": 0,
+   "corrupted": false,
+   "desecrated": false,
+   "fractured": false,
+   "sanctified": false,
+   "grantedSkills": [
+    {
+     "name": "grants skill",
+     "values": [
+      [
+       "Parry",
+       "level 25 Parry"
+      ]
+     ]
+    }
+   ],
+   "properties": [
+    {
+     "name": "Buckler",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "Block几率",
+     "values": [
+      [
+       "20%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 15
+    },
+    {
+     "name": "Evasion Rating",
+     "values": [
+      [
+       "18",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 17
+    }
+   ],
+   "cnArmour": {
+    "Evasion": 18
+   },
+   "enUniqueMods": [],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "5",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dexterity",
+     "values": [
+      [
+       "10",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    }
+   ],
+   "sockets": [],
+   "explicitMods": [
+    {
+     "description": "+63 to maximum Mana",
+     "flags": {}
+    },
+    {
+     "description": "+10% to all Elemental Resistances",
+     "flags": {}
+    },
+    {
+     "description": "20% increased Accuracy Rating",
+     "flags": {}
+    },
+    {
+     "description": "Parried enemies take more Spell Damage instead of more Attack Damage",
+     "flags": {}
+    },
+    {
+     "description": "100% increased Parried Debuff Duration",
+     "flags": {}
+    }
+   ],
+   "implicitMods": [],
+   "socketedItems": [],
+   "runeMods": []
+  },
+  {
+   "inventoryId": "Ring",
+   "frameType": 2,
+   "name": "Ruby Ring",
+   "typeLine": "Ruby Ring",
+   "baseType": "Ruby Ring",
+   "ilvl": 79,
+   "id": "eba7ca60fb478135bfadde07452dd92a78de5fab5c7b7d72a98388b2c1ba2035",
+   "x": 0,
+   "y": 0,
+   "corrupted": false,
+   "desecrated": false,
+   "fractured": false,
+   "sanctified": false,
+   "grantedSkills": [],
+   "properties": [
+    {
+     "name": "Ring",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    }
+   ],
+   "cnArmour": {},
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "52",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "sockets": [],
+   "explicitMods": [
+    {
+     "description": "Adds 8 to 16 Physical Damage to Attacks",
+     "flags": {}
+    },
+    {
+     "description": "Adds 12 to 21 Cold damage to Attacks",
+     "flags": {}
+    },
+    {
+     "description": "+61 to maximum Mana",
+     "flags": {}
+    },
+    {
+     "description": "+19 to Dexterity",
+     "flags": {}
+    },
+    {
+     "description": "+30 to Intelligence",
+     "flags": {}
+    },
+    {
+     "description": "+23% to Lightning Resistance",
+     "flags": {}
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+27% to Fire Resistance"
+    }
+   ],
+   "socketedItems": [],
+   "runeMods": []
+  },
+  {
+   "inventoryId": "BodyArmour",
+   "frameType": 3,
+   "name": "Daresso's Defiance",
+   "typeLine": "Gladiator Armour",
+   "baseType": "Gladiator Armour",
+   "ilvl": 70,
+   "id": "59427739f487da6b617cdb1b075ed6ea21026c5b6e1898ebdddb72a056e91886",
+   "x": 0,
+   "y": 0,
+   "corrupted": false,
+   "desecrated": false,
+   "fractured": false,
+   "sanctified": false,
+   "grantedSkills": [],
+   "properties": [
+    {
+     "name": "Armour",
      "values": [],
      "displayMode": 0,
      "type": 109
@@ -2321,26 +1748,38 @@
      "type": 6
     },
     {
-     "name": "Energy Shield",
+     "name": "Armour",
      "values": [
       [
-       "508",
+       "803",
        1
       ]
      ],
      "displayMode": 0,
-     "type": 18
+     "type": 16
+    },
+    {
+     "name": "Evasion Rating",
+     "values": [
+      [
+       "731",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 17
     }
    ],
    "cnArmour": {
-    "EnergyShield": 508
+    "Armour": 803,
+    "Evasion": 731
    },
    "requirements": [
     {
      "name": "Level",
      "values": [
       [
-       "80",
+       "58",
        0
       ]
      ],
@@ -2348,15 +1787,26 @@
      "type": 62
     },
     {
-     "name": "Intelligence",
+     "name": "Strength",
      "values": [
       [
-       "115",
+       "51",
        0
       ]
      ],
      "displayMode": 1,
-     "type": 65
+     "type": 63
+    },
+    {
+     "name": "Dexterity",
+     "values": [
+      [
+       "51",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
     }
    ],
    "sockets": [
@@ -2371,39 +1821,16 @@
    ],
    "explicitMods": [
     {
-     "description": "100% increased Energy Shield",
-     "flags": {
-      "fractured": true
-     }
-    },
-    {
-     "description": "+72 to maximum Energy Shield",
+     "description": "155% increased Evasion Rating",
      "flags": {}
     },
     {
-     "description": "34% increased Energy Shield",
+     "description": "155% increased Armour",
      "flags": {}
     },
     {
-     "description": "+39 to maximum Life",
+     "description": "+12 to Strength and Dexterity",
      "flags": {}
-    },
-    {
-     "description": "+34 to Intelligence",
-     "flags": {}
-    },
-    {
-     "description": "+34% to Fire Resistance",
-     "flags": {}
-    },
-    {
-     "description": "28% increased Critical Hit Chance",
-     "flags": {
-      "desecrated": true
-     }
-    },
-    {
-     "description": "Allocates Paragon"
     }
    ],
    "implicitMods": [],
@@ -2411,73 +1838,18 @@
     {
      "inventoryId": "",
      "frameType": 5,
-     "name": "",
-     "typeLine": "Legacy of Crown of Thorns",
-     "baseType": "Legacy of Crown of Thorns",
+     "name": "Greater Iron Rune",
+     "typeLine": "Greater Iron Rune",
+     "baseType": "Greater Iron Rune",
      "ilvl": 0,
-     "id": "0adb00bbf774ad7019834914d434e7fa40ec503e5a802b7d21eb8be10bc576d0",
+     "id": "2b4eb2510fb0210fa338f2dfddbdaeb897ef72962d3734f678abd9e3247acd13",
      "x": 0,
      "y": 0,
      "corrupted": false,
      "desecrated": false,
      "fractured": false,
-     "properties": [
-      {
-       "name": "Rune",
-       "values": [],
-       "displayMode": 0,
-       "type": 0
-      },
-      {
-       "name": "Limited to",
-       "values": [
-        [
-         "1 [AldursLegacy|奥杜尔的遗产]",
-         0
-        ]
-       ],
-       "displayMode": 0,
-       "type": 0
-      }
-     ],
-     "cnArmour": {},
-     "requirements": [
-      {
-       "name": "Level",
-       "values": [
-        [
-         "65",
-         0
-        ]
-       ],
-       "displayMode": 0,
-       "type": 62
-      }
-     ],
-     "sockets": [],
-     "explicitMods": [
-      {
-       "description": "Pain Attunement",
-       "flags": {}
-      }
-     ],
-     "implicitMods": [],
-     "socketedItems": [],
-     "runeMods": []
-    },
-    {
-     "inventoryId": "",
-     "frameType": 5,
-     "name": "",
-     "typeLine": "Raven-Touched Shard",
-     "baseType": "Raven-Touched Shard",
-     "ilvl": 0,
-     "id": "d13f6641cf8c71c849bd9aaa542b67e42431e3291cc7bda0bb77ce56e8ca5386",
-     "x": 0,
-     "y": 0,
-     "corrupted": false,
-     "desecrated": false,
-     "fractured": false,
+     "sanctified": false,
+     "grantedSkills": [],
      "properties": [
       {
        "name": "Stack Size",
@@ -2491,19 +1863,8 @@
        "type": 32
       },
       {
-       "name": "CongealedMist",
+       "name": "Rune",
        "values": [],
-       "displayMode": 0,
-       "type": 0
-      },
-      {
-       "name": "Limited to",
-       "values": [
-        [
-         "1",
-         0
-        ]
-       ],
        "displayMode": 0,
        "type": 0
       }
@@ -2514,7 +1875,7 @@
        "name": "Level",
        "values": [
         [
-         "60",
+         "30",
          0
         ]
        ],
@@ -2525,7 +1886,82 @@
      "sockets": [],
      "explicitMods": [
       {
-       "description": "Raven-Touched",
+       "description": "18% increased Physical Damage",
+       "flags": {}
+      },
+      {
+       "description": "50% increased Spell Damage",
+       "flags": {}
+      },
+      {
+       "description": "18% increased Armour, Evasion and Energy Shield",
+       "flags": {}
+      }
+     ],
+     "implicitMods": [],
+     "socketedItems": [],
+     "runeMods": []
+    },
+    {
+     "inventoryId": "",
+     "frameType": 5,
+     "name": "Greater Desert Rune",
+     "typeLine": "Greater Desert Rune",
+     "baseType": "Greater Desert Rune",
+     "ilvl": 0,
+     "id": "317d581127879a677604769d477cc7769d25d10ca8dce224fe892084cdd80932",
+     "x": 0,
+     "y": 0,
+     "corrupted": false,
+     "desecrated": false,
+     "fractured": false,
+     "sanctified": false,
+     "grantedSkills": [],
+     "properties": [
+      {
+       "name": "Stack Size",
+       "values": [
+        [
+         "1/10",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 32
+      },
+      {
+       "name": "Rune",
+       "values": [],
+       "displayMode": 0,
+       "type": 0
+      }
+     ],
+     "cnArmour": {},
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "30",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      }
+     ],
+     "sockets": [],
+     "explicitMods": [
+      {
+       "description": "Adds 13 to 16 Fire Damage",
+       "flags": {}
+      },
+      {
+       "description": "Gain 16% of Damage as Extra Fire Damage",
+       "flags": {}
+      },
+      {
+       "description": "+18% to Fire Resistance",
        "flags": {}
       }
      ],
@@ -2535,51 +1971,101 @@
     }
    ],
    "runeMods": [
-    "Pain Attunement",
-    "Raven-Touched",
-    "Bonded: 17 to 26 Physical Thorns damage"
+    "18% increased Armour, Evasion and Energy Shield",
+    "+18% to Fire Resistance",
+    "Bonded: 40 to maximum Life",
+    "Bonded: 40 to maximum Mana"
    ]
   },
   {
-   "inventoryId": "Offhand2",
-   "frameType": 3,
-   "name": "Sacred Flame",
-   "typeLine": "Shrine Sceptre",
-   "baseType": "Shrine Sceptre",
-   "ilvl": 84,
-   "id": "6f1d54d8cfa36c4cef00d2cb4bc0dcd5cfd01b456ee12f11f99ab66306f36ca8",
+   "inventoryId": "Weapon",
+   "frameType": 2,
+   "name": "Hungering Longsword",
+   "typeLine": "Hungering Longsword",
+   "baseType": "Hungering Longsword",
+   "ilvl": 72,
+   "id": "7c3e35645da844b1f317118db42fc70463c59c832e82aa60f988c62c1de7f656",
    "x": 0,
    "y": 0,
-   "corrupted": true,
-   "desecrated": false,
+   "corrupted": false,
+   "desecrated": true,
    "fractured": false,
+   "sanctified": false,
+   "grantedSkills": [],
    "properties": [
     {
-     "name": "Sceptre",
+     "name": "Sword",
      "values": [],
      "displayMode": 0,
      "type": 109
     },
     {
-     "name": "Spirit",
+     "name": "Quality",
      "values": [
       [
-       "100",
-       0
+       "+19%",
+       1
       ]
      ],
      "displayMode": 0,
-     "type": 25
+     "type": 6
+    },
+    {
+     "name": "Physical伤害",
+     "values": [
+      [
+       "134-231",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "ElementalDamage伤害",
+     "values": [
+      [
+       "9-15",
+       5
+      ],
+      [
+       "7-223",
+       6
+      ]
+     ],
+     "displayMode": 0,
+     "type": 10
+    },
+    {
+     "name": "Critical率",
+     "values": [
+      [
+       "6.15%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.55",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
     }
    ],
    "cnArmour": {},
-   "enUniqueMods": [],
    "requirements": [
     {
      "name": "Level",
      "values": [
       [
-       "55",
+       "67",
        0
       ]
      ],
@@ -2590,7 +2076,7 @@
      "name": "Strength",
      "values": [
       [
-       "17",
+       "78",
        0
       ]
      ],
@@ -2598,56 +2084,84 @@
      "type": 63
     },
     {
-     "name": "Intelligence",
+     "name": "Dexterity",
      "values": [
       [
-       "38",
+       "56",
        0
       ]
      ],
      "displayMode": 1,
-     "type": 65
+     "type": 64
     }
    ],
    "sockets": [
     {
      "group": 0,
      "type": "rune"
+    },
+    {
+     "group": 1,
+     "type": "rune"
     }
    ],
    "explicitMods": [
     {
-     "description": "Gain 66% of Damage as Extra Fire Damage",
+     "description": "Adds 13 to 26 Physical Damage",
      "flags": {}
     },
     {
-     "description": "Allies in your Presence Regenerate 1.9% of their Maximum Life per second",
+     "description": "Adds 6 to 193 Lightning Damage",
      "flags": {}
     },
     {
-     "description": "Allies in your Presence Gain 22% of Damage as Extra Fire Damage",
+     "description": "Gain 43 Life per enemy killed",
      "flags": {}
     },
     {
-     "description": "Enemies in your Presence Resist Elemental Damage based on their Lowest Resistance",
+     "description": "23% increased Critical Hit Chance",
      "flags": {}
+    },
+    {
+     "description": "46% increased Physical Damage",
+     "flags": {
+      "desecrated": true
+     }
+    },
+    {
+     "description": "+108 to Accuracy Rating",
+     "flags": {
+      "desecrated": true
+     }
+    },
+    {
+     "description": "24% increased Attack Speed",
+     "flags": {
+      "crafted": true
+     }
     }
    ],
-   "implicitMods": [],
+   "implicitMods": [
+    {
+     "description": "Leeches 11.49% of Physical Damage as Life"
+    }
+   ],
    "socketedItems": [
     {
      "inventoryId": "",
      "frameType": 5,
-     "name": "",
-     "typeLine": "Jiquani's Soul Core of Squalls",
-     "baseType": "Jiquani's Soul Core of Squalls",
+     "name": "Greater Storm Rune",
+     "typeLine": "Greater Storm Rune",
+     "baseType": "Greater Storm Rune",
      "ilvl": 0,
-     "id": "4b78ebf81907261da9ca81ca3b11a9a32ae15e55fac5539415c149111d3239da",
+     "id": "2d776ebddf0ad28aad93c3c77ef03724086a8785470213925d698fc1174f27d5",
      "x": 0,
      "y": 0,
      "corrupted": false,
      "desecrated": false,
      "fractured": false,
+     "sanctified": false,
+     "grantedSkills": [],
      "properties": [
       {
        "name": "Stack Size",
@@ -2661,19 +2175,8 @@
        "type": 32
       },
       {
-       "name": "SoulCore",
+       "name": "Rune",
        "values": [],
-       "displayMode": 0,
-       "type": 0
-      },
-      {
-       "name": "Limited to",
-       "values": [
-        [
-         "1",
-         0
-        ]
-       ],
        "displayMode": 0,
        "type": 0
       }
@@ -2684,7 +2187,7 @@
        "name": "Level",
        "values": [
         [
-         "50",
+         "30",
          0
         ]
        ],
@@ -2695,7 +2198,82 @@
      "sockets": [],
      "explicitMods": [
       {
-       "description": "+1 to Level of all Wind Skill Gems",
+       "description": "Adds 1 to 30 Lightning Damage",
+       "flags": {}
+      },
+      {
+       "description": "Gain 16% of Damage as Extra Lightning Damage",
+       "flags": {}
+      },
+      {
+       "description": "+18% to Lightning Resistance",
+       "flags": {}
+      }
+     ],
+     "implicitMods": [],
+     "socketedItems": [],
+     "runeMods": []
+    },
+    {
+     "inventoryId": "",
+     "frameType": 5,
+     "name": "Greater Glacial Rune",
+     "typeLine": "Greater Glacial Rune",
+     "baseType": "Greater Glacial Rune",
+     "ilvl": 0,
+     "id": "4e8510bed02c7426efeab38e65058e7001008faa19fd7bffd93bc231d1a85be2",
+     "x": 0,
+     "y": 0,
+     "corrupted": false,
+     "desecrated": false,
+     "fractured": false,
+     "sanctified": false,
+     "grantedSkills": [],
+     "properties": [
+      {
+       "name": "Stack Size",
+       "values": [
+        [
+         "1/10",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 32
+      },
+      {
+       "name": "Rune",
+       "values": [],
+       "displayMode": 0,
+       "type": 0
+      }
+     ],
+     "cnArmour": {},
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "30",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      }
+     ],
+     "sockets": [],
+     "explicitMods": [
+      {
+       "description": "Adds 9 to 15 Cold Damage",
+       "flags": {}
+      },
+      {
+       "description": "Gain 16% of Damage as Extra Cold Damage",
+       "flags": {}
+      },
+      {
+       "description": "+18% to Cold Resistance",
        "flags": {}
       }
      ],
@@ -2705,89 +2283,22 @@
     }
    ],
    "runeMods": [
-    "+1 to Level of all Wind Skill Gems"
+    "Adds 9 to 15 Cold Damage",
+    "Adds 1 to 30 Lightning Damage",
+    "Bonded: 30% increased Freeze Buildup",
+    "Bonded: 30% increased Magnitude of Shock you inflict"
    ]
   }
  ],
  "jewels": [
   {
    "inventoryId": "PassiveJewels",
-   "x": 4,
-   "frameType": 3,
-   "name": "Ritual Jewel",
-   "typeLine": "Diamond",
-   "ilvl": 82,
-   "id": "b49e9f4cbb0d1dcf59e58c259a5e6632f5ef4423c42f988fd8858f25353ed208",
-   "y": 0,
-   "properties": [
-    {
-     "name": "Radius",
-     "values": [
-      [
-       "Small"
-      ]
-     ]
-    }
-   ],
-   "requirements": [],
-   "explicitMods": [
-    {
-     "description": "Passives in Radius of Resonance can be Allocated without being connected to your tree"
-    }
-   ],
-   "implicitMods": [],
-   "socketedItems": [],
-   "runeMods": []
-  },
-  {
-   "inventoryId": "PassiveJewels",
-   "x": 5,
+   "x": 43,
    "frameType": 2,
-   "name": "Time-Lost Emerald",
-   "typeLine": "Time-Lost Emerald",
-   "ilvl": 80,
-   "id": "2cc3d732ffefd44a71cc78053830f8e3074f3a7bcea73bb0edf640a3123f8041",
-   "y": 0,
-   "properties": [
-    {
-     "name": "Radius",
-     "values": [
-      [
-       "Small"
-      ]
-     ]
-    }
-   ],
-   "requirements": [],
-   "explicitMods": [
-    {
-     "description": "Notable Passive Skills in Radius also grant 12% increased Critical Damage Bonus for Attack Damage"
-    },
-    {
-     "description": "Notable Passive Skills in Radius also grant 3% increased Projectile Speed"
-    },
-    {
-     "description": "Notable Passive Skills in Radius also grant 12% increased Critical Damage Bonus with Spears"
-    },
-    {
-     "description": "Notable Passive Skills in Radius also grant 2% increased Attack Speed"
-    },
-    {
-     "description": "Upgrades Radius to Very Large"
-    }
-   ],
-   "implicitMods": [],
-   "socketedItems": [],
-   "runeMods": []
-  },
-  {
-   "inventoryId": "PassiveJewels",
-   "x": 12,
-   "frameType": 3,
-   "name": "Split Personality",
+   "name": "Ruby",
    "typeLine": "Ruby",
-   "ilvl": 84,
-   "id": "bdf5dcf122205d339c3d148154c877c30bb952eb2e66867926948a1fb49bfb48",
+   "ilvl": 77,
+   "id": "7d7a8867fe5945e0c474323626041fc0c84e9a965722ea6356273f1c8f70d7d5",
    "y": 0,
    "properties": [
     {
@@ -2802,140 +2313,16 @@
    "requirements": [],
    "explicitMods": [
     {
-     "description": "Can Allocate Passive Skills from the Shadow's starting point"
-    }
-   ],
-   "implicitMods": [],
-   "socketedItems": [],
-   "runeMods": []
-  },
-  {
-   "inventoryId": "PassiveJewels",
-   "x": 15,
-   "frameType": 3,
-   "name": "Prism of Belief",
-   "typeLine": "Diamond",
-   "ilvl": 84,
-   "id": "1f970782d3f3e4eeab5f8fa8d2ea029adbf3625a7d5ed1e84dbc75bbb1b670fc",
-   "y": 0,
-   "properties": [
-    {
-     "name": "Radius",
-     "values": [
-      [
-       "Small"
-      ]
-     ]
-    }
-   ],
-   "requirements": [],
-   "explicitMods": [
-    {
-     "description": "+3 to Level of all Frost Wall Skills"
-    }
-   ],
-   "implicitMods": [],
-   "socketedItems": [],
-   "runeMods": []
-  },
-  {
-   "inventoryId": "PassiveJewels",
-   "x": 16,
-   "frameType": 3,
-   "name": "Delirium Jewel",
-   "typeLine": "Diamond",
-   "ilvl": 80,
-   "id": "8fca7ed67fdc9f4d3316997f1b0473117bad0e47f0a6dcf254f3bdb865932e33",
-   "y": 0,
-   "properties": [
-    {
-     "name": "Radius",
-     "values": [
-      [
-       "Small"
-      ]
-     ]
-    }
-   ],
-   "requirements": [],
-   "explicitMods": [],
-   "implicitMods": [],
-   "socketedItems": [],
-   "runeMods": []
-  },
-  {
-   "inventoryId": "PassiveJewels",
-   "x": 17,
-   "frameType": 2,
-   "name": "Time-Lost Emerald",
-   "typeLine": "Time-Lost Emerald",
-   "ilvl": 80,
-   "id": "70fc6d848e6760e7835afe4a2182f199d93a7582e3abf41486559c4a90a92229",
-   "y": 0,
-   "properties": [
-    {
-     "name": "Radius",
-     "values": [
-      [
-       "Small"
-      ]
-     ]
-    }
-   ],
-   "requirements": [],
-   "explicitMods": [
-    {
-     "description": "Notable Passive Skills in Radius also grant 2% increased Attack Speed"
+     "description": "17% increased Critical Damage Bonus"
     },
     {
-     "description": "Notable Passive Skills in Radius also grant 3% increased Projectile Speed"
+     "description": "13% increased Flammability Magnitude"
     },
     {
-     "description": "Notable Passive Skills in Radius also grant 7% increased Critical Hit Chance for Attacks"
+     "description": "8% increased Melee Damage"
     },
     {
-     "description": "Notable Passive Skills in Radius also grant 10% increased Critical Damage Bonus for Attack Damage"
-    },
-    {
-     "description": "Upgrades Radius to Very Large"
-    }
-   ],
-   "implicitMods": [],
-   "socketedItems": [],
-   "runeMods": []
-  },
-  {
-   "inventoryId": "PassiveJewels",
-   "x": 20,
-   "frameType": 3,
-   "name": "Apostates Heart",
-   "typeLine": "Diamond",
-   "ilvl": 81,
-   "id": "7dfe479e41da73137b8614fef54356256686477b45dc220005f6a1f0b356033e",
-   "y": 0,
-   "properties": [
-    {
-     "name": "Radius",
-     "values": [
-      [
-       "Small"
-      ]
-     ]
-    }
-   ],
-   "requirements": [],
-   "explicitMods": [
-    {
-     "description": "Gain 14% of Damage as Extra Fire Damage"
-    },
-    {
-     "description": "Gain 16% of Damage as Extra Lightning Damage"
-    },
-    {
-     "description": "Recover 2% of maximum Mana on Kill"
-    },
-    {
-     "description": "Gain additional Ailment Threshold equal to 10% of maximum Energy Shield"
+     "description": "8% increased Elemental Damage"
     }
    ],
    "implicitMods": [],
@@ -2945,173 +2332,142 @@
  ],
  "passives": {
   "hashes": [
-   722,
-   1420,
-   2491,
-   2582,
+   658,
+   750,
+   1861,
+   2455,
    2847,
-   2936,
-   3084,
-   4378,
-   5009,
-   5704,
-   7054,
-   8045,
+   3446,
+   3608,
+   3660,
+   3731,
+   4624,
+   6952,
+   7628,
+   7855,
+   8092,
    8493,
-   9050,
-   9275,
-   10364,
-   11604,
-   11641,
-   11825,
-   13407,
-   14226,
-   14267,
-   14429,
-   14446,
-   14539,
-   14725,
-   15775,
-   17088,
-   17254,
-   17702,
-   18146,
-   19337,
-   20024,
-   20677,
-   21142,
-   21336,
-   21984,
-   22208,
-   23040,
-   24062,
-   24287,
-   24786,
-   24958,
-   25971,
-   27705,
+   9164,
+   9654,
+   9762,
+   9863,
+   10048,
+   10783,
+   13081,
+   13241,
+   13279,
+   14354,
+   14394,
+   14997,
+   15395,
+   15855,
+   16347,
+   17386,
+   17686,
+   17750,
+   20091,
+   21762,
+   22820,
+   23702,
+   24880,
+   24912,
+   25162,
+   25513,
+   25619,
+   27082,
+   27240,
+   27290,
+   27296,
    28175,
-   29306,
-   30657,
-   30808,
-   30996,
-   31765,
-   32545,
-   32763,
-   34015,
-   34233,
-   34882,
-   35901,
-   37691,
-   38463,
-   38493,
-   38537,
-   38728,
-   39369,
-   42857,
-   44223,
-   44776,
-   45248,
-   46882,
-   47976,
-   48116,
-   48773,
-   49220,
-   49984,
-   50635,
-   51048,
-   51707,
-   51741,
-   51871,
-   52125,
-   52191,
-   52464,
+   28304,
+   28370,
+   28492,
+   29997,
+   30474,
+   30636,
+   30762,
+   31903,
+   32349,
+   32561,
+   34570,
+   35265,
+   35743,
+   36170,
+   36189,
+   37084,
+   37258,
+   37276,
+   37612,
+   37963,
+   38564,
+   41210,
+   41512,
+   41646,
+   42354,
+   43461,
+   43562,
+   43575,
+   43578,
+   44605,
+   45824,
+   46213,
+   46565,
+   47363,
+   47796,
+   47856,
+   48343,
+   48588,
+   48670,
+   49123,
+   49308,
+   49657,
+   50124,
+   51299,
+   51561,
+   51825,
+   52006,
+   52121,
+   52373,
+   52556,
+   52660,
+   53719,
+   53853,
    54099,
-   54127,
-   54282,
-   54351,
-   54983,
-   54984,
+   54138,
+   55625,
+   55746,
    55802,
-   55829,
-   56045,
-   56453,
-   57819,
-   57821,
-   58814,
-   59503,
-   59538,
-   60034,
-   60138,
-   60735,
-   61196,
-   61403,
-   61601,
-   61834,
-   62166,
-   62984,
-   63888,
-   64471
+   57196,
+   57292,
+   58109,
+   58815,
+   58827,
+   59028,
+   59263,
+   59281,
+   59777,
+   59785,
+   59915,
+   61441,
+   61559,
+   61657,
+   61935,
+   61963,
+   62237,
+   62498,
+   62640,
+   63526,
+   64471,
+   64489,
+   64768,
+   65324
   ],
   "hashes_ex": [],
-  "specialisations": {
-   "set1": [
-    331,
-    3431,
-    3660,
-    3994,
-    5191,
-    5305,
-    7163,
-    23702,
-    25619,
-    28142,
-    32891,
-    34908,
-    37951,
-    41020,
-    42103,
-    42658,
-    43082,
-    45100,
-    46961,
-    56928,
-    57196,
-    62350,
-    63445,
-    63566
-   ],
-   "set2": [
-    3458,
-    3652,
-    6891,
-    10265,
-    12078,
-    17417,
-    18910,
-    21225,
-    26107,
-    29959,
-    31692,
-    33713,
-    38369,
-    39569,
-    41877,
-    43843,
-    43944,
-    45609,
-    45702,
-    46197,
-    56265,
-    56714,
-    56776,
-    57462
-   ]
-  },
+  "specialisations": {},
   "alternate_ascendancy": 0,
   "mastery_effects": {},
   "skill_overrides": {
-   "722": {
+   "13241": {
     "grantedStrength": 5,
     "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
     "id": "generic_attribute_strength",
@@ -3120,34 +2476,7 @@
      "+5 to Strength"
     ]
    },
-   "2582": {
-    "grantedIntelligence": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
-    "id": "generic_attribute_intelligence_",
-    "name": "Intelligence",
-    "stats": [
-     "+5 to Intelligence"
-    ]
-   },
-   "2847": {
-    "grantedDexterity": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusdexterity.png",
-    "id": "generic_attribute_dexterity",
-    "name": "Dexterity",
-    "stats": [
-     "+5 to Dexterity"
-    ]
-   },
-   "8493": {
-    "grantedDexterity": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusdexterity.png",
-    "id": "generic_attribute_dexterity",
-    "name": "Dexterity",
-    "stats": [
-     "+5 to Dexterity"
-    ]
-   },
-   "11604": {
+   "13279": {
     "grantedStrength": 5,
     "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
     "id": "generic_attribute_strength",
@@ -3156,16 +2485,7 @@
      "+5 to Strength"
     ]
    },
-   "11825": {
-    "grantedIntelligence": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
-    "id": "generic_attribute_intelligence_",
-    "name": "Intelligence",
-    "stats": [
-     "+5 to Intelligence"
-    ]
-   },
-   "14267": {
+   "21762": {
     "grantedStrength": 5,
     "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
     "id": "generic_attribute_strength",
@@ -3174,34 +2494,7 @@
      "+5 to Strength"
     ]
    },
-   "14446": {
-    "grantedDexterity": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusdexterity.png",
-    "id": "generic_attribute_dexterity",
-    "name": "Dexterity",
-    "stats": [
-     "+5 to Dexterity"
-    ]
-   },
-   "15775": {
-    "grantedIntelligence": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
-    "id": "generic_attribute_intelligence_",
-    "name": "Intelligence",
-    "stats": [
-     "+5 to Intelligence"
-    ]
-   },
-   "17088": {
-    "grantedIntelligence": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
-    "id": "generic_attribute_intelligence_",
-    "name": "Intelligence",
-    "stats": [
-     "+5 to Intelligence"
-    ]
-   },
-   "17702": {
+   "27082": {
     "grantedStrength": 5,
     "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
     "id": "generic_attribute_strength",
@@ -3210,40 +2503,13 @@
      "+5 to Strength"
     ]
    },
-   "24287": {
-    "grantedIntelligence": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
-    "id": "generic_attribute_intelligence_",
-    "name": "Intelligence",
+   "27296": {
+    "grantedStrength": 5,
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "id": "generic_attribute_strength",
+    "name": "Strength",
     "stats": [
-     "+5 to Intelligence"
-    ]
-   },
-   "24786": {
-    "grantedIntelligence": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
-    "id": "generic_attribute_intelligence_",
-    "name": "Intelligence",
-    "stats": [
-     "+5 to Intelligence"
-    ]
-   },
-   "24958": {
-    "grantedDexterity": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusdexterity.png",
-    "id": "generic_attribute_dexterity",
-    "name": "Dexterity",
-    "stats": [
-     "+5 to Dexterity"
-    ]
-   },
-   "27705": {
-    "grantedIntelligence": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
-    "id": "generic_attribute_intelligence_",
-    "name": "Intelligence",
-    "stats": [
-     "+5 to Intelligence"
+     "+5 to Strength"
     ]
    },
    "28175": {
@@ -3255,7 +2521,7 @@
      "+5 to Strength"
     ]
    },
-   "30657": {
+   "28304": {
     "grantedStrength": 5,
     "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
     "id": "generic_attribute_strength",
@@ -3264,7 +2530,7 @@
      "+5 to Strength"
     ]
    },
-   "30808": {
+   "28370": {
     "grantedStrength": 5,
     "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
     "id": "generic_attribute_strength",
@@ -3273,25 +2539,7 @@
      "+5 to Strength"
     ]
    },
-   "31765": {
-    "grantedDexterity": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusdexterity.png",
-    "id": "generic_attribute_dexterity",
-    "name": "Dexterity",
-    "stats": [
-     "+5 to Dexterity"
-    ]
-   },
-   "34015": {
-    "grantedIntelligence": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
-    "id": "generic_attribute_intelligence_",
-    "name": "Intelligence",
-    "stats": [
-     "+5 to Intelligence"
-    ]
-   },
-   "35901": {
+   "2847": {
     "grantedStrength": 5,
     "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
     "id": "generic_attribute_strength",
@@ -3300,34 +2548,7 @@
      "+5 to Strength"
     ]
    },
-   "38463": {
-    "grantedIntelligence": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
-    "id": "generic_attribute_intelligence_",
-    "name": "Intelligence",
-    "stats": [
-     "+5 to Intelligence"
-    ]
-   },
-   "41877": {
-    "grantedDexterity": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusdexterity.png",
-    "id": "generic_attribute_dexterity",
-    "name": "Dexterity",
-    "stats": [
-     "+5 to Dexterity"
-    ]
-   },
-   "42658": {
-    "grantedIntelligence": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
-    "id": "generic_attribute_intelligence_",
-    "name": "Intelligence",
-    "stats": [
-     "+5 to Intelligence"
-    ]
-   },
-   "47976": {
+   "31903": {
     "grantedStrength": 5,
     "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
     "id": "generic_attribute_strength",
@@ -3336,34 +2557,7 @@
      "+5 to Strength"
     ]
    },
-   "48116": {
-    "grantedIntelligence": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
-    "id": "generic_attribute_intelligence_",
-    "name": "Intelligence",
-    "stats": [
-     "+5 to Intelligence"
-    ]
-   },
-   "48773": {
-    "grantedIntelligence": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
-    "id": "generic_attribute_intelligence_",
-    "name": "Intelligence",
-    "stats": [
-     "+5 to Intelligence"
-    ]
-   },
-   "51048": {
-    "grantedDexterity": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusdexterity.png",
-    "id": "generic_attribute_dexterity",
-    "name": "Dexterity",
-    "stats": [
-     "+5 to Dexterity"
-    ]
-   },
-   "51741": {
+   "3446": {
     "grantedStrength": 5,
     "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
     "id": "generic_attribute_strength",
@@ -3372,52 +2566,120 @@
      "+5 to Strength"
     ]
    },
-   "52125": {
-    "grantedDexterity": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusdexterity.png",
-    "id": "generic_attribute_dexterity",
-    "name": "Dexterity",
+   "35265": {
+    "grantedStrength": 5,
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "id": "generic_attribute_strength",
+    "name": "Strength",
     "stats": [
-     "+5 to Dexterity"
+     "+5 to Strength"
+    ]
+   },
+   "36189": {
+    "ascendancyId": "Duelist2",
+    "grantedSkill": "Metadata/Items/Gems/SkillGemCulturalBannerKalguur",
+    "icon": "Art/2DArt/SkillIcons/passives/Knight/KnightBannerKalguur.png",
+    "id": "AscendancyDuelist2Notable6e",
+    "isNotable": true,
+    "name": "卡古兰战旗领主",
+    "stats": [
+     "获得技能：<underline>{卡古兰战旗}"
+    ]
+   },
+   "37258": {
+    "grantedStrength": 5,
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "id": "generic_attribute_strength",
+    "name": "Strength",
+    "stats": [
+     "+5 to Strength"
+    ]
+   },
+   "37612": {
+    "grantedStrength": 5,
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "id": "generic_attribute_strength",
+    "name": "Strength",
+    "stats": [
+     "+5 to Strength"
+    ]
+   },
+   "41646": {
+    "grantedStrength": 5,
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "id": "generic_attribute_strength",
+    "name": "Strength",
+    "stats": [
+     "+5 to Strength"
+    ]
+   },
+   "48670": {
+    "grantedStrength": 5,
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "id": "generic_attribute_strength",
+    "name": "Strength",
+    "stats": [
+     "+5 to Strength"
+    ]
+   },
+   "49657": {
+    "grantedStrength": 5,
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "id": "generic_attribute_strength",
+    "name": "Strength",
+    "stats": [
+     "+5 to Strength"
+    ]
+   },
+   "51299": {
+    "grantedStrength": 5,
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "id": "generic_attribute_strength",
+    "name": "Strength",
+    "stats": [
+     "+5 to Strength"
+    ]
+   },
+   "51561": {
+    "grantedStrength": 5,
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "id": "generic_attribute_strength",
+    "name": "Strength",
+    "stats": [
+     "+5 to Strength"
+    ]
+   },
+   "52121": {
+    "ascendancyId": "Duelist2",
+    "icon": "Art/2DArt/SkillIcons/passives/Knight/KnightChariotChargeLessDamageSingleEnemy.png",
+    "id": "AscendancyDuelist2Notable9b",
+    "isNotable": true,
+    "name": "信仰圣战",
+    "stats": [
+     "需要[Glory|荣耀]的技能每 2 秒再生 3 点[Glory|荣耀]",
+     "[Surrounded|被包围]时，伤害总增 15%",
+     "[Presence|在场]有一个稀有或传奇敌人时，所受伤害总降 15%"
+    ]
+   },
+   "53719": {
+    "grantedStrength": 5,
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "id": "generic_attribute_strength",
+    "name": "Strength",
+    "stats": [
+     "+5 to Strength"
     ]
    },
    "54099": {
-    "grantedDexterity": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusdexterity.png",
-    "id": "generic_attribute_dexterity",
-    "name": "Dexterity",
+    "grantedStrength": 5,
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "id": "generic_attribute_strength",
+    "name": "Strength",
     "stats": [
-     "+5 to Dexterity"
-    ]
-   },
-   "54282": {
-    "grantedDexterity": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusdexterity.png",
-    "id": "generic_attribute_dexterity",
-    "name": "Dexterity",
-    "stats": [
-     "+5 to Dexterity"
-    ]
-   },
-   "54984": {
-    "grantedIntelligence": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
-    "id": "generic_attribute_intelligence_",
-    "name": "Intelligence",
-    "stats": [
-     "+5 to Intelligence"
+     "+5 to Strength"
     ]
    },
    "55802": {
-    "grantedDexterity": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusdexterity.png",
-    "id": "generic_attribute_dexterity",
-    "name": "Dexterity",
-    "stats": [
-     "+5 to Dexterity"
-    ]
-   },
-   "56045": {
     "grantedStrength": 5,
     "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
     "id": "generic_attribute_strength",
@@ -3426,7 +2688,7 @@
      "+5 to Strength"
     ]
    },
-   "57821": {
+   "58109": {
     "grantedStrength": 5,
     "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
     "id": "generic_attribute_strength",
@@ -3435,16 +2697,7 @@
      "+5 to Strength"
     ]
    },
-   "58814": {
-    "grantedDexterity": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusdexterity.png",
-    "id": "generic_attribute_dexterity",
-    "name": "Dexterity",
-    "stats": [
-     "+5 to Dexterity"
-    ]
-   },
-   "59538": {
+   "59777": {
     "grantedStrength": 5,
     "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
     "id": "generic_attribute_strength",
@@ -3453,7 +2706,7 @@
      "+5 to Strength"
     ]
    },
-   "61196": {
+   "59785": {
     "grantedStrength": 5,
     "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
     "id": "generic_attribute_strength",
@@ -3462,7 +2715,7 @@
      "+5 to Strength"
     ]
    },
-   "61403": {
+   "62498": {
     "grantedStrength": 5,
     "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
     "id": "generic_attribute_strength",
@@ -3471,25 +2724,34 @@
      "+5 to Strength"
     ]
    },
-   "63566": {
-    "grantedDexterity": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusdexterity.png",
-    "id": "generic_attribute_dexterity",
-    "name": "Dexterity",
+   "63526": {
+    "grantedStrength": 5,
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "id": "generic_attribute_strength",
+    "name": "Strength",
     "stats": [
-     "+5 to Dexterity"
-    ]
-   },
-   "63888": {
-    "grantedDexterity": 5,
-    "icon": "Art/2DArt/SkillIcons/passives/plusdexterity.png",
-    "id": "generic_attribute_dexterity",
-    "name": "Dexterity",
-    "stats": [
-     "+5 to Dexterity"
+     "+5 to Strength"
     ]
    },
    "64471": {
+    "grantedStrength": 5,
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "id": "generic_attribute_strength",
+    "name": "Strength",
+    "stats": [
+     "+5 to Strength"
+    ]
+   },
+   "7628": {
+    "grantedStrength": 5,
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "id": "generic_attribute_strength",
+    "name": "Strength",
+    "stats": [
+     "+5 to Strength"
+    ]
+   },
+   "8493": {
     "grantedStrength": 5,
     "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
     "id": "generic_attribute_strength",
@@ -3501,241 +2763,187 @@
   },
   "jewel_data": [
    {
-    "socket_id": "PassiveJewel_4",
-    "socket_name": "珠宝插槽4",
+    "socket_id": "PassiveJewel_43",
+    "socket_name": "Jewel Socket 43",
     "jewel": {
-     "id": "b49e9f4cbb0d1dcf59e58c259a5e6632f5ef4423c42f988fd8858f25353ed208",
-     "display_name": "无根之源",
-     "name": "宝钻",
-     "rarity": 3,
-     "icon": "https://poecdn.game.qq.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1JpdHVhbEpld2VsIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/192c7799d7/RitualJewel.png",
-     "level": 82,
-     "mod_descriptions": [
-      {
-       "type": 0,
-       "values": [
-        "[passive_keystone_resonance|共鸣]范围内的天赋可以在\n未连结至天赋树的情况下配置"
-       ]
-      }
-     ]
-    }
-   },
-   {
-    "socket_id": "PassiveJewel_5",
-    "socket_name": "珠宝插槽5",
-    "jewel": {
-     "id": "2cc3d732ffefd44a71cc78053830f8e3074f3a7bcea73bb0edf640a3123f8041",
-     "display_name": "灵魂光泽",
-     "name": "失落的翡翠",
+     "id": "7d7a8867fe5945e0c474323626041fc0c84e9a965722ea6356273f1c8f70d7d5",
+     "display_name": "巨兽光芒",
+     "name": "Ruby",
      "rarity": 2,
-     "icon": "https://poecdn.game.qq.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NwZWNpYWxFbWVyYWxkSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/9acdb9443b/SpecialEmeraldJewel.png",
-     "level": 80,
+     "icon": "https://poecdn.game.qq.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1J1YnlKZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/8ef1a48ec8/RubyJewel.png",
+     "level": 77,
      "mod_descriptions": [
-      {
-       "type": 1,
-       "values": [
-        "范围内的核心天赋同时提供 [Attack|攻击]伤害的[CriticalDamageBonus|暴击伤害加成] 12%"
-       ]
-      },
-      {
-       "type": 0,
-       "values": [
-        "范围内的核心天赋同时提供 [Projectile|投射物]速度提高 3%"
-       ]
-      },
-      {
-       "type": 0,
-       "values": [
-        "范围内的核心天赋同时提供 [Spear|战矛]的[CriticalDamageBonus|暴击伤害加成]提高 12%"
-       ]
-      },
-      {
-       "type": 2,
-       "values": [
-        "范围内的核心天赋同时提供 [Attack|攻击]速度提高 2%"
-       ]
-      },
-      {
-       "type": 3,
-       "values": [
-        "将范围升级为极大型"
-       ]
-      }
-     ]
-    }
-   },
-   {
-    "socket_id": "PassiveJewel_12",
-    "socket_name": "珠宝插槽12",
-    "jewel": {
-     "id": "bdf5dcf122205d339c3d148154c877c30bb952eb2e66867926948a1fb49bfb48",
-     "display_name": "人格分裂",
-     "name": "红玉",
-     "rarity": 3,
-     "icon": "https://poecdn.game.qq.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1VuaXF1ZXMvU3BsaXRQZXJzb25hbGl0eSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/e3de478bb7/SplitPersonality.png",
-     "level": 84,
-     "mod_descriptions": [
-      {
-       "type": 0,
-       "values": [
-        "可以从暗影的起点配置天赋技能"
-       ]
-      }
-     ]
-    }
-   },
-   {
-    "socket_id": "PassiveJewel_15",
-    "socket_name": "珠宝插槽15",
-    "jewel": {
-     "id": "1f970782d3f3e4eeab5f8fa8d2ea029adbf3625a7d5ed1e84dbc75bbb1b670fc",
-     "display_name": "信念的棱镜",
-     "name": "宝钻",
-     "rarity": 3,
-     "icon": "https://poecdn.game.qq.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1VuaXF1ZXMvUHJpc21PZkJlbGllZiIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/2b712e8d07/PrismOfBelief.png",
-     "level": 84,
-     "mod_descriptions": [
-      {
-       "type": 0,
-       "values": [
-        "所有冰墙技能等级 +3"
-       ]
-      }
-     ]
-    }
-   },
-   {
-    "socket_id": "PassiveJewel_16",
-    "socket_name": "珠宝插槽16",
-    "jewel": {
-     "id": "8fca7ed67fdc9f4d3316997f1b0473117bad0e47f0a6dcf254f3bdb865932e33",
-     "display_name": "妄想症",
-     "name": "宝钻",
-     "rarity": 3,
-     "icon": "https://poecdn.game.qq.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0RlbGlyaXVtSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/d1d171dc8b/DeliriumJewel.png",
-     "level": 80,
-     "mod_descriptions": []
-    }
-   },
-   {
-    "socket_id": "PassiveJewel_17",
-    "socket_name": "珠宝插槽17",
-    "jewel": {
-     "id": "70fc6d848e6760e7835afe4a2182f199d93a7582e3abf41486559c4a90a92229",
-     "display_name": "迷途流银",
-     "name": "失落的翡翠",
-     "rarity": 2,
-     "icon": "https://poecdn.game.qq.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NwZWNpYWxFbWVyYWxkSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/9acdb9443b/SpecialEmeraldJewel.png",
-     "level": 80,
-     "mod_descriptions": [
-      {
-       "type": 1,
-       "values": [
-        "范围内的核心天赋同时提供 [Attack|攻击]速度提高 2%"
-       ]
-      },
-      {
-       "type": 0,
-       "values": [
-        "范围内的核心天赋同时提供 [Projectile|投射物]速度提高 3%"
-       ]
-      },
-      {
-       "type": 0,
-       "values": [
-        "范围内的核心天赋同时提供 [Attack|攻击][Critical|暴击率]提高 7%"
-       ]
-      },
-      {
-       "type": 2,
-       "values": [
-        "范围内的核心天赋同时提供 [Attack|攻击]伤害的[CriticalDamageBonus|暴击伤害加成] 10%"
-       ]
-      },
-      {
-       "type": 3,
-       "values": [
-        "将范围升级为极大型"
-       ]
-      }
-     ]
-    }
-   },
-   {
-    "socket_id": "PassiveJewel_20",
-    "socket_name": "珠宝插槽20",
-    "jewel": {
-     "id": "7dfe479e41da73137b8614fef54356256686477b45dc220005f6a1f0b356033e",
-     "display_name": "泉井之心",
-     "name": "宝钻",
-     "rarity": 3,
-     "icon": "https://poecdn.game.qq.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1VuaXF1ZXMvQXBvc3RhdGVzSGVhcnQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/cc73484d32/ApostatesHeart.png",
-     "level": 81,
-     "mod_descriptions": [
-      {
-       "type": 2,
-       "values": [
-        "[Gain|获得]相当于伤害 14% 的额外[Fire|火焰]伤害"
-       ]
-      },
-      {
-       "type": 2,
-       "values": [
-        "[Gain|获得]相当于伤害 16% 的额外[Lightning|闪电]伤害"
-       ]
-      },
-      {
-       "type": 2,
-       "values": [
-        "魔力在击败敌人时恢复 2%"
-       ]
-      },
-      {
-       "type": 2,
-       "values": [
-        "获得额外[AilmentThreshold|异常状态阈值]，相当于[EnergyShield|能量护盾]上限的 10%"
-       ]
-      }
+      [
+       "17% increased Critical Damage Bonus",
+       0
+      ],
+      [
+       "13% increased Flammability Magnitude",
+       0
+      ],
+      [
+       "8% increased Melee Damage",
+       0
+      ],
+      [
+       "8% increased Elemental Damage",
+       0
+      ]
      ]
     }
    }
   ],
   "quest_stats": [
-   "+20 to maximum Life",
-   "5% increased maximum Life",
-   "5% increased Maximum Mana",
-   "+30 to Spirit",
-   "+30 to Spirit",
-   "+40 to Spirit",
-   "30% increased Charm Effect Duration",
-   "+5% to all Elemental Resistances",
-   "+10% to Fire Resistance",
-   "+5% to Fire Resistance",
-   "+10% to Cold Resistance",
-   "+5% to Cold Resistance",
-   "+10% to Lightning Resistance",
-   "+5% to Lightning Resistance",
-   "30% increased Life Recovery from Flasks",
-   "30% increased Global Armour, Evasion and Energy Shield",
-   "25% increased Stun Threshold",
-   "+1 Charm Slot",
-   "58 个[BrokenFace|毁面首领]"
+   "62 Broken Boss Faces",
+   "+2 Weapon Set Passive Skill Points",
+   "+2 Weapon Set Passive Skill Points",
+   "+2 Weapon Set Passive Skill Points",
+   "+2 Weapon Set Passive Skill Points",
+   "+2 Weapon Set Passive Skill Points",
+   "+2 Weapon Set Passive Skill Points",
+   "+2 Weapon Set Passive Skill Points",
+   "+2 Weapon Set Passive Skill Points",
+   "+2 Weapon Set Passive Skill Points",
+   "+2 Weapon Set Passive Skill Points",
+   "+2 Weapon Set Passive Skill Points",
+   "+2 Weapon Set Passive Skill Points",
+   "+2 Weapon Set Passive Skill Points"
   ]
  },
+ "mainSkills": [],
  "skills": [
   {
-   "typeLine": "Spear Stab",
+   "typeLine": "Kalguuran Standard",
    "support": false,
    "properties": [
     {
-     "name": "Attack, AoESkill, Melee, Strike",
+     "name": "Attack, Buff, Persistent, Trigger, AoESkill, Lightning, DurationSkill, Hazard",
      "values": []
     },
     {
      "name": "Level",
      "values": [
       [
-       "20(最高等级)",
+       "19",
+       0
+      ]
+     ]
+    }
+   ],
+   "socketedItems": []
+  },
+  {
+   "typeLine": "Summon Squire",
+   "support": false,
+   "properties": [
+    {
+     "name": "Minion, Companion, Persistent, Meta",
+     "values": []
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "19",
+       0
+      ]
+     ]
+    }
+   ],
+   "socketedItems": [
+    {
+     "typeLine": "Earthrend",
+     "support": false,
+     "properties": [
+      {
+       "name": "Attack, Sword, Trigger, Melee, AoESkill, Sustained, DurationSkill",
+       "values": []
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "6",
+         0
+        ]
+       ]
+      },
+      {
+       "name": "Mana Cost",
+       "values": [
+        [
+         "9 点魔力",
+         0
+        ]
+       ]
+      },
+      {
+       "name": "Physical Damage",
+       "values": [
+        [
+         "46%",
+         0
+        ]
+       ]
+      }
+     ],
+     "socketedItems": []
+    },
+    {
+     "typeLine": "Rage I",
+     "support": true,
+     "properties": [
+      {
+       "name": "SupportGem, Attack, Melee",
+       "values": []
+      },
+      {
+       "name": "SupportGemCategory",
+       "values": [
+        [
+         "狂怒",
+         0
+        ]
+       ]
+      }
+     ],
+     "socketedItems": []
+    },
+    {
+     "typeLine": "Upheaval",
+     "support": true,
+     "properties": [
+      {
+       "name": "SupportGem",
+       "values": []
+      },
+      {
+       "name": "SupportGemCategory",
+       "values": [
+        [
+         "裂缝",
+         0
+        ]
+       ]
+      }
+     ],
+     "socketedItems": []
+    }
+   ]
+  },
+  {
+   "typeLine": "Parry",
+   "support": false,
+   "properties": [
+    {
+     "name": "ActiveBlocking, Attack, Melee, AoESkill, Physical, DurationSkill, Channelling",
+     "values": []
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "1",
        0
       ]
      ]
@@ -3744,7 +2952,25 @@
      "name": "Mana Cost",
      "values": [
       [
-       "0 点魔力",
+       "0 点魔力, 魔力每秒 0 点",
+       0
+      ]
+     ]
+    },
+    {
+     "name": "攻击时间",
+     "values": [
+      [
+       "0.75 秒",
+       0
+      ]
+     ]
+    },
+    {
+     "name": "Critical率",
+     "values": [
+      [
+       "5.00%",
        0
       ]
      ]
@@ -3753,380 +2979,7 @@
      "name": "Physical Damage",
      "values": [
       [
-       "312%",
-       0
-      ]
-     ]
-    }
-   ],
-   "socketedItems": [
-    {
-     "typeLine": "Elemental Armament II",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Attack",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "元素军械",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Reservation",
-       "values": [
-        [
-         "120%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Execute II",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "处决",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Reservation",
-       "values": [
-        [
-         "110%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Embitter",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Cold",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "苦寒之意",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Reservation",
-       "values": [
-        [
-         "120%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Living Lightning II",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Minion, Trigger, Lightning, DurationSkill",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "活体闪电",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    }
-   ]
-  },
-  {
-   "typeLine": "Spear Throw",
-   "support": false,
-   "properties": [
-    {
-     "name": "Attack, AoESkill, Projectile, Repeat",
-     "values": []
-    },
-    {
-     "name": "Level",
-     "values": [
-      [
-       "20(最高等级)",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "Attack Speed",
-     "values": [
-      [
-       "70% 基础",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "Physical Damage",
-     "values": [
-      [
-       "390%",
-       0
-      ]
-     ]
-    }
-   ],
-   "socketedItems": [
-    {
-     "typeLine": "Brutality III",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Physical",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "野性残暴",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Reservation",
-       "values": [
-        [
-         "120%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Armour Break III",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Physical",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "护甲破损",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Magnified Area II",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, AoESkill",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "效果区域扩大",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Reservation",
-       "values": [
-        [
-         "130%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    }
-   ]
-  },
-  {
-   "typeLine": "Spear Throw",
-   "support": false,
-   "properties": [
-    {
-     "name": "Attack, AoESkill, Projectile, Repeat",
-     "values": []
-    },
-    {
-     "name": "Level",
-     "values": [
-      [
-       "20(最高等级)",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "Attack Speed",
-     "values": [
-      [
-       "70% 基础",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "Physical Damage",
-     "values": [
-      [
-       "390%",
-       0
-      ]
-     ]
-    }
-   ],
-   "socketedItems": [
-    {
-     "typeLine": "Salvo",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Attack, Projectile",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "额外投射物连锁, 封印",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Deliberation",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "从容不迫",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Magnified Area II",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, AoESkill",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "效果区域扩大",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Reservation",
-       "values": [
-        [
-         "130%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Living Lightning II",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Minion, Trigger, Lightning, DurationSkill",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "活体闪电",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    }
-   ]
-  },
-  {
-   "typeLine": "Virtuous Barrier",
-   "support": false,
-   "properties": [
-    {
-     "name": "Buff, Persistent",
-     "values": []
-    },
-    {
-     "name": "Level",
-     "values": [
-      [
-       "20(最高等级)",
+       "65%",
        0
       ]
      ]
@@ -4135,212 +2988,19 @@
    "socketedItems": []
   },
   {
-   "typeLine": "Spear Throw",
+   "typeLine": "War Banner",
    "support": false,
    "properties": [
     {
-     "name": "Attack, AoESkill, Projectile, Repeat",
+     "name": "Banner, Buff, Persistent, AoESkill, Aura, DurationSkill, Conditional",
      "values": []
     },
     {
      "name": "Level",
      "values": [
       [
-       "1",
+       "13",
        0
-      ]
-     ]
-    },
-    {
-     "name": "Attack Speed",
-     "values": [
-      [
-       "70% 基础",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "Physical Damage",
-     "values": [
-      [
-       "125%",
-       0
-      ]
-     ]
-    }
-   ],
-   "socketedItems": []
-  },
-  {
-   "typeLine": "Spear Throw",
-   "support": false,
-   "properties": [
-    {
-     "name": "Attack, AoESkill, Projectile, Repeat",
-     "values": []
-    },
-    {
-     "name": "Level",
-     "values": [
-      [
-       "1",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "Attack Speed",
-     "values": [
-      [
-       "70% 基础",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "Physical Damage",
-     "values": [
-      [
-       "125%",
-       0
-      ]
-     ]
-    }
-   ],
-   "socketedItems": []
-  },
-  {
-   "typeLine": "Purity of Fire",
-   "support": false,
-   "properties": [
-    {
-     "name": "Buff, Persistent, Aura, Fire",
-     "values": []
-    },
-    {
-     "name": "Level",
-     "values": [
-      [
-       "19",
-       0
-      ]
-     ]
-    }
-   ],
-   "socketedItems": [
-    {
-     "typeLine": "Direstrike II",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Buff, Persistent",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "蛮勇打击",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Spirit Reservation",
-       "values": [
-        [
-         "40 [Spirit|精魂]",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Cannibalism II",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Buff, Persistent",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "吞灵",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Spirit Reservation",
-       "values": [
-        [
-         "30 [Spirit|精魂]",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Clarity II",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Buff, Persistent",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "清晰",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Spirit Reservation",
-       "values": [
-        [
-         "20 [Spirit|精魂]",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    }
-   ]
-  },
-  {
-   "typeLine": "Wind Dancer",
-   "support": false,
-   "properties": [
-    {
-     "name": "Buff, Attack, Persistent, AoESkill, Melee, Trigger, GainsStages",
-     "values": []
-    },
-    {
-     "name": "Level",
-     "values": [
-      [
-       "19",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "Quality",
-     "values": [
-      [
-       "+23%",
-       1
       ]
      ]
     },
@@ -4356,18 +3016,27 @@
    ],
    "socketedItems": [
     {
-     "typeLine": "Maim",
+     "typeLine": "Prolonged Duration I",
      "support": true,
      "properties": [
       {
-       "name": "SupportGem, Attack",
+       "name": "SupportGem, DurationSkill",
        "values": []
       },
       {
        "name": "SupportGemCategory",
        "values": [
         [
-         "瘫痪",
+         "持续时间延长",
+         0
+        ]
+       ]
+      },
+      {
+       "name": "消耗倍率",
+       "values": [
+        [
+         "120%",
          0
         ]
        ]
@@ -4393,7 +3062,174 @@
        ]
       },
       {
-       "name": "Reservation",
+       "name": "消耗倍率",
+       "values": [
+        [
+         "130%",
+         0
+        ]
+       ]
+      }
+     ],
+     "socketedItems": []
+    }
+   ]
+  },
+  {
+   "typeLine": "Berserk",
+   "support": false,
+   "properties": [
+    {
+     "name": "Buff, Persistent",
+     "values": []
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "14",
+       0
+      ]
+     ]
+    },
+    {
+     "name": "Reservation",
+     "values": [
+      [
+       "30 [Spirit|精魂]",
+       0
+      ]
+     ]
+    }
+   ],
+   "socketedItems": []
+  },
+  {
+   "typeLine": "Engage",
+   "support": false,
+   "properties": [
+    {
+     "name": "Attack, Sword, Melee, Strike, AoESkill, Payoff",
+     "values": []
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "12",
+       0
+      ]
+     ]
+    },
+    {
+     "name": "Mana Cost",
+     "values": [
+      [
+       "35 点魔力",
+       0
+      ]
+     ]
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "127%",
+       0
+      ]
+     ]
+    }
+   ],
+   "socketedItems": [
+    {
+     "typeLine": "Rapid Attacks II",
+     "support": true,
+     "properties": [
+      {
+       "name": "SupportGem, Attack",
+       "values": []
+      },
+      {
+       "name": "SupportGemCategory",
+       "values": [
+        [
+         "快速攻击",
+         0
+        ]
+       ]
+      }
+     ],
+     "socketedItems": []
+    },
+    {
+     "typeLine": "Rage III",
+     "support": true,
+     "properties": [
+      {
+       "name": "SupportGem, Attack, Melee",
+       "values": []
+      },
+      {
+       "name": "SupportGemCategory",
+       "values": [
+        [
+         "狂怒",
+         0
+        ]
+       ]
+      }
+     ],
+     "socketedItems": []
+    }
+   ]
+  },
+  {
+   "typeLine": "Herald of Blood",
+   "support": false,
+   "properties": [
+    {
+     "name": "Buff, Attack, Persistent, AoESkill, Physical, Herald, Payoff",
+     "values": []
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "12",
+       0
+      ]
+     ]
+    },
+    {
+     "name": "Reservation",
+     "values": [
+      [
+       "30 [Spirit|精魂]",
+       0
+      ]
+     ]
+    }
+   ],
+   "socketedItems": [
+    {
+     "typeLine": "Magnified Area II",
+     "support": true,
+     "properties": [
+      {
+       "name": "SupportGem, AoESkill",
+       "values": []
+      },
+      {
+       "name": "SupportGemCategory",
+       "values": [
+        [
+         "效果区域扩大",
+         0
+        ]
+       ]
+      },
+      {
+       "name": "消耗倍率",
        "values": [
         [
          "130%",
@@ -4405,7 +3241,27 @@
      "socketedItems": []
     },
     {
-     "typeLine": "Armour Break III",
+     "typeLine": "Life Leech III",
+     "support": true,
+     "properties": [
+      {
+       "name": "SupportGem, Attack, Physical",
+       "values": []
+      },
+      {
+       "name": "SupportGemCategory",
+       "values": [
+        [
+         "生命偷取",
+         0
+        ]
+       ]
+      }
+     ],
+     "socketedItems": []
+    },
+    {
+     "typeLine": "Pin",
      "support": true,
      "properties": [
       {
@@ -4416,47 +3272,7 @@
        "name": "SupportGemCategory",
        "values": [
         [
-         "护甲破损",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Armour Explosion",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Attack, Warcry, AoESkill, Trigger, Fire, Payoff",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "护甲爆破",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Culling Strike II",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Attack",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "终结",
+         "定身",
          0
         ]
        ]
@@ -4467,11 +3283,11 @@
    ]
   },
   {
-   "typeLine": "Barrage",
+   "typeLine": "Eviscerate",
    "support": false,
    "properties": [
     {
-     "name": "Spell, Buff, DurationSkill",
+     "name": "Attack, Sword, Melee, Strike, AoESkill, Physical, Conditional",
      "values": []
     },
     {
@@ -4487,7 +3303,7 @@
      "name": "Quality",
      "values": [
       [
-       "+23%",
+       "+20%",
        1
       ]
      ]
@@ -4496,25 +3312,25 @@
      "name": "Mana Cost",
      "values": [
       [
-       "48 点魔力",
+       "78 点魔力",
        0
       ]
      ]
     },
     {
-     "name": "Cooldown",
+     "name": "Attack Speed",
      "values": [
       [
-       "2.00 秒",
+       "140% 基础",
        0
       ]
      ]
     },
     {
-     "name": "Cast Time",
+     "name": "Physical Damage",
      "values": [
       [
-       "0.70 秒",
+       "246%",
        0
       ]
      ]
@@ -4522,76 +3338,27 @@
    ],
    "socketedItems": [
     {
-     "typeLine": "Uhtred's Constellation",
+     "typeLine": "Close Combat II",
      "support": true,
      "properties": [
       {
-       "name": "SupportGem, LineageSupports",
+       "name": "SupportGem, Attack",
        "values": []
       },
       {
        "name": "SupportGemCategory",
        "values": [
         [
-         "助力之风",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Cooldown Recovery II",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "冷却回复",
+         "近战",
          0
         ]
        ]
       },
       {
-       "name": "Reservation",
+       "name": "消耗倍率",
        "values": [
         [
-         "130%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Perpetual Charge",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "永续充能",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Reservation",
-       "values": [
-        [
-         "130%",
+         "120%",
          0
         ]
        ]
@@ -4611,13 +3378,13 @@
        "name": "SupportGemCategory",
        "values": [
         [
-         "好事成双",
+         "强化能量球",
          0
         ]
        ]
       },
       {
-       "name": "Reservation",
+       "name": "消耗倍率",
        "values": [
         [
          "115%",
@@ -4629,219 +3396,7 @@
      "socketedItems": []
     },
     {
-     "typeLine": "Olroth's Conviction",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, LineageSupports",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "欧罗什的信念",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    }
-   ]
-  },
-  {
-   "typeLine": "Charge Regulation",
-   "support": false,
-   "properties": [
-    {
-     "name": "Buff, Persistent",
-     "values": []
-    },
-    {
-     "name": "Level",
-     "values": [
-      [
-       "23",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "技能石等级（最大） 20",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "由腐化 +1 等级",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "由辅助宝石增加 2 等级",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "Quality",
-     "values": [
-      [
-       "+20%",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "Reservation",
-     "values": [
-      [
-       "30 [Spirit|精魂]",
-       0
-      ]
-     ]
-    }
-   ],
-   "socketedItems": [
-    {
-     "typeLine": "Uhtred's Omen",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, LineageSupports",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "君锋城的乌崔德",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Direstrike I",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Buff, Persistent",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "蛮勇打击",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Spirit Reservation",
-       "values": [
-        [
-         "20 [Spirit|精魂]",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    }
-   ]
-  },
-  {
-   "typeLine": "Whirlwind Lance",
-   "support": false,
-   "properties": [
-    {
-     "name": "Attack, AoESkill, Projectile, DurationSkill, Repeat, Wind",
-     "values": []
-    },
-    {
-     "name": "Level",
-     "values": [
-      [
-       "19",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "Quality",
-     "values": [
-      [
-       "+20%",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "Mana Cost",
-     "values": [
-      [
-       "42 点魔力",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "Attack Speed",
-     "values": [
-      [
-       "60% 基础",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "Physical Damage",
-     "values": [
-      [
-       "327%",
-       0
-      ]
-     ]
-    }
-   ],
-   "socketedItems": [
-    {
-     "typeLine": "Concentrated Area",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, AoESkill",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "范围集中",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Pinpoint Critical",
+     "typeLine": "Momentum",
      "support": true,
      "properties": [
       {
@@ -4852,489 +3407,13 @@
        "name": "SupportGemCategory",
        "values": [
         [
-         "精准暴击",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Maim",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Attack",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "瘫痪",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Magnified Area II",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, AoESkill",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "效果区域扩大",
+         "动量",
          0
         ]
        ]
       },
       {
-       "name": "Reservation",
-       "values": [
-        [
-         "130%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Verglas",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Cold",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "雨淞",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Reservation",
-       "values": [
-        [
-         "120%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    }
-   ]
-  },
-  {
-   "typeLine": "Cast on Elemental Ailment",
-   "support": false,
-   "properties": [
-    {
-     "name": "Buff, Persistent, Trigger, Lightning, Cold, Fire, Meta",
-     "values": []
-    },
-    {
-     "name": "Level",
-     "values": [
-      [
-       "21",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "技能石等级 19",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "由辅助宝石增加 2 等级",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "Quality",
-     "values": [
-      [
-       "+20%",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "由辅助宝石增加 5% 品质",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "Reservation",
-     "values": [
-      [
-       "100 [Spirit|精魂]",
-       0
-      ]
-     ]
-    }
-   ],
-   "socketedItems": [
-    {
-     "typeLine": "Spark",
-     "support": true,
-     "properties": [
-      {
-       "name": "Spell, Projectile, Lightning, DurationSkill, Repeat",
-       "values": []
-      },
-      {
-       "name": "Level",
-       "values": [
-        [
-         "1",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Quality",
-       "values": [
-        [
-         "+23%",
-         1
-        ]
-       ]
-      },
-      {
-       "name": "Mana Cost",
-       "values": [
-        [
-         "5 点魔力",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Cast Time",
-       "values": [
-        [
-         "0.70 秒",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Critical率",
-       "values": [
-        [
-         "9.00%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Dialla's Desire",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, LineageSupports",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "达拉的渴望",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Reservation",
-       "values": [
-        [
-         "90%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Frost Wall",
-     "support": true,
-     "properties": [
-      {
-       "name": "Spell, AoESkill, Cold, DurationSkill",
-       "values": []
-      },
-      {
-       "name": "Level",
-       "values": [
-        [
-         "21",
-         1
-        ]
-       ]
-      },
-      {
-       "name": "",
-       "values": [
-        [
-         "技能石等级（最大） 20",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "",
-       "values": [
-        [
-         "由腐化 +1 等级",
-         1
-        ]
-       ]
-      },
-      {
-       "name": "Quality",
-       "values": [
-        [
-         "+23%",
-         1
-        ]
-       ]
-      },
-      {
-       "name": "Mana Cost",
-       "values": [
-        [
-         "87 点魔力",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Cooldown",
-       "values": [
-        [
-         "5.00 秒（3 次）",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Cast Time",
-       "values": [
-        [
-         "0.80 秒",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Critical率",
-       "values": [
-        [
-         "11.00%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Glacier",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "冰川",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Cold Mastery",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Cold",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "专精",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    }
-   ]
-  },
-  {
-   "typeLine": "Twister",
-   "support": false,
-   "properties": [
-    {
-     "name": "Attack, AoESkill, Projectile, DurationSkill, Repeat, Wind",
-     "values": []
-    },
-    {
-     "name": "Level",
-     "values": [
-      [
-       "21",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "技能石等级（最大） 20",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "由腐化 +1 等级",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "Quality",
-     "values": [
-      [
-       "+22%",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "Mana Cost",
-     "values": [
-      [
-       "35 点魔力",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "Attack Speed",
-     "values": [
-      [
-       "80% 基础",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "Physical Damage",
-     "values": [
-      [
-       "242%",
-       0
-      ]
-     ]
-    }
-   ],
-   "socketedItems": [
-    {
-     "typeLine": "Execute III",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "处决",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Reservation",
-       "values": [
-        [
-         "110%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Elemental Armament II",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Attack",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "元素军械",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Reservation",
+       "name": "消耗倍率",
        "values": [
         [
          "120%",
@@ -5346,151 +3425,7 @@
      "socketedItems": []
     },
     {
-     "typeLine": "Verglas",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Cold",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "雨淞",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Reservation",
-       "values": [
-        [
-         "120%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Projectile Acceleration III",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Projectile",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "投射物速度",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Reservation",
-       "values": [
-        [
-         "120%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Garukhan's Resolve",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, LineageSupports, Attack, Conditional",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "格鲁坎的决心",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    }
-   ]
-  },
-  {
-   "typeLine": "Herald of Ice",
-   "support": false,
-   "properties": [
-    {
-     "name": "Buff, Attack, Persistent, AoESkill, Cold, Herald, Payoff",
-     "values": []
-    },
-    {
-     "name": "Level",
-     "values": [
-      [
-       "20",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "技能石等级 19",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "由腐化 +1 等级",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "Reservation",
-     "values": [
-      [
-       "30 [Spirit|精魂]",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "Quality",
-     "values": [
-      [
-       "+20%",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "Physical Damage",
-     "values": [
-      [
-       "286%",
-       0
-      ]
-     ]
-    }
-   ],
-   "socketedItems": [
-    {
-     "typeLine": "Execute III",
+     "typeLine": "Stoicism II",
      "support": true,
      "properties": [
       {
@@ -5501,280 +3436,7 @@
        "name": "SupportGemCategory",
        "values": [
         [
-         "处决",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Reservation",
-       "values": [
-        [
-         "110%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Magnified Area II",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, AoESkill",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "效果区域扩大",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Reservation",
-       "values": [
-        [
-         "130%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Bounty II",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "丰饶",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Armour Break III",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Physical",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "护甲破损",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Armour Explosion",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Attack, Warcry, AoESkill, Trigger, Fire, Payoff",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "护甲爆破",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    }
-   ]
-  },
-  {
-   "typeLine": "Lightning Spear",
-   "support": false,
-   "properties": [
-    {
-     "name": "Attack, AoESkill, Projectile, Lightning, Repeat",
-     "values": []
-    },
-    {
-     "name": "Level",
-     "values": [
-      [
-       "19",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "技能石等级 18",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "由辅助宝石增加 1 等级",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "Mana Cost",
-     "values": [
-      [
-       "42 点魔力",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "Attack Speed",
-     "values": [
-      [
-       "60% 基础",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "Physical Damage",
-     "values": [
-      [
-       "327%",
-       0
-      ]
-     ]
-    }
-   ],
-   "socketedItems": [
-    {
-     "typeLine": "Gambleshot",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Projectile",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "投机射击",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Culling Strike II",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Attack",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "终结",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Salvo",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Attack, Projectile",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "额外投射物连锁, 封印",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Lightning Mastery",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Lightning",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "专精",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Magnified Area II",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, AoESkill",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "效果区域扩大",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Reservation",
-       "values": [
-        [
-         "130%",
+         "坚忍",
          0
         ]
        ]
@@ -5796,7 +3458,7 @@
      "name": "Level",
      "values": [
       [
-       "19",
+       "7",
        0
       ]
      ]
@@ -5811,19 +3473,10 @@
      ]
     },
     {
-     "name": "Quality",
-     "values": [
-      [
-       "+20%",
-       1
-      ]
-     ]
-    },
-    {
      "name": "Physical Damage",
      "values": [
       [
-       "114%",
+       "51%",
        0
       ]
      ]
@@ -5848,7 +3501,7 @@
        ]
       },
       {
-       "name": "Reservation",
+       "name": "消耗倍率",
        "values": [
         [
          "120%",
@@ -5860,76 +3513,7 @@
      "socketedItems": []
     },
     {
-     "typeLine": "Execute III",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "处决",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Reservation",
-       "values": [
-        [
-         "110%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Armour Explosion",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Attack, Warcry, AoESkill, Trigger, Fire, Payoff",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "护甲爆破",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Breachlord's Rift",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, LineageSupports, Lightning, Cold",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "护甲破损",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Culling Strike II",
+     "typeLine": "Culling Strike I",
      "support": true,
      "properties": [
       {
@@ -5951,200 +3535,19 @@
    ]
   },
   {
-   "typeLine": "Elemental Conflux",
+   "typeLine": "Earthrend",
    "support": false,
    "properties": [
     {
-     "name": "Buff, Persistent, Lightning, Cold, Fire, DurationSkill",
+     "name": "Attack, Sword, Trigger, Melee, AoESkill, Sustained, DurationSkill",
      "values": []
     },
     {
      "name": "Level",
      "values": [
       [
-       "24",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "技能石等级（最大） 20",
+       "16",
        0
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "由腐化 +1 等级",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "由辅助宝石增加 3 等级",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "Quality",
-     "values": [
-      [
-       "+23%",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "Reservation",
-     "values": [
-      [
-       "60 [Spirit|精魂]",
-       0
-      ]
-     ]
-    }
-   ],
-   "socketedItems": [
-    {
-     "typeLine": "Uhtred's Exodus",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, LineageSupports",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "君锋城的乌崔德",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    }
-   ]
-  },
-  {
-   "typeLine": "Ghost Dance",
-   "support": false,
-   "properties": [
-    {
-     "name": "Buff, Persistent",
-     "values": []
-    },
-    {
-     "name": "Level",
-     "values": [
-      [
-       "20",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "技能石等级 19",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "由腐化 +1 等级",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "Quality",
-     "values": [
-      [
-       "+20%",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "Reservation",
-     "values": [
-      [
-       "30 [Spirit|精魂]",
-       0
-      ]
-     ]
-    }
-   ],
-   "socketedItems": [
-    {
-     "typeLine": "Cooldown Recovery II",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "冷却回复",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Reservation",
-       "values": [
-        [
-         "130%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    }
-   ]
-  },
-  {
-   "typeLine": "Whirling Slash",
-   "support": false,
-   "properties": [
-    {
-     "name": "Attack, AoESkill, Melee, Strike, GainsStages, Wind",
-     "values": []
-    },
-    {
-     "name": "Level",
-     "values": [
-      [
-       "1",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "Quality",
-     "values": [
-      [
-       "+23%",
-       1
       ]
      ]
     },
@@ -6152,16 +3555,7 @@
      "name": "Mana Cost",
      "values": [
       [
-       "5 点魔力",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "Attack Speed",
-     "values": [
-      [
-       "70% 基础",
+       "25 点魔力",
        0
       ]
      ]
@@ -6170,7 +3564,7 @@
      "name": "Physical Damage",
      "values": [
       [
-       "70%",
+       "77%",
        0
       ]
      ]
@@ -6178,27 +3572,7 @@
    ],
    "socketedItems": [
     {
-     "typeLine": "Rage III",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Attack, Melee",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "狂怒",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Rapid Attacks III",
+     "typeLine": "Rapid Attacks I",
      "support": true,
      "properties": [
       {
@@ -6218,24 +3592,101 @@
      "socketedItems": []
     },
     {
-     "typeLine": "Heightened Accuracy II",
+     "typeLine": "Upheaval",
      "support": true,
      "properties": [
       {
-       "name": "SupportGem, Attack",
+       "name": "SupportGem",
        "values": []
       },
       {
        "name": "SupportGemCategory",
        "values": [
         [
-         "精准增强",
+         "裂缝",
+         0
+        ]
+       ]
+      }
+     ],
+     "socketedItems": []
+    }
+   ]
+  },
+  {
+   "typeLine": "Sand Scour",
+   "support": false,
+   "properties": [
+    {
+     "name": "Attack, Sword, Melee, Strike, AoESkill, Sustained, DurationSkill, Channelling",
+     "values": []
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "16",
+       0
+      ]
+     ]
+    },
+    {
+     "name": "Mana Cost",
+     "values": [
+      [
+       "39 点魔力",
+       0
+      ]
+     ]
+    },
+    {
+     "name": "AddedAttackTime",
+     "values": [
+      [
+       "+0.25 秒",
+       0
+      ]
+     ]
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "154%",
+       0
+      ]
+     ]
+    }
+   ],
+   "socketedItems": [
+    {
+     "typeLine": "Defensive Stance",
+     "support": true,
+     "properties": [
+      {
+       "name": "SupportGem",
+       "values": []
+      },
+      {
+       "name": "SupportGemCategory",
+       "values": [
+        [
+         "防御姿态",
          0
         ]
        ]
       },
       {
-       "name": "Reservation",
+       "name": "",
+       "values": [
+        [
+         "属性随母宝石等级缩放。",
+         0
+        ]
+       ]
+      },
+      {
+       "name": "消耗倍率",
        "values": [
         [
          "110%",
@@ -6247,47 +3698,18 @@
      "socketedItems": []
     },
     {
-     "typeLine": "Lightning Penetration",
+     "typeLine": "Rage II",
      "support": true,
      "properties": [
       {
-       "name": "SupportGem, Lightning",
+       "name": "SupportGem, Attack, Melee",
        "values": []
       },
       {
        "name": "SupportGemCategory",
        "values": [
         [
-         "闪电穿透",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Reservation",
-       "values": [
-        [
-         "120%",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Rigwald's Ferocity",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, LineageSupports, Attack",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "瑞佛的凶猛",
+         "狂怒",
          0
         ]
        ]
@@ -6298,159 +3720,52 @@
    ]
   },
   {
-   "typeLine": "Trinity",
+   "typeLine": "Sword Slash",
    "support": false,
-   "properties": [
-    {
-     "name": "Buff, Persistent, Lightning, Cold, Fire",
-     "values": []
-    },
-    {
-     "name": "Level",
-     "values": [
-      [
-       "23",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "技能石等级（最大） 20",
-       0
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "由腐化 +1 等级",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "",
-     "values": [
-      [
-       "由辅助宝石增加 2 等级",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "Quality",
-     "values": [
-      [
-       "+20%",
-       1
-      ]
-     ]
-    },
-    {
-     "name": "Reservation",
-     "values": [
-      [
-       "100 [Spirit|精魂]",
-       0
-      ]
-     ]
-    }
-   ],
-   "socketedItems": [
-    {
-     "typeLine": "Uhtred's Augury",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, LineageSupports",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "君锋城的乌崔德",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Atziri's Communion",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, LineageSupports, Persistent",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "阿兹里的圣礼",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    },
-    {
-     "typeLine": "Cool Headed",
-     "support": true,
-     "properties": [
-      {
-       "name": "SupportGem, Buff, Persistent",
-       "values": []
-      },
-      {
-       "name": "SupportGemCategory",
-       "values": [
-        [
-         "冷静头脑",
-         0
-        ]
-       ]
-      },
-      {
-       "name": "Spirit Reservation",
-       "values": [
-        [
-         "15 [Spirit|精魂]",
-         0
-        ]
-       ]
-      }
-     ],
-     "socketedItems": []
-    }
-   ]
-  }
- ],
- "mainSkills": [
-  {
-   "id": "player_melee_spear_no_offhand",
-   "dps": 154307,
-   "baseCn": "战矛突刺",
-   "baseEn": "Spear Stab"
+   "properties": [],
+   "socketedItems": []
   },
   {
-   "id": "player_ranged_spear",
-   "dps": 38567,
-   "baseCn": "战矛飞掷",
-   "baseEn": "Spear Throw"
+   "typeLine": "Maraketh Standard",
+   "support": false,
+   "properties": [],
+   "socketedItems": []
   },
   {
-   "id": "whirling_slash",
-   "dps": 12423,
-   "baseCn": "回旋挥斩",
-   "baseEn": "Whirling Slash"
+   "typeLine": "Karui Standard",
+   "support": false,
+   "properties": [],
+   "socketedItems": []
+  },
+  {
+   "typeLine": "Vaal Standard",
+   "support": false,
+   "properties": [],
+   "socketedItems": []
+  },
+  {
+   "typeLine": "Ezomyte Standard",
+   "support": false,
+   "properties": [],
+   "socketedItems": []
+  },
+  {
+   "typeLine": "Kalguuran Standard",
+   "support": false,
+   "properties": [],
+   "socketedItems": []
+  },
+  {
+   "typeLine": "Summon Squire",
+   "support": false,
+   "properties": [],
+   "socketedItems": []
+  },
+  {
+   "typeLine": "Sword Slash",
+   "support": false,
+   "properties": [],
+   "socketedItems": []
   }
  ]
 }

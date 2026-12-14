@@ -35,7 +35,7 @@ DATA = HERE / "data"
 PY = sys.executable
 
 # 角色产物目录（存在才查）
-ALL_ROLES = ["poe2-cn-wegame", "poe2-cn-wegame-char2", "poe2-cn-wegame-char3"]
+ALL_ROLES = ["poe2-cn-wegame-1.0"]
 
 # 角色相关的检查（每个角色跑一次）
 ROLE_CHECKS = [

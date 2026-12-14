@@ -51,7 +51,7 @@ python pipeline_formal.py <share_code>
 
 # 离线（自带样本：把 poe2-dev/samples-mini/ 整个目录复制为 <kit同级>/samples/）
 python wegame_to_char_data.py --samples ..\samples\poe2-cn-wegame --out char_data.json
-python wegame_to_char_data.py --samples ..\samples\poe2-cn-wegame-char2 --out char_data2.json
+python wegame_to_char_data.py --samples ..\samples\poe2-cn-wegame-1.0 --out char_data2.json
 ```
 
 再依次跑：

@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 #   角色隔离（每个角色一个产物目录）靠它生效 —— 整条链的模块都得认同一个目录，
 #   否则某个模块读了别的角色的产物，就是**数据污染**（症状常常是"缺小节"而不是报错）。
 DATA = Path(os.environ.get("POE2_DATA_DIR") or (HERE / "data")).resolve()
-SAMPLES = HERE.parent / "samples" / "poe2-cn-wegame"
+SAMPLES = HERE.parent / "samples" / "poe2-cn-wegame-1.0"
 OUT_NAME = "char_data.json"
 
 # 属性名 -> PoB2 需要的名字。
