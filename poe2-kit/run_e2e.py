@@ -540,7 +540,7 @@ def _fmt_delta(v):
 
 TRACE_FILES = ("all_skill_dps.json", "pob2_output.json", "build_structure.json",
                "fact_card.json", "advice.json", "swap_advice.json", "mechanics.json",
-               "flask_water.json", "verify_all.json", "ladder_snapshot.json")
+               "flask_water.json", "verify_all.json")
 
 
 def _trace_num_forms(v):
@@ -644,12 +644,16 @@ def _render_trace(L, res):
 
 
 def _render_ladder_compare(L, res):
-    """BD 形态对照（★ 参考 ladder 同 BD 中位数；★ 只输出**差异最大的前三项**）。"""
+    """BD 形态对照（参考 ladder 同 BD 中位数；只输出差异最大的前三项）。"""
     L.append("## BD 形态对照（参考 ladder 同 BD 中位数）")
     L.append("")
     r = (res or {}).get("ladder_compare") or {}
     if not r.get("ok"):
-        L.append("- BD 形态对照未执行（%s）" % (r.get("reason") or "参考快照缺失"))
+        if r.get("out_of_scope"):
+            L.append("- 不在边界内：%s" % (r.get("reason") or ""))
+            L.append("- 本报告的所有数字都来自当前这一份连接数据的 PoB2 实测，没有外部对照值。")
+        else:
+            L.append("- BD 形态对照未执行（%s）" % (r.get("reason") or "参考快照缺失"))
         L.append("")
         return
     a = r.get("archetype") or {}
@@ -1747,6 +1751,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--char", default=None, help="char_data.json 路径（跑完整链）")
     ap.add_argument("--share", default=None, help="WeGame share_code（走转换器后再跑完整链）")
+    ap.add_argument("--samples", default=None,
+                    help="抓取到的样本放在哪（目录名或绝对路径；默认 samples/<当前角色>）")
     ap.add_argument("--data-dir", default=None, help="已有产物目录（复用，不跑管线）")
     ap.add_argument("--scan-dir", default=None, help="扫描产物目录（默认 poe2/data/scan）")
     ap.add_argument("--out", default=None, help="报告输出路径（默认 poe2/bd_report.md）")
@@ -1774,7 +1780,15 @@ def main():
         res = api.analyze_character(a.char)
     elif a.share:
         import subprocess
-        rr = _proc.run([sys.executable, str(HERE / "pipeline_formal.py"), a.share],
+        _sdir = a.samples
+        if not _sdir:
+            try:
+                import test_paths as _tp
+                _sdir = _tp.current_role_name() or "poe2-cn-wegame-1.0"
+            except Exception:
+                _sdir = "poe2-cn-wegame-1.0"
+        rr = _proc.run([sys.executable, str(HERE / "pipeline_formal.py"), a.share,
+                            "--samples", str(_sdir)],
                             capture_output=True, text=True, encoding="utf-8", errors="replace")
         print(rr.stdout or "")  # 转发转换器进度（步骤 1~8）
         if rr.returncode != 0:

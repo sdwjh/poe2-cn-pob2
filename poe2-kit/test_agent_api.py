@@ -248,35 +248,50 @@ print("--- T10 --share 入口 smoke ---")
 if OFFLINE:
     print("SKIP T10 --share 网络测试未跑（--offline；T10/T10b/T10c 共 3 项断言）")
 else:
-    # ★ SHARE 是**公开分享码**（★ 任何人复制自己角色即可获得），★ 非登录凭据；
-    #   ★ 指向一个真实角色的**公开面板数据**，★ 保留用于 T10 网络 smoke 测试。
-    #   ★ 如需换成自己的角色，★ 替换此值即可。
-    SHARE = "REMOVED_SHARE_CODE"  # 当前测试角色 share_code
-    with tempfile.TemporaryDirectory() as tmp:
-        # pipeline_formal 会覆写 data/ 下转换产物，备份后运行、finally 还原
-        backups = {}
-        for f in ("char_data.json", "char_data_alignment.json", "all_skill_dps.json", "pipeline_formal.json"):
-            p = DATA / f
-            if p.exists():
-                backups[f] = p.read_bytes()
-        try:
-            rr = subprocess.run([PY, str(HERE / "run_e2e.py"), "--share", SHARE,
-                                 "--out", str(Path(tmp) / "bd_report.md")],
-                                capture_output=True, text=True, encoding="utf-8", errors="replace",
-                                timeout=420)
-            out = (rr.stdout or "") + (rr.stderr or "")
-            check("T10 --share 调用 pipeline_formal（步骤 1 出现）",
-                  "步骤 1" in out or "转换器失败" in out, out[-150:])
-            check("T10b 退出码 0（完整链）或 2（转换器失败优雅退出）",
-                  rr.returncode in (0, 2), "rc=%s" % rr.returncode)
-            if rr.returncode == 0:
-                check("T10c 完整链产出报告", (Path(tmp) / "bd_report.md").exists())
-        except subprocess.TimeoutExpired:
-            check("T10 --share 超时", False, "420s")
-        finally:
-            for f, b in backups.items():
-                (DATA / f).write_bytes(b)
-
+    # 边界：只测当前这一份连接数据 —— share_code 取自当前角色的样本目录
+    #   （样本目录里的 share_code.txt 是这一份连接的唯一真相来源）
+    #   用别人角色的连接码会把旧角色重新抓回来并写进 kit/data，污染计算
+    _role_name = None
+    try:
+        import test_paths as _tp
+        _role_name = _tp.current_role_name()
+    except Exception:
+        _role_name = None
+    _sc_path = HERE / "data" / "current_share_code.txt"
+    SHARE = _sc_path.read_text(encoding="utf-8").strip() if _sc_path.is_file() else ""
+    if not SHARE:
+        print("SKIP T10 --share 没有边界指针 data/current_share_code.txt")
+    else:
+        with tempfile.TemporaryDirectory() as tmp:
+            # 边界：整条链在**临时目录**里跑 —— 不写仓库的 samples/，也不写 kit/data/
+            #   （以前它把抓回来的角色写进 kit/data 的平面布局，旧数据就是这么混进计算的）
+            _tmp_samples = Path(tmp) / "samples"
+            _tmp_samples.mkdir(parents=True, exist_ok=True)
+            _tmp_data = Path(tmp) / "data"
+            _tmp_data.mkdir(parents=True, exist_ok=True)
+            _env = dict(os.environ)
+            _env["POE2_DATA_DIR"] = str(_tmp_data)
+            try:
+                rr = subprocess.run([PY, str(HERE / "run_e2e.py"), "--share", SHARE,
+                                     "--samples", str(_tmp_samples / (_role_name or "poe2-cn-wegame-1.0")),
+                                     "--out", str(Path(tmp) / "bd_report.md")],
+                                    capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                    timeout=420, cwd=str(Path(tmp)), env=_env)
+                out = (rr.stdout or "") + (rr.stderr or "")
+                check("T10 --share 调用 pipeline_formal（步骤 1 出现）",
+                      "步骤 1" in out or "转换器失败" in out, out[-150:])
+                check("T10b 退出码 0（完整链）或 2（转换器失败优雅退出）",
+                      rr.returncode in (0, 2), "rc=%s" % rr.returncode)
+                if rr.returncode == 0:
+                    check("T10c 完整链产出报告", (Path(tmp) / "bd_report.md").exists())
+                # 边界自证：抓取不许写进仓库的 samples/ 与 kit/data/
+                _repo_samples = HERE.parent / "samples"
+                _leaked = [p.name for p in _repo_samples.iterdir()
+                           if p.is_dir() and p.name != _role_name and p.name != "minimal"]
+                check("T10d 抓取没往仓库 samples/ 里写别的角色目录",
+                      not _leaked, str(_leaked))
+            except subprocess.TimeoutExpired:
+                check("T10 --share 超时", False, "420s")
 
 
 # ---------- T11 损坏产物与无角色目录：明确留痕，不静默也不抛异常 ----------

@@ -32,7 +32,9 @@ def main():
     ap.add_argument("--only-group", default=None, type=int, help="只算该组号")
     a = ap.parse_args()
     char = a.char
-    out_dir = Path(a.out) if a.out else (HERE / "data")
+    # 产物目录：认 POE2_DATA_DIR（角色隔离），没有就用 kit/data
+    #   以前写死 kit/data，抓取链路在临时目录跑时会把结果漏回 kit/data
+    out_dir = Path(a.out) if a.out else Path(os.environ.get("POE2_DATA_DIR") or (HERE / "data"))
     out_dir.mkdir(parents=True, exist_ok=True)
     char_path = Path(char)
     if not char_path.is_absolute():

@@ -47,7 +47,7 @@ REQUIRED_SECTIONS = (
 J4_8_SOURCE_FILES = (
     "pob2_output.json", "all_skill_dps.json", "build_structure.json",
     "fact_card.json", "advice.json", "swap_advice.json", "mechanics.json",
-    "flask_water.json", "ladder_snapshot.json", "verify_all.json", "pareto.json",
+    "flask_water.json", "verify_all.json", "pareto.json",
 )
 
 

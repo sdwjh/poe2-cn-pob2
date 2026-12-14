@@ -576,3 +576,46 @@ J1-10 的违规数从 15 条降到 **0 条**。其中 9 条是「当前角色恰
   改成「不能出现 Eviscerate / group=8」，护栏跟着角色走，不让它变成空转
 
 验证：test_light 48 通过 0 失败 0 跳过（重名路径仍然在跑，没有被跳过）。
+
+### 14.8 单连接边界（只算最新给的那份数据）
+
+按「旧角色直接删掉、不保留旧有数据、只计算最新给的连接数据」的要求，确立边界：
+
+#### 删掉的旧角色数据
+
+| 删掉的东西 | 为什么 |
+|---|---|
+| `kit/data/ladder_snapshot.json` | 整个快照是围绕旧角色建的：archetype = Twister / Gemling Legionnaire，防御与辅助中位数取自「投射物直伤 BD 通用参考」。套到当前这个近战剑角色上会给出**误导性差异** |
+| `kit/data/char_data.json` 等平铺产物 | 内容是旧角色「今次发达啦」（Gemling Legionnaire 99 级） |
+| `samples/poe2-cn-wegame-single` | 旧角色的样本目录 |
+
+#### 边界的三个落点
+
+1. **角色指针**：`kit/data/current_role.txt` 写当前角色目录名，是唯一真相来源。
+   `test_paths.resolve_role_data` 按它解析；没有指针且目录里有多份产物时**报错**，不拿排序第一个当答案。
+
+2. **不再兜底平面布局**：`agent_api._resolve_data_dir` 原先会兜底到 `kit/data`（平铺布局），
+   那正是旧角色数据的所在地 —— 兜底它等于用旧数据算新角色。现在解析不出角色目录就明确报错。
+
+3. **抓取不落进仓库**：`test_agent_api` 的 T10 原来用硬编码的**旧角色** share_code 跑
+   `run_e2e --share`，它会把旧角色重新抓回来并写进 `kit/data` 的平铺布局 ——
+   旧数据就是这么一次次混回计算的（实测：跑一次测试后旧角色的 char_data 又出现在 kit/data）。
+   现在 T10 用当前角色的 share_code（存在 `samples/<角色>/share_code.txt`），
+   整条链在**临时目录**里跑，并加了一条断言自证「没往仓库 samples/ 里写别的角色目录」。
+   为此 `pipeline_formal.py` 的 `--samples` 支持绝对路径，`run_e2e.py` 透传 `--samples`。
+
+#### 边界内的行为
+
+- ladder 同 BD 中位数对照**不在边界内**：`compare_build_to_ladder` 返回 `out_of_scope` + 原因，
+  不返回任何外部对照值；报告里写明「不在边界内」并声明所有数字来自当前角色的 PoB2 实测。
+- 能力清单里需要外部对照的维度（keystone / quest_rewards）标成不可用，原因是单连接边界，不是「数据坏了」。
+- `data_boundaries` 的外部对照样本量是 0，note 写明是单连接边界。
+
+#### 测试覆盖的变化
+
+`test_compare_build.py` 与 `test_capability.py` 里依赖旧快照的 **45 条断言**删掉，
+换成 **33 条边界断言**（对照层明确出界、报告写明出界、能力清单给出边界原因、
+仓库里确实没有对照快照）。仍在用的实测接口（`get_measured_variant` / `run_variant_measurement` /
+`run_combined_measurement`）的覆盖一条没少。
+全量测试从 688 通过 / 45 失败变成 653 通过 / 38 失败，
+少的正是那 45 条 ladder 对照断言，多的失败项仍全是写死旧角色事实的断言。

@@ -133,7 +133,10 @@ def main():
         print(__doc__)
         return 1
     share = args.share_code
-    sdir = ROOT / "samples" / args.samples
+    # --samples 可以是 samples/ 下的目录名，也可以是**绝对路径**
+    #   （绝对路径给测试用：★ 让抓取落在临时目录里，★ 不碰仓库的 samples/）
+    _s = Path(args.samples)
+    sdir = _s if _s.is_absolute() else (ROOT / "samples" / args.samples)
     # ★ 角色隔离：产物目录可能不是 kit/data（POE2_DATA_DIR 指向别处），
     #   而共享词典（基础类型/词缀/技能…）住在 kit/data -> 先复制过去，
     #   否则转换器会因「找不到 base_types_cn_en.json」失败（实测踩过）。
@@ -187,7 +190,8 @@ def main():
 
     print("=== 步骤 7：1/2 套武器绑定的技能分开算 ===")
     # ★ 必须传绝对路径：scan_all_dps 的默认 "char_data.json" 是相对 CWD 的
-    _proc.run([sys.executable, str(HERE / "scan_all_dps.py"), str(DATA / "char_data.json")], check=True)
+    _proc.run([sys.executable, str(HERE / "scan_all_dps.py"), str(DATA / "char_data.json"),
+               "--out", str(DATA)], check=True)
     _dps_obj = jload(DATA / "all_skill_dps.json", []) or []
     # ★ 新格式是对象 {rows, mode, ...}；★ 旧格式是数组 -> 兼容两者
     all_dps = (_dps_obj.get("rows") or []) if isinstance(_dps_obj, dict) else _dps_obj

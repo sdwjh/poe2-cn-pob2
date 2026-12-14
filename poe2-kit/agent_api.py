@@ -39,17 +39,16 @@ from pob2_bridge import Bridge  # noqa: E402  桥接层（唯一 PoB2 结果读�
 def _resolve_data_dir():
     """★ 当前角色产物目录（★ 运行期解析）。
 
-    ★ 优先 POE2_DATA_DIR；★ 没有就用 test_paths 的角色解析（★ 与所有测试同一套）；
-    ★ ★ 兜底 kit/data（★ 平铺布局，★ 旧产物）。
+    ★ 优先 POE2_DATA_DIR；★ 没有就用 test_paths 的角色解析（★ 与所有测试同一套）。
+    ★ 边界：★ 只服务一份连接数据（★ data/current_role.txt 指向的那份），
+    ★ **不兜底 kit/data 的平面布局** —— ★ 那里是旧角色的残留，
+    ★ 兜底它等于拿旧角色的数据算新角色。解析不出来就明确报错。
     """
     _env = os.environ.get("POE2_DATA_DIR")
     if _env:
         return Path(_env).resolve()
-    try:
-        import test_paths
-        return Path(test_paths.resolve_role_data()).resolve()
-    except Exception:
-        return (HERE / "data").resolve()
+    import test_paths
+    return Path(test_paths.resolve_role_data()).resolve()
 
 
 DATA = _resolve_data_dir()   # ★ 运行期解析（★ import 时环境变量可能还没设；★ 见 _resolve_data_dir）
@@ -1729,19 +1728,23 @@ def capability_summary():
     _usage, _usage_status = _tool_usage_read()
     _tools = {k: dict(v, available=True, last_used=_usage.get(k)) for k, v in _tools.items()}   # last_used：供 Agent 标记「刚用过」（默认 null）
     # ★ 不可用维度：★ 从**快照**读（★ ascendancy 是工具层恒定不可用）
+    #   ★ 单连接边界下快照不存在（★ 它属于旧角色）-> ★ 这些维度明确标「不在边界内」
     _snap = _ladder_read_json(Path(HERE) / "data" / "ladder_snapshot.json") or {}
     _un = {"ascendancy": _ASCENDANCY_UNAVAILABLE_REASON}
     for _dom, _key in (("keystone", "keystones"), ("quest_rewards", "quest_rewards")):
         _d = _snap.get(_key) or {}
         if _d.get("status") != "available":
-            _un[_dom] = _d.get("reason") or ("快照里没有 %s 字段" % _key)
-    # ★ 数据边界：★ 样本量取自**快照**
+            _un[_dom] = _d.get("reason") or (
+                "单连接边界内没有 ladder 对照快照，不做这类对照（%s）" % _key)
+    # ★ 数据边界：★ 单连接边界下没有外部对照（★ 快照属于旧角色，★ 已删）
     _arch = _snap.get("archetype") or {}
     _def = _snap.get("defense") or {}
     _db = {"same_archetype_sample": int(_arch.get("sample_size") or 0),
            "generic_reference_sample": int(_def.get("sample_size") or 0),
-           "note": "同 BD 样本（%s）仅支撑 BD 身份占比；防御/辅助的具体中位数来源为通用参考（%s）"
-                  % (_arch.get("sample_size"), _def.get("sample_size"))}
+           "note": ("单连接边界：只算最新给的那份连接数据，不做外部对照"
+                    if not _snap else
+                    "同 BD 样本（%s）仅支撑 BD 身份占比；防御/辅助的具体中位数来源为通用参考（%s）"
+                    % (_arch.get("sample_size"), _def.get("sample_size")))}
     # 已实测证据：实测成功后记录数自然增长，capability_summary 只读统计自动反映
     _db["measured_variants"] = _measured_variants()
     # 工具使用记录的读取状态：读不到时 last_used 全空，但状态说明是「没有」还是「坏了」
@@ -1762,16 +1765,24 @@ def compare_build_to_ladder(structure_path=None, scan_dir=None):
     ★   ★ 来源不明 -> low。
     ★ ★ 每个差异项的 note **带来源限定**（★ 「非精确同 BD」之类的限定写进 note，★ 不靠翻末尾）。
     """
+    # ★ 边界：★ 本工具只服务**一份连接数据**（★ 最新给的那份），★ 不保留旧角色。
+    #   ladder 同 BD 中位数对照依赖的是**另一个角色**的快照（★ 旧角色的 archetype 与中位数），
+    #   ★ 拿它对照当前角色会给出误导性的差异（★ 例：投射物 BD 的中位数套到近战剑角色上）。
+    #   所以快照不在 -> 明确说「不在边界内」，★ 而不是退化成别的参考值。
+    snap_p = (Path(HERE) / "data" / "ladder_snapshot.json")
+    if not snap_p.is_file():
+        return {"ok": False, "out_of_scope": True,
+                "reason": "单连接边界：本工具只算最新给的那份连接数据，"
+                        "不做 ladder 同 BD 中位数对照（对照快照属于旧角色，已随旧数据删除）"}
     sp = _resolve_structure_path(structure_path)
     if not sp.is_file():
         return {"ok": False, "reason": _structure_missing_reason(sp)}
     st = _ladder_read_json(sp)
     if not st:
         return {"ok": False, "reason": "结构层产物解析失败: %s" % sp}
-    snap_p = (Path(HERE) / "data" / "ladder_snapshot.json")
     snap = _ladder_read_json(snap_p)
     if not snap:
-        return {"ok": False, "reason": "参考快照缺失，先维护 ladder_snapshot.json（%s）" % snap_p}
+        return {"ok": False, "reason": "参考快照解析失败: %s" % snap_p}
 
     _groups = st.get("skill_groups") or []
     _main = st.get("main_damage_skill") or {}

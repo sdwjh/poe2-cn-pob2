@@ -37,26 +37,28 @@ for _k in ("compare_build_to_ladder", "run_variant_measurement", "run_combined_m
     check("1 tools 含 %s" % _k, _k in (_r.get("tools") or {}),
           str(list((_r.get("tools") or {}).keys()))[:200])
 
-# ---------- 2 unavailable_dimensions 与对照层实际一致 ----------
-_c = api.compare_build_to_ladder()
-_expect = set(k for k, v in (_c.get("all_dimensions") or {}).items()
-               if (v or {}).get("status") == "unavailable")
+# ---------- 2 unavailable_dimensions（★ 单连接边界下说明原因）----------
 _got = set((_r.get("unavailable_dimensions") or {}).keys())
-check("2 unavailable_dimensions 与对照层一致", _got == _expect,
-      "能力清单=%s 对照层=%s" % (sorted(_got), sorted(_expect)))
+check("2 有不可用维度", bool(_got), str(sorted(_got)))
 check("2 每个不可用维度都有 reason",
       all(bool((_r.get("unavailable_dimensions") or {}).get(k)) for k in _got),
       str(_r.get("unavailable_dimensions"))[:200])
+check("2 需要外部对照的维度说明是单连接边界",
+      ("边界" in ((_r.get("unavailable_dimensions") or {}).get("keystone") or ""))
+      and ("边界" in ((_r.get("unavailable_dimensions") or {}).get("quest_rewards") or "")),
+      str(_r.get("unavailable_dimensions"))[:240])
 
-# ---------- 3 data_boundaries 来自快照 ----------
-_snap = json.loads((HERE / "data" / "ladder_snapshot.json").read_text(encoding="utf-8"))
+# ---------- 3 data_boundaries（★ 边界内没有外部对照样本）----------
 _db = _r.get("data_boundaries") or {}
-check("3 same_archetype_sample == 快照 archetype.sample_size",
-      _db.get("same_archetype_sample") == (_snap.get("archetype") or {}).get("sample_size"),
-      str(_db)[:200])
-check("3 generic_reference_sample == 快照 defense.sample_size",
-      _db.get("generic_reference_sample") == (_snap.get("defense") or {}).get("sample_size"),
-      str(_db)[:200])
+check("3 same_archetype_sample == 0（★ 没有外部对照样本）",
+      _db.get("same_archetype_sample") == 0, str(_db)[:200])
+check("3 generic_reference_sample == 0（★ 没有外部对照样本）",
+      _db.get("generic_reference_sample") == 0, str(_db)[:200])
+check("3 note 说明是单连接边界",
+      ("边界" in (_db.get("note") or "")), str(_db)[:240])
+check("3 仓库里没有 ladder 对照快照（★ 旧角色的，已删）",
+      not (HERE / "data" / "ladder_snapshot.json").exists(),
+      str(HERE / "data" / "ladder_snapshot.json"))
 
 # ---------- 4 工具清单来自实际函数 ----------
 check("4 每个 key 都有对应函数",
