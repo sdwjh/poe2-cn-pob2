@@ -1,6 +1,6 @@
 # 词条驱动主技能提升分析设计
 
-状态：按伤害结构优先口径改定，设计定稿，待实施。
+状态：按伤害结构优先口径改定，设计定稿。步骤1 伤害结构探针已完成，步骤2 至 5 待实施。
 
 ## 一、背景与动机
 
@@ -50,11 +50,16 @@ calcsTab.mainEnv，CalcSetup.lua 第 872 行在 MAIN 模式开启 buildBreakdown
 CalcPerform.lua 第 1666 行据此构建 breakdown 表。也就是说，现有脚本跑完
 BuildOutput 后，伤害结构已经在内存里，取数是现成的。
 
-取数口径：数字取 modDB 结构化查询，BASE、INC、MORE 三类分开返回，界面悬停
-弹窗的数值就是从这来的。CalcBreakdown.lua 生成的 breakdown 推导链是带颜色码
-的显示字符串，只作人类可读对照，不当数据源。注意边界：梯度注入用的 calcFunc
-是 CALCULATOR 模式，Calcs.lua 第 483 行明确关闭 breakdown，分解要从
-mainEnv 取，不是从 calcFunc 取。
+取数口径（已实测核对，2026-12-15）：mainEnv.modDB 是玩家级 modDB，结构化查询
+只返回玩家层词条，按 BASE、INC、MORE 三类分开，例如 Damage INC 近战 99、攻击
+95、火焰伤害 INC 32、元素伤害 INC 8。技能级点伤、武器伤害、攻速、暴击率在这张
+表里全部为 0，不能当技能级数值用。技能级最终数字取 mainEnv.player.output 标量
+表：CombinedDPS、各元素 StoredCombinedAvg、CritChance、CritMultiplier、Speed、
+HitChance、武器基础伤害 *OnWeapon 1 等键。CalcBreakdown.lua 生成的 breakdown
+推导链是带颜色码的显示字符串，脚本从中解析每元素的武器基础、附加点伤、基础伤害
+倍率、有效倍率，作人类可读对照。注意边界：梯度注入用的 calcFunc 是 CALCULATOR
+模式，Calcs.lua 第 483 行明确关闭 breakdown，分解要从 mainEnv 取，不是从
+calcFunc 取。
 
 输出 damage_structure.json，主技能每种伤害类型一条记录：
 
@@ -158,8 +163,9 @@ repItem 换装重算，逐部位实测 ΔDPS 与 ΔEHP。槽位合法性沿用 I
 
 ## 十一、实施顺序
 
-1. 伤害结构探针：导出 mainEnv.player.breakdown 与主技能 modDB 的 BASE、INC、
-   MORE 结构化查询结果，两者对照，产出 damage_structure.json 样例供核对口径。
+1. 伤害结构探针：已完成。probe_structure.lua 导出 mainEnv.player.breakdown、
+   mainEnv.player.output 标量表与玩家级 modDB 的 BASE、INC、MORE 结构化查询；
+   make_damage_structure.py 蒸馏出 damage_structure.json 样例，口径已实测核对。
 2. 结构推导本角色有关连词条清单，梯度表补点伤维度并重跑量化收益。
 3. 词条文本映射层与部位缺口分析。
 4. 词条反查与提升实测。
