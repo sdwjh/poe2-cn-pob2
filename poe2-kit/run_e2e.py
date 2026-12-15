@@ -687,13 +687,40 @@ def _render_ladder_compare(L, res):
     L.append("")
 
 
+_CN_EN_REV = None
+
+
+def _en_to_cn(en):
+    """英文标识符 -> 国服中文名：从 poe2-kit/data 的中文到英文词典反查，首次加载后缓存。"""
+    global _CN_EN_REV
+    if _CN_EN_REV is None:
+        _m = {}
+        for _fn in ("skills_cn_en.json", "support_gem_cn_en.json", "base_types_cn_en.json"):
+            for _cn, _en in (_load_json(DATA, _fn) or {}).items():
+                if isinstance(_en, str) and _en and _en not in _m:
+                    _m[_en] = _cn
+        _CN_EN_REV = _m
+    return _CN_EN_REV.get(en)
+
+
+def _cn_mark(en):
+    """英文标识符加国服中文名标注；反查不到保留英文并标注未收录。已是中文的原样返回。"""
+    if not en or not all(ord(c) < 128 for c in str(en)):
+        return en
+    _c = _en_to_cn(str(en))
+    return "%s（%s）" % (en, _c) if _c else "%s（国服名未收录）" % en
+
+
 def _render_player_summary(L, res, cand, par):
     """玩家可读摘要：把报告后面各节已有的数字用「人话」重述一遍，放在最前面。
 
     只提取、不重新计算；每项缺数据时逐项降级标注，不阻塞整份报告。
+    英文名按 HARD-CONSTRAINTS.md 8.1 加国服中文标注；数值按 8.3 带口径说明。
     """
     d = res.get("data_dir") or ""
     L.append("## 玩家可读摘要")
+    L.append("")
+    L.append("本节数值均为 PoB2 内部口径，不是游戏面板数值。")
     L.append("")
 
     # --- 1) DPS 靠什么 ---
@@ -711,8 +738,8 @@ def _render_player_summary(L, res, cand, par):
         _mo = {"group": _mds.get("group"), "skill": _mds.get("skill_name"),
                "dps": _mds.get("dps")}
     if _mo.get("skill"):
-        L.append("- 这套 BD 的输出看主输出技能：组 %s %s，DPS %s。" % (
-            _mo.get("group"), _mo.get("skill"), _num(_mo.get("dps"))))
+        L.append("- 这套 BD 的输出看主输出技能：组 %s %s，DPS %s。这是 PoB2 的期望伤害，不是游戏面板的每秒 DPS。" % (
+            _mo.get("group"), _cn_mark(_mo.get("skill")), _num(_mo.get("dps"))))
     else:
         L.append("- 主输出技能未定位，本条没有数据。")
     if _contrib:
@@ -730,9 +757,9 @@ def _render_player_summary(L, res, cand, par):
             L.append("- 移除 %s 后主输出 DPS 不变（%d 个组无影响）。" % (
                 "、".join("组 %s" % x.get("group_id") for x in _zero[:6]), len(_zero)))
         if _und:
+            _rs = str(_und[0].get("reason") or "原因未知").split("（")[0]
             L.append("- 组 %s 消融未决（%s），没有依据。" % (
-                "、".join(str(x.get("group_id")) for x in _und[:8]),
-                _und[0].get("reason") or "原因未知"))
+                "、".join(str(x.get("group_id")) for x in _und[:8]), _rs))
     else:
         L.append("- 消融未跑，本条没有组贡献数据。")
     L.append("")
@@ -753,6 +780,7 @@ def _render_player_summary(L, res, cand, par):
         for x in _grows[:3]:
             _lb = _cn.get(x.get("id")) or ("%s 每 1 单位" % x.get("id"))
             L.append("- %s，DPS +%s。" % (_lb, _num(x.get("CombinedDPSPerUnit"), 1)))
+        L.append("- 以上每行是每 1 单位该维度带来的 DPS 变化。")
     else:
         L.append("- 梯度表为空，本条没有数据。")
     L.append("")
@@ -764,7 +792,13 @@ def _render_player_summary(L, res, cand, par):
     if _srows:
         for x in _srows[:3]:
             if x.get("replacing"):
-                _act = "%s 换成 %s" % (x.get("replacing"), x.get("cn"))
+                _rp = []
+                for _p in str(x.get("replacing")).split(","):
+                    _p = _p.strip()
+                    if _p and _p not in _rp:
+                        _rp.append(_p)
+                _act = "%s 的 %s 换成 %s" % (
+                    x.get("slot"), "、".join(_cn_mark(p) for p in _rp), x.get("cn"))
             else:
                 _act = "%s 空槽放 %s" % (x.get("slot"), x.get("cn"))
             _ehp = x.get("TotalEHPDelta") or 0
@@ -785,8 +819,37 @@ def _render_player_summary(L, res, cand, par):
     if _nzv:
         for x in _nzv[:3]:
             _dv = x.get("deltaDps")
-            L.append("- %s → DPS %s%s。" % (
-                _variant_desc(x), "+" if _dv > 0 else "", _num(_dv, 1)))
+            _vt = x.get("variant_type")
+            if _vt == "support_swap":
+                _rm = x.get("removed")
+                _ad = x.get("added")
+                _seg = "组 %s 辅助：%s 换 %s" % (
+                    x.get("group_id"),
+                    _cn_mark(_rm) if _rm else "（不移除）",
+                    _cn_mark(_ad) if _ad else "（不加入）")
+                if x.get("levelNote"):
+                    _seg += "。%s" % x.get("levelNote")
+            elif _vt == "combined":
+                _segs = []
+                for _c in (x.get("changes") or []):
+                    if _c.get("kind") == "support_swap":
+                        _segs.append("组 %s 换辅助 %s→%s" % (
+                            _c.get("group_id"),
+                            _cn_mark(_c.get("remove")), _cn_mark(_c.get("add")))
+                        )
+                    elif _c.get("kind") == "passive_toggle":
+                        _a = "、".join(str(v) for v in (_c.get("add_hashes") or []))
+                        _rm2 = "、".join(str(v) for v in (_c.get("remove_hashes") or []))
+                        _segs.append("天赋 %s%s" % (
+                            ("+" + _a) if _a else "", ("-" + _rm2) if _rm2 else ""))
+                    elif _c.get("kind") == "equip":
+                        _segs.append("换装备 %s→%s" % (
+                            _c.get("slot"), _cn_mark(_c.get("item_name"))))
+                _seg = " + ".join(_segs) + "（%d 项变动）" % len(x.get("changes") or [])
+            else:
+                _seg = _variant_desc(x)
+            L.append("- %s，DPS %s%s。" % (
+                _seg, "+" if _dv > 0 else "", _num(_dv, 1)))
     else:
         L.append("- 辅助组合实测里没有非零的 ΔDPS 条目。")
     L.append("")
@@ -804,6 +867,7 @@ def _render_player_summary(L, res, cand, par):
                 _lb,
                 "不变" if abs(_dv) < 0.05 else ("%s%s" % ("+" if _dv > 0 else "", _num(_dv, 1))),
                 _num(_c.get("survivalTotal"), 1)))
+        L.append("- 生存值是 EHP，把护甲、闪避、抗性都算进去了，不是面板血量+护盾。")
         L.append("- 两套之间自己挑。")
     else:
         L.append("- Pareto 前沿没有数据。")
