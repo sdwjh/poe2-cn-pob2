@@ -18,7 +18,7 @@
   --red: #e87e7e;
 }
 body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.7 "Microsoft YaHei", system-ui, sans-serif; }
-.wrap { max-width: 1080px; margin: 0 auto; padding: 16px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 16px; }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
 header.card { margin-bottom: 12px; padding: 16px; }
 header.card h1 { margin: 0 0 8px; font-size: 22px; }
@@ -34,18 +34,26 @@ header.card h1 { margin: 0 0 8px; font-size: 22px; }
 .num.pos { color: var(--green); }
 .num.neg { color: var(--red); }
 .num.big { font-size: 1.35em; }
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-.grid details.card summary { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 16px; }
-.grid details.card[open] summary { border-bottom: 1px solid var(--border); }
-.grid details.card summary .t { font-weight: 600; }
-.grid details.card summary .num { font-size: 1.15em; white-space: nowrap; }
-.grid details.card summary::-webkit-details-marker { color: var(--muted); }
-.grid details.card ul { margin: 0; padding: 10px 16px 14px 34px; }
-.grid details.card li { margin: 4px 0; }
-.grid details.card li::marker { color: var(--muted); }
+.panel { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+.bottom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+@media (max-width: 900px) { .panel, .bottom { grid-template-columns: 1fr; } }
 details.card > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; }
-#full-report { padding: 0; }
+details.card[open] > summary { border-bottom: 1px solid var(--border); }
+details.card[open] > summary::-webkit-details-marker { color: var(--muted); }
+.slot { display: flex; gap: 10px; padding: 7px 16px; border-top: 1px solid var(--border); }
+.slot:first-child { border-top: 0; }
+.slot .sl { flex: none; width: 52px; color: var(--muted); }
+.slot .sb { min-width: 0; }
+.slot .cur, .cur { color: var(--muted); font-size: 12px; }
+.body { padding: 4px 16px 14px; }
+.body ul { margin: 4px 0; padding-left: 20px; }
+.body li { margin: 3px 0; }
+.body li::marker { color: var(--muted); }
+h3.sub { font-size: 13px; color: var(--blue); margin: 12px 0 4px; }
+.combo.surv .lbl { color: var(--blue); font-weight: 600; }
+.combo.dps .lbl { color: var(--gold); font-weight: 600; }
+.combo { margin: 4px 0; }
+#full-report { padding: 0; margin-bottom: 12px; }
 #full-report > summary { color: var(--muted); }
 #full-body { padding: 0 16px 16px; overflow-x: auto; }
 #full-body table { border-collapse: collapse; }
@@ -62,7 +70,26 @@ details.card > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; 
 <div class="wrap">
   <header class="card" id="role-card">正在加载…</header>
   <p class="caliber" id="caliber"></p>
-  <main class="grid" id="summary-cards"></main>
+  <div class="panel">
+    <details class="card" open>
+      <summary>装备槽位</summary>
+      <div id="slots-card">正在加载…</div>
+    </details>
+    <details class="card" open>
+      <summary>技能与天赋</summary>
+      <div id="skills-card" class="body">正在加载…</div>
+    </details>
+  </div>
+  <div class="bottom">
+    <details class="card">
+      <summary>防御</summary>
+      <div id="defense-card" class="body">正在加载…</div>
+    </details>
+    <details class="card">
+      <summary>市场</summary>
+      <div id="market-card" class="body">正在加载…</div>
+    </details>
+  </div>
   <details class="card" id="full-report">
     <summary>完整报告</summary>
     <div id="full-body">正在加载…</div>
@@ -71,6 +98,22 @@ details.card > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; 
 <script>
 "use strict";
 var ROLE_FALLBACK = "poe2-cn-wegame-1.0";
+
+// 游戏面板槽位顺序：英文槽位 id 对应中文标签。
+var SLOTS = [
+  ["Weapon 1", "武器"], ["Weapon 2", "副手"], ["Helmet", "头盔"], ["Body Armour", "胸甲"],
+  ["Gloves", "手套"], ["Boots", "鞋子"], ["Ring 1", "戒指 1"], ["Ring 2", "戒指 2"],
+  ["Amulet", "项链"], ["Belt", "腰带"]
+];
+
+// 梯度表维度转人话。
+var DIM_CN = {
+  gem_level: "技能宝石每升 1 级", inc_hit_chance: "命中几率每点", more_damage: "more 增伤每点",
+  inc_speed: "攻击速度每点", inc_damage: "inc 伤害每点", inc_attack_damage: "攻击伤害每点",
+  inc_hit_damage: "命中伤害每点", inc_physical_damage: "物理伤害每点", inc_crit_chance: "暴击率每点",
+  inc_crit_multi: "暴击倍率每点", inc_elemental_damage: "元素伤害每点", inc_fire_damage: "火焰伤害每点",
+  inc_lightning_damage: "闪电伤害每点", inc_cold_damage: "冰冷伤害每点", inc_melee_damage: "近战伤害每点"
+};
 
 function fetchText(url) {
   return fetch(url).then(function (r) {
@@ -141,21 +184,6 @@ function stripSection(md, title) {
   return j < 0 ? md.slice(0, i) : md.slice(0, i) + rest.slice(j + 1);
 }
 
-function splitBlocks(text) {
-  return text.split(/\n[ \t]*\n/).map(function (b) { return b.trim(); }).filter(Boolean);
-}
-
-function cardTitle(block) {
-  if (block.indexOf("主输出技能") >= 0) { return "输出来源"; }
-  if (block.indexOf("消融") >= 0) { return "消融实测"; }
-  if (block.indexOf("每升 1 级") >= 0 || block.indexOf("每点") >= 0 || block.indexOf("每 1 单位") >= 0) { return "什么值得堆"; }
-  if (block.indexOf("空槽") >= 0 || block.indexOf("换成") >= 0) { return "换装"; }
-  if (block.indexOf("辅助") >= 0) { return "辅助变更实测"; }
-  if (block.indexOf("生存") >= 0) { return "生存与输出取舍"; }
-  if (block.indexOf("空的") >= 0) { return "数据缺失"; }
-  return "摘要";
-}
-
 // 数值高亮：带符号的增减数标绿红，DPS 数金色，EHP 与生存数蓝色；title 提示口径。
 // 输入必须是已 escape 的 HTML 文本。
 function hlNums(html) {
@@ -172,47 +200,196 @@ function hlNums(html) {
   return html;
 }
 
-// 卡片折叠行上的关键数值：取块内第一个 DPS 或 EHP/生存数。
-function keyMetric(block) {
-  var m = block.match(/(?:主)?DPS\s+([+-]?\d+(?:\.\d+)?)/);
-  if (m) {
-    var v = m[1];
-    var cls = v.charAt(0) === "+" ? "pos" : (v.charAt(0) === "-" ? "neg" : "gold");
-    var tip = cls === "gold" ? "这是 PoB2 期望伤害，不是面板 DPS" : "相对当前配置的增减值，PoB2 口径";
-    return '<span class="num ' + cls + '" title="' + tip + '">DPS ' + v + "</span>";
-  }
-  m = block.match(/(EHP|生存)\s+(\d+(?:\.\d+)?)/);
-  if (m) {
-    return '<span class="num blue" title="EHP 含护甲、闪避、抗性，不是面板血量加护盾">' + m[1] + " " + m[2] + "</span>";
+function fmtSigned(n) {
+  n = Math.round((n || 0) * 10) / 10;
+  return (n >= 0 ? "+" : "") + n;
+}
+
+function caliberOf(md) {
+  var lines = sectionBody(md, "玩家可读摘要").split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
+  for (var i = 0; i < lines.length; i++) {
+    if (lines[i].indexOf("- ") !== 0) { return lines[i]; }
   }
   return "";
 }
 
-function renderCards(summaryMd) {
-  var host = document.getElementById("summary-cards");
-  var caliber = document.getElementById("caliber");
-  var html = "";
-  splitBlocks(summaryMd).forEach(function (b) {
-    var lines = b.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
-    var bullets = lines.filter(function (l) { return l.indexOf("- ") === 0; });
-    if (!bullets.length) { caliber.textContent = lines.join(" "); return; }
-    var lis = bullets.map(function (l) { return "<li>" + hlNums(escapeHtml(l.slice(2))) + "</li>"; }).join("");
-    var open = html === "" ? " open" : "";
-    html += '<details class="card"' + open + "><summary><span class=\"t\">" +
-      escapeHtml(cardTitle(b)) + "</span>" + keyMetric(b) + "</summary><ul>" + lis + "</ul></details>";
-  });
-  host.innerHTML = html || '<div class="card">摘要为空</div>';
+function curText(item, map) {
+  if (!item || !item.baseName) { return "无换装建议"; }
+  var cn = map[item.baseName];
+  return "当前装备：" + item.baseName + (cn ? "（" + cn + "）" : "");
 }
 
-function renderRoleCard(role, snap, md) {
+// 换装候选：swap_advice.json 的 results 按槽位分组，按 Δ主DPS 降序。
+function slotCandidates(swap) {
+  var bySlot = {};
+  if (swap && swap.ok && Array.isArray(swap.results)) {
+    swap.results.forEach(function (r) {
+      if (!r || !r.slot) { return; }
+      (bySlot[r.slot] = bySlot[r.slot] || []).push(r);
+    });
+    Object.keys(bySlot).forEach(function (k) {
+      bySlot[k].sort(function (a, b) { return (b.TotalDPSDelta || 0) - (a.TotalDPSDelta || 0); });
+    });
+  }
+  return bySlot;
+}
+
+// swap_advice.json 读不到时，用报告里的换装建议表兜底。
+function mdSwapCandidates(md) {
+  var bySlot = {};
+  sectionBody(md, "换装建议（候选逐槽位实测）").split("\n").forEach(function (l) {
+    l = l.trim();
+    if (l.indexOf("|") !== 0 || l.indexOf("---") >= 0) { return; }
+    var c = l.split("|").map(function (x) { return x.trim(); });
+    if (c.length < 7 || c[1] === "候选") { return; }
+    (bySlot[c[2]] = bySlot[c[2]] || []).push({
+      cn: c[1], TotalDPSDelta: parseFloat(c[4]), TotalEHPDelta: parseFloat(c[5])
+    });
+  });
+  return bySlot;
+}
+
+function renderSlots(swap, md, map) {
+  var bySlot = (swap && swap.ok) ? slotCandidates(swap) : mdSwapCandidates(md);
+  var cur = (swap && swap.current) || {};
+  var html = "";
+  SLOTS.forEach(function (s) {
+    var en = s[0], cn = s[1];
+    var cands = (bySlot[en] || []).slice(0, 3);
+    var body = "";
+    if (cands.length) {
+      body = cands.map(function (r) {
+        var line = (r.cn || r.id || "") + " ΔDPS " + fmtSigned(r.TotalDPSDelta);
+        if (r.TotalEHPDelta) { line += " ΔEHP " + fmtSigned(r.TotalEHPDelta); }
+        return "<div>" + hlNums(escapeHtml(line)) + "</div>";
+      }).join("");
+      if (cur[en]) { body += '<div class="cur">' + escapeHtml(curText(cur[en], map)) + "</div>"; }
+    } else {
+      body = '<div class="cur">' + escapeHtml(curText(cur[en], map)) + "</div>";
+    }
+    html += '<div class="slot"><span class="sl">' + cn + '</span><span class="sb">' + body + "</span></div>";
+  });
+  return html;
+}
+
+// 梯度表取前 n 条有收益的维度，写成「人话」。
+function gradientTop(md, n) {
+  var out = [];
+  sectionBody(md, "提升方向（梯度表：每单位的实测收益）").split("\n").forEach(function (l) {
+    l = l.trim();
+    if (l.indexOf("|") !== 0 || l.indexOf("---") >= 0) { return; }
+    var c = l.split("|").map(function (x) { return x.trim(); });
+    if (c.length < 6 || c[1] === "维度") { return; }
+    var dps = parseFloat(c[4]);
+    if (dps > 0) { out.push({ dim: c[1], dps: dps }); }
+  });
+  out.sort(function (a, b) { return b.dps - a.dps; });
+  return out.slice(0, n).map(function (g) {
+    return (DIM_CN[g.dim] || (g.dim + " 每 1 单位")) + "，DPS +" + (Math.round(g.dps * 10) / 10);
+  });
+}
+
+function renderSkills(md) {
+  var html = "";
+  var m = md.match(/主输出技能：(.+?)，DPS\s*([\d.]+)/);
+  if (m) {
+    html += '<h3 class="sub">主输出</h3><div>' + hlNums(escapeHtml(m[1] + "，DPS " + m[2])) + "</div>";
+  }
+  var abl = sectionBody(md, "输出源贡献度（消融法）").split("\n").filter(function (l) {
+    return l.trim().indexOf("- 组") === 0;
+  });
+  if (abl.length) {
+    html += '<h3 class="sub">消融贡献</h3><ul>';
+    abl.forEach(function (l) {
+      var mm = l.trim().slice(2).match(/^组(\d+) (.+?) · role=\w+ · (.+)$/);
+      if (!mm) { return; }
+      var g = "组" + mm[1] + " " + mm[2];
+      if (mm[3].indexOf("未决") === 0) {
+        html += '<li class="cur">' + escapeHtml(g + " · 未决") + "</li>";
+      } else {
+        var d = mm[3].match(/Δ (-?[\d.]+)/);
+        html += "<li>" + hlNums(escapeHtml(g + " · 影响主输出 DPS" + (d ? " Δ " + d[1] : ""))) + "</li>";
+      }
+    });
+    html += "</ul>";
+  }
+  var aux = sectionBody(md, "形态变更实测（辅助组合 / 天赋节点）").split("\n").filter(function (l) {
+    var mm = l.match(/→ ΔDPS ([+-]?[\d.]+)/);
+    return mm && parseFloat(mm[1]) !== 0;
+  });
+  if (aux.length) {
+    html += '<h3 class="sub">辅助变更实测</h3><ul>';
+    aux.forEach(function (l) {
+      html += "<li>" + hlNums(escapeHtml(l.trim().replace(/^\d+\.\s*/, ""))) + "</li>";
+    });
+    html += "</ul>";
+  }
+  var grad = gradientTop(md, 3);
+  if (grad.length) {
+    html += '<h3 class="sub">天赋与词缀收益</h3><ul>';
+    grad.forEach(function (g) {
+      html += "<li>" + hlNums(escapeHtml(g)) + "</li>";
+    });
+    html += "</ul>";
+  }
+  return html;
+}
+
+function renderDefense(md, swap) {
+  var html = "";
+  var ehp = swap && swap.base && swap.base.TotalEHP;
+  if (ehp != null) {
+    html += '<div>当前 EHP <span class="num blue" title="这是 EHP，含护甲、闪避、抗性，不是面板血量加护盾">' +
+      (Math.round(ehp * 10) / 10) + "</span></div>";
+  }
+  var surv = md.match(/### combo_surv \| ΔDPS=([\d.+-]+) \| 生存=([\d.]+)/);
+  var dps = md.match(/### combo_dps \| ΔDPS=([\d.+-]+) \| 生存=([\d.]+)/);
+  if (surv) {
+    html += '<div class="combo surv"><span class="lbl">生存向组合</span>' +
+      hlNums(escapeHtml("：" + comboText(surv[1], surv[2]))) + "</div>";
+  }
+  if (dps) {
+    html += '<div class="combo dps"><span class="lbl">输出向组合</span>' +
+      hlNums(escapeHtml("：" + comboText(dps[1], dps[2]))) + "</div>";
+  }
+  html += '<div class="cur">这是 EHP，不是面板血量加护盾。</div>';
+  return html;
+}
+
+function comboText(d, ehp) {
+  var v = parseFloat(d);
+  return "DPS " + (v === 0 ? "不变" : fmtSigned(v)) + "，生存 " + ehp;
+}
+
+function renderMarket(md) {
+  var secs = [
+    ["在售市场", "在售市场（国服官方交易站 + 换装实测）"],
+    ["在售珠宝", "在售珠宝（词缀是**卖家那颗的实际值**，不是范围）"],
+    ["构筑缺口", "按构筑缺口去市集找装备（缺口来自 PoB2 实测）"]
+  ];
+  var html = '<div class="cur">市场扫描没跑，以下三处数据缺失。</div><ul>';
+  secs.forEach(function (s) {
+    var bullets = sectionBody(md, s[1]).split("\n").filter(function (l) { return l.trim().indexOf("- ") === 0; });
+    var txt = bullets.length ? bullets[0].trim().slice(2).replace(/★\s*/g, "") : "";
+    if (txt) { html += "<li>" + escapeHtml(s[0] + "：" + txt) + "</li>"; }
+  });
+  return html + "</ul>";
+}
+
+function renderRoleCard(role, snap, md, char) {
   var host = document.getElementById("role-card");
   var html = "<h1>" + escapeHtml(role) + "</h1>";
-  var m = md && md.match(/主输出技能：(.+?)，DPS\s*([\d.]+)/);
-  if (m) {
-    html += '<div class="headline"><span class="label">主输出</span>' +
-      '<span class="skill">' + escapeHtml(m[1]) + "</span>" +
-      '<span class="num gold big" title="这是 PoB2 期望伤害，不是面板 DPS">DPS ' + escapeHtml(m[2]) + "</span></div>";
+  var lvl = char && char.character && char.character.level;
+  var m = md.match(/主输出技能：(.+?)，DPS\s*([\d.]+)/);
+  html += '<div class="headline">';
+  if (lvl != null) {
+    html += '<span class="label">等级</span><span class="num gold">' + escapeHtml(String(lvl)) + "</span>";
   }
+  if (m) {
+    html += '<span class="label">主输出</span><span class="skill">' + escapeHtml(m[1]) + "</span>" +
+      '<span class="num gold big" title="这是 PoB2 期望伤害，不是面板 DPS">DPS ' + escapeHtml(m[2]) + "</span>";
+  }
+  html += "</div>";
   if (!snap || !snap.ok) {
     html += '<div class="meta">状态快照不可用：status_snapshot.json 与 capability_summary.json 都没读到。</div>';
   } else {
@@ -254,14 +431,20 @@ function main() {
       fetchJson(base + "status_snapshot.json").then(function (s) {
         return s ? s : fetchJson(base + "capability_summary.json");
       }),
-      Promise.all(dicts)
+      Promise.all(dicts),
+      fetchJson(base + "swap_advice.json"),
+      fetchJson(base + "char_data.json")
     ]).then(function (res) {
-      return { role: role, md: res[0], snap: res[1], map: buildEnToCn(res[2]) };
+      return { role: role, md: res[0], snap: res[1], map: buildEnToCn(res[2]), swap: res[3], char: res[4] };
     });
   }).then(function (ctx) {
     var md = annotate(ctx.md, ctx.map);
-    renderRoleCard(ctx.role, ctx.snap, md);
-    renderCards(sectionBody(md, "玩家可读摘要"));
+    renderRoleCard(ctx.role, ctx.snap, md, ctx.char);
+    document.getElementById("caliber").textContent = caliberOf(md);
+    document.getElementById("slots-card").innerHTML = renderSlots(ctx.swap, md, ctx.map);
+    document.getElementById("skills-card").innerHTML = renderSkills(md);
+    document.getElementById("defense-card").innerHTML = renderDefense(md, ctx.swap);
+    document.getElementById("market-card").innerHTML = renderMarket(md);
     renderFull(stripSection(md, "玩家可读摘要"));
   }).catch(function (e) {
     document.getElementById("role-card").innerHTML =
