@@ -83,7 +83,7 @@ header.card h1 { margin: 0 0 8px; font-size: 22px; }
   <p class="caliber" id="caliber"></p>
   <div class="panel2">
     <section class="card">
-      <h2 class="ptitle">Equipment</h2>
+      <h2 class="ptitle">装备</h2>
       <div class="eq">
         <div class="col" id="eq-left"></div>
         <div class="col" id="eq-center"></div>
@@ -92,7 +92,7 @@ header.card h1 { margin: 0 0 8px; font-size: 22px; }
       <div class="eq-bottom" id="eq-bottom"></div>
     </section>
     <section class="card">
-      <h2 class="ptitle">Stats</h2>
+      <h2 class="ptitle">属性</h2>
       <div id="stats-body">正在加载…</div>
     </section>
   </div>
@@ -125,7 +125,7 @@ function escapeHtml(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-// 词典反查成英文到中文；同一个英文取第一个出现的中文。
+// 英文标识符直接替换为国服中文名，不保留双语对照；反查不到就不动。
 // 两种格式都支持：对象 {中文: 英文}（skills/base_types/support_gem）与数组 [{cn, en}]（unique）。
 function buildEnToCn(dicts) {
   var m = {};
@@ -149,15 +149,17 @@ function buildEnToCn(dicts) {
 
 function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
-// 英文标识符旁补国服中文名：反查不到就不动；已带（）标注的跳过，不重复加。
+// 英文标识符整体替换为国服中文名；反查不到就不动。下划线边界防止拆进 snake_case 标识符。
 function annotate(md, map) {
   Object.keys(map).sort(function (a, b) { return b.length - a.length; }).forEach(function (en) {
     var re;
     try {
-      re = new RegExp("(^|[^A-Za-z0-9])" + escapeRe(en) + "(?![A-Za-z0-9])(?![（(])", "gm");
+      re = new RegExp("(^|[^A-Za-z0-9_])" + escapeRe(en) + "(?![A-Za-z0-9_])", "gm");
     } catch (e) { return; }
-    md = md.replace(re, function (all, pre) { return pre + en + "（" + map[en] + "）"; });
+    md = md.replace(re, function (all, pre) { return pre + map[en]; });
   });
+  // 报告原文自带的（中文）对照与词典译文完全一致时，折叠成单个中文名，避免"剔骨（剔骨）"。
+  md = md.replace(/([A-Za-z0-9\u4e00-\u9fa5· ]+)（\1）/g, "$1");
   return md;
 }
 
@@ -208,11 +210,11 @@ function caliberOf(md) {
   return "";
 }
 
-// 当前装备基底中文名；读不到显示 未记录。
+// 当前装备基底中文名；词典查不到时保留英文原名，读不到显示 未记录。
 function curText(item, map) {
   if (!item || !item.baseName) { return "未记录"; }
   var cn = map[item.baseName];
-  return item.baseName + (cn ? "（" + cn + "）" : "");
+  return cn || item.baseName;
 }
 
 // 换装候选：swap_advice.json 的 results 按槽位分组，按 Δ主DPS 降序。
@@ -314,7 +316,7 @@ function renderStats(md, swap, char) {
   var ehp = swap && swap.base && swap.base.TotalEHP;
   var TIP = "PoB2 实测口径，含已知偏差，不是面板数值";
   var html = "";
-  html += '<div class="sg">CHARACTER</div>';
+  html += '<div class="sg">角色</div>';
   ["力量", "敏捷", "智力"].forEach(function (k) {
     html += statRow(k, null, "", "未记录");
   });
@@ -324,7 +326,7 @@ function renderStats(md, swap, char) {
     '<span class="orb red" title="红球充能：未记录"></span>' +
     '<span class="orb green" title="绿球充能：未记录"></span>' +
     '<span class="orb blue" title="蓝球充能：未记录"></span></span></div>';
-  html += '<div class="sg">DEFENSIVE</div>';
+  html += '<div class="sg">防御</div>';
   html += statRow("生命", w.life, "", TIP);
   html += statRow("能量护盾", w.energyShield, "", TIP);
   html += statRow("魔力", w.mana, "", "未记录");
@@ -338,7 +340,7 @@ function renderStats(md, swap, char) {
   html += statRow("混沌抗性", w.chaosResist, "chaos", TIP);
   html += statRow("EHP", ehp, "gold", "这是 EHP，含护甲、闪避、抗性，不是面板血量加护盾");
   html += statRow("最大承受伤害", null, "", "未记录");
-  html += '<div class="sg">RECOVERY</div>';
+  html += '<div class="sg">回复</div>';
   html += statRow("生命回复", null, "", "未记录");
   html += statRow("魔力回复", null, "", "未记录");
   html += statRow("生命偷取", null, "", "未记录");
@@ -410,8 +412,9 @@ function main() {
     var md = annotate(ctx.md, ctx.map);
     renderRoleCard(ctx.role, ctx.snap, md, ctx.char);
     document.getElementById("caliber").textContent = caliberOf(md);
-    renderEquipment(ctx.swap, md, ctx.map);
-    document.getElementById("stats-body").innerHTML = renderStats(md, ctx.swap, ctx.char);
+    // 解析类函数吃原始 md，避免词典替换干扰槽位名与英文键。
+    renderEquipment(ctx.swap, ctx.md, ctx.map);
+    document.getElementById("stats-body").innerHTML = renderStats(ctx.md, ctx.swap, ctx.char);
     renderFull(stripSection(md, "玩家可读摘要"));
   }).catch(function (e) {
     document.getElementById("role-card").innerHTML =
