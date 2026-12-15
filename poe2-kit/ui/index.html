@@ -18,7 +18,11 @@
   --green: #7ec87e;
   --red: #e87e7e;
   --yellow: #e8d060;
+  --cellSize: 48px;
 }
+@media (min-width: 640px) { :root { --cellSize: 64px; } }
+@media (min-width: 768px) { :root { --cellSize: 56px; } }
+@media (min-width: 1024px) { :root { --cellSize: 64px; } }
 body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.7 "Microsoft YaHei", system-ui, sans-serif; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 16px; }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
@@ -39,37 +43,46 @@ header.card h1 { margin: 0 0 8px; font-size: 22px; }
 .panel2 { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr); gap: 12px; margin-bottom: 12px; }
 @media (max-width: 900px) { .panel2 { grid-template-columns: 1fr; } }
 .ptitle { margin: 0; padding: 12px 16px; font-size: 15px; letter-spacing: 1px; color: var(--gold); border-bottom: 1px solid var(--border); }
-.wtabs { display: flex; gap: 4px; padding: 10px 16px 0; justify-content: center; }
-.wtab { font: inherit; font-size: 12px; color: var(--muted); background: var(--cell); border: 1px solid var(--border); border-bottom: 0; border-radius: 4px 4px 0 0; padding: 5px 16px; cursor: pointer; }
-.wtab.on { color: var(--gold); background: var(--card); }
-.eq { display: grid; grid-template-columns: repeat(5, auto); gap: 12px; padding: 16px; justify-content: center; align-items: start; }
-.eq .col { display: flex; flex-direction: column; gap: 10px; align-items: center; min-width: 0; }
-.cell { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
-.cell .frame { border: 1px solid var(--border); background: var(--cell); border-radius: 4px; padding: 3px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
-.cell .ic { object-fit: contain; }
-.cell.w .frame { width: 68px; height: 136px; }
-.cell.w .ic { width: 60px; height: 128px; }
-.cell.sq .frame { width: 92px; height: 92px; }
-.cell.sq .ic { width: 84px; height: 84px; }
-.cell.body .frame { width: 138px; height: 184px; }
-.cell.body .ic { width: 130px; height: 176px; }
-.cell.sm .frame { width: 46px; height: 46px; }
-.cell.sm .ic { width: 38px; height: 38px; }
-.cell.belt .frame { width: 92px; height: 46px; }
-.cell.belt .ic { width: 38px; height: 38px; }
-.cell.tiny .frame { width: 46px; height: 46px; }
-.cell.tiny .ic { width: 38px; height: 38px; }
-.cell.r-normal .frame { border-color: #55555e; }
-.cell.r-magic .frame { border-color: #4a7ba7; }
-.cell.r-rare .frame { border-color: #b8a83a; }
-.cell.r-unique .frame { border-color: #a8842c; }
-.cell.adv .frame { box-shadow: inset 0 0 0 1px rgba(126, 200, 126, 0.65); }
-.cell.sel .frame { border-color: var(--gold); box-shadow: 0 0 8px rgba(240, 198, 116, 0.45); }
-.cell .cap { text-align: center; line-height: 1.25; max-width: 124px; }
-.cell .sn { display: block; color: var(--muted); font-size: 10px; }
-.cell .bn { display: block; font-size: 11px; word-break: break-all; }
-.cell .advline { display: block; color: var(--green); font-size: 10px; font-variant-numeric: tabular-nums; }
-.eq-bottom { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 16px 16px; justify-content: center; }
+/* poe.ninja 装备框架：8 列 × 9 行网格，格大小 --cellSize，间距 8px，首行为武器组页签。 */
+.eq { display: grid; grid-template-columns: repeat(8, var(--cellSize)); grid-template-rows: 48px repeat(8, var(--cellSize)); grid-template-areas: "WTab WTab . . . . OTab OTab" "Weapon Weapon . Helm Helm . Offhand Offhand" "Weapon Weapon . Helm Helm . Offhand Offhand" "Weapon Weapon Ring3 BodyArmour BodyArmour Amulet Offhand Offhand" "Weapon Weapon Ring BodyArmour BodyArmour Ring2 Offhand Offhand" ". Gloves Gloves BodyArmour BodyArmour Boots Boots ." ". Gloves Gloves Belt Belt Boots Boots ." "Trinket LifeFlask Charms Charms Charms Charms ManaFlask ." ". LifeFlask Charms Charms Charms Charms ManaFlask ."; gap: 8px; justify-content: center; padding: 16px; }
+.eq-jewels { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 0 16px 16px; }
+.wtabs { display: flex; justify-content: center; gap: 8px; align-self: end; }
+.wtab { width: 24px; padding: 8px 0; font: inherit; font-size: 12px; line-height: 1; color: var(--text); background: #3f4d5a; border: 1px solid #7b8793; border-radius: 4px; cursor: pointer; opacity: .35; }
+.wtab:hover { opacity: 1; background: #515f6c; }
+.wtab.on { opacity: 1; }
+.cellph { border-radius: 2px; background: rgba(47, 59, 70, .5); }
+.cell { position: relative; border-radius: 2px; cursor: pointer; }
+.cell img.ic { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); max-width: none; object-fit: contain; pointer-events: none; }
+.cell.r-normal { background: hsla(0, 0%, 78%, .125); border: 1px solid hsl(0, 0%, 78%); box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, .06); }
+.cell.r-magic { background: hsla(240, 100%, 77%, .125); border: 1px solid hsl(240, 100%, 77%); box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, .06); }
+.cell.r-rare { background: hsla(60, 100%, 73%, .125); border: 1px solid hsl(60, 100%, 73%); box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, .06); }
+.cell.r-unique { background: hsla(26, 65%, 42%, .125); border: 1px solid hsl(26, 65%, 42%); box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, .06); }
+.cell.adv { box-shadow: inset 0 0 0 1px rgba(126, 200, 126, .65), inset 0 2px 4px 0 rgba(0, 0, 0, .06); }
+.cell.sel { box-shadow: 0 0 0 1px var(--gold), 0 0 8px rgba(240, 198, 116, .45); }
+.g-weapon { grid-area: Weapon; }
+.g-offhand { grid-area: Offhand; }
+.g-helm { grid-area: Helm; }
+.g-body { grid-area: BodyArmour; }
+.g-gloves { grid-area: Gloves; }
+.g-boots { grid-area: Boots; }
+.g-amulet { grid-area: Amulet; }
+.g-ring { grid-area: Ring; }
+.g-ring2 { grid-area: Ring2; }
+.g-ring3 { grid-area: Ring3; }
+.g-belt { grid-area: Belt; }
+.g-trinket { grid-area: Trinket; }
+.g-lifeflask { grid-area: LifeFlask; }
+.g-manflask { grid-area: ManaFlask; }
+.g-charms { grid-area: Charms; }
+.g-weapon img.ic, .g-offhand img.ic { width: calc(2 * var(--cellSize)); height: calc(4 * var(--cellSize)); }
+.g-helm img.ic, .g-gloves img.ic, .g-boots img.ic { width: calc(2 * var(--cellSize)); height: calc(2 * var(--cellSize)); }
+.g-body img.ic { width: calc(2 * var(--cellSize)); height: calc(3 * var(--cellSize)); }
+.g-amulet img.ic, .g-ring img.ic, .g-ring2 img.ic { width: var(--cellSize); height: var(--cellSize); }
+.g-belt img.ic { width: calc(2 * var(--cellSize)); height: var(--cellSize); }
+.g-lifeflask img.ic, .g-manflask img.ic { width: var(--cellSize); height: calc(2 * var(--cellSize)); }
+.charmrow { display: flex; gap: 8px; align-items: center; justify-content: center; }
+.charmrow .cell, .eq-jewels .cell { width: var(--cellSize); height: var(--cellSize); flex: none; }
+.charmrow .cell img.ic, .eq-jewels .cell img.ic { width: var(--cellSize); height: var(--cellSize); }
 #item-detail { border-top: 1px solid var(--border); padding: 12px 16px; min-height: 64px; }
 #tooltip { position: fixed; z-index: 20; display: none; width: 340px; max-width: calc(100vw - 16px); max-height: calc(100vh - 24px); overflow: auto; background: var(--card); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55); padding: 10px 12px; pointer-events: none; }
 .detailbox .hint { color: var(--muted); font-size: 13px; }
@@ -123,15 +136,8 @@ header.card h1 { margin: 0 0 8px; font-size: 22px; }
   <div class="panel2">
     <section class="card" id="eq-card">
       <h2 class="ptitle">装备</h2>
-      <div class="wtabs" id="eq-wtabs"></div>
-      <div class="eq">
-        <div class="col" id="eq-wcol"></div>
-        <div class="col" id="eq-center"></div>
-        <div class="col" id="eq-gloves"></div>
-        <div class="col" id="eq-offcol"></div>
-        <div class="col" id="eq-right"></div>
-      </div>
-      <div class="eq-bottom" id="eq-bottom"></div>
+      <div class="eq" id="eq-grid"></div>
+      <div class="eq-jewels" id="eq-jewels"></div>
       <div id="item-detail" class="detailbox"><p class="hint">鼠标悬停装备格查看装备信息；触屏设备点击装备格。</p></div>
     </section>
     <section class="card">
@@ -149,18 +155,21 @@ header.card h1 { margin: 0 0 8px; font-size: 22px; }
 "use strict";
 var ROLE_FALLBACK = "poe2-cn-wegame-1.0";
 
-// 主装备格按角色面板纸娃娃摆放：武器组 1/2/3 页签切换，
-// 当前组的主手在角色左侧、副手在角色右侧，中列护甲，右侧手套与首饰。
+// 装备框架移植自 poe.ninja：8 列 × 9 行网格，首行是武器组页签 I/II/III，
+// 页签同步切换 Weapon（主手）与 Offhand（副手）两格，其余槽位固定于各自网格区。
 var EQ_GROUPS = [
-  [["Weapon 1", "武器 1"], ["Weapon 2", "武器 2"]],
-  [["Weapon 1 Swap", "武器 1 切换"], ["Weapon 2 Swap", "武器 2 切换"]],
+  ["Weapon 1", "Weapon 2"],
+  ["Weapon 1 Swap", "Weapon 2 Swap"],
   [null, null]];
-var EQ_CENTER = [["Helmet", "头盔"], ["Body Armour", "胸甲"], ["Boots", "鞋子"]];
-var EQ_GLOVES = [["Gloves", "手套"]];
-var EQ_RIGHT = [["Amulet", "项链"], ["Ring 1", "戒指 1"], ["Ring 2", "戒指 2"], ["Belt", "腰带"]];
-// 底部格：药水/护符固定列出，珠宝按 current 实际数量追加。
-var EQ_BOTTOM = [["Flask 1", "药水 1"], ["Flask 2", "药水 2"],
-  ["Charm 1", "护符 1"], ["Charm 2", "护符 2"], ["Charm 3", "护符 3"]];
+var EQ_TABS = ["I", "II", "III"];
+// 固定槽位：网格区类名 -> 槽位 id。
+var EQ_SLOTS = [
+  ["g-helm", "Helmet"], ["g-body", "Body Armour"], ["g-amulet", "Amulet"],
+  ["g-ring", "Ring 1"], ["g-ring2", "Ring 2"], ["g-gloves", "Gloves"],
+  ["g-belt", "Belt"], ["g-boots", "Boots"],
+  ["g-lifeflask", "Flask 1"], ["g-manflask", "Flask 2"]];
+// 护符占 Charms 区内三个 1×1 格；珠宝在 poe.ninja 框架中无对应网格区，排在框架下方一小行。
+var EQ_EMPTY = ["g-ring3", "g-trinket"];
 var RARITY_CN = { NORMAL: "普通", MAGIC: "魔法", RARE: "稀有", UNIQUE: "唯一" };
 var PROP_CN = { "Armour": "护甲", "Energy Shield": "能量护盾", "Evasion": "闪避", "Evasion Rating": "闪避值",
   "Physical Damage": "物理伤害", "Fire Damage": "火焰伤害", "Cold Damage": "冰冷伤害",
@@ -450,93 +459,93 @@ function detailHtml(cur, item, cands, icons, map, modmap) {
   return html;
 }
 
-// 槽位 id -> 格子尺寸类，对应角色面板的框体比例。
-function sizeOf(en) {
-  if (en.indexOf("Weapon") === 0) { return "w"; }
-  if (en === "Body Armour") { return "body"; }
-  if (en === "Belt") { return "belt"; }
-  if (en === "Amulet" || en.indexOf("Ring") === 0) { return "sm"; }
-  if (en.indexOf("Flask") === 0 || en.indexOf("Charm") === 0 || en.indexOf("Jewel") === 0) { return "tiny"; }
-  return "sq";
-}
-
-function cellHtml(en, cn, cur, cands, map, icons) {
-  var icon = iconOf(cur, icons);
-  var rar = (cur && cur.rarity) ? " r-" + String(cur.rarity).toLowerCase() : " r-empty";
-  var html = '<div class="cell ' + sizeOf(en) + rar + (cands.length ? " adv" : "") +
-    '" data-slot="' + escapeHtml(en) + '"><div class="frame">';
+// 空格占位与已填格共用同一网格区，已填格叠在占位之上；图标按网格区跨度绝对居中。
+function cellInner(en, area, id) {
+  var ctx = EQCTX;
+  var c = ctx.cur[en] || null;
+  var cands = ctx.bySlot[en] || [];
+  EQDATA[en] = c ? detailHtml(c, findCharItem(ctx.char, c), cands, ctx.icons, ctx.map, ctx.modmap) : null;
+  var rar = (c && c.rarity) ? " r-" + String(c.rarity).toLowerCase() : "";
+  var html = '<div class="cell' + (area ? " " + area : "") + rar + (cands.length ? " adv" : "") +
+    '" data-slot="' + escapeHtml(en) + '"' + (id ? ' id="' + id + '"' : "") + ">";
+  var icon = iconOf(c, ctx.icons);
   if (icon) {
     html += '<img class="ic" src="' + escapeHtml(icon) + '" alt="" onerror="this.style.display=\'none\'">';
   }
-  html += '</div><div class="cap"><span class="sn">' + escapeHtml(cn) + "</span>" +
-    '<span class="bn">' + escapeHtml(curText(cur, map)) + "</span>";
-  if (cands.length) {
-    html += '<span class="advline">建议：ΔDPS ' + fmtSigned(cands[0].TotalDPSDelta) + "</span>";
-  }
-  html += "</div></div>";
-  return html;
+  return html + "</div>";
+}
+
+function slotHtml(area, en, id) {
+  return '<div class="cellph ' + area + '"></div>' + cellInner(en, area, id);
 }
 
 function renderEquipment(swap, md, map, icons, modmap, char) {
   var bySlot = (swap && swap.ok) ? slotCandidates(swap) : mdSwapCandidates(md);
   var cur = (swap && swap.current) || {};
   EQDATA = {};
-  function cell(en, cn) {
-    var c = cur[en] || null;
-    EQDATA[en] = c ? detailHtml(c, findCharItem(char, c), bySlot[en] || [], icons, map, modmap) : null;
-    return cellHtml(en, cn, c, bySlot[en] || [], map, icons);
-  }
-  function col(slots) {
-    return slots.map(function (s) { return cell(s[0], s[1]); }).join("");
-  }
   EQCTX = { cur: cur, bySlot: bySlot, map: map, icons: icons, modmap: modmap, char: char };
+  var html = '<div class="wtabs" id="eq-wtabs" style="grid-area: WTab;"></div>' +
+    '<div class="wtabs" id="eq-otabs" style="grid-area: OTab;"></div>';
+  html += slotHtml("g-weapon", "Weapon 1", "eq-wwrap");
+  html += slotHtml("g-offhand", "Weapon 2", "eq-offwrap");
+  EQ_SLOTS.forEach(function (s) { html += slotHtml(s[0], s[1]); });
+  html += '<div class="cellph g-charms"></div><div class="charmrow g-charms">';
+  for (var i = 1; i <= 3; i++) { html += cellInner("Charm " + i); }
+  html += "</div>";
+  EQ_EMPTY.forEach(function (a) { html += '<div class="cellph ' + a + '"></div>'; });
+  document.getElementById("eq-grid").innerHTML = html;
   var tabs = "";
   for (var g = 0; g < EQ_GROUPS.length; g++) {
     tabs += '<button type="button" class="wtab' + (g === 0 ? " on" : "") +
-      '" data-group="' + g + '">武器组 ' + (g + 1) + "</button>";
+      '" data-group="' + g + '">' + EQ_TABS[g] + "</button>";
   }
   document.getElementById("eq-wtabs").innerHTML = tabs;
+  document.getElementById("eq-otabs").innerHTML = tabs;
   renderWeaponGroup(0);
-  document.getElementById("eq-center").innerHTML = col(EQ_CENTER);
-  document.getElementById("eq-gloves").innerHTML = col(EQ_GLOVES);
-  document.getElementById("eq-right").innerHTML = col(EQ_RIGHT);
-  var out = EQ_BOTTOM.map(function (s) { return cell(s[0], s[1]); });
+  var jewels = "";
   var n = 0;
   Object.keys(cur).forEach(function (k) {
-    if (k.indexOf("Jewel ") === 0) {
-      n += 1;
-      out.push(cell(k, "珠宝 " + n));
-    }
+    if (k.indexOf("Jewel ") === 0) { n += 1; jewels += cellInner(k); }
   });
-  if (!n) { out.push(cell("Jewel", "珠宝")); }
-  document.getElementById("eq-bottom").innerHTML = out.join("");
+  if (!n) { jewels = cellInner("Jewel"); }
+  document.getElementById("eq-jewels").innerHTML = jewels;
 }
 
-// 武器组页签：把当前组的主手、副手格分别渲染到角色左右两侧。
+// 武器组页签：同步改写 Weapon 与 Offhand 两格，其余槽位不动。
 function renderWeaponGroup(g) {
   var ctx = EQCTX;
   if (!ctx) { return; }
   var slots = EQ_GROUPS[g] || EQ_GROUPS[0];
-  function wcell(slot, idx) {
-    var en = slot ? slot[0] : "Weapon Empty";
-    var cn = slot ? slot[1] : (idx === 0 ? "武器 1" : "武器 2");
+  function set(id, area, slot) {
+    var el = document.getElementById(id);
+    if (!el) { return; }
+    var en = slot || "Weapon Empty";
     var c = ctx.cur[en] || null;
-    EQDATA[en] = c ? detailHtml(c, findCharItem(ctx.char, c), ctx.bySlot[en] || [], ctx.icons, ctx.map, ctx.modmap) : null;
-    return cellHtml(en, cn, c, ctx.bySlot[en] || [], ctx.map, ctx.icons);
+    var cands = ctx.bySlot[en] || [];
+    EQDATA[en] = c ? detailHtml(c, findCharItem(ctx.char, c), cands, ctx.icons, ctx.map, ctx.modmap) : null;
+    var rar = (c && c.rarity) ? " r-" + String(c.rarity).toLowerCase() : "";
+    el.className = "cell " + area + rar + (cands.length ? " adv" : "");
+    el.setAttribute("data-slot", en);
+    var icon = iconOf(c, ctx.icons);
+    el.innerHTML = icon ?
+      '<img class="ic" src="' + escapeHtml(icon) + '" alt="" onerror="this.style.display=\'none\'">' : "";
   }
-  document.getElementById("eq-wcol").innerHTML = wcell(slots[0], 0);
-  document.getElementById("eq-offcol").innerHTML = wcell(slots[1], 1);
+  set("eq-wwrap", "g-weapon", slots[0]);
+  set("eq-offwrap", "g-offhand", slots[1]);
 }
 
-// 点击武器组页签：切换主手、副手两格，其余槽位不动。
+// 点击武器组页签：两组页签 I/II/III 保持同步，主手与副手一起切换。
 function bindWeaponTabs() {
-  document.getElementById("eq-wtabs").addEventListener("click", function (e) {
+  document.getElementById("eq-card").addEventListener("click", function (e) {
     var t = e.target.closest ? e.target.closest(".wtab") : null;
     if (!t) { return; }
-    var tabs = document.querySelectorAll("#eq-wtabs .wtab");
-    for (var i = 0; i < tabs.length; i++) { tabs[i].classList.remove("on"); }
-    t.classList.add("on");
-    renderWeaponGroup(Number(t.getAttribute("data-group")));
+    var g = Number(t.getAttribute("data-group"));
+    var tabs = document.querySelectorAll("#eq-card .wtab");
+    for (var i = 0; i < tabs.length; i++) {
+      if (Number(tabs[i].getAttribute("data-group")) === g) { tabs[i].classList.add("on"); }
+      else { tabs[i].classList.remove("on"); }
+    }
+    renderWeaponGroup(g);
   });
 }
 
