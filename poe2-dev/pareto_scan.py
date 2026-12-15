@@ -41,18 +41,43 @@ def slot_of(rec):
     优先用记录里的槽位信息（scannedGroupId + dimension + replacement），
     不依赖 id 前缀（id 前缀已随结构化改造变化）。
     """
-    gid = rec.get("scannedGroupId")
+    return conflict_keys(rec)[0]
+
+
+def conflict_keys(rec):
+    """一条记录占用的槽位（一条记录可能动多处，所以是列表）。
+
+    互斥口径：
+      - 辅助宝石替换 / 辅助宝石替换(对照) / 辅助组合替换：按 (组, 原辅助) 判定。
+        这三个维度动的是**同一颗辅助**，必须落在同一个键上才互斥。
+        旧口径只判 startswith("辅助宝石替换")，匹配不到「辅助组合替换」，
+        两者会被选进同一个组合，复算时第二个找不到原辅助直接报错。
+      - 组合变更：它内部的每一项辅助替换各占一个辅助槽。
+      - 装备单件替换：按替换物。
+      - 珠宝单颗替换：按原珠宝。
+      - 其它：按记录 id（自身唯一）。
+    """
     dim = rec.get("dimension") or ""
+    gid = rec.get("scannedGroupId")
     repl = str(rec.get("replacement") or "")
-    if dim.startswith("辅助宝石替换"):
+    if dim.startswith("辅助宝石替换") or dim.startswith("辅助组合替换"):
         # 同一组内的同一辅助槽互斥：按 (组, 原辅助) 判定
-        # （对照组与主组是不同组 → 不同键，可同时入选）
-        return "sup:%s:%s" % (gid, rec.get("original"))
+        # （对照组与主组是不同组 -> 不同键，可同时入选）
+        _orig = rec.get("original") or rec.get("removed")
+        return ["sup:%s:%s" % (gid, _orig)]
+    if dim == "组合变更":
+        _keys = []
+        for _ch in (rec.get("changes") or []):
+            if _ch.get("kind") == "support_swap":
+                _g = _ch.get("group") if _ch.get("group") is not None else _ch.get("group_id")
+                _rm = _ch.get("remove") or _ch.get("removed")
+                _keys.append("sup:%s:%s" % (_g, _rm))
+        return _keys or [rec.get("id") or ""]
     if dim.startswith("装备单件替换"):
-        return "equip:" + repl
+        return ["equip:" + repl]
     if dim.startswith("珠宝单颗替换"):
-        return "jewel:" + str(rec.get("original"))
-    return rec.get("id") or ""
+        return ["jewel:" + str(rec.get("original"))]
+    return [rec.get("id") or ""]
 
 
 def surv_total(rec):
@@ -103,10 +128,11 @@ def main():
     def greedy(cands):
         used, picked = set(), []
         for r in cands:
-            k = slot_of(r)
-            if k in used:
+            ks = conflict_keys(r)
+            # 一条记录可能占多个槽位，任意一个撞了就整条不选
+            if any(k in used for k in ks):
                 continue
-            used.add(k)
+            used.update(ks)
             picked.append(r)
         return picked
 

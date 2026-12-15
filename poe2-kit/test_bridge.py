@@ -128,7 +128,11 @@ def main():
     check("ok", sg.get("ok"), str(sg)[:120])
     g11 = next((g for g in sg.get("socketGroups", []) if g.get("group") == _EXP_GROUP), None)
     check("主输出组有效武器组与结构层一致", g11 and g11.get("effectiveWeaponSet") == _EXP_WS, str(g11 and g11.get("effectiveWeaponSet")))
-    check("主输出组静态标签存在", g11 and g11.get("weaponSetLabel") in ("Both", "Set 1", "Set 2"), str(g11 and g11.get("weaponSetLabel")))
+    # All 是 PoB2 对「技能不绑武器组」的合法取值（旧角色的主输出组恰好落在 Both，
+    #   所以一直没暴露这个取值）
+    check("主输出组静态标签存在",
+          g11 and g11.get("weaponSetLabel") in ("All", "Both", "Set 1", "Set 2"),
+          str(g11 and g11.get("weaponSetLabel")))
     it = b.get_equipped_items()
     check("items ok", it.get("ok"), str(it)[:120])
     rare = [x for x in it.get("items", []) if x.get("cnName")]
