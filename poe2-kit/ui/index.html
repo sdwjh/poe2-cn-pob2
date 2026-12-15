@@ -9,6 +9,7 @@
 :root {
   --bg: #0f0f12;
   --card: #1a1a20;
+  --cell: #14141a;
   --border: #2a2a32;
   --text: #e8e8ec;
   --muted: #8a8a96;
@@ -16,6 +17,7 @@
   --blue: #7ec8e3;
   --green: #7ec87e;
   --red: #e87e7e;
+  --yellow: #e8d060;
 }
 body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.7 "Microsoft YaHei", system-ui, sans-serif; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 16px; }
@@ -34,27 +36,36 @@ header.card h1 { margin: 0 0 8px; font-size: 22px; }
 .num.pos { color: var(--green); }
 .num.neg { color: var(--red); }
 .num.big { font-size: 1.35em; }
-.panel { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
-.bottom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
-@media (max-width: 900px) { .panel, .bottom { grid-template-columns: 1fr; } }
-details.card > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; }
-details.card[open] > summary { border-bottom: 1px solid var(--border); }
-details.card[open] > summary::-webkit-details-marker { color: var(--muted); }
-.slot { display: flex; gap: 10px; padding: 7px 16px; border-top: 1px solid var(--border); }
-.slot:first-child { border-top: 0; }
-.slot .sl { flex: none; width: 52px; color: var(--muted); }
-.slot .sb { min-width: 0; }
-.slot .cur, .cur { color: var(--muted); font-size: 12px; }
-.body { padding: 4px 16px 14px; }
-.body ul { margin: 4px 0; padding-left: 20px; }
-.body li { margin: 3px 0; }
-.body li::marker { color: var(--muted); }
-h3.sub { font-size: 13px; color: var(--blue); margin: 12px 0 4px; }
-.combo.surv .lbl { color: var(--blue); font-weight: 600; }
-.combo.dps .lbl { color: var(--gold); font-weight: 600; }
-.combo { margin: 4px 0; }
+.panel2 { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr); gap: 12px; margin-bottom: 12px; }
+@media (max-width: 900px) { .panel2 { grid-template-columns: 1fr; } }
+.ptitle { margin: 0; padding: 12px 16px; font-size: 15px; letter-spacing: 1px; color: var(--gold); border-bottom: 1px solid var(--border); }
+.eq { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 8px; padding: 12px; }
+.eq .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cell { border: 1px solid var(--border); background: var(--cell); border-radius: 6px; min-height: 74px; padding: 8px 6px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 2px; }
+.cell.adv { border-color: var(--gold); }
+.cell .sn { color: var(--muted); font-size: 12px; }
+.cell .bn { font-size: 13px; word-break: break-all; }
+.cell .advline { color: var(--green); font-size: 12px; font-variant-numeric: tabular-nums; }
+.eq-bottom { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 0 12px 12px; }
+.eq-bottom .cell { min-height: 56px; }
+.sg { margin: 12px 16px 4px; font-size: 12px; letter-spacing: 1px; color: var(--gold); }
+.srow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 3px 16px; border-bottom: 1px dashed var(--border); }
+.srow:last-child { border-bottom: 0; }
+.srow .k { color: var(--muted); }
+.srow .v { font-family: Consolas, "Courier New", monospace; text-align: right; font-variant-numeric: tabular-nums; cursor: help; }
+.srow .v.fire { color: var(--red); }
+.srow .v.cold { color: var(--blue); }
+.srow .v.lit { color: var(--green); }
+.srow .v.chaos { color: var(--yellow); }
+.srow .v.gold { color: var(--gold); }
+.srow .i { color: var(--muted); font-size: 10px; border: 1px solid var(--border); border-radius: 50%; padding: 0 4px; margin-left: 6px; cursor: help; }
+.orbs { display: inline-flex; gap: 6px; align-items: center; }
+.orb { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--border); display: inline-block; cursor: help; }
+.orb.red { background: #5a2226; }
+.orb.green { background: #234a23; }
+.orb.blue { background: #22345a; }
 #full-report { padding: 0; margin-bottom: 12px; }
-#full-report > summary { color: var(--muted); }
+#full-report > summary { cursor: pointer; padding: 12px 16px; color: var(--muted); }
 #full-body { padding: 0 16px 16px; overflow-x: auto; }
 #full-body table { border-collapse: collapse; }
 #full-body th, #full-body td { border: 1px solid var(--border); padding: 4px 8px; font-size: 13px; }
@@ -70,25 +81,20 @@ h3.sub { font-size: 13px; color: var(--blue); margin: 12px 0 4px; }
 <div class="wrap">
   <header class="card" id="role-card">正在加载…</header>
   <p class="caliber" id="caliber"></p>
-  <div class="panel">
-    <details class="card" open>
-      <summary>装备槽位</summary>
-      <div id="slots-card">正在加载…</div>
-    </details>
-    <details class="card" open>
-      <summary>技能与天赋</summary>
-      <div id="skills-card" class="body">正在加载…</div>
-    </details>
-  </div>
-  <div class="bottom">
-    <details class="card">
-      <summary>防御</summary>
-      <div id="defense-card" class="body">正在加载…</div>
-    </details>
-    <details class="card">
-      <summary>市场</summary>
-      <div id="market-card" class="body">正在加载…</div>
-    </details>
+  <div class="panel2">
+    <section class="card">
+      <h2 class="ptitle">Equipment</h2>
+      <div class="eq">
+        <div class="col" id="eq-left"></div>
+        <div class="col" id="eq-center"></div>
+        <div class="col" id="eq-right"></div>
+      </div>
+      <div class="eq-bottom" id="eq-bottom"></div>
+    </section>
+    <section class="card">
+      <h2 class="ptitle">Stats</h2>
+      <div id="stats-body">正在加载…</div>
+    </section>
   </div>
   <details class="card" id="full-report">
     <summary>完整报告</summary>
@@ -99,21 +105,10 @@ h3.sub { font-size: 13px; color: var(--blue); margin: 12px 0 4px; }
 "use strict";
 var ROLE_FALLBACK = "poe2-cn-wegame-1.0";
 
-// 游戏面板槽位顺序：英文槽位 id 对应中文标签。
-var SLOTS = [
-  ["Weapon 1", "武器"], ["Weapon 2", "副手"], ["Helmet", "头盔"], ["Body Armour", "胸甲"],
-  ["Gloves", "手套"], ["Boots", "鞋子"], ["Ring 1", "戒指 1"], ["Ring 2", "戒指 2"],
-  ["Amulet", "项链"], ["Belt", "腰带"]
-];
-
-// 梯度表维度转人话。
-var DIM_CN = {
-  gem_level: "技能宝石每升 1 级", inc_hit_chance: "命中几率每点", more_damage: "more 增伤每点",
-  inc_speed: "攻击速度每点", inc_damage: "inc 伤害每点", inc_attack_damage: "攻击伤害每点",
-  inc_hit_damage: "命中伤害每点", inc_physical_damage: "物理伤害每点", inc_crit_chance: "暴击率每点",
-  inc_crit_multi: "暴击倍率每点", inc_elemental_damage: "元素伤害每点", inc_fire_damage: "火焰伤害每点",
-  inc_lightning_damage: "闪电伤害每点", inc_cold_damage: "冰冷伤害每点", inc_melee_damage: "近战伤害每点"
-};
+// 主装备格：英文槽位 id 对应中文标签，按 poe.ninja 三列摆放。
+var EQ_LEFT = [["Weapon 1", "武器"], ["Amulet", "项链"], ["Ring 1", "戒指 1"]];
+var EQ_CENTER = [["Helmet", "头盔"], ["Body Armour", "胸甲"], ["Belt", "腰带"], ["Boots", "鞋子"]];
+var EQ_RIGHT = [["Weapon 2", "副手"], ["Ring 2", "戒指 2"], ["Gloves", "手套"]];
 
 function fetchText(url) {
   return fetch(url).then(function (r) {
@@ -213,10 +208,11 @@ function caliberOf(md) {
   return "";
 }
 
+// 当前装备基底中文名；读不到显示 未记录。
 function curText(item, map) {
-  if (!item || !item.baseName) { return "无换装建议"; }
+  if (!item || !item.baseName) { return "未记录"; }
   var cn = map[item.baseName];
-  return "当前装备：" + item.baseName + (cn ? "（" + cn + "）" : "");
+  return item.baseName + (cn ? "（" + cn + "）" : "");
 }
 
 // 换装候选：swap_advice.json 的 results 按槽位分组，按 Δ主DPS 降序。
@@ -249,141 +245,114 @@ function mdSwapCandidates(md) {
   return bySlot;
 }
 
-function renderSlots(swap, md, map) {
-  var bySlot = (swap && swap.ok) ? slotCandidates(swap) : mdSwapCandidates(md);
+function cellHtml(en, cn, swap, bySlot, map) {
   var cur = (swap && swap.current) || {};
-  var html = "";
-  SLOTS.forEach(function (s) {
-    var en = s[0], cn = s[1];
-    var cands = (bySlot[en] || []).slice(0, 3);
-    var body = "";
-    if (cands.length) {
-      body = cands.map(function (r) {
-        var line = (r.cn || r.id || "") + " ΔDPS " + fmtSigned(r.TotalDPSDelta);
-        if (r.TotalEHPDelta) { line += " ΔEHP " + fmtSigned(r.TotalEHPDelta); }
-        return "<div>" + hlNums(escapeHtml(line)) + "</div>";
-      }).join("");
-      if (cur[en]) { body += '<div class="cur">' + escapeHtml(curText(cur[en], map)) + "</div>"; }
-    } else {
-      body = '<div class="cur">' + escapeHtml(curText(cur[en], map)) + "</div>";
-    }
-    html += '<div class="slot"><span class="sl">' + cn + '</span><span class="sb">' + body + "</span></div>";
-  });
-  return html;
+  var cands = bySlot[en] || [];
+  var html = '<div class="sn">' + escapeHtml(cn) + "</div>" +
+    '<div class="bn">' + escapeHtml(curText(cur[en], map)) + "</div>";
+  if (cands.length) {
+    var top = cands[0];
+    html += '<div class="advline">建议：ΔDPS ' + fmtSigned(top.TotalDPSDelta) + "</div>";
+  }
+  return '<div class="cell' + (cands.length ? " adv" : "") + '">' + html + "</div>";
 }
 
-// 梯度表取前 n 条有收益的维度，写成「人话」。
-function gradientTop(md, n) {
+function renderEquipment(swap, md, map) {
+  var bySlot = (swap && swap.ok) ? slotCandidates(swap) : mdSwapCandidates(md);
+  function col(slots) {
+    return slots.map(function (s) { return cellHtml(s[0], s[1], swap, bySlot, map); }).join("");
+  }
+  document.getElementById("eq-left").innerHTML = col(EQ_LEFT);
+  document.getElementById("eq-center").innerHTML = col(EQ_CENTER);
+  document.getElementById("eq-right").innerHTML = col(EQ_RIGHT);
+  document.getElementById("eq-bottom").innerHTML = bottomCells(swap, map);
+}
+
+// 底部药水/护符/珠宝格：Flask 与 Charm 固定列出，Jewel 按 current 里的实际数量。
+function bottomCells(swap, map) {
+  var cur = (swap && swap.current) || {};
   var out = [];
-  sectionBody(md, "提升方向（梯度表：每单位的实测收益）").split("\n").forEach(function (l) {
+  ["Flask 1", "Flask 2", "Charm 1", "Charm 2", "Charm 3"].forEach(function (k) {
+    var cn = k.indexOf("Flask") === 0 ? "药水 " + k.slice(6) : "护符 " + k.slice(6);
+    out.push(cellHtml(k, cn, swap, {}, map));
+  });
+  var n = 0;
+  Object.keys(cur).forEach(function (k) {
+    if (k.indexOf("Jewel ") === 0) {
+      n += 1;
+      out.push(cellHtml(k, "珠宝 " + n, swap, {}, map));
+    }
+  });
+  if (!n) { out.push(cellHtml("Jewel", "珠宝", swap, {}, map)); }
+  return out.join("");
+}
+
+// 防御画像：ws1/ws2 两套数值，右栏取 ws1（主武器套装）。
+function parseDefense(md) {
+  var blocks = {};
+  var cur = null;
+  sectionBody(md, "防御画像（ws1 / ws2 分列）").split("\n").forEach(function (l) {
     l = l.trim();
-    if (l.indexOf("|") !== 0 || l.indexOf("---") >= 0) { return; }
-    var c = l.split("|").map(function (x) { return x.trim(); });
-    if (c.length < 6 || c[1] === "维度") { return; }
-    var dps = parseFloat(c[4]);
-    if (dps > 0) { out.push({ dim: c[1], dps: dps }); }
+    var m = l.match(/^### (ws\d)$/);
+    if (m) { cur = m[1]; blocks[cur] = {}; return; }
+    m = l.match(/^- .+? (\w+): ([\d.]+)/);
+    if (m && cur) { blocks[cur][m[1]] = parseFloat(m[2]); }
   });
-  out.sort(function (a, b) { return b.dps - a.dps; });
-  return out.slice(0, n).map(function (g) {
-    return (DIM_CN[g.dim] || (g.dim + " 每 1 单位")) + "，DPS +" + (Math.round(g.dps * 10) / 10);
-  });
+  return blocks;
 }
 
-function renderSkills(md) {
-  var html = "";
-  var m = md.match(/主输出技能：(.+?)，DPS\s*([\d.]+)/);
-  if (m) {
-    html += '<h3 class="sub">主输出</h3><div>' + hlNums(escapeHtml(m[1] + "，DPS " + m[2])) + "</div>";
-  }
-  var abl = sectionBody(md, "输出源贡献度（消融法）").split("\n").filter(function (l) {
-    return l.trim().indexOf("- 组") === 0;
-  });
-  if (abl.length) {
-    html += '<h3 class="sub">消融贡献</h3><ul>';
-    abl.forEach(function (l) {
-      var mm = l.trim().slice(2).match(/^组(\d+) (.+?) · role=\w+ · (.+)$/);
-      if (!mm) { return; }
-      var g = "组" + mm[1] + " " + mm[2];
-      if (mm[3].indexOf("未决") === 0) {
-        html += '<li class="cur">' + escapeHtml(g + " · 未决") + "</li>";
-      } else {
-        var d = mm[3].match(/Δ (-?[\d.]+)/);
-        html += "<li>" + hlNums(escapeHtml(g + " · 影响主输出 DPS" + (d ? " Δ " + d[1] : ""))) + "</li>";
-      }
-    });
-    html += "</ul>";
-  }
-  var aux = sectionBody(md, "形态变更实测（辅助组合 / 天赋节点）").split("\n").filter(function (l) {
-    var mm = l.match(/→ ΔDPS ([+-]?[\d.]+)/);
-    return mm && parseFloat(mm[1]) !== 0;
-  });
-  if (aux.length) {
-    html += '<h3 class="sub">辅助变更实测</h3><ul>';
-    aux.forEach(function (l) {
-      html += "<li>" + hlNums(escapeHtml(l.trim().replace(/^\d+\.\s*/, ""))) + "</li>";
-    });
-    html += "</ul>";
-  }
-  var grad = gradientTop(md, 3);
-  if (grad.length) {
-    html += '<h3 class="sub">天赋与词缀收益</h3><ul>';
-    grad.forEach(function (g) {
-      html += "<li>" + hlNums(escapeHtml(g)) + "</li>";
-    });
-    html += "</ul>";
-  }
-  return html;
+function statRow(label, val, cls, tip) {
+  var v = (val === null || val === undefined || val === "") ? "—" : String(val);
+  return '<div class="srow"><span class="k">' + escapeHtml(label) + "</span>" +
+    '<span><span class="v' + (cls ? " " + cls : "") + '" title="' + escapeHtml(tip) + '">' + escapeHtml(v) + "</span>" +
+    '<span class="i" title="' + escapeHtml(tip) + '">i</span></span></div>';
 }
 
-function renderDefense(md, swap) {
-  var html = "";
+function renderStats(md, swap, char) {
+  var def = parseDefense(md);
+  var w = def.ws1 || {};
   var ehp = swap && swap.base && swap.base.TotalEHP;
-  if (ehp != null) {
-    html += '<div>当前 EHP <span class="num blue" title="这是 EHP，含护甲、闪避、抗性，不是面板血量加护盾">' +
-      (Math.round(ehp * 10) / 10) + "</span></div>";
-  }
-  var surv = md.match(/### combo_surv \| ΔDPS=([\d.+-]+) \| 生存=([\d.]+)/);
-  var dps = md.match(/### combo_dps \| ΔDPS=([\d.+-]+) \| 生存=([\d.]+)/);
-  if (surv) {
-    html += '<div class="combo surv"><span class="lbl">生存向组合</span>' +
-      hlNums(escapeHtml("：" + comboText(surv[1], surv[2]))) + "</div>";
-  }
-  if (dps) {
-    html += '<div class="combo dps"><span class="lbl">输出向组合</span>' +
-      hlNums(escapeHtml("：" + comboText(dps[1], dps[2]))) + "</div>";
-  }
-  html += '<div class="cur">这是 EHP，不是面板血量加护盾。</div>';
-  return html;
-}
-
-function comboText(d, ehp) {
-  var v = parseFloat(d);
-  return "DPS " + (v === 0 ? "不变" : fmtSigned(v)) + "，生存 " + ehp;
-}
-
-function renderMarket(md) {
-  var secs = [
-    ["在售市场", "在售市场（国服官方交易站 + 换装实测）"],
-    ["在售珠宝", "在售珠宝（词缀是**卖家那颗的实际值**，不是范围）"],
-    ["构筑缺口", "按构筑缺口去市集找装备（缺口来自 PoB2 实测）"]
-  ];
-  var html = '<div class="cur">市场扫描没跑，以下三处数据缺失。</div><ul>';
-  secs.forEach(function (s) {
-    var bullets = sectionBody(md, s[1]).split("\n").filter(function (l) { return l.trim().indexOf("- ") === 0; });
-    var txt = bullets.length ? bullets[0].trim().slice(2).replace(/★\s*/g, "") : "";
-    if (txt) { html += "<li>" + escapeHtml(s[0] + "：" + txt) + "</li>"; }
+  var TIP = "PoB2 实测口径，含已知偏差，不是面板数值";
+  var html = "";
+  html += '<div class="sg">CHARACTER</div>';
+  ["力量", "敏捷", "智力"].forEach(function (k) {
+    html += statRow(k, null, "", "未记录");
   });
-  return html + "</ul>";
+  html += statRow("移动速度", null, "", "未记录");
+  html += statRow("物品稀有度", null, "", "未记录");
+  html += '<div class="srow"><span class="k">充能</span><span class="orbs">' +
+    '<span class="orb red" title="红球充能：未记录"></span>' +
+    '<span class="orb green" title="绿球充能：未记录"></span>' +
+    '<span class="orb blue" title="蓝球充能：未记录"></span></span></div>';
+  html += '<div class="sg">DEFENSIVE</div>';
+  html += statRow("生命", w.life, "", TIP);
+  html += statRow("能量护盾", w.energyShield, "", TIP);
+  html += statRow("魔力", w.mana, "", "未记录");
+  html += statRow("精魂", w.spirit, "", TIP);
+  html += statRow("护甲", w.armour, "", TIP);
+  html += statRow("闪避", w.evasion, "", TIP);
+  html += statRow("偏斜", null, "", "未记录");
+  html += statRow("火焰抗性", w.fireResist, "fire", TIP);
+  html += statRow("冰冷抗性", w.coldResist, "cold", TIP);
+  html += statRow("闪电抗性", w.lightningResist, "lit", TIP);
+  html += statRow("混沌抗性", w.chaosResist, "chaos", TIP);
+  html += statRow("EHP", ehp, "gold", "这是 EHP，含护甲、闪避、抗性，不是面板血量加护盾");
+  html += statRow("最大承受伤害", null, "", "未记录");
+  html += '<div class="sg">RECOVERY</div>';
+  html += statRow("生命回复", null, "", "未记录");
+  html += statRow("魔力回复", null, "", "未记录");
+  html += statRow("生命偷取", null, "", "未记录");
+  return html;
 }
 
 function renderRoleCard(role, snap, md, char) {
   var host = document.getElementById("role-card");
-  var html = "<h1>" + escapeHtml(role) + "</h1>";
-  var lvl = char && char.character && char.character.level;
+  var ch = (char && char.character) || {};
+  var html = "<h1>" + escapeHtml(ch.name || role) + "</h1>";
   var m = md.match(/主输出技能：(.+?)，DPS\s*([\d.]+)/);
   html += '<div class="headline">';
-  if (lvl != null) {
-    html += '<span class="label">等级</span><span class="num gold">' + escapeHtml(String(lvl)) + "</span>";
+  if (ch.level != null) {
+    html += '<span class="label">等级</span><span class="num gold">' + escapeHtml(String(ch.level)) + "</span>";
   }
   if (m) {
     html += '<span class="label">主输出</span><span class="skill">' + escapeHtml(m[1]) + "</span>" +
@@ -441,10 +410,8 @@ function main() {
     var md = annotate(ctx.md, ctx.map);
     renderRoleCard(ctx.role, ctx.snap, md, ctx.char);
     document.getElementById("caliber").textContent = caliberOf(md);
-    document.getElementById("slots-card").innerHTML = renderSlots(ctx.swap, md, ctx.map);
-    document.getElementById("skills-card").innerHTML = renderSkills(md);
-    document.getElementById("defense-card").innerHTML = renderDefense(md, ctx.swap);
-    document.getElementById("market-card").innerHTML = renderMarket(md);
+    renderEquipment(ctx.swap, md, ctx.map);
+    document.getElementById("stats-body").innerHTML = renderStats(md, ctx.swap, ctx.char);
     renderFull(stripSection(md, "玩家可读摘要"));
   }).catch(function (e) {
     document.getElementById("role-card").innerHTML =
