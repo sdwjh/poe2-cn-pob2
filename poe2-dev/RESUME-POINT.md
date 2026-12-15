@@ -787,3 +787,70 @@ python poe2-kit/run_role_pipeline.py --role <角色> --share %POE2_SHARE_CODE%
 | combo_dps | 1323.7 | 10298.1 | 14 项 |
 
 两个组合都经管线复算验证过，组合之间无支配关系。
+
+### 15.2 新连接的角色：刷新快照与重建词典（2026-12-15）
+
+新 share_code 的角色是 **Master at Arms**（升华职业名变了），技能多了斗场之血与流沙冲击，
+武器换成双手巨剑。转换器第一轮卡在词典缺这三项上（双手巨剑、斗场之血、流沙冲击）。
+
+#### 按 ALIGN-1.0-DATA.md 步骤 2 到 3 做了什么
+
+| 步骤 | 命令 | 结果 |
+|---|---|---|
+| 步骤 2 刷新国服官方快照 | `market_cn.py --refresh` | 四个端点全部成功（leagues/items/stats/static） |
+| 步骤 3 重建 GGG 词典源 | `build_maps.py --target base` | 爬到 1818 / 1842 个基底 |
+| 步骤 3 组装词典 | `build_lexicon.py` | base 1824 / gem_skill 795 |
+
+#### 三个条目的来源与口径
+
+| 国服名 | 英文名 | 来源 |
+|---|---|---|
+| 双手巨剑 | Greatsword | PoB2 的 itemBases（type = Two Hand Sword）；poe2db 上这个基底叫「巨剑」，国服官方快照里叫「双手巨剑」，**以国服为准** |
+| 斗场之血 | Blood of the Arena | poe2db 的 /cn/Blood_of_the_Arena 页标题 |
+| 流沙冲击 | Sandblast | poe2db 的 /cn/Sandblast 页标题 |
+
+另外补了「招架 → Parry」（poe2db 的 /cn/Parry 页标题），这条是转换器第二轮才报出来的。
+
+#### 两个坑（下次遇到同类问题照这个查）
+
+1. **poe2db 的中文名与国服不一定一致**。
+   `fix_dict_localization.py` 只清洗 unique 那一类，基底词典（SCAN_ONLY）只报告不写入，
+   所以基底词典要自己剥 wiki 后缀，再拿国服官方快照的基底名校正。
+2. **技能侧的 poe2db 爬取是坏的**。`build_maps.py` 的 `pob_skill_names()` 抽的是 `icon` 字段
+   （图标路径，不是技能名），拿它当 slug 去 poe2db 查必然 404，跑完会把 `skills_cn_en.json` 覆盖成空。
+   本轮没跑技能侧爬取，改从 `skill_bulk.json`（fill_lexicon 的抓取缓存）合并，
+   再把 `base_types_cn_en.json` 与 `skills_cn_en.json` 按原顺序重建，
+   免得整份 diff。
+
+#### 词典改动的实际规模
+
+| 文件 | 变化 |
+|---|---|
+| `base_types_cn_en.json` | 1850 -> 1806 条：新增双手巨剑等 18 条，删除 62 条（poe2db 页面已 404），改名 9 条 |
+| `skills_cn_en.json` | 914 -> 1296 条：合并 skill_bulk 的 386 条，去掉 1 条语言切换条目 |
+| `lexicon.json` | 按上面两份重建 |
+| `market_cn/items.json`、`stats.json` | 步骤 2 刷新的官方快照 |
+
+#### 管线结果
+
+九道闸门全绿（G2 的主动技能从 9/11 变成 11/12 再到 12/12，G6 落位失败从 3 个降到 0），
+全链跑通到 scan：86 个变体、130 条实测记录，候选池按新角色的基底重新生成。
+
+**pareto 步骤失败**：`pareto_scan.py` 的 `slot_of()` 里 `dim.startswith("辅助宝石替换")` 匹配不到
+「辅助组合替换」这个维度，于是它落到默认分支用 id 当冲突键，
+跟同组的「辅助宝石替换」不互斥 —— 两者都要动 Stoicism II，
+组合应用时第二个就报「组 8 未找到辅助 Stoicism II」。
+这是 `pareto_scan.py` 自身的冲突键缺陷，不是数据问题；按本轮约束没有改代码，
+管线用 `--allow-partial` 跑完了后面的事实层、报告与判据。
+
+#### 一条新红项（不改测试，归因记录）
+
+`test_bridge.py` 的「主输出组静态标签存在」红了：实际值是 `All`，
+断言允许集合是 `("Both", "Set 1", "Set 2")`。
+
+`All` 是 PoB2 对「技能不绑武器组」的合法取值 —— 当前角色 17 个组的分布是
+`All` 14 个、`Set 2` 2 个、`Set 1` 1 个。主输出组 Eviscerate 属于 `All` 那一类
+（它不绑武器组，这是技能本身的性质，与角色无关）。
+
+旧角色的主输出组恰好落在 `Both`，所以断言一直没暴露这个取值。
+按本轮约束没有改测试（改断言就是改测试凑绿），记在这里等下一轮处理。

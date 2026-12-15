@@ -71,6 +71,8 @@ poe2-kit/data/panels/
 poe2-kit/data/tool_usage.json
 # 分享码的真实值只留在这台机器上，不进仓库
 poe2-kit/data/current_share_code.local.txt
+# 词典清洗的临时报告（每次重建都会重写，不进仓库）
+poe2-kit/data/localization_fix_report.json
 poe2-kit/data/pipeline_formal.json
 poe2-dev/HEALTH-REPORT.md
 poe2-kit/data/health_check.json
