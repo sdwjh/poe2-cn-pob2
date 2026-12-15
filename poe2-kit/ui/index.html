@@ -71,21 +71,22 @@ header.card h1 { margin: 0 0 8px; font-size: 22px; }
 .cell .advline { display: block; color: var(--green); font-size: 10px; font-variant-numeric: tabular-nums; }
 .eq-bottom { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 16px 16px; justify-content: center; }
 #item-detail { border-top: 1px solid var(--border); padding: 12px 16px; min-height: 64px; }
-#item-detail .hint { color: var(--muted); font-size: 13px; }
-#item-detail .dhead { display: flex; gap: 12px; align-items: flex-start; }
-#item-detail .dic { width: 64px; height: 64px; object-fit: contain; flex: none; background: var(--cell); border: 1px solid var(--border); border-radius: 6px; padding: 2px; }
-#item-detail .dname { font-size: 16px; font-weight: 600; }
-#item-detail .dname.unique { color: var(--gold); }
-#item-detail .dname.rare { color: var(--yellow); }
-#item-detail .dname.magic { color: var(--blue); }
-#item-detail .dsub { color: var(--muted); font-size: 12px; }
-#item-detail .dprops { font-size: 13px; margin-top: 4px; }
-#item-detail .dmods { margin-top: 6px; }
-#item-detail .dmods div { font-size: 13px; color: var(--blue); }
-#item-detail .dmods div.impl { color: var(--muted); }
-#item-detail .dsockets { display: flex; gap: 4px; margin-top: 6px; }
-#item-detail .dsockets img { width: 32px; height: 32px; object-fit: contain; }
-#item-detail .dadv { margin-top: 6px; font-size: 13px; color: var(--green); }
+#tooltip { position: fixed; z-index: 20; display: none; width: 340px; max-width: calc(100vw - 16px); max-height: calc(100vh - 24px); overflow: auto; background: var(--card); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55); padding: 10px 12px; pointer-events: none; }
+.detailbox .hint { color: var(--muted); font-size: 13px; }
+.detailbox .dhead { display: flex; gap: 12px; align-items: flex-start; }
+.detailbox .dic { width: 64px; height: 64px; object-fit: contain; flex: none; background: var(--cell); border: 1px solid var(--border); border-radius: 6px; padding: 2px; }
+.detailbox .dname { font-size: 16px; font-weight: 600; }
+.detailbox .dname.unique { color: var(--gold); }
+.detailbox .dname.rare { color: var(--yellow); }
+.detailbox .dname.magic { color: var(--blue); }
+.detailbox .dsub { color: var(--muted); font-size: 12px; }
+.detailbox .dprops { font-size: 13px; margin-top: 4px; }
+.detailbox .dmods { margin-top: 6px; }
+.detailbox .dmods div { font-size: 13px; color: var(--blue); }
+.detailbox .dmods div.impl { color: var(--muted); }
+.detailbox .dsockets { display: flex; gap: 4px; margin-top: 6px; }
+.detailbox .dsockets img { width: 32px; height: 32px; object-fit: contain; }
+.detailbox .dadv { margin-top: 6px; font-size: 13px; color: var(--green); }
 .sg { margin: 12px 16px 4px; font-size: 12px; letter-spacing: 1px; color: var(--gold); }
 .srow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 3px 16px; border-bottom: 1px dashed var(--border); }
 .srow:last-child { border-bottom: 0; }
@@ -128,7 +129,7 @@ header.card h1 { margin: 0 0 8px; font-size: 22px; }
         <div class="col" id="eq-right"></div>
       </div>
       <div class="eq-bottom" id="eq-bottom"></div>
-      <div id="item-detail"><p class="hint">点击装备格查看装备信息。</p></div>
+      <div id="item-detail" class="detailbox"><p class="hint">鼠标悬停装备格查看装备信息；触屏设备点击装备格。</p></div>
     </section>
     <section class="card">
       <h2 class="ptitle">属性</h2>
@@ -140,6 +141,7 @@ header.card h1 { margin: 0 0 8px; font-size: 22px; }
     <div id="full-body">正在加载…</div>
   </details>
 </div>
+<div id="tooltip" class="detailbox"></div>
 <script>
 "use strict";
 var ROLE_FALLBACK = "poe2-cn-wegame-1.0";
@@ -162,7 +164,7 @@ var PROP_CN = { "Armour": "护甲", "Energy Shield": "能量护盾", "Evasion": 
   "ElementalDamage伤害": "元素伤害", "Attacks per Second": "每秒攻击次数" };
 var REQ_CN = { Level: "等级", Strength: "力量", Dexterity: "敏捷", Intelligence: "智力" };
 var VAL_CN = { Small: "小型", Medium: "中型", Large: "大型" };
-// 槽位 id -> 详情 HTML，点击装备格时填入 #item-detail。
+// 槽位 id -> 详情 HTML，悬停时填入浮层 #tooltip，点击时填入 #item-detail。
 var EQDATA = {};
 
 function fetchText(url) {
@@ -513,6 +515,41 @@ function bindEquipClick() {
   });
 }
 
+// 悬停装备格：把该槽位详情以跟随光标的浮层显示，移出装备面板即收起。
+function bindEquipHover() {
+  var tip = document.getElementById("tooltip");
+  var shown = null;
+  function place(e) {
+    var pad = 14;
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    var x = e.clientX + pad, y = e.clientY + pad;
+    if (x + w > window.innerWidth - 8) { x = Math.max(8, e.clientX - w - pad); }
+    if (y + h > window.innerHeight - 8) { y = Math.max(8, window.innerHeight - h - 8); }
+    tip.style.left = x + "px";
+    tip.style.top = y + "px";
+  }
+  var card = document.getElementById("eq-card");
+  card.addEventListener("mouseover", function (e) {
+    var cell = e.target.closest ? e.target.closest(".cell") : null;
+    if (!cell) { return; }
+    var slot = cell.getAttribute("data-slot");
+    if (slot !== shown) {
+      var d = EQDATA[slot];
+      tip.innerHTML = d ? d : '<p class="hint">该槽位未记录。</p>';
+      shown = slot;
+    }
+    tip.style.display = "block";
+    place(e);
+  });
+  card.addEventListener("mousemove", function (e) {
+    if (tip.style.display === "block") { place(e); }
+  });
+  card.addEventListener("mouseleave", function () {
+    tip.style.display = "none";
+    shown = null;
+  });
+}
+
 // 防御画像：ws1/ws2 两套数值，右栏取 ws1（主武器套装）。
 function parseDefense(md) {
   var blocks = {};
@@ -639,6 +676,7 @@ function main() {
     });
   }).then(function (ctx) {
     bindEquipClick();
+    bindEquipHover();
     var md = annotate(ctx.md, ctx.map);
     renderRoleCard(ctx.role, ctx.snap, md, ctx.char);
     document.getElementById("caliber").textContent = caliberOf(md);
