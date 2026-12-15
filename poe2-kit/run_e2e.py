@@ -687,8 +687,146 @@ def _render_ladder_compare(L, res):
     L.append("")
 
 
+def _render_player_summary(L, res, cand, par):
+    """玩家可读摘要：把报告后面各节已有的数字用「人话」重述一遍，放在最前面。
+
+    只提取、不重新计算；每项缺数据时逐项降级标注，不阻塞整份报告。
+    """
+    d = res.get("data_dir") or ""
+    L.append("## 玩家可读摘要")
+    L.append("")
+
+    # --- 1) DPS 靠什么 ---
+    _contrib = None
+    if not SKIP_ABLATION:
+        try:
+            _contrib = api.get_output_source_contributions(reuse=True)
+        except Exception:
+            _contrib = None
+        if _contrib and not _contrib.get("ok"):
+            _contrib = None
+    _mo = (_contrib or {}).get("main_output") or {}
+    if not _mo:
+        _mds = ((res.get("structure") or {}).get("main_damage_skill") or {})
+        _mo = {"group": _mds.get("group"), "skill": _mds.get("skill_name"),
+               "dps": _mds.get("dps")}
+    if _mo.get("skill"):
+        L.append("- 这套 BD 的输出看主输出技能：组 %s %s，DPS %s。" % (
+            _mo.get("group"), _mo.get("skill"), _num(_mo.get("dps"))))
+    else:
+        L.append("- 主输出技能未定位，本条没有数据。")
+    if _contrib:
+        _items = [x for x in (_contrib.get("items") or []) if isinstance(x, dict)]
+        _ok = [x for x in _items if x.get("status") == "ok"]
+        _nz = [x for x in _ok if abs(x.get("delta_dps") or 0) >= 1e-6]
+        _zero = [x for x in _ok if abs(x.get("delta_dps") or 0) < 1e-6]
+        _und = [x for x in _items if x.get("status") != "ok"]
+        if _nz:
+            _mx = max(_nz, key=lambda x: abs(x.get("delta_dps") or 0))
+            L.append("- 消融实测：%d 个组逐一移除后，主输出 DPS 最多掉 %s（约 %s%%）。" % (
+                len(_nz), _num(abs(_mx.get("delta_dps"))),
+                _num(abs(_mx.get("delta_pct") or 0))))
+        if _zero:
+            L.append("- 移除 %s 后主输出 DPS 不变（%d 个组无影响）。" % (
+                "、".join("组 %s" % x.get("group_id") for x in _zero[:6]), len(_zero)))
+        if _und:
+            L.append("- 组 %s 消融未决（%s），没有依据。" % (
+                "、".join(str(x.get("group_id")) for x in _und[:8]),
+                _und[0].get("reason") or "原因未知"))
+    else:
+        L.append("- 消融未跑，本条没有组贡献数据。")
+    L.append("")
+
+    # --- 2) 什么值得堆 ---
+    _fc = _load_json(d, "fact_card.json")
+    _g = (_fc or {}).get("gradient") or {}
+    _grows = [x for x in (_g.get("results") or []) if isinstance(x, dict)
+              and (x.get("CombinedDPSPerUnit") or 0) > 0]
+    _grows.sort(key=lambda x: -(x.get("CombinedDPSPerUnit") or 0))
+    if _grows:
+        _cn = {"gem_level": "宝石等级每升 1 级", "inc_hit_chance": "命中几率每点",
+               "more_damage": "more 增伤每点", "inc_damage": "增伤每点",
+               "inc_attack_speed": "攻击速度每点", "inc_cast_speed": "施放速度每点",
+               "inc_attack_and_cast_speed": "攻击/施放速度每点",
+               "inc_area": "技能范围每点", "inc_area_size": "技能范围每点",
+               "crit_chance": "暴击率每点", "crit_multiplier": "暴击伤害每点"}
+        for x in _grows[:3]:
+            _lb = _cn.get(x.get("id")) or ("%s 每 1 单位" % x.get("id"))
+            L.append("- %s，DPS +%s。" % (_lb, _num(x.get("CombinedDPSPerUnit"), 1)))
+    else:
+        L.append("- 梯度表为空，本条没有数据。")
+    L.append("")
+
+    # --- 3) 该换什么 ---
+    _sw = _load_json(d, "swap_advice.json")
+    _srows = sorted([x for x in ((_sw or {}).get("rows") or []) if isinstance(x, dict)],
+                    key=lambda x: -(x.get("TotalDPSDelta") or 0))
+    if _srows:
+        for x in _srows[:3]:
+            if x.get("replacing"):
+                _act = "%s 换成 %s" % (x.get("replacing"), x.get("cn"))
+            else:
+                _act = "%s 空槽放 %s" % (x.get("slot"), x.get("cn"))
+            _ehp = x.get("TotalEHPDelta") or 0
+            _tail = ""
+            if abs(_ehp) >= 0.05:
+                _tail = "，EHP %s%s" % ("+" if _ehp > 0 else "", _num(_ehp, 1))
+            L.append("- %s：主DPS +%s%s。" % (_act, _num(x.get("TotalDPSDelta"), 1), _tail))
+    else:
+        L.append("- 换装实测为空，本条没有数据。")
+    L.append("")
+
+    # --- 4) 换辅助会怎样 ---
+    _vr = res.get("variant_records") or {}
+    _nzv = [x for x in (_vr.get("records") or []) if isinstance(x, dict)
+            and x.get("accepted") and x.get("deltaDps") is not None
+            and abs(x.get("deltaDps") or 0) >= 0.05
+            and x.get("variant_type") in ("support_swap", "combined")]
+    if _nzv:
+        for x in _nzv[:3]:
+            _dv = x.get("deltaDps")
+            L.append("- %s → DPS %s%s。" % (
+                _variant_desc(x), "+" if _dv > 0 else "", _num(_dv, 1)))
+    else:
+        L.append("- 辅助组合实测里没有非零的 ΔDPS 条目。")
+    L.append("")
+
+    # --- 5) 生存和 DPS 的取舍 ---
+    _combos = (par or {}).get("combos") or {}
+    _cs = _combos.get("combo_surv") or {}
+    _cd = _combos.get("combo_dps") or {}
+    if _cs or _cd:
+        for _c, _lb in ((_cs, "生存向组合"), (_cd, "输出向组合")):
+            if not _c:
+                continue
+            _dv = _c.get("deltaDps") or 0
+            L.append("- %s：DPS %s，生存 %s。" % (
+                _lb,
+                "不变" if abs(_dv) < 0.05 else ("%s%s" % ("+" if _dv > 0 else "", _num(_dv, 1))),
+                _num(_c.get("survivalTotal"), 1)))
+        L.append("- 两套之间自己挑。")
+    else:
+        L.append("- Pareto 前沿没有数据。")
+    L.append("")
+
+    # --- 6) 哪些没数据 ---
+    _miss = []
+    if not ((_load_json(d, "market_swap.json") or {}).get("marketRows")):
+        _miss.append("在售市场")
+    if not ((_load_json(d, "market_jewel.json") or {}).get("rows")):
+        _miss.append("在售珠宝")
+    if not ((_load_json(d, "market_gap.json") or {}).get("rows")):
+        _miss.append("按构筑缺口找装备")
+    if _miss:
+        L.append("- %s：这几处是空的，原因是市场扫描没跑，不是 BD 的问题。" % "、".join(_miss))
+    else:
+        L.append("- 市场三小节都有数据。")
+    L.append("")
+
+
 def build_report(res, cand, par, summary):
     L = ["# BD 报告（端到端）", ""]
+    _render_player_summary(L, res, cand, par)
     _render_intent(L, res, None)
     _render_output_source_audit(L, res)
     _render_output_source_contributions(L, res)
