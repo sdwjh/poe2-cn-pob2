@@ -48,6 +48,26 @@ header.card h1 { margin: 0 0 8px; font-size: 22px; }
 .cell .advline { color: var(--green); font-size: 12px; font-variant-numeric: tabular-nums; }
 .eq-bottom { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 0 12px 12px; }
 .eq-bottom .cell { min-height: 56px; }
+.cell { cursor: pointer; }
+.cell.sel { border-color: var(--gold); }
+.cell .ic { width: 52px; height: 52px; object-fit: contain; }
+.eq-bottom .cell .ic { width: 44px; height: 44px; }
+#item-detail { border-top: 1px solid var(--border); padding: 12px 16px; min-height: 64px; }
+#item-detail .hint { color: var(--muted); font-size: 13px; }
+#item-detail .dhead { display: flex; gap: 12px; align-items: flex-start; }
+#item-detail .dic { width: 64px; height: 64px; object-fit: contain; flex: none; background: var(--cell); border: 1px solid var(--border); border-radius: 6px; padding: 2px; }
+#item-detail .dname { font-size: 16px; font-weight: 600; }
+#item-detail .dname.unique { color: var(--gold); }
+#item-detail .dname.rare { color: var(--yellow); }
+#item-detail .dname.magic { color: var(--blue); }
+#item-detail .dsub { color: var(--muted); font-size: 12px; }
+#item-detail .dprops { font-size: 13px; margin-top: 4px; }
+#item-detail .dmods { margin-top: 6px; }
+#item-detail .dmods div { font-size: 13px; color: var(--blue); }
+#item-detail .dmods div.impl { color: var(--muted); }
+#item-detail .dsockets { display: flex; gap: 4px; margin-top: 6px; }
+#item-detail .dsockets img { width: 32px; height: 32px; object-fit: contain; }
+#item-detail .dadv { margin-top: 6px; font-size: 13px; color: var(--green); }
 .sg { margin: 12px 16px 4px; font-size: 12px; letter-spacing: 1px; color: var(--gold); }
 .srow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 3px 16px; border-bottom: 1px dashed var(--border); }
 .srow:last-child { border-bottom: 0; }
@@ -82,7 +102,7 @@ header.card h1 { margin: 0 0 8px; font-size: 22px; }
   <header class="card" id="role-card">正在加载…</header>
   <p class="caliber" id="caliber"></p>
   <div class="panel2">
-    <section class="card">
+    <section class="card" id="eq-card">
       <h2 class="ptitle">装备</h2>
       <div class="eq">
         <div class="col" id="eq-left"></div>
@@ -90,6 +110,7 @@ header.card h1 { margin: 0 0 8px; font-size: 22px; }
         <div class="col" id="eq-right"></div>
       </div>
       <div class="eq-bottom" id="eq-bottom"></div>
+      <div id="item-detail"><p class="hint">点击装备格查看装备信息。</p></div>
     </section>
     <section class="card">
       <h2 class="ptitle">属性</h2>
@@ -109,6 +130,21 @@ var ROLE_FALLBACK = "poe2-cn-wegame-1.0";
 var EQ_LEFT = [["Weapon 1", "武器"], ["Amulet", "项链"], ["Ring 1", "戒指 1"]];
 var EQ_CENTER = [["Helmet", "头盔"], ["Body Armour", "胸甲"], ["Belt", "腰带"], ["Boots", "鞋子"]];
 var EQ_RIGHT = [["Weapon 2", "副手"], ["Ring 2", "戒指 2"], ["Gloves", "手套"]];
+// 底部格：武器切换与药水/护符固定列出，珠宝按 current 实际数量追加。
+var EQ_BOTTOM = [["Weapon 1 Swap", "武器 1 切换"], ["Weapon 2 Swap", "武器 2 切换"],
+  ["Flask 1", "药水 1"], ["Flask 2", "药水 2"],
+  ["Charm 1", "护符 1"], ["Charm 2", "护符 2"], ["Charm 3", "护符 3"]];
+var RARITY_CN = { NORMAL: "普通", MAGIC: "魔法", RARE: "稀有", UNIQUE: "唯一" };
+var PROP_CN = { "Armour": "护甲", "Energy Shield": "能量护盾", "Evasion": "闪避", "Evasion Rating": "闪避值",
+  "Physical Damage": "物理伤害", "Fire Damage": "火焰伤害", "Cold Damage": "冰冷伤害",
+  "Lightning Damage": "闪电伤害", "Damage": "伤害", "Attacks Per Time": "每秒攻击次数",
+  "Speed": "攻速", "Quality": "品质", "Charges": "充能", "Radius": "范围", "Amulet": "护身符",
+  "Physical伤害": "物理伤害", "Critical率": "暴击率", "Block几率": "格挡几率",
+  "ElementalDamage伤害": "元素伤害", "Attacks per Second": "每秒攻击次数" };
+var REQ_CN = { Level: "等级", Strength: "力量", Dexterity: "敏捷", Intelligence: "智力" };
+var VAL_CN = { Small: "小型", Medium: "中型", Large: "大型" };
+// 槽位 id -> 详情 HTML，点击装备格时填入 #item-detail。
+var EQDATA = {};
 
 function fetchText(url) {
   return fetch(url).then(function (r) {
@@ -148,6 +184,36 @@ function buildEnToCn(dicts) {
 }
 
 function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+// 词缀词典 mod_exact_cn_en.json 是 中文模板 -> 英文模板；反查成 英文 -> 中文。
+// 匹配时把装备词缀里的数字归一化成 #，与英文模板精确比对；查不到显示英文原文。
+function buildModMap(d) {
+  var m = {};
+  if (!d) { return m; }
+  Object.keys(d).forEach(function (cn) {
+    var en = d[cn];
+    if (typeof en !== "string" || !en) { return; }
+    // 词典英文模板有的带前导 +、有的不带；两种键都登记，first-wins。
+    if (!(en in m)) { m[en] = cn; }
+    var stripped = en.replace(/^\+/, "");
+    if (stripped && !(stripped in m)) { m[stripped] = cn; }
+  });
+  return m;
+}
+
+// 把英文词缀数字归一化成 # 后查中文模板；命中后按顺序把真实数字回填进 # 占位符。
+// 模板 # 数量与数字数量不一致时回退英文原文，避免错位误导。
+function modText(desc, modmap) {
+  if (!desc) { return ""; }
+  var norm = desc.replace(/\d+(?:\.\d+)?/g, "#");
+  var cn = modmap[norm] || modmap[norm.replace(/^\+/, "")];
+  if (!cn) { return desc; }
+  var nums = desc.match(/\d+(?:\.\d+)?/g) || [];
+  var marks = cn.match(/#/g);
+  if (!marks || marks.length !== nums.length) { return desc; }
+  var i = 0;
+  return cn.replace(/#/g, function () { return nums[i++]; });
+}
 
 // 英文标识符整体替换为国服中文名；反查不到就不动。下划线边界防止拆进 snake_case 标识符。
 function annotate(md, map) {
@@ -247,46 +313,168 @@ function mdSwapCandidates(md) {
   return bySlot;
 }
 
-function cellHtml(en, cn, swap, bySlot, map) {
-  var cur = (swap && swap.current) || {};
-  var cands = bySlot[en] || [];
-  var html = '<div class="sn">' + escapeHtml(cn) + "</div>" +
-    '<div class="bn">' + escapeHtml(curText(cur[en], map)) + "</div>";
-  if (cands.length) {
-    var top = cands[0];
-    html += '<div class="advline">建议：ΔDPS ' + fmtSigned(top.TotalDPSDelta) + "</div>";
-  }
-  return '<div class="cell' + (cands.length ? " adv" : "") + '">' + html + "</div>";
+// 装备插图：item_icons.json 按英文名（唯一名优先，其次基底名）映射到 CDN 图。
+function iconOf(cur, icons) {
+  if (!cur || !icons) { return ""; }
+  var nm = String(cur.name || "").split(", ")[0];
+  if (nm && icons[nm]) { return icons[nm]; }
+  if (cur.baseName && icons[cur.baseName]) { return icons[cur.baseName]; }
+  return "";
 }
 
-function renderEquipment(swap, md, map) {
+// 按 swap current 的名字/基底名在 char_data 里找装备详情条目；珠宝也按名字匹配。
+function findCharItem(char, cur) {
+  if (!cur || !char) { return null; }
+  var list = [].concat(char.equipment || [], char.jewels || []);
+  var nm = String(cur.name || "").split(", ")[0];
+  var i;
+  if (nm) {
+    for (i = 0; i < list.length; i++) { if (list[i].name === nm) { return list[i]; } }
+  }
+  if (cur.baseName) {
+    for (i = 0; i < list.length; i++) { if (list[i].baseType === cur.baseName) { return list[i]; } }
+  }
+  return null;
+}
+
+// 点击装备格后的详情：插图、名称、基底、稀有度、物品等级、属性、词缀、镶嵌与换装建议。
+function detailHtml(cur, item, cands, icons, map, modmap) {
+  var icon = iconOf(cur, icons);
+  var nameRaw = String(cur.name || "").split(", ")[0];
+  // swap_advice 里中文唯一名可能已丢失成问号，优先取 char_data 里的正确名称。
+  if (item && item.name && (!nameRaw || nameRaw.indexOf("?") >= 0)) { nameRaw = item.name; }
+  var baseRaw = cur.baseName || "";
+  var nameCn = nameRaw ? (map[nameRaw] || nameRaw) : "";
+  var baseCn = baseRaw ? (map[baseRaw] || baseRaw) : "";
+  var rarity = cur.rarity || "";
+  var html = '<div class="dhead">';
+  if (icon) {
+    html += '<img class="dic" src="' + escapeHtml(icon) + '" alt="" onerror="this.style.display=\'none\'">';
+  }
+  html += '<div>';
+  html += '<div class="dname ' + escapeHtml(rarity.toLowerCase()) + '">' +
+    escapeHtml(nameCn || baseCn || "未记录") + "</div>";
+  if (baseCn && baseCn !== nameCn) { html += '<div class="dsub">' + escapeHtml(baseCn) + "</div>"; }
+  var sub = [];
+  if (RARITY_CN[rarity]) { sub.push(RARITY_CN[rarity]); }
+  if (item && item.ilvl != null) { sub.push("物品等级 " + item.ilvl); }
+  if (sub.length) { html += '<div class="dsub">' + escapeHtml(sub.join("，")) + "</div>"; }
+  html += "</div></div>";
+  if (item) {
+    var props = [];
+    (item.properties || []).forEach(function (p) {
+      var label = PROP_CN[p.name] || p.name;
+      var vals = (p.values || []).map(function (v) { return VAL_CN[v[0]] || v[0]; });
+      var line = "";
+      if (label.indexOf("{0}") >= 0) {
+        // 中文模板里带 {0}/{1} 占位符，按索引回填数值。
+        line = label.replace(/\{(\d+)\}/g, function (all, idx) {
+          return vals[+idx] != null ? vals[+idx] : all;
+        });
+      } else if (vals.length) {
+        line = label + " " + vals.join("–");
+      }
+      if (line) { props.push(line); }
+    });
+    (item.requirements || []).forEach(function (r) {
+      var v = ((r.values || [])[0] || [])[0];
+      if (REQ_CN[r.name] && v) { props.push("需要" + REQ_CN[r.name] + " " + v); }
+    });
+    if (props.length) {
+      html += '<div class="dprops">' + props.map(function (s) { return escapeHtml(s); }).join("<br>") + "</div>";
+    }
+    var mods = "";
+    (item.implicitMods || []).forEach(function (m) {
+      mods += '<div class="impl">' + escapeHtml(modText(m.description, modmap)) + "</div>";
+    });
+    (item.explicitMods || []).forEach(function (m) {
+      mods += "<div>" + escapeHtml(modText(m.description, modmap)) + "</div>";
+    });
+    (item.runeMods || []).forEach(function (m) {
+      var d = typeof m === "string" ? m : m.description;
+      mods += "<div>" + escapeHtml(modText(d, modmap)) + "</div>";
+    });
+    if (mods) { html += '<div class="dmods">' + mods + "</div>"; }
+    var gs = (item.grantedSkills || []).map(function (g) {
+      if (typeof g === "string") { return g; }
+      var v = ((g.values || [])[0] || [])[0];
+      return v || g.description || "";
+    }).filter(Boolean);
+    if (gs.length) {
+      html += '<div class="dprops">提供技能：' +
+        gs.map(function (s) { return escapeHtml(map[s] || s); }).join("、") + "</div>";
+    }
+    var so = (item.socketedItems || []).filter(function (s) { return s && s.icon; });
+    if (so.length) {
+      html += '<div class="dsockets">' + so.map(function (s) {
+        return '<img src="' + escapeHtml(s.icon) + '" alt="" title="' + escapeHtml(s.name || "") +
+          '" onerror="this.style.display=\'none\'">';
+      }).join("") + "</div>";
+    }
+  } else {
+    html += '<div class="dsub">装备词缀未记录。</div>';
+  }
+  if (cands.length) {
+    var t = cands[0];
+    html += '<div class="dadv">建议：ΔDPS ' + fmtSigned(t.TotalDPSDelta) +
+      "，ΔEHP " + fmtSigned(t.TotalEHPDelta) + "</div>";
+  }
+  return html;
+}
+
+function cellHtml(en, cn, cur, cands, map, icons) {
+  var icon = iconOf(cur, icons);
+  var html = "";
+  if (icon) {
+    html += '<img class="ic" src="' + escapeHtml(icon) + '" alt="" onerror="this.style.display=\'none\'">';
+  }
+  html += '<div class="sn">' + escapeHtml(cn) + "</div>" +
+    '<div class="bn">' + escapeHtml(curText(cur, map)) + "</div>";
+  if (cands.length) {
+    html += '<div class="advline">建议：ΔDPS ' + fmtSigned(cands[0].TotalDPSDelta) + "</div>";
+  }
+  return '<div class="cell' + (cands.length ? " adv" : "") + '" data-slot="' + escapeHtml(en) + '">' + html + "</div>";
+}
+
+function renderEquipment(swap, md, map, icons, modmap, char) {
   var bySlot = (swap && swap.ok) ? slotCandidates(swap) : mdSwapCandidates(md);
+  var cur = (swap && swap.current) || {};
+  EQDATA = {};
+  function cell(en, cn) {
+    var c = cur[en] || null;
+    EQDATA[en] = c ? detailHtml(c, findCharItem(char, c), bySlot[en] || [], icons, map, modmap) : null;
+    return cellHtml(en, cn, c, bySlot[en] || [], map, icons);
+  }
   function col(slots) {
-    return slots.map(function (s) { return cellHtml(s[0], s[1], swap, bySlot, map); }).join("");
+    return slots.map(function (s) { return cell(s[0], s[1]); }).join("");
   }
   document.getElementById("eq-left").innerHTML = col(EQ_LEFT);
   document.getElementById("eq-center").innerHTML = col(EQ_CENTER);
   document.getElementById("eq-right").innerHTML = col(EQ_RIGHT);
-  document.getElementById("eq-bottom").innerHTML = bottomCells(swap, map);
-}
-
-// 底部药水/护符/珠宝格：Flask 与 Charm 固定列出，Jewel 按 current 里的实际数量。
-function bottomCells(swap, map) {
-  var cur = (swap && swap.current) || {};
-  var out = [];
-  ["Flask 1", "Flask 2", "Charm 1", "Charm 2", "Charm 3"].forEach(function (k) {
-    var cn = k.indexOf("Flask") === 0 ? "药水 " + k.slice(6) : "护符 " + k.slice(6);
-    out.push(cellHtml(k, cn, swap, {}, map));
-  });
+  var out = EQ_BOTTOM.map(function (s) { return cell(s[0], s[1]); });
   var n = 0;
   Object.keys(cur).forEach(function (k) {
     if (k.indexOf("Jewel ") === 0) {
       n += 1;
-      out.push(cellHtml(k, "珠宝 " + n, swap, {}, map));
+      out.push(cell(k, "珠宝 " + n));
     }
   });
-  if (!n) { out.push(cellHtml("Jewel", "珠宝", swap, {}, map)); }
-  return out.join("");
+  if (!n) { out.push(cell("Jewel", "珠宝")); }
+  document.getElementById("eq-bottom").innerHTML = out.join("");
+}
+
+// 点击装备格：高亮选中格，把该槽位的详情 HTML 填入 #item-detail。
+function bindEquipClick() {
+  document.getElementById("eq-card").addEventListener("click", function (e) {
+    var cell = e.target.closest ? e.target.closest(".cell") : null;
+    if (!cell) { return; }
+    var sel = document.querySelectorAll(".cell.sel");
+    for (var i = 0; i < sel.length; i++) { sel[i].classList.remove("sel"); }
+    cell.classList.add("sel");
+    var d = EQDATA[cell.getAttribute("data-slot")];
+    document.getElementById("item-detail").innerHTML =
+      d ? d : '<p class="hint">该槽位未记录。</p>';
+  });
 }
 
 // 防御画像：ws1/ws2 两套数值，右栏取 ws1（主武器套装）。
@@ -404,16 +592,22 @@ function main() {
       }),
       Promise.all(dicts),
       fetchJson(base + "swap_advice.json"),
-      fetchJson(base + "char_data.json")
+      fetchJson(base + "char_data.json"),
+      fetchJson("/ui/item_icons.json"),
+      fetchJson("../data/mod_exact_cn_en.json")
     ]).then(function (res) {
-      return { role: role, md: res[0], snap: res[1], map: buildEnToCn(res[2]), swap: res[3], char: res[4] };
+      return {
+        role: role, md: res[0], snap: res[1], map: buildEnToCn(res[2]),
+        swap: res[3], char: res[4], icons: res[5] || {}, modmap: buildModMap(res[6])
+      };
     });
   }).then(function (ctx) {
+    bindEquipClick();
     var md = annotate(ctx.md, ctx.map);
     renderRoleCard(ctx.role, ctx.snap, md, ctx.char);
     document.getElementById("caliber").textContent = caliberOf(md);
     // 解析类函数吃原始 md，避免词典替换干扰槽位名与英文键。
-    renderEquipment(ctx.swap, ctx.md, ctx.map);
+    renderEquipment(ctx.swap, ctx.md, ctx.map, ctx.icons, ctx.modmap, ctx.char);
     document.getElementById("stats-body").innerHTML = renderStats(ctx.md, ctx.swap, ctx.char);
     renderFull(stripSection(md, "玩家可读摘要"));
   }).catch(function (e) {
