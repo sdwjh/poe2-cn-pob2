@@ -6,27 +6,56 @@
 <title>BD 报告（只读）</title>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <style>
-body { margin: 0; background: #f5f6f8; color: #222; font: 14px/1.7 "Microsoft YaHei", system-ui, sans-serif; }
+:root {
+  --bg: #0f0f12;
+  --card: #1a1a20;
+  --border: #2a2a32;
+  --text: #e8e8ec;
+  --muted: #8a8a96;
+  --gold: #f0c674;
+  --blue: #7ec8e3;
+  --green: #7ec87e;
+  --red: #e87e7e;
+}
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.7 "Microsoft YaHei", system-ui, sans-serif; }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 16px; }
-.card { background: #fff; border: 1px solid #e2e4e8; border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
-header.card { margin-bottom: 12px; }
-header.card h1 { margin: 0 0 6px; font-size: 20px; }
-.meta { color: #555; font-size: 13px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
+header.card { margin-bottom: 12px; padding: 16px; }
+header.card h1 { margin: 0 0 8px; font-size: 22px; }
+.headline { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; margin: 8px 0 10px; }
+.headline .label { color: var(--muted); font-size: 12px; }
+.headline .skill { color: var(--blue); font-weight: 600; }
+.meta { color: var(--muted); font-size: 13px; }
 .meta div { margin: 2px 0; }
-.caliber { color: #777; font-size: 12px; margin: 0 0 10px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.grid .card h2 { margin: 0 0 8px; font-size: 15px; color: #1a4b8c; }
-.grid .card ul { margin: 0; padding-left: 18px; }
-.grid .card li { margin: 4px 0; }
-details.card { padding: 0; }
-details > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; }
+.caliber { color: var(--muted); font-size: 12px; margin: 0 0 12px; }
+.num { font-variant-numeric: tabular-nums; font-weight: 600; cursor: help; }
+.num.gold { color: var(--gold); }
+.num.blue { color: var(--blue); }
+.num.pos { color: var(--green); }
+.num.neg { color: var(--red); }
+.num.big { font-size: 1.35em; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+.grid details.card summary { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 16px; }
+.grid details.card[open] summary { border-bottom: 1px solid var(--border); }
+.grid details.card summary .t { font-weight: 600; }
+.grid details.card summary .num { font-size: 1.15em; white-space: nowrap; }
+.grid details.card summary::-webkit-details-marker { color: var(--muted); }
+.grid details.card ul { margin: 0; padding: 10px 16px 14px 34px; }
+.grid details.card li { margin: 4px 0; }
+.grid details.card li::marker { color: var(--muted); }
+details.card > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; }
+#full-report { padding: 0; }
+#full-report > summary { color: var(--muted); }
 #full-body { padding: 0 16px 16px; overflow-x: auto; }
 #full-body table { border-collapse: collapse; }
-#full-body th, #full-body td { border: 1px solid #d8dade; padding: 4px 8px; font-size: 13px; }
-#full-body h2 { font-size: 17px; border-bottom: 1px solid #e2e4e8; padding-bottom: 4px; }
-#full-body h3 { font-size: 15px; }
-#full-body pre { background: #f0f1f3; padding: 8px; overflow-x: auto; }
-.err { color: #a33; }
+#full-body th, #full-body td { border: 1px solid var(--border); padding: 4px 8px; font-size: 13px; }
+#full-body th { background: #202028; }
+#full-body h2 { font-size: 17px; color: var(--gold); border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+#full-body h3 { font-size: 15px; color: var(--blue); }
+#full-body pre { background: #14141a; padding: 8px; overflow-x: auto; }
+#full-body a { color: var(--blue); }
+.err { color: var(--red); }
 </style>
 </head>
 <body>
@@ -127,6 +156,38 @@ function cardTitle(block) {
   return "摘要";
 }
 
+// 数值高亮：带符号的增减数标绿红，DPS 数金色，EHP 与生存数蓝色；title 提示口径。
+// 输入必须是已 escape 的 HTML 文本。
+function hlNums(html) {
+  html = html.replace(/([+-]\d+(?:\.\d+)?)/g, function (m) {
+    return '<span class="num ' + (m.charAt(0) === "+" ? "pos" : "neg") +
+      '" title="相对当前配置的增减值，PoB2 口径">' + m + "</span>";
+  });
+  html = html.replace(/(DPS)\s+(\d+(?:\.\d+)?)/g, function (all, k, n) {
+    return k + ' <span class="num gold" title="这是 PoB2 期望伤害，不是面板 DPS">' + n + "</span>";
+  });
+  html = html.replace(/(EHP|生存)\s+(\d+(?:\.\d+)?)/g, function (all, k, n) {
+    return k + ' <span class="num blue" title="EHP 含护甲、闪避、抗性，不是面板血量加护盾">' + n + "</span>";
+  });
+  return html;
+}
+
+// 卡片折叠行上的关键数值：取块内第一个 DPS 或 EHP/生存数。
+function keyMetric(block) {
+  var m = block.match(/(?:主)?DPS\s+([+-]?\d+(?:\.\d+)?)/);
+  if (m) {
+    var v = m[1];
+    var cls = v.charAt(0) === "+" ? "pos" : (v.charAt(0) === "-" ? "neg" : "gold");
+    var tip = cls === "gold" ? "这是 PoB2 期望伤害，不是面板 DPS" : "相对当前配置的增减值，PoB2 口径";
+    return '<span class="num ' + cls + '" title="' + tip + '">DPS ' + v + "</span>";
+  }
+  m = block.match(/(EHP|生存)\s+(\d+(?:\.\d+)?)/);
+  if (m) {
+    return '<span class="num blue" title="EHP 含护甲、闪避、抗性，不是面板血量加护盾">' + m[1] + " " + m[2] + "</span>";
+  }
+  return "";
+}
+
 function renderCards(summaryMd) {
   var host = document.getElementById("summary-cards");
   var caliber = document.getElementById("caliber");
@@ -135,15 +196,23 @@ function renderCards(summaryMd) {
     var lines = b.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
     var bullets = lines.filter(function (l) { return l.indexOf("- ") === 0; });
     if (!bullets.length) { caliber.textContent = lines.join(" "); return; }
-    var lis = bullets.map(function (l) { return "<li>" + escapeHtml(l.slice(2)) + "</li>"; }).join("");
-    html += '<div class="card"><h2>' + escapeHtml(cardTitle(b)) + "</h2><ul>" + lis + "</ul></div>";
+    var lis = bullets.map(function (l) { return "<li>" + hlNums(escapeHtml(l.slice(2))) + "</li>"; }).join("");
+    var open = html === "" ? " open" : "";
+    html += '<details class="card"' + open + "><summary><span class=\"t\">" +
+      escapeHtml(cardTitle(b)) + "</span>" + keyMetric(b) + "</summary><ul>" + lis + "</ul></details>";
   });
   host.innerHTML = html || '<div class="card">摘要为空</div>';
 }
 
-function renderRoleCard(role, snap) {
+function renderRoleCard(role, snap, md) {
   var host = document.getElementById("role-card");
-  var html = "<h1>角色：" + escapeHtml(role) + "</h1>";
+  var html = "<h1>" + escapeHtml(role) + "</h1>";
+  var m = md && md.match(/主输出技能：(.+?)，DPS\s*([\d.]+)/);
+  if (m) {
+    html += '<div class="headline"><span class="label">主输出</span>' +
+      '<span class="skill">' + escapeHtml(m[1]) + "</span>" +
+      '<span class="num gold big" title="这是 PoB2 期望伤害，不是面板 DPS">DPS ' + escapeHtml(m[2]) + "</span></div>";
+  }
   if (!snap || !snap.ok) {
     html += '<div class="meta">状态快照不可用：status_snapshot.json 与 capability_summary.json 都没读到。</div>';
   } else {
@@ -191,7 +260,7 @@ function main() {
     });
   }).then(function (ctx) {
     var md = annotate(ctx.md, ctx.map);
-    renderRoleCard(ctx.role, ctx.snap);
+    renderRoleCard(ctx.role, ctx.snap, md);
     renderCards(sectionBody(md, "玩家可读摘要"));
     renderFull(stripSection(md, "玩家可读摘要"));
   }).catch(function (e) {
