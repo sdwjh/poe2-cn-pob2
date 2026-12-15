@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BD 报告（只读）</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+body { margin: 0; background: #f5f6f8; color: #222; font: 14px/1.7 "Microsoft YaHei", system-ui, sans-serif; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 16px; }
+.card { background: #fff; border: 1px solid #e2e4e8; border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+header.card { margin-bottom: 12px; }
+header.card h1 { margin: 0 0 6px; font-size: 20px; }
+.meta { color: #555; font-size: 13px; }
+.meta div { margin: 2px 0; }
+.caliber { color: #777; font-size: 12px; margin: 0 0 10px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.grid .card h2 { margin: 0 0 8px; font-size: 15px; color: #1a4b8c; }
+.grid .card ul { margin: 0; padding-left: 18px; }
+.grid .card li { margin: 4px 0; }
+details.card { padding: 0; }
+details > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; }
+#full-body { padding: 0 16px 16px; overflow-x: auto; }
+#full-body table { border-collapse: collapse; }
+#full-body th, #full-body td { border: 1px solid #d8dade; padding: 4px 8px; font-size: 13px; }
+#full-body h2 { font-size: 17px; border-bottom: 1px solid #e2e4e8; padding-bottom: 4px; }
+#full-body h3 { font-size: 15px; }
+#full-body pre { background: #f0f1f3; padding: 8px; overflow-x: auto; }
+.err { color: #a33; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card" id="role-card">正在加载…</header>
+  <p class="caliber" id="caliber"></p>
+  <main class="grid" id="summary-cards"></main>
+  <details class="card" id="full-report">
+    <summary>完整报告</summary>
+    <div id="full-body">正在加载…</div>
+  </details>
+</div>
+<script>
+"use strict";
+var ROLE_FALLBACK = "poe2-cn-wegame-1.0";
+
+function fetchText(url) {
+  return fetch(url).then(function (r) {
+    if (!r.ok) { throw new Error(url + " -> " + r.status); }
+    return r.text();
+  });
+}
+
+function fetchJson(url) {
+  return fetch(url).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// 词典反查成英文到中文；同一个英文取第一个出现的中文。
+// 两种格式都支持：对象 {中文: 英文}（skills/base_types/support_gem）与数组 [{cn, en}]（unique）。
+function buildEnToCn(dicts) {
+  var m = {};
+  dicts.forEach(function (d) {
+    if (!d) { return; }
+    if (Array.isArray(d)) {
+      d.forEach(function (item) {
+        if (item && typeof item.cn === "string" && typeof item.en === "string" && item.en && !(item.en in m)) {
+          m[item.en] = item.cn;
+        }
+      });
+      return;
+    }
+    Object.keys(d).forEach(function (cn) {
+      var en = d[cn];
+      if (typeof en === "string" && en && !(en in m)) { m[en] = cn; }
+    });
+  });
+  return m;
+}
+
+function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+// 英文标识符旁补国服中文名：反查不到就不动；已带（）标注的跳过，不重复加。
+function annotate(md, map) {
+  Object.keys(map).sort(function (a, b) { return b.length - a.length; }).forEach(function (en) {
+    var re;
+    try {
+      re = new RegExp("(^|[^A-Za-z0-9])" + escapeRe(en) + "(?![A-Za-z0-9])(?![（(])", "gm");
+    } catch (e) { return; }
+    md = md.replace(re, function (all, pre) { return pre + en + "（" + map[en] + "）"; });
+  });
+  return md;
+}
+
+function sectionBody(md, title) {
+  var head = "## " + title;
+  var i = md.indexOf(head);
+  if (i < 0) { return ""; }
+  var rest = md.slice(i + head.length);
+  var j = rest.indexOf("\n## ");
+  return j < 0 ? rest : rest.slice(0, j);
+}
+
+function stripSection(md, title) {
+  var head = "## " + title;
+  var i = md.indexOf(head);
+  if (i < 0) { return md; }
+  var rest = md.slice(i + head.length);
+  var j = rest.indexOf("\n## ");
+  return j < 0 ? md.slice(0, i) : md.slice(0, i) + rest.slice(j + 1);
+}
+
+function splitBlocks(text) {
+  return text.split(/\n[ \t]*\n/).map(function (b) { return b.trim(); }).filter(Boolean);
+}
+
+function cardTitle(block) {
+  if (block.indexOf("主输出技能") >= 0) { return "输出来源"; }
+  if (block.indexOf("消融") >= 0) { return "消融实测"; }
+  if (block.indexOf("每升 1 级") >= 0 || block.indexOf("每点") >= 0 || block.indexOf("每 1 单位") >= 0) { return "什么值得堆"; }
+  if (block.indexOf("空槽") >= 0 || block.indexOf("换成") >= 0) { return "换装"; }
+  if (block.indexOf("辅助") >= 0) { return "辅助变更实测"; }
+  if (block.indexOf("生存") >= 0) { return "生存与输出取舍"; }
+  if (block.indexOf("空的") >= 0) { return "数据缺失"; }
+  return "摘要";
+}
+
+function renderCards(summaryMd) {
+  var host = document.getElementById("summary-cards");
+  var caliber = document.getElementById("caliber");
+  var html = "";
+  splitBlocks(summaryMd).forEach(function (b) {
+    var lines = b.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
+    var bullets = lines.filter(function (l) { return l.indexOf("- ") === 0; });
+    if (!bullets.length) { caliber.textContent = lines.join(" "); return; }
+    var lis = bullets.map(function (l) { return "<li>" + escapeHtml(l.slice(2)) + "</li>"; }).join("");
+    html += '<div class="card"><h2>' + escapeHtml(cardTitle(b)) + "</h2><ul>" + lis + "</ul></div>";
+  });
+  host.innerHTML = html || '<div class="card">摘要为空</div>';
+}
+
+function renderRoleCard(role, snap) {
+  var host = document.getElementById("role-card");
+  var html = "<h1>角色：" + escapeHtml(role) + "</h1>";
+  if (!snap || !snap.ok) {
+    html += '<div class="meta">状态快照不可用：status_snapshot.json 与 capability_summary.json 都没读到。</div>';
+  } else {
+    var env = snap.environment || {};
+    var caps = snap.capabilities || {};
+    html += '<div class="meta">'
+      + "<div>HEAD " + escapeHtml(String(env.head == null ? "未知" : env.head))
+      + "，分支 " + escapeHtml(String(env.branch == null ? "未知" : env.branch))
+      + "，领先 origin " + escapeHtml(String(env.ahead_of_origin == null ? "未知" : env.ahead_of_origin)) + " 个提交</div>"
+      + "<div>可用工具 " + escapeHtml(String(caps.available_tools == null ? "未知" : caps.available_tools))
+      + " 个，未使用 " + escapeHtml(String(caps.not_yet_used_count == null ? "未知" : caps.not_yet_used_count)) + " 个</div>"
+      + "<div>建议下一步：" + escapeHtml(String(snap.suggested_first_action || "无")) + "</div>"
+      + "</div>";
+  }
+  host.innerHTML = html;
+}
+
+function renderFull(md) {
+  var host = document.getElementById("full-body");
+  if (window.marked && marked.parse) {
+    host.innerHTML = marked.parse(md);
+  } else {
+    var pre = document.createElement("pre");
+    pre.textContent = md;
+    host.innerHTML = "";
+    host.appendChild(pre);
+  }
+}
+
+function main() {
+  fetchText("../current_role.txt").catch(function () { return ROLE_FALLBACK; }).then(function (role) {
+    role = role.trim() || ROLE_FALLBACK;
+    var base = "../data/roles/" + encodeURIComponent(role) + "/";
+    var dicts = ["skills_cn_en.json", "base_types_cn_en.json", "support_gem_cn_en.json", "unique_cn_en.json"].map(function (f) {
+      return fetchJson(base + f);
+    });
+    return Promise.all([
+      fetchText(base + "bd_report.md"),
+      fetchJson(base + "status_snapshot.json").then(function (s) {
+        return s ? s : fetchJson(base + "capability_summary.json");
+      }),
+      Promise.all(dicts)
+    ]).then(function (res) {
+      return { role: role, md: res[0], snap: res[1], map: buildEnToCn(res[2]) };
+    });
+  }).then(function (ctx) {
+    var md = annotate(ctx.md, ctx.map);
+    renderRoleCard(ctx.role, ctx.snap);
+    renderCards(sectionBody(md, "玩家可读摘要"));
+    renderFull(stripSection(md, "玩家可读摘要"));
+  }).catch(function (e) {
+    document.getElementById("role-card").innerHTML =
+      '<h1 class="err">加载失败</h1><div class="meta">' + escapeHtml(String(e)) + "</div>";
+  });
+}
+
+main();
+</script>
+</body>
+</html>
