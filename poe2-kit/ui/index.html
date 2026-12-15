@@ -100,6 +100,11 @@ header.card h1 { margin: 0 0 8px; font-size: 22px; }
 .detailbox .dsockets { display: flex; gap: 4px; margin-top: 6px; }
 .detailbox .dsockets img { width: 32px; height: 32px; object-fit: contain; }
 .detailbox .dadv { margin-top: 6px; font-size: 13px; color: var(--green); }
+#item-detail .rhead { font-size: 15px; color: var(--gold); margin-bottom: 4px; }
+#item-detail .rlist { margin-top: 6px; }
+#item-detail .rrow { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 2px 0; border-bottom: 1px dashed var(--border); }
+#item-detail .rrow:last-child { border-bottom: 0; }
+#item-detail .rname { color: var(--text); }
 .sg { margin: 12px 16px 4px; font-size: 12px; letter-spacing: 1px; color: var(--gold); }
 .srow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 3px 16px; border-bottom: 1px dashed var(--border); }
 .srow:last-child { border-bottom: 0; }
@@ -138,7 +143,7 @@ header.card h1 { margin: 0 0 8px; font-size: 22px; }
       <h2 class="ptitle">装备</h2>
       <div class="eq" id="eq-grid"></div>
       <div class="eq-jewels" id="eq-jewels"></div>
-      <div id="item-detail" class="detailbox"><p class="hint">鼠标悬停装备格查看装备信息；触屏设备点击装备格。</p></div>
+      <div id="item-detail" class="detailbox"><p class="hint">角色数据已就绪，显示在上方装备栏。想为哪个部位跑 PoB2 测试？点选装备格查看该部位报告；悬停查看装备信息。</p></div>
     </section>
     <section class="card">
       <h2 class="ptitle">属性</h2>
@@ -170,6 +175,21 @@ var EQ_SLOTS = [
   ["g-lifeflask", "Flask 1"], ["g-manflask", "Flask 2"]];
 // 护符占 Charms 区内三个 1×1 格；珠宝在 poe.ninja 框架中无对应网格区，排在框架下方一小行。
 var EQ_EMPTY = ["g-ring3", "g-trinket"];
+// 槽位名到中文：报告栏标题用。
+var SLOT_CN = {
+  "Weapon 1": "武器 1", "Weapon 2": "武器 2",
+  "Weapon 1 Swap": "武器组 2 主手", "Weapon 2 Swap": "武器组 2 副手",
+  "Weapon Empty": "武器位",
+  "Helmet": "头盔", "Body Armour": "胸甲", "Gloves": "手套", "Boots": "鞋子",
+  "Belt": "腰带", "Amulet": "护身符", "Ring 1": "戒指 1", "Ring 2": "戒指 2",
+  "Flask 1": "药剂 1", "Flask 2": "药剂 2",
+  "Charm 1": "护符 1", "Charm 2": "护符 2", "Charm 3": "护符 3"
+};
+function slotCn(en) {
+  if (SLOT_CN[en]) { return SLOT_CN[en]; }
+  if (en && en.indexOf("Jewel") === 0) { return "珠宝"; }
+  return en || "未记录";
+}
 var RARITY_CN = { NORMAL: "普通", MAGIC: "魔法", RARE: "稀有", UNIQUE: "唯一" };
 var PROP_CN = { "Armour": "护甲", "Energy Shield": "能量护盾", "Evasion": "闪避", "Evasion Rating": "闪避值",
   "Physical Damage": "物理伤害", "Fire Damage": "火焰伤害", "Cold Damage": "冰冷伤害",
@@ -459,6 +479,47 @@ function detailHtml(cur, item, cands, icons, map, modmap) {
   return html;
 }
 
+// 点击装备格后，框栏显示该部位的 PoB2 换装简洁报告：基准数与实测候选的增减值。
+function reportHtml(en, swap, map, char) {
+  var cur = (swap && swap.current && swap.current[en]) || null;
+  var cands = (EQCTX && EQCTX.bySlot[en]) || [];
+  var name = "";
+  if (cur) {
+    name = String(cur.name || "").split(", ")[0];
+    if (!name || name.indexOf("?") >= 0) {
+      var it = findCharItem(char, cur);
+      if (it && it.name) { name = it.name; }
+    }
+    if (name) { name = map[name] || name; }
+    else { name = curText(cur, map); }
+  }
+  var html = '<div class="rhead">' + escapeHtml(slotCn(en)) + "　PoB2 换装报告</div>";
+  html += '<div class="dsub">当前穿戴：' + escapeHtml(name || "未记录") + "</div>";
+  var base = (swap && swap.base) || {};
+  if (base.TotalDPS != null) {
+    html += '<div class="dsub">基准 总DPS ' + Math.round(base.TotalDPS) +
+      "，EHP " + Math.round(base.TotalEHP || 0) + "</div>";
+  }
+  if (cands.length) {
+    html += '<div class="rlist">';
+    cands.slice(0, 3).forEach(function (r) {
+      html += '<div class="rrow"><span class="rname">' +
+        escapeHtml(r.cn || r.en || r.id || "未记录") + "</span><span>ΔDPS " +
+        '<span class="num ' + ((r.TotalDPSDelta || 0) >= 0 ? "pos" : "neg") + '">' +
+        fmtSigned(r.TotalDPSDelta) + "</span>　ΔEHP " +
+        '<span class="num ' + ((r.TotalEHPDelta || 0) >= 0 ? "pos" : "neg") + '">' +
+        fmtSigned(r.TotalEHPDelta) + "</span></span></div>";
+    });
+    html += "</div>";
+    if (cands.length > 3) {
+      html += '<div class="dsub">其余 ' + (cands.length - 3) + " 个候选未列出。</div>";
+    }
+  } else {
+    html += '<p class="hint">该部位未跑 PoB2 测试。</p>';
+  }
+  return html;
+}
+
 // 空格占位与已填格共用同一网格区，已填格叠在占位之上；图标按网格区跨度绝对居中。
 function cellInner(en, area, id) {
   var ctx = EQCTX;
@@ -483,7 +544,7 @@ function renderEquipment(swap, md, map, icons, modmap, char) {
   var bySlot = (swap && swap.ok) ? slotCandidates(swap) : mdSwapCandidates(md);
   var cur = (swap && swap.current) || {};
   EQDATA = {};
-  EQCTX = { cur: cur, bySlot: bySlot, map: map, icons: icons, modmap: modmap, char: char };
+  EQCTX = { swap: swap, cur: cur, bySlot: bySlot, map: map, icons: icons, modmap: modmap, char: char };
   var html = '<div class="wtabs" id="eq-wtabs" style="grid-area: WTab;"></div>' +
     '<div class="wtabs" id="eq-otabs" style="grid-area: OTab;"></div>';
   html += slotHtml("g-weapon", "Weapon 1", "eq-wwrap");
@@ -549,7 +610,7 @@ function bindWeaponTabs() {
   });
 }
 
-// 点击装备格：高亮选中格，把该槽位的详情 HTML 填入 #item-detail。
+// 点击装备格：高亮选中格，把该部位的 PoB2 简洁报告填入 #item-detail。
 function bindEquipClick() {
   document.getElementById("eq-card").addEventListener("click", function (e) {
     var cell = e.target.closest ? e.target.closest(".cell") : null;
@@ -557,29 +618,38 @@ function bindEquipClick() {
     var sel = document.querySelectorAll(".cell.sel");
     for (var i = 0; i < sel.length; i++) { sel[i].classList.remove("sel"); }
     cell.classList.add("sel");
-    var d = EQDATA[cell.getAttribute("data-slot")];
+    var slot = cell.getAttribute("data-slot");
     document.getElementById("item-detail").innerHTML =
-      d ? d : '<p class="hint">该槽位未记录。</p>';
+      reportHtml(slot, EQCTX && EQCTX.swap, EQCTX ? EQCTX.map : {}, EQCTX ? EQCTX.char : null);
   });
 }
 
-// 悬停装备格：把该槽位详情以跟随光标的浮层显示，移出装备面板即收起。
+// 悬停装备格：浮层显示该槽位详情，位置限制在装备框内，离开格子即收起。
 function bindEquipHover() {
   var tip = document.getElementById("tooltip");
+  var card = document.getElementById("eq-card");
   var shown = null;
+  function hide() {
+    tip.style.display = "none";
+    shown = null;
+  }
   function place(e) {
     var pad = 14;
     var w = tip.offsetWidth, h = tip.offsetHeight;
+    var r = card.getBoundingClientRect();
     var x = e.clientX + pad, y = e.clientY + pad;
-    if (x + w > window.innerWidth - 8) { x = Math.max(8, e.clientX - w - pad); }
-    if (y + h > window.innerHeight - 8) { y = Math.max(8, window.innerHeight - h - 8); }
+    if (x + w > r.right - 4) { x = e.clientX - w - pad; }
+    if (x < r.left + 4) { x = r.left + 4; }
+    if (x + w > r.right - 4) { x = Math.max(r.left + 4, r.right - w - 4); }
+    if (y + h > r.bottom - 4) { y = e.clientY - h - pad; }
+    if (y < r.top + 4) { y = r.top + 4; }
+    if (y + h > r.bottom - 4) { y = Math.max(r.top + 4, r.bottom - h - 4); }
     tip.style.left = x + "px";
     tip.style.top = y + "px";
   }
-  var card = document.getElementById("eq-card");
-  card.addEventListener("mouseover", function (e) {
+  card.addEventListener("mousemove", function (e) {
     var cell = e.target.closest ? e.target.closest(".cell") : null;
-    if (!cell) { return; }
+    if (!cell) { hide(); return; }
     var slot = cell.getAttribute("data-slot");
     if (slot !== shown) {
       var d = EQDATA[slot];
@@ -589,13 +659,7 @@ function bindEquipHover() {
     tip.style.display = "block";
     place(e);
   });
-  card.addEventListener("mousemove", function (e) {
-    if (tip.style.display === "block") { place(e); }
-  });
-  card.addEventListener("mouseleave", function () {
-    tip.style.display = "none";
-    shown = null;
-  });
+  card.addEventListener("mouseleave", hide);
 }
 
 // 防御画像：ws1/ws2 两套数值，右栏取 ws1（主武器套装）。

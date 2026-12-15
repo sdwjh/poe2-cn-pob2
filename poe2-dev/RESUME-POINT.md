@@ -120,7 +120,7 @@
 | 目的 | 命令 |
 |---|---|
 | 全量测试 | `python poe2-kit/run_all_tests.py` |
-| 网页版报告（只读） | `python poe2-kit/ui/serve.py` 后打开 http://localhost:8002 看网页版报告 |
+| 网页版报告（交互层） | `python poe2-kit/ui/serve.py` 后打开 http://localhost:8002 看网页版报告；报告页面规则见 AGENT-API.md「交互层（报告页面）」 |
 | 列全 PoB2 认不出的技能/基底/树节点 | `python poe2-kit/import_gaps.py --data-dir <角色目录>`（一条命令列出引擎导入时报不出、PoB2 侧没有的条目，分「纯 PoB2 缺口」与「我们词典可补」两类；加 `--json` 出结构化清单） |
 | 跨角色回归（会重建产物，慎跑） | `python poe2-kit/regress.py --sample <角色名>` |
 | 单角色产物目录解析 | `python poe2-kit/test_paths.py` 相关函数，或设 `POE2_DATA_DIR` |
