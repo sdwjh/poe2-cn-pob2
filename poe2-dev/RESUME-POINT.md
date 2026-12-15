@@ -130,6 +130,7 @@
 | 偏差证据链 | `poe2-dev/DEVIATIONS.md` |
 | 硬约束 | `poe2-dev/HARD-CONSTRAINTS.md` |
 | 判据清单 | `poe2-dev/JUDGE-CRITERIA.md` |
+| 词条驱动流水线设计 | `poe2-dev/AFFIX-DRIVEN-DESIGN.md`（伤害结构优先口径，设计定稿，待实施） |
 
 ## 五、本轮两项确认（2026-12-11）
 
