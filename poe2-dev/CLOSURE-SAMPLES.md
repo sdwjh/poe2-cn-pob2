@@ -93,7 +93,7 @@ python poe2-kit/gap_closure.py --data-dir poe2-kit/data/roles/poe2-cn-wegame-1.0
    珠宝 / 天赋类变体**刻意**归因为 `tree_effect`（`affectedGroupId = null`、
    `confidence = low`），规则写在它的 docstring 里：「珠宝改树，不绑定单一 socket group」。
    这条规则被 `test_attribution.py` 的两条断言显式锁定
-   （单测 5 与真实 3），★ 所以本轮不改。
+   （单测 5 与真实 3），所以本轮不改。
 
 ### 为什么装备替换全是负的（决定性实验）
 
@@ -127,19 +127,19 @@ python poe2-kit/gap_closure.py --data-dir poe2-kit/data/roles/poe2-cn-wegame-1.0
 ### 顺带修掉的一个缺陷
 
 pareto 的组合候选原本会收进「技能组消融」维度。那是诊断维度（拿掉一个组看输出掉多少），
-它的 ΔDPS 是对批量路径自有基线算的，★ 与角色的 `all_skill_dps.json` 不同口径，
+它的 ΔDPS 是对批量路径自有基线算的，与角色的 `all_skill_dps.json` 不同口径，
 混进组合会让报告写出「移除 7 个技能组能涨 17207 DPS」这种假结论。
 现在组合候选已排除该维度，组合里只剩真正可执行的改动。
 
 ### 遗留
 
-- T4d 若要转绿，需要动 `attribute_records` 的珠宝 / 天赋归因规则（★ 那被 `test_attribution.py` 锁定），
-  或让换装口径下出现正收益的装备变体（★ 需要角色在身装备不是多词缀强装）。
+- T4d 若要转绿，需要动 `attribute_records` 的珠宝 / 天赋归因规则（那被 `test_attribution.py` 锁定），
+  或让换装口径下出现正收益的装备变体（需要角色在身装备不是多词缀强装）。
   两者都超出本轮「不扩功能、不改设计边界」的范围，所以本轮只给结论，不动。
 - 珠宝 / 天赋变体的 DPS 变化确实落在具体组上（组合成员的 `affectedDeltaDps = 684.7` 就是主输出的变化量），
   `tree_effect` 归因只是不写死组号，不是说它不影响主输出。
-- `records_full.jsonl` 是追加写的，★ 多次跑管线会让同一个变体 id 出现多条记录（本次 501 条里 111 个唯一 id）。
-  本轮没改这个行为（★ 既有设计），★ 但报告里的统计要看唯一 id。
+- `records_full.jsonl` 是追加写的，多次跑管线会让同一个变体 id 出现多条记录（本次 501 条里 111 个唯一 id）。
+  本轮没改这个行为（既有设计），但报告里的统计要看唯一 id。
 ## 五、市场环节
 
 ### 结论
