@@ -360,6 +360,7 @@ def main():
     ap.add_argument("--data-dir", default=None, help="角色产物目录")
     ap.add_argument("--skill", default=None, help="目标技能")
     ap.add_argument("--out", default=None, help="输出 JSON")
+    ap.add_argument("--verify", action="store_true", help="把每个部位的天花板组合喂一次 PoB2")
     a = ap.parse_args()
     import slot_gap as sg
     dd = Path(a.data_dir).resolve() if a.data_dir else (HERE / "data")
@@ -369,6 +370,24 @@ def main():
         print("缺口表没建起来：%s" % table.get("reason"))
         return 1
     idx = ai.family_index()
+    # 优先用缺口表算好的 ceilings 段（★ 同一套算法，★ 避免两处漂移）
+    _tbl_ceilings = table.get("ceilings") or {}
+    if _tbl_ceilings:
+        out = {"schema_version": "1.0", "skill": a.skill, "slots": _tbl_ceilings}
+        if a.verify:
+            out["verify"] = verify_all(dd, char, table)
+        if a.out:
+            Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+            print("已写 " + a.out)
+        for _slot, _v in out["slots"].items():
+            _c = _v.get("ceiling") or {}
+            _cur = _v.get("current") or {}
+            print("%-18s %-9s %-18s 前缀 %d 后缀 %d | 覆盖 %d 缺 %d 档差 %d" % (
+                  _slot, _v.get("line", "")[:6], str(_v.get("base"))[:18],
+                  len(_c.get("prefix") or []), len(_c.get("suffix") or []),
+                  len(_cur.get("covered") or []), len(_cur.get("missing") or []),
+                  len(_cur.get("tierGap") or [])))
+        return 0
     out = {"schema_version": "1.0", "skill": a.skill, "slots": {}}
     for _line in ("output", "survival"):
         _ln = (table.get("lines") or {}).get(_line) or {}

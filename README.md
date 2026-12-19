@@ -354,6 +354,8 @@ python pareto_scan.py --data-dir data           # -> data/scan/pareto.json
    条件型辅助石（statMap 带 var 的，如移动后伤害、消耗怒火）先按 `CONDITION_CONFIGS` 表
    补开 PoB2 对应配置项再算，避免低估。
    辅助石乘区先于装备天花板固定，避免装备天花板建在未优化的辅助组合上。
+   三条实测坑（属性需求不满足会被 PoB2 整颗跳过、对比基准要用本组 DPS 而不是主输出、
+   类别是乘区不是互斥）记在设计文档 13.6 节。
 4. **市场对接暂停**。交易侧另需 `POESESSID` 与 cookie，受限流约束（600 次 / 3 小时），暂不推进。
 5. **仅 Windows 跑通**。PoB2 无头宿主用 ctypes 加载 `lua51.dll`；macOS / Linux 需另做移植。
 6. **PoB2 不建模词缀声明清单**（`poe2-kit/POB2-NOT-MODELED.md`）。6 条国服词缀在 PoB2 侧无法作为装备词缀表达：

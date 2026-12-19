@@ -269,6 +269,7 @@ def build_gap_table(char, skill_ref, index=None):
             _hits = _sc.current_affixes(_item or {}, idx)
             _cmp = _sc.compare(_ceil, _hits, idx)
             _ceil_rows["%s|%s" % (_r.get("line") or "output", _r.get("slot"))] = {
+                "base": _base, "item": _r.get("item"), "kind": _r.get("kind"),
                 "ceiling": _ceil, "current": _cmp,
                 "marketAnchors": _sc.market_anchors(_cmp, _ceil)}
     except Exception:

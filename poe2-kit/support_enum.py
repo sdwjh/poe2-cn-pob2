@@ -105,7 +105,49 @@ def compatible(detail, skill_types):
     return True
 
 
-def compatible_pool(skill_types, only_lineage=None):
+def character_attributes(char, data_dir=None):
+    """角色的力量 / 敏捷 / 智力。
+
+    从角色产物目录的 pob2_output.json 的 player 面板读（★ ws1 的面板）。
+    """
+    _out = {"Str": 0, "Dex": 0, "Int": 0}
+    _paths = []
+    if data_dir:
+        _paths.append(Path(data_dir) / "pob2_output.json")
+    _env = os.environ.get("POE2_DATA_DIR")
+    if _env:
+        _paths.append(Path(_env) / "pob2_output.json")
+    _paths.append(DATA / "roles" / "poe2-cn-wegame-1.0" / "pob2_output.json")
+    for _po in _paths:
+        try:
+            if not _po.is_file():
+                continue
+            _j = json.loads(_po.read_text(encoding="utf-8"))
+            _p = ((_j.get("panels") or {}).get("ws1") or {}).get("player") or {}
+            _out = {"Str": _p.get("Str") or 0, "Dex": _p.get("Dex") or 0, "Int": _p.get("Int") or 0}
+            if any(_out.values()):
+                break
+        except Exception:
+            continue
+    return _out
+
+
+def attribute_ok(candidate, attrs):
+    """辅助石的属性需求是否满足。
+
+    ★ PoB2 导入辅助石时会校验属性需求（★ 不足则整颗被跳过，★ 表现是「换上去没反应」），
+    ★ 所以候选池必须先过滤掉用不了的。
+    """
+    _a = attrs or {}
+    if not _a:
+        return True
+    for _k, _attr in (("reqStr", "Str"), ("reqDex", "Dex"), ("reqInt", "Int")):
+        _need = candidate.get(_k) or 0
+        if _need and (_a.get(_attr) or 0) < _need:
+            return False
+    return True
+
+def compatible_pool(skill_types, only_lineage=None, attrs=None):
     """按技能标签筛出兼容的辅助石池。
 
     返回 [{"name","id","gemFamily","category","color","isLineage","conditions"}...]
@@ -135,8 +177,9 @@ def compatible_pool(skill_types, only_lineage=None):
                     "isLineage": _lin,
                     "conditions": _d.get("conditions") or [],
                     "requireSkillTypes": _d.get("requireSkillTypes") or [],
-                    "excludeSkillTypes": _d.get("excludeSkillTypes") or []})
-    out.sort(key=lambda r: (r["category"], r["name"]))
+                    "excludeSkillTypes": _d.get("excludeSkillTypes") or [],
+                    "reqStr": g.get("reqStr") or 0, "reqDex": g.get("reqDex") or 0,
+                    "reqInt": g.get("reqInt") or 0, "level": g.get("level") or 0})
     return out
 
 def slot_support_slots(char):
@@ -179,12 +222,13 @@ def condition_config_for(candidate):
     return out
 
 
-def build_candidates(char, skill_types, structure=None):
+def build_candidates(char, skill_types, structure=None, data_dir=None):
     """按角色与技能标签生成辅助石候选清单。
 
     返回 {"pool": [...], "slots": [{groupIndex, skill, supports, candidates, byCategory}]}
     """
-    pool = compatible_pool(skill_types)
+    _attrs = character_attributes(char, data_dir)
+    pool = compatible_pool(skill_types, attrs=_attrs)
     slots = []
     for sl in slot_support_slots(char):
         _have = set()
@@ -198,7 +242,42 @@ def build_candidates(char, skill_types, structure=None):
                     _used_cat.add(c.get("category"))
                     break
         _cands = [c for c in pool
-                  if c["name"] not in _have and c.get("category") not in _used_cat]
+                  if c["name"] not in _have and attribute_ok(c, _attrs)]
+        # 类别在引擎里是乘区（Modules/CalcSetup.lua:2723-2725 的
+        # RedSupportGems / GreenSupportGems / BlueSupportGems），
+        # 不是互斥，所以不排除该槽已占用的类别；
+        # 去重发生在候选之间（每类别只留实测最好的那颗）。
+        # 候选排序：同族的先测（相关的族优先），再按字母。
+        # 同类别不能重复插：该槽现有的辅助占住了它的类别。
+        _cur_fams = set()
+        for _s in sl["supports"]:
+            for _c in pool:
+                if _c["name"] == _s.get("name"):
+                    _cur_fams.update(c.get("gemFamily") or [])
+                    break
+        # 候选排序：同族的高等级先测，然后按族轮流取（★ 保证前几颗就覆盖不同族，
+        # ★ 而不是按字母序把同一族的连续几颗都占掉）。
+        _by_fam = {}
+        for _c in _cands:
+            _fk = (tuple(sorted(_c.get("gemFamily") or [])) or ("",),)
+            _by_fam.setdefault(_fk, []).append(_c)
+        for _fk in _by_fam:
+            _by_fam[_fk].sort(key=lambda c: (-(c.get("level") or 0), c.get("name") or ""))
+        _order = []
+        _i = 0
+        while True:
+            _added = False
+            for _fk in sorted(_by_fam):
+                if _i < len(_by_fam[_fk]):
+                    _order.append(_by_fam[_fk][_i])
+                    _added = True
+            if not _added:
+                break
+            _i += 1
+        # 同族的先测（★ 相关的族优先）
+        _rel = [c for c in _order if (set(c.get("gemFamily") or []) & _cur_fams)]
+        _rest = [c for c in _order if not (set(c.get("gemFamily") or []) & _cur_fams)]
+        _cands = _rel + _rest
         slots.append({"groupIndex": sl["groupIndex"], "skill": sl["skill"],
                       "supports": sl["supports"],
                       "usedCategories": sorted(_used_cat),
@@ -260,7 +339,7 @@ def group_dps_baseline(dd, group_index):
         return None
     return max(_mine, key=lambda r: r.get("dps") or 0)
 
-def measure_candidate(dd, char, group_index, old_name, new_name, tag):
+def measure_candidate(dd, char, group_index, old_name, new_name, tag, level=None, quality=None):
     """把某个辅助槽的辅助换成候选，喂 PoB2 重算，返回 ΔDPS。
 
     走的是扫描层同一套路径（support_swap 变体 + run_build + scan_all_dps），
@@ -269,7 +348,9 @@ def measure_candidate(dd, char, group_index, old_name, new_name, tag):
     import marginal_scan as ms
     import gap_closure as gc
     _v = {"id": "supenum_" + tag, "kind": "support_swap", "group": group_index,
-          "removed": old_name, "added": new_name, "group_index": group_index}
+          "removed": old_name, "added": new_name, "group_index": group_index,
+          # Level / Quality 要按 PoB2 读的格式写（★ 属性格式不对，★ PoB2 会忽略这颗辅助石）
+          "added_level": level, "added_quality": quality}
     try:
         _vc = ms.apply_variant(char, _v, {})
     except Exception as e:
@@ -305,12 +386,14 @@ def enumerate_slots(dd, char, plan, base_dps, limit_per_slot=6, only_family=None
             if _m.get("ok"):
                 _row["ok"] = True
                 _row["dps"] = _m.get("dps")
-                _row["deltaDps"] = round((_m.get("dps") or 0) - (slot_base or 0), 1)
+                _row["deltaDps"] = round((_m.get("dps") or 0) - (slot_base or 0), 1) if slot_base else None
+                # 没有 DPS 基准的组（召唤 / 光环 / 辅助类）不参与排序
+                _row["noDpsBaseline"] = not bool(slot_base)
             else:
                 _row["ok"] = False
                 _row["reason"] = _m.get("reason")
             _rows.append(_row)
-        _rows.sort(key=lambda r: -(r.get("deltaDps") or 0))
+        _rows.sort(key=lambda r: -(r.get("deltaDps") if r.get("deltaDps") is not None else 0))
         # 同类别只留最好的那颗（类别互斥，不能同时插）
         _best_by_cat = {}
         for r in _rows:
@@ -318,7 +401,7 @@ def enumerate_slots(dd, char, plan, base_dps, limit_per_slot=6, only_family=None
             if _c not in _best_by_cat:
                 _best_by_cat[_c] = r
         _picked = list(_best_by_cat.values())
-        _picked.sort(key=lambda r: -(r.get("deltaDps") or 0))
+        _picked.sort(key=lambda r: -(r.get("deltaDps") if r.get("deltaDps") is not None else 0))
         results.append({"groupIndex": _gi, "skill": slot.get("skill"),
                         "currentSupports": slot.get("supports"),
                         "recommended": _picked[0] if _picked else None,
@@ -327,6 +410,39 @@ def enumerate_slots(dd, char, plan, base_dps, limit_per_slot=6, only_family=None
                         "note": "同类别不能同时插（类别：力量 / 敏捷 / 智力）"})
     return results
 
+
+def apply_recommended(char, results):
+    """把每个槽位的推荐辅助石应用回构筑。
+
+    ★ 用途：★ 辅助石乘区先于装备天花板固定，★ 避免装备天花板建在未优化的辅助组合上。
+    ★ 先跑辅助石枚举，★ 把推荐应用回构筑，★ 再算部位天花板。
+    """
+    _chars = json.loads(json.dumps(char))
+    _applied = []
+    _by_gi = {r.get("groupIndex"): r for r in (results or [])}
+    for _gi, _sk in enumerate(_chars.get("skills") or []):
+        _r = _by_gi.get(_gi)
+        if not _r:
+            continue
+        _rec = _r.get("recommended")
+        if not _rec:
+            continue
+        _socks = _sk.get("socketedItems") or []
+        _sup_idx = [i for i, s in enumerate(_socks) if s.get("support")]
+        if not _sup_idx:
+            continue
+        # ★ 替换该槽的第一颗辅助（★ 类别互斥，★ 目标类别未占用）
+        _i = _sup_idx[0]
+        _old = _socks[_i].get("typeLine")
+        _socks[_i] = {"typeLine": _rec.get("name"), "support": True,
+                      "properties": [{"name": "SupportGem", "values": []},
+                                     {"name": "Level", "values": [1]},
+                                     {"name": "Quality", "values": [20]}]}
+        _applied.append({"groupIndex": _gi, "skill": _sk.get("typeLine"),
+                         "removed": _old, "added": _rec.get("name"),
+                         "deltaDps": _rec.get("deltaDps")})
+    _chars["skills"] = _chars.get("skills") or []
+    return _chars, _applied
 
 def main():
     ap = argparse.ArgumentParser()
@@ -346,7 +462,7 @@ def main():
         print("技能定位失败：%s" % _tags.get("reason"))
         return 1
     _types = list(_tags.get("raw_tags") or [])
-    _plan = build_candidates(char, _types, st)
+    _plan = build_candidates(char, _types, st, data_dir=dd)
     print("目标技能：%s（标签 %d 个）" % (_ref, len(_types)))
     print("兼容辅助石池：%d 颗（类别：%s）" % (len(_plan["pool"]),
           "、".join(sorted(set(c["category"] for c in _plan["pool"])))))

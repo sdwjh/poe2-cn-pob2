@@ -233,9 +233,94 @@ def test_support_enum():
           set(_by) == set(["力量", "敏捷"]) and len(_by["力量"]) == 2, str(_by))
 
 
+def test_damage_profiles():
+    print("T-K10 伤害类型口径")
+    _r = af.damage_profiles_for("Eviscerate")
+    check("K10.1 技能定位成功", bool(_r.get("ok")), str(_r.get("reason")))
+    _profs = _r.get("profiles") or []
+    check("K10.2 有命中的口径", bool(_profs), "空")
+    check("K10.3 口径带前缀族与后缀族",
+          all(("prefix" in p and "suffix" in p) for p in _profs), "有口径缺字段")
+    check("K10.4 口径带要求标签",
+          all(p.get("tags") for p in _profs), "有口径缺 tags")
+    _fams = _r.get("families") or []
+    check("K10.5 族带前后缀倾向",
+          all(f.get("kind") for f in _fams), "有族缺 kind")
+    for _p in _profs:
+        _both = set(_p.get("prefix") or []) & set(_p.get("suffix") or [])
+        check("K10.6 口径 %s 前后缀族不重叠" % _p.get("id"), not _both, str(_both))
+
+
+def test_apply_recommended():
+    print("T-K11 辅助石乘区先固定")
+    check("K11.1 有 apply_recommended", hasattr(se, "apply_recommended"), "缺函数")
+    if CHAR is None:
+        skip("apply_recommended", "没有角色数据")
+        return
+    _fake = [{"groupIndex": 8, "recommended": {"name": "Faster Cast", "deltaDps": 120.5}}]
+    _c2, _ap = se.apply_recommended(CHAR, _fake)
+    check("K11.2 返回应用清单", isinstance(_ap, list) and len(_ap) == 1, str(_ap))
+    if _ap:
+        check("K11.3 记录了换下的辅助", bool(_ap[0].get("removed")), str(_ap[0]))
+        check("K11.4 记录了换上的辅助", _ap[0].get("added") == "Faster Cast", str(_ap[0]))
+        _found = False
+        for _s in _c2.get("skills") or []:
+            if str(_s.get("typeLine")) == "Eviscerate":
+                _names = [x.get("typeLine") for x in (_s.get("socketedItems") or []) if x.get("support")]
+                _found = "Faster Cast" in _names
+                break
+        check("K11.5 推荐辅助已进构筑", _found, "没找到 Faster Cast")
+
+
+def test_market_input():
+    print("T-K12 市场输入改为天花板口径")
+    import gap_market as gm
+    _t = {"lines": {"output": {"families": [], "slots": []}, "survival": {"families": [], "slots": []}},
+          "ceilings": {}}
+    _q = gm.queries(_t, limit_per_family=1)
+    check("K12.1 无天花板时回退不报错", isinstance(_q, list), str(_q)[:80])
+    check("K12.2 空表不产计划", not _q, str(_q)[:80])
+
+
+def test_attribute_filter():
+    print("T-K13 属性需求过滤")
+    check("K13.1 有 attribute_ok", hasattr(se, "attribute_ok"), "缺函数")
+    check("K13.2 有 character_attributes", hasattr(se, "character_attributes"), "缺函数")
+    _attrs = {"Str": 170, "Dex": 75, "Int": 136}
+    check("K13.3 需求满足则可用",
+          se.attribute_ok({"reqStr": 100, "reqDex": 0, "reqInt": 0}, _attrs), "判成不可用")
+    check("K13.4 力量不足则不可用",
+          not se.attribute_ok({"reqStr": 200}, _attrs), "判成可用")
+    check("K13.5 敏捷不足则不可用",
+          not se.attribute_ok({"reqDex": 100}, _attrs), "判成可用")
+    check("K13.6 无需求则可用",
+          se.attribute_ok({"reqStr": 0, "reqDex": 0, "reqInt": 0}, _attrs), "判成不可用")
+    # 数据源带属性需求
+    _gems = se._gems()
+    _with = [g for g in (_gems or {}).values() if g.get("reqStr") or g.get("reqDex") or g.get("reqInt")]
+    check("K13.7 辅助石数据带属性需求", len(_with) > 100, "只有 %d 条" % len(_with))
+
+
+def test_group_baseline():
+    print("T-K14 组基准")
+    check("K14.1 有 group_dps_baseline", hasattr(se, "group_dps_baseline"), "缺函数")
+    check("K14.2 有 measure_group_dps", hasattr(se, "measure_group_dps"), "缺函数")
+    if CHAR is None:
+        skip("组基准", "没有角色数据")
+        return
+    _b = se.group_dps_baseline(ROLE, 8)
+    check("K14.3 主输出组有 DPS 基准",
+          _b is not None and (_b.get("dps") or 0) > 0, str(_b)[:120])
+    _b0 = se.group_dps_baseline(ROLE, 1)
+    check("K14.4 召唤组无 DPS 基准（标无基准）",
+          _b0 is None or (_b0.get("dps") or 0) == 0, str(_b0)[:120])
+
+
 def main():
     for fn in (test_mapping, test_slot_pool, test_tier, test_mutex, test_ceiling,
-               test_compare, test_market_anchors, test_support_pool, test_support_enum):
+               test_compare, test_market_anchors, test_support_pool, test_support_enum,
+               test_damage_profiles, test_apply_recommended, test_market_input,
+               test_attribute_filter, test_group_baseline):
         fn()
     print()
     print("=== 测试汇总: PASS %d / FAIL %d / SKIP %d ===" % (PASS, FAIL, SKIP))

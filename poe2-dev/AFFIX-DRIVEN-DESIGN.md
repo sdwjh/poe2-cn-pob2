@@ -368,3 +368,30 @@ PoB2 自己的数据：
 
 注意：PoB2 的 `Data/Balance/UncutGems.dat` 不在本 checkout 里，所以「Uncut tiers」
 拿不到；辅助石的档位用 Gems.lua 的 `Tier` 字段（0-5）与名字的 I/II/III 后缀表达。
+
+### 13.6 辅助石枚举的三个实测坑
+
+这三条都是踩出来并修掉的，记录在此避免后来者重踩：
+
+1. **属性需求不满足的辅助石会被 PoB2 整颗跳过。**
+   表现是「换上去没反应」：换掉 Close Combat II 后 DPS 掉到 19758.8，
+   而换成任何一颗属性不够的辅助石，DPS 还是 19758.8（与「只删」完全相同）。
+   所以候选池必须先按 `reqStr` / `reqDex` / `reqInt` 过滤。
+   当前角色力量 170 / 敏捷 75 / 智力 136，组 8 的候选从 299 颗降到 199 颗
+   （Rapid Attacks I 需要 100 敏捷，装不了）。
+2. **对比基准必须是该辅助所在技能组的 DPS，不是主输出的。**
+   辅助石影响的是它自己那一组；用主输出作基准，除主输出组外的槽位一律 ΔDPS = 0。
+3. **类别（color）在引擎里是乘区，不是互斥。**
+   `Modules/CalcSetup.lua:2723-2725` 的 `RedSupportGems` / `GreenSupportGems` / `BlueSupportGems`
+   是**计数乘区**，同类别多插会叠乘区。
+   本模块的「同类别只保留一颗候选」是**枚举侧的收敛口径**，不是引擎的限制。
+
+另有一条边界：**没有 DPS 基准的组**（召唤 / 光环 / 辅助类技能）不参与 ΔDPS 排序，
+因为 PoB2 不算这些技能的 DPS。
+
+### 13.7 Uncut 辅助石
+
+PoB2 的 `Data/Balance/UncutGems.dat` 与 `UncutGemTiers.dat` 不在本 checkout 里，
+所以「Uncut tiers 1-5」拿不到数据。
+辅助石的档位改用 `Data/Gems.lua` 的 `Tier` 字段（0-5）
+与名字的 I / II / III 后缀表达；Lineage 用 `tags.lineage` 与 `isLineage` 标记。

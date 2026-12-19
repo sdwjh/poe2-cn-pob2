@@ -34,7 +34,10 @@ for key, g in pairs(gems) do
 		end
 		local rec = { name = g.name, baseTypeName = g.baseTypeName,
 			gemType = g.gemType, tags = tagList, tagString = g.tagString,
-			grantedEffectId = g.grantedEffectId, gameId = g.gameId }
+			grantedEffectId = g.grantedEffectId, gameId = g.gameId,
+			variantId = g.variantId, Tier = g.Tier,
+			-- 属性需求（PoB2 导入辅助石时会校验，★ 不足则整颗被跳过）
+			reqStr = g.reqStr, reqDex = g.reqDex, reqInt = g.reqInt }
 		if g.gemType == "Support" then out.supports[key] = rec else out.gems[key] = rec end
 	end
 end
