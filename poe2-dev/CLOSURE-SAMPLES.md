@@ -1,6 +1,6 @@
 # 闭环样例报告：缺口表 -> 候选 -> PoB2 实测
 
-本报告回答一个问题：**缺口表给出的缺口，能不能被 PoB2 实测证实为正向收益**。
+本报告回答一个问题：缺口表给出的缺口，能不能被 PoB2 实测证实为正向收益。
 所有数值都来自 PoB2 重算（run_build + scan_all_dps），没有推算成分。
 
 复现命令：
@@ -34,29 +34,29 @@ python poe2-kit/gap_closure.py --data-dir poe2-kit/data/roles/poe2-cn-wegame-1.0
 
 ### 2.1 输出线
 
-| 部位 | 词条族 | 候选构造 | 候选词缀 | ΔDPS | 正 |
-|---|---|---|---|---|---|
-| Weapon | 攻击元素增伤 | 补词缀 | `(34-47)% increased Elemental Damage with Attacks` | 2340.7 | 是 |
-| 天赋树 | 攻击元素增伤 | 分配节点 | 节点 12471 | 684.7 | 是 |
-| Weapon | 暴击率 | 补词缀 | `(10-16)% increased Critical Hit Chance` | 231.2 | 是 |
-| Amulet | 暴击率 | 补词缀 | `(10-14)% increased Critical Hit Chance` | 213.4 | 是 |
-| Helm | 暴击率 | 补词缀 | `(10-14)% increased Critical Hit Chance` | 213.4 | 是 |
-| Weapon | 物理增伤 | 补词缀 | `(15-19)% increased Physical Damage` | 144.9 | 是 |
-| Weapon | 暴击伤害 | 补词缀 | `+(10-11)% to Critical Damage Bonus` | 144.7 | 是 |
-| Weapon | 附加物理 | 补词缀 | `Adds (2-3) to (5-7) Physical Damage` | 46.3 | 是 |
+| 部位 | 词条族 | 候选构造 | 候选词缀 | 重算前 DPS | 重算后 DPS | ΔDPS | 正 |
+|---|---|---|---|---|---|---|---|
+| Weapon | 攻击元素增伤 | 补词缀 | `(34-47)% increased Elemental Damage with Attacks` | 23315.821310715 | 25656.516686693 | 2340.7 | 是 |
+| 天赋树 | 攻击元素增伤 | 分配节点 | 节点 12471 | 23315.821310715 | 24000.519595587 | 684.7 | 是 |
+| Weapon | 暴击率 | 补词缀 | `(10-16)% increased Critical Hit Chance` | 23315.821310715 | 23546.980827937 | 231.2 | 是 |
+| Amulet | 暴击率 | 补词缀 | `(10-14)% increased Critical Hit Chance` | 23315.821310715 | 23529.199326613 | 213.4 | 是 |
+| Helm | 暴击率 | 补词缀 | `(10-14)% increased Critical Hit Chance` | 23315.821310715 | 23529.199326613 | 213.4 | 是 |
+| Weapon | 物理增伤 | 补词缀 | `(15-19)% increased Physical Damage` | 23315.821310715 | 23460.6828722 | 144.9 | 是 |
+| Weapon | 暴击伤害 | 补词缀 | `+(10-11)% to Critical Damage Bonus` | 23315.821310715 | 23460.554461033 | 144.7 | 是 |
+| Weapon | 附加物理 | 补词缀 | `Adds (2-3) to (5-7) Physical Damage` | 23315.821310715 | 23362.117273664 | 46.3 | 是 |
 
 ### 2.2 生存线
 
-| 部位 | 词条族 | 候选构造 | 候选词缀 | ΔDPS | Δ生存(ws1) | 正 |
-|---|---|---|---|---|---|---|
-| Ring | 生命上限 | 补词缀 | `+(10-19) to maximum Life` | 0 | 15 | 是 |
-| Belt | 生命上限 | 补词缀 | `+(10-19) to maximum Life` | 0 | 15 | 是 |
-| Amulet | 生命上限 | 补词缀 | `+(10-19) to maximum Life` | 0 | 15 | 是 |
-| Offhand | 生命上限 | 补词缀 | `+(10-19) to maximum Life` | 0 | 0 | 否 |
-| Weapon | 护甲 | 补词缀 | `Break (50-75)% increased Armour` | 0 | 0 | 否 |
-| Weapon | 药剂充能 | 补词缀 | `(23-30)% increased maximum Charges` | 0 | 0 | 否 |
-| Weapon2 | 护甲 | 补词缀 | `Break (50-75)% increased Armour` | 0 | 0 | 否 |
-| Weapon2 | 药剂充能 | 补词缀 | `(23-30)% increased maximum Charges` | 0 | 0 | 否 |
+| 部位 | 词条族 | 候选构造 | 候选词缀 | 重算前 DPS | 重算后 DPS | ΔDPS | 重算前生存 | 重算后生存 | Δ生存 | 正 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Ring | 生命上限 | 补词缀 | `+(10-19) to maximum Life` | 23315.821310715 | 23315.821310715 | 0 | 16014.3 | 16029.3 | 15 | 是 |
+| Belt | 生命上限 | 补词缀 | `+(10-19) to maximum Life` | 23315.821310715 | 23315.821310715 | 0 | 16014.3 | 16029.3 | 15 | 是 |
+| Amulet | 生命上限 | 补词缀 | `+(10-19) to maximum Life` | 23315.821310715 | 23315.821310715 | 0 | 16014.3 | 16029.3 | 15 | 是 |
+| Offhand | 生命上限 | 补词缀 | `+(10-19) to maximum Life` | 23315.821310715 | 23315.821310715 | 0 | 16014.3 | 16014.3 | 0 | 否 |
+| Weapon | 护甲 | 补词缀 | `Break (50-75)% increased Armour` | 23315.821310715 | 23315.821310715 | 0 | 16014.3 | 16014.3 | 0 | 否 |
+| Weapon | 药剂充能 | 补词缀 | `(23-30)% increased maximum Charges` | 23315.821310715 | 23315.821310715 | 0 | 16014.3 | 16014.3 | 0 | 否 |
+| Weapon2 | 护甲 | 补词缀 | `Break (50-75)% increased Armour` | 23315.821310715 | 23315.821310715 | 0 | 16014.3 | 16014.3 | 0 | 否 |
+| Weapon2 | 药剂充能 | 补词缀 | `(23-30)% increased maximum Charges` | 23315.821310715 | 23315.821310715 | 0 | 16014.3 | 16014.3 | 0 | 否 |
 
 ### 2.3 汇总
 
@@ -67,11 +67,11 @@ python poe2-kit/gap_closure.py --data-dir poe2-kit/data/roles/poe2-cn-wegame-1.0
 天赋侧的样例从缺口表的 `available_unallocated` 取：
 未占用节点里能补上目标族的节点（带涂油标记）。分配该节点后 PoB2 重算。
 
-| 类别 | 词条族 | 节点 | 节点词缀 | 涂油可放大 | ΔDPS | 正 |
-|---|---|---|---|---|---|---|
-| 天赋树 | 攻击元素增伤 | 12471 | `12% increased Elemental Damage with Attacks` | 是 | 684.7 | 是 |
-| 天赋树 | 暴击率 | 10011 | `Enemies Blinded by you have 15% reduced Critical Hit Chance` | 是 | 0 | 否 |
-| 升华 | 暴击率 | 26383 | `Base Critical Hit Chance for Spells is 15%` | 是 | 0 | 否 |
+| 类别 | 词条族 | 节点 | 节点词缀 | 涂油可放大 | 重算前 DPS | 重算后 DPS | ΔDPS | 正 |
+|---|---|---|---|---|---|---|---|---|
+| 天赋树 | 攻击元素增伤 | 12471 | `12% increased Elemental Damage with Attacks` | 是 | 23315.821310715 | 24000.519595587 | 684.7 | 是 |
+| 天赋树 | 暴击率 | 10011 | `Enemies Blinded by you have 15% reduced Critical Hit Chance` | 是 | 23315.821310715 | 23315.821310715 | 0 | 否 |
+| 升华 | 暴击率 | 26383 | `Base Critical Hit Chance for Spells is 15%` | 是 | 23315.821310715 | 23315.821310715 | 0 | 否 |
 
 ## 四、T4b/T4d 结论
 
@@ -140,6 +140,7 @@ pareto 的组合候选原本会收进「技能组消融」维度。那是诊断�
   `tree_effect` 归因只是不写死组号，不是说它不影响主输出。
 - `records_full.jsonl` 是追加写的，多次跑管线会让同一个变体 id 出现多条记录（本次 501 条里 111 个唯一 id）。
   本轮没改这个行为（既有设计），但报告里的统计要看唯一 id。
+
 ## 五、市场环节
 
 ### 结论
@@ -187,7 +188,6 @@ PoB2 的 Unset Ring 基底定义（`Data/Bases/ring.lua`）里 implicit 就是�
 
 ## 六、遗留
 
-- `replace` 口径下全部为负是预期行为（换掉 6 条好词缀的暗金换 1 条词缀的稀有）。
+- 换装（replace）口径下全部为负是预期行为（换掉 6 条好词缀的暗金换 1 条词缀的稀有）。
 - 护手（Offhand）不在 PoB2 的装备列表里（PoB2 没导入这个盾），所以给护手加词缀 Δ 恒为 0。
 - 生存评分只看生命/护盾/护甲/闪避/壁垒/四抗，药剂回复与格挡的收益不在这个分数里。
-
