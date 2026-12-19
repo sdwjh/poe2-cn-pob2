@@ -170,3 +170,117 @@ repItem 换装重算，逐部位实测 ΔDPS 与 ΔEHP。槽位合法性沿用 I
 3. 词条文本映射层与部位缺口分析。
 4. 词条反查与提升实测。
 5. 报告页面接入新报告，旧报告保留对照。
+
+
+## 十二、词条族驱动的枚举层（已实现）
+
+目标形态：读技能标签 -> 映射词条族 -> 扫全游戏词缀 / 天赋 / 升华 / 珠宝 / 护符 ->
+对比当前配置输出缺口表 -> PoB2 与市场作为验证环节。输出与生存两条线并列。
+
+### 12.1 新增文件
+
+| 文件 | 职责 |
+|---|---|
+| `poe2-kit/data/affix_families.json` | 词条族映射表（单一真源）：族定义、标签别名、标签到族的映射与权重、生存线清单、派生规则 |
+| `poe2-kit/affix_families.py` | 映射层逻辑：技能标签读取、标签到族的映射、族到全游戏 stat 的匹配 |
+| `poe2-kit/affix_index.py` | 全游戏来源索引：族的 stat 清单、国服存在性、槽位可行性、词缀文本归类、盲区族 |
+| `poe2-kit/slot_gap.py` | 逐部位缺口表（输出线 + 生存线）与可读渲染 |
+| `poe2-kit/gap_market.py` | 缺口表驱动的市场验证环节：搜索计划 -> 在售物品 -> 逐件换装实测 |
+| `poe2-kit/build_affix_sources.py` | 重建版本绑定的数据源（技能标签 / 天赋节点 / 基底 / 词缀 weightKey） |
+| `poe2-kit/dump_affix_sources.lua` | 引擎侧导出（宝石、辅助宝石、天赋节点、涂油可缩放性） |
+| `poe2-kit/test_affix_families.py` | 映射层测试（70 项） |
+| `poe2-kit/test_slot_gap.py` | 缺口表与候选筛选测试（49 项） |
+
+### 12.2 修改文件
+
+| 文件 | 改动 |
+|---|---|
+| `poe2-kit/build_role_candidates.py` | 候选池按词条族筛：暗金只在自带命中词条族时进候选；新增合成稀有候选（稀有底材与暗金平权） |
+| `poe2-kit/marginal_scan.py` | `build_item_variants()` 增加 `families` 参数，作为进 PoB2 实测前的兜底筛选 |
+| `poe2-kit/agent_api.py` | 新增 `get_slot_gap()` 工具并注册到 `capability_summary` 清单 |
+| `poe2-kit/run_all_tests.py` | 新增 `affix` 测试层 |
+| `README.md` | 已知限制第 3 条（天赋节点扫描未做）关闭 |
+
+### 12.3 映射表放哪、怎么扩
+
+映射表在 `poe2-kit/data/affix_families.json`，三段结构：
+
+- `families`：每个词条族一条。`name_cn` 中文名、`line`（output / survival）、
+  `match`（按英文原文匹配的正则列表）、`pob2`（computable / declared_not_modeled / unresolved）、
+  可选 `note`（盲区族的依据说明）。
+- `tags`：规范标签与它的 PoB2 别名（宝石 tags 的小写形态 + skillTypes 的大写形态）。
+- `tag_map`：标签到词条族的映射，每条带权重（core / secondary / irrelevant）。
+
+扩一个族、扩一条标签映射、给某个族加权重，都只改这个 json，不改代码。
+
+### 12.4 标签从哪来
+
+PoB2 自己的数据：
+
+- 宝石标签与 gemType：`Data/Gems.lua`（引擎侧导出到 `data/skill_index.json`）。
+- 技能类型（Attack / Melee / Physical / Area / DurationOverTime / CausesBurning 等）：
+  `Data/Skills/*.lua` 的 `skillTypes`，按行解析（结构规整，恒在单行）。
+- 派生标签（如暴击只从攻击派生）：`derive` 段，附 PoB2 源码依据。
+
+### 12.5 槽位可行性怎么定
+
+按 PoB2 自己的规则（`Classes/Item.lua:1991-2008` 的 `GetModSpawnWeight`）：
+词缀的 `weightKey` 按顺序找，第一个命中基底 `tags` 的键说了算，权重大于 0 才算这个基底能出这条词缀。
+数据来自 `Data/ModItem.lua` / `Data/ModJewel.lua` / `Data/ModCharm.lua`。
+
+因此「近战增伤」在 1.0 是珠宝专属词缀，戒指出不了；缺口表按这个口径分部位列族。
+
+### 12.6 天赋 / 升华 / 珠宝 / 护符怎么接入
+
+全部来自 PoB2 的天赋树快照（`TreeData/<ver>/tree.lua`）：
+
+- 天赋节点 5422 个（节点词缀是英文原文文本）。
+- 升华节点 506 个（带 `ascendancyName` 的节点）。
+- 珠宝插槽节点 66 个（`isJewelSocket`）。
+- 护符词缀 51 条（`Data/ModCharm.lua`），珠宝词缀 398 条（`Data/ModJewel.lua`）。
+- 涂油可缩放性 11620 条（`Data/ModScalability.lua` 的 `isScalable`）。
+
+缺口表的天赋行额外给 `available_unallocated`：哪些未占用节点能补上当前缺的族（这是「缺口能填」的证据）。
+
+### 12.7 缺口表输出格式
+
+机读（`scan/slot_gap.json`）：
+
+```
+{
+  "schema_version": "1.0",
+  "ok": true,
+  "target": {"skill": "...", "name": "...", "tags": [...], "raw_tags": [...]},
+  "lines": {
+    "output":   {"families": [...], "slots": [...]},
+    "survival": {"families": [...], "slots": [...]}
+  },
+  "blind_spots": [...],
+  "marketQueries": [...]
+}
+```
+
+每个部位行：`kind`（equip / jewel / charm / flask / passive / ascendancy）、`slot`、`item`、`base`、
+`covered`（当前已有的族）、`missing`（缺口，每条带 `pob2` 可算性与 `cn_available` 国服存在性）、
+`available_unallocated`（天赋与升华行专有：未占用节点里的可填词缀）。
+
+可读（`poe2-dev/SAMPLE-SLOT-GAP.md` 是当前角色的样例）：`slot_gap.render_text()` 渲染。
+
+### 12.8 盲区怎么接
+
+枚举遇到命中 `POB2-NOT-MODELED.md` 声明清单的词缀族时，进 `blind_spots` 单列，
+走上界估算，不当 0 混进优化器噪声。
+每条声明仍必须带 PoB2 源码文件 + 行号依据（防放水规则不变）。
+当前单列的四个族：满血点燃、点燃免疫、击杀充能、镶嵌宝石。
+
+### 12.9 市场降级为验证环节
+
+市场不再是候选的主要来源。流程变成：
+
+```
+缺口表 -> 搜索计划（类目 + 中文词缀过滤）-> 在售物品 -> 逐件喂 PoB2 算 ΔDPS / ΔEHP
+```
+
+计划由 `gap_market.queries()` 从缺口表生成（当前角色 520 条，去重后 124 次实际搜索），
+执行由 `gap_market.verify()` 走 `market_probe` / `market_candidates` / `measure_swap` 三个底层模块，
+与 `market_swap.py` 的 CLI 同一条测量路径。

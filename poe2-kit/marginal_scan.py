@@ -171,7 +171,8 @@ JEWEL_VARIANTS = [
 ]
 
 
-def build_item_variants(char, equip_candidates=None, jewel_candidates=None, max_per_slot=3):
+def build_item_variants(char, equip_candidates=None, jewel_candidates=None, max_per_slot=3,
+                       families=None):
     """按**当前角色**的装备与珠宝动态生成单件替换/移除变体（不写死槽位与物品名）。
 
     以前的 EQUIP_VARIANTS/JEWEL_VARIANTS 把槽位与物品名写死在代码里（x=4/12/5、
@@ -184,6 +185,27 @@ def build_item_variants(char, equip_candidates=None, jewel_candidates=None, max_
     _cand_eq, _cand_jw = _candidates()
     eq_cands = equip_candidates if equip_candidates is not None else list((_cand_eq or {}).values())
     jw_cands = jewel_candidates if jewel_candidates is not None else list((_cand_jw or {}).values())
+    # ★ 词条族筛选（★ 进 PoB2 实测前必须过这一关）：
+    #   ★ 候选必须自带命中目标词条族的词缀；★ 无关暗金与不相关底材一律不进实测。
+    #   ★ families 为 None 时不过滤（★ 旧调用方保持原行为）。
+    if families:
+        _want = set(families)
+
+        def _hits(c):
+            _f = c.get("families")
+            if _f is None:
+                # ★ 候选没有族标注时按词缀文本现算（★ 不猜，★ 算不出就不算命中）
+                _f = set()
+                try:
+                    import affix_index as _ai
+                    for _t in (list(c.get("explicitLines") or []) + list(c.get("implicitLines") or [])):
+                        _f.update(_ai.classify_text(_t))
+                except Exception:
+                    _f = set()
+            return bool(_f & _want)
+
+        eq_cands = [c for c in eq_cands if _hits(c)]
+        jw_cands = [c for c in jw_cands if _hits(c)]
     have = {str(e.get("name") or "") for e in (char.get("equipment") or [])}
     # 装备：每个在身的槽位，换成候选池里同槽位基底的候选
     by_slot = {}

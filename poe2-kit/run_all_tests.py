@@ -39,6 +39,7 @@ LAYERS = [
     ("attribution", ["test_attribution.py"]),
     ("import_gaps", ["test_import_gaps.py"]),
     ("boundary", ["test_role_boundary.py"]),
+    ("affix",      ["test_affix_families.py", "test_slot_gap.py"]),
     ("agent_api",   ["test_agent_api.py", "test_goal_driven.py", "test_resolve_goal_negative.py", "test_compare_build.py", "test_capability.py"]),
 ]
 

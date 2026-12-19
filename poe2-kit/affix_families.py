@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""技能标签 -> 词条族的映射层。
+
+职责（只做确定性的规则映射，不调 LLM、不做数值推算）：
+
+  1. 给定任意技能 ID / 宝石名 / 中文技能名，取出它的标签集
+     （PoB2 的 skillTypes + 宝石 tags，数据来自 data/skill_index.json）。
+  2. 用一张共享映射表（data/affix_families.json）把标签翻译成词条族，
+     每个族带权重（core/secondary/irrelevant）与 PoB2 可算性。
+  3. 词条族 -> 该族在全游戏里有哪些 stat（data/stat_templates.json，
+     按族的英文正则匹配），并标注国服当前版本是否存在。
+
+映射表建一次全技能复用：新增一个族或一条标签映射，只改 json，不改代码。
+
+用法:
+    import affix_families as af
+    af.skill_tags("Eviscerate")
+    af.families_for_skill("Eviscerate")
+"""
+import json
+import os
+import re
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+DATA = Path(os.environ.get("POE2_DICT_DIR") or (HERE / "data")).resolve()
+
+WEIGHTS = ("core", "secondary", "irrelevant")
+
+_TABLE = None
+_SKILL_INDEX = None
+_STAT_TEMPLATES = None
+
+
+def _table():
+    global _TABLE
+    if _TABLE is None:
+        p = DATA / "affix_families.json"
+        if not p.is_file():
+            raise RuntimeError("缺 data/affix_families.json（词条族映射表）")
+        _TABLE = json.loads(p.read_text(encoding="utf-8"))
+    return _TABLE
+
+
+def _skill_index():
+    global _SKILL_INDEX
+    if _SKILL_INDEX is None:
+        p = DATA / "skill_index.json"
+        if not p.is_file():
+            raise RuntimeError("缺 data/skill_index.json（跑 build_affix_sources.py 重建）")
+        _SKILL_INDEX = json.loads(p.read_text(encoding="utf-8"))
+    return _SKILL_INDEX
+
+
+def _stat_templates():
+    global _STAT_TEMPLATES
+    if _STAT_TEMPLATES is None:
+        p = DATA / "stat_templates.json"
+        if not p.is_file():
+            raise RuntimeError("缺 data/stat_templates.json")
+        _STAT_TEMPLATES = json.loads(p.read_text(encoding="utf-8"))
+    return _STAT_TEMPLATES
+
+
+def _alias_map():
+    """别名 -> 规范标签。"""
+    out = {}
+    for tag, spec in (_table().get("tags") or {}).items():
+        out[tag.lower()] = tag
+        for a in (spec.get("aliases") or []):
+            out[str(a).lower()] = tag
+    return out
+
+
+def _cn_to_en():
+    """中文技能名 -> 英文名（走词典）。"""
+    p = DATA / "skills_cn_en.json"
+    try:
+        j = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    if isinstance(j, dict):
+        return {str(k): str(v) for k, v in j.items()}
+    return {str(r.get("cn")): str(r.get("en")) for r in j if r.get("cn")}
+
+
+def _resolve_skill(skill_ref):
+    """技能引用 -> 记录（宝石记录或技能记录）。找不到返回 None。
+
+    支持三种写法：
+      - 宝石名（英文）："Eviscerate"
+      - 技能 ID："EvisceratePlayer"
+      - 中文技能名："剔骨"（走词典反查）
+    """
+    idx = _skill_index()
+    ref = str(skill_ref or "").strip()
+    if not ref:
+        return None
+    sk = (idx.get("skills") or {}).get(ref)
+    if sk:
+        return {"kind": "skill", "id": ref, "name": sk.get("name") or ref,
+                "skillTypes": list(sk.get("types") or []),
+                "tags": list(sk.get("tags") or []),
+                "gemType": None}
+    low = ref.lower()
+    for pool in ("gems", "supports"):
+        for key, g in (idx.get(pool) or {}).items():
+            if str(g.get("name") or "").lower() == low:
+                return {"kind": "gem", "id": g.get("grantedEffectId") or key,
+                        "name": g.get("name"),
+                        "skillTypes": list(g.get("skillTypes") or []),
+                        "tags": list(g.get("tags") or []),
+                        "gemType": g.get("gemType")}
+    en = _cn_to_en().get(ref)
+    if en and en != ref:
+        return _resolve_skill(en)
+    return None
+
+
+def skill_tags(skill_ref):
+    """任意技能 ID -> 标签集。
+
+    返回 {"ok", "id", "name", "tags"(规范标签), "raw_tags"(PoB2 原标签), "reason"}。
+    """
+    rec = _resolve_skill(skill_ref)
+    if rec is None:
+        return {"ok": False, "id": skill_ref, "name": None, "tags": [],
+                "raw_tags": [], "reason": "PoB2 的技能/宝石表里没有这个技能"}
+    amap = _alias_map()
+    canon = []
+    raw = []
+    for t in list(rec.get("skillTypes") or []) + list(rec.get("tags") or []):
+        raw.append(str(t))
+        c = amap.get(str(t).lower())
+        if c and c not in canon:
+            canon.append(c)
+    for d in (_table().get("derive") or []):
+        tag = d.get("tag")
+        if not tag or tag in canon:
+            continue
+        if any(f in canon for f in (d.get("from") or [])):
+            canon.append(tag)
+    return {"ok": True, "id": rec.get("id"), "name": rec.get("name"),
+            "tags": canon, "raw_tags": raw,
+            "gemType": rec.get("gemType"), "reason": None}
+
+
+def families_for_skill(skill_ref, include_irrelevant=False):
+    """技能 -> 词条族列表（带权重与 PoB2 可算性）。
+
+    返回 {"ok", "skill", "tags", "families":[{id,name_cn,line,weight,pob2,tags}]}。
+    """
+    st = skill_tags(skill_ref)
+    if not st.get("ok"):
+        return {"ok": False, "skill": skill_ref, "tags": [], "families": [],
+                "reason": st.get("reason")}
+    t = _table()
+    fams = t.get("families") or {}
+    tmap = t.get("tag_map") or {}
+    seen = {}
+    for tag in st["tags"]:
+        for entry in (tmap.get(tag) or []):
+            fid = entry.get("family")
+            spec = fams.get(fid)
+            if not spec:
+                continue
+            w = entry.get("weight") or "secondary"
+            if w not in WEIGHTS:
+                w = "secondary"
+            prev = seen.get(fid)
+            if prev is None:
+                seen[fid] = {"id": fid, "name_cn": spec.get("name_cn") or fid,
+                             "line": spec.get("line") or "output",
+                             "weight": w, "pob2": spec.get("pob2") or "unresolved",
+                             "tags": [tag]}
+            else:
+                if w == "core" and prev["weight"] != "core":
+                    prev["weight"] = "core"
+                prev["tags"].append(tag)
+    rows = list(seen.values())
+    for r in rows:
+        r["tags"] = sorted(set(r["tags"]))
+    rows.sort(key=lambda r: (WEIGHTS.index(r["weight"]), r["id"]))
+    if not include_irrelevant:
+        rows = [r for r in rows if r["weight"] != "irrelevant"]
+    return {"ok": True, "skill": st.get("id"), "name": st.get("name"),
+            "tags": st["tags"], "raw_tags": st["raw_tags"], "families": rows}
+
+
+def survival_families():
+    """生存线词条族（与目标技能并列，不从技能标签派生）。"""
+    t = _table()
+    fams = t.get("families") or {}
+    out = []
+    for entry in ((t.get("survival_line") or {}).get("families") or []):
+        fid = entry.get("family")
+        spec = fams.get(fid)
+        if not spec:
+            continue
+        out.append({"id": fid, "name_cn": spec.get("name_cn") or fid,
+                    "line": "survival",
+                    "weight": entry.get("weight") or "secondary",
+                    "pob2": spec.get("pob2") or "unresolved",
+                    "tags": []})
+    return out
+
+
+def _family_matchers(fid, as_text=False):
+    """族 -> [(field, regex)]。
+
+    as_text=True 时把匹配式里的 "#" 当成数字占位（#% -> 12%），
+    用于匹配**真实词缀文本**（装备的 explicitMods 是 "15% increased Attack Speed"，
+    不是 stat 模板里的 "#% increased Attack Speed"）。
+    as_text=False 时 "#" 是字面占位符，用于匹配 stat_templates 的原文。
+    """
+    spec = (_table().get("families") or {}).get(fid) or {}
+    out = []
+    for field, pat in (spec.get("match") or []):
+        _pat = pat
+        if as_text:
+            _pat = pat.replace("#", r"\d+(?:\.\d+)?")
+        try:
+            out.append((field, re.compile(_pat, re.IGNORECASE)))
+        except re.error as e:
+            raise RuntimeError("词条族 %s 的正则不合法: %s（%s）" % (fid, pat, e))
+    return out
+
+
+def stats_in_family(fid):
+    """词条族 -> 全游戏 stat 列表（按 stat_templates.json 的英文原文匹配）。"""
+    matchers = _family_matchers(fid)
+    if not matchers:
+        return []
+    out = []
+    for st in _stat_templates():
+        en = st.get("en") or ""
+        for field, rx in matchers:
+            val = en if field == "en" else (st.get("cn") or "")
+            if val and rx.search(val):
+                out.append(st)
+                break
+    return out
+
+
+def family_stat_index():
+    """全部词条族 -> stat 列表（一次算完）。"""
+    out = {}
+    for fid in (_table().get("families") or {}):
+        out[fid] = stats_in_family(fid)
+    return out
+
+
+if __name__ == "__main__":
+    import sys
+    for ref in (sys.argv[1:] or ["Eviscerate"]):
+        r = families_for_skill(ref)
+        print("%s -> tags=%s" % (ref, ",".join(r.get("tags") or [])))
+        for f in r.get("families") or []:
+            n = len(stats_in_family(f["id"]))
+            print("    %-18s %-10s %-8s pob2=%-20s 全游戏 stat %d 条"
+                  % (f["id"], f["name_cn"], f["weight"], f["pob2"], n))

@@ -1,0 +1,303 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""逐部位缺口表：当前角色每个部位缺什么词条族。
+
+这是「该要什么装备」的答案。★ 市场是拿着缺口表去搜，★ 不是反过来。
+
+两条线并列：
+  输出线：由目标技能的标签 -> 词条族决定（见 affix_families）。
+  生存线：生命/护盾/抗性/回复/减伤/异常免疫，★ 对任何角色都成立。
+
+每个部位给出：该找的词条族 / 当前有没有 / 缺口 / PoB2 可算性。
+
+部位覆盖：装备槽位 / 珠宝 / 护符 / 天赋节点 / 升华节点。
+每个部位都跟全游戏来源池比对（affix_index.source_pool），
+所以缺口能回答「这条词缀全游戏有没有、有哪些来源」。
+
+输出既可读（render_text）又可机读（build_gap_table 的返回值）。
+"""
+import json
+import os
+from pathlib import Path
+
+import affix_families as af
+import affix_index as ai
+
+HERE = Path(__file__).resolve().parent
+DATA = Path(os.environ.get("POE2_DICT_DIR") or (HERE / "data")).resolve()
+
+CHARM_BASES = ("Charm",)
+
+
+def _is_charm(item):
+    """护符：基底名以 Charm 结尾（PoE2 1.0 把护符做成 Flask 槽位的物品）。"""
+    for f in ("baseType", "typeLine"):
+        v = str(item.get(f) or "")
+        if v.endswith("Charm"):
+            return True
+    return False
+
+
+def _is_flask(item):
+    v = str(item.get("baseType") or item.get("typeLine") or "")
+    return "Flask" in v
+
+
+def _item_texts(item):
+    """物品身上的所有词缀文本（显式 + 隐式 + 插槽雕纹）。"""
+    out = []
+    for key in ("explicitMods", "implicitMods"):
+        for m in (item.get(key) or []):
+            d = m.get("description") if isinstance(m, dict) else None
+            if d:
+                out.append(str(d))
+    for r in (item.get("runeMods") or []):
+        d = r.get("description") if isinstance(r, dict) else None
+        if d:
+            out.append(str(d))
+    return out
+
+
+def _covered_families(texts, idx):
+    """这个物品覆盖了哪些词条族。"""
+    got = {}
+    for t in texts:
+        for fid in ai.classify_text(t):
+            got.setdefault(fid, []).append(t)
+    return got
+
+
+def _wanted(line, families, idx):
+    """该部位要找的词条族（按 line 过滤 + 权重过滤）。"""
+    out = []
+    for f in families:
+        if f.get("line") != line:
+            continue
+        if f.get("weight") == "irrelevant":
+            continue
+        spec = (idx.get(f["id"]) or {})
+        out.append({
+            "family": f["id"],
+            "name_cn": f.get("name_cn") or f["id"],
+            "weight": f.get("weight"),
+            "pob2": f.get("pob2"),
+            "stat_count": spec.get("stat_count", 0),
+            "cn_available": spec.get("cn_available", False),
+            "note": spec.get("note"),
+        })
+    return out
+
+
+def _slot_rows(char, wanted, idx, sources):
+    """装备槽位 + 珠宝 + 护符 + 药剂的缺口行。"""
+    rows = []
+    for item in (char.get("equipment") or []):
+        slot = str(item.get("inventoryId") or "?")
+        base = str(item.get("baseType") or item.get("typeLine") or "")
+        name = str(item.get("name") or "")
+        if _is_charm(item):
+            kind = "charm"
+        elif _is_flask(item):
+            kind = "flask"
+        else:
+            kind = "equip"
+        line = "survival" if kind in ("flask", "charm") else "output"
+        want = _wanted(line, wanted, idx)
+        if kind == "equip":
+            want = ai.families_for_slot(base, want)
+        texts = _item_texts(item)
+        got = _covered_families(texts, idx)
+        covered = [f for f in want if f["family"] in got]
+        missing = [f for f in want if f["family"] not in got]
+        rows.append({
+            "kind": kind,
+            "slot": slot,
+            "item": name,
+            "base": base,
+            "line": line,
+            "texts": texts,
+            "covered": covered,
+            "missing": missing,
+            "covered_texts": got,
+        })
+    for j in (char.get("jewels") or []):
+        base = str(j.get("typeLine") or "")
+        want = _wanted("output", wanted, idx)
+        want = ai.families_for_slot(base, want)
+        texts = _item_texts(j)
+        got = _covered_families(texts, idx)
+        rows.append({
+            "kind": "jewel",
+            "slot": "Jewel x=%s" % j.get("x"),
+            "item": str(j.get("name") or base),
+            "base": base,
+            "line": "output",
+            "texts": texts,
+            "covered": [f for f in want if f["family"] in got],
+            "missing": [f for f in want if f["family"] not in got],
+            "covered_texts": got,
+        })
+    return rows
+
+
+def _passive_rows(char, wanted, idx, sources):
+    """天赋节点与升华节点的缺口行。"""
+    nodes = (ai.passive_nodes().get("nodes") or {})
+    taken = set(str(h) for h in ((char.get("passives") or {}).get("hashes") or []))
+    asc_taken = set()
+    for _set, ids in ((char.get("passives") or {}).get("specialisations") or {}).items():
+        for i in (ids or []):
+            asc_taken.add(str(i))
+    rows = []
+    for kind, is_taken in (("passive", lambda nid: nid in taken),
+                            ("ascendancy", lambda nid: nid in asc_taken)):
+        want = _wanted("output", wanted, idx)
+        # 全游戏这一类来源里，每族有哪些节点提供
+        by_family = {}
+        for s in sources.get(kind) or []:
+            by_family.setdefault(s["family"], []).append(s)
+        got = {}
+        for nid, nd in nodes.items():
+            is_asc = bool(nd.get("ascendancy"))
+            if (kind == "ascendancy") != is_asc:
+                continue
+            if is_taken(nid):
+                for txt in (nd.get("stats") or []):
+                    for fid in ai.classify_text(txt):
+                        got.setdefault(fid, []).append({"node": nid, "text": txt,
+                                                       "name": nd.get("name"),
+                                                       "taken": True})
+        # 未占用的节点里提供的词条族（这就是「缺口但可以填」的证据）
+        available = {}
+        # ★ 涂油：★ 节点词缀能不能被涂油放大（PoB2 的 ModScalability 口径），
+        #   ★ 涂油是可填缺口的一种手段，★ 所以标出来
+        for nid, nd in nodes.items():
+            is_asc = bool(nd.get("ascendancy"))
+            if (kind == "ascendancy") != is_asc or is_taken(nid):
+                continue
+            for txt in (nd.get("stats") or []):
+                for fid in ai.classify_text(txt):
+                    available.setdefault(fid, []).append({"node": nid, "text": txt,
+                                                         "name": nd.get("name"),
+                                                         "taken": False,
+                                                         "oil": ai.oil_boostable(txt)})
+        rows.append({
+            "kind": kind,
+            "slot": "天赋树" if kind == "passive" else "升华",
+            "item": "已占 %d 个节点" % (len(taken) if kind == "passive" else len(asc_taken)),
+            "base": "",
+            "line": "output",
+            "texts": [],
+            "covered": [f for f in want if f["family"] in got],
+            "missing": [f for f in want if f["family"] not in got],
+            "covered_texts": got,
+            "available_unallocated": {k: v for k, v in available.items()
+                                      if k not in got},
+        })
+    return rows
+
+
+def build_gap_table(char, skill_ref, index=None):
+    """建缺口表。
+
+    char: char_data.json 的内容
+    skill_ref: 目标技能（英文名 / 技能 ID / 中文名）
+    返回 {schema_version, target, lines:{output:{...},survival:{...}}, blind_spots:[...]}
+    """
+    idx = index if index is not None else ai.family_index()
+    fam = af.families_for_skill(skill_ref)
+    if not fam.get("ok"):
+        return {"schema_version": "1.0", "ok": False,
+                "reason": fam.get("reason") or "目标技能没定位到",
+                "target": {"skill": skill_ref},
+                "lines": {}, "blind_spots": []}
+    out_fams = list(fam.get("families") or [])
+    srv_fams = af.survival_families()
+    wanted = out_fams + srv_fams
+    sources = {
+        "passive": ai.source_pool("passive", idx),
+        "ascendancy": ai.source_pool("ascendancy", idx),
+    }
+    out_rows = _slot_rows(char, wanted, idx, sources)
+    out_rows += _passive_rows(char, wanted, idx, sources)
+    srv_rows = [r for r in out_rows if r["line"] == "survival"]
+    out_rows_only = [r for r in out_rows if r["line"] == "output"]
+    blind = ai.blind_spot_families(idx)
+    return {
+        "schema_version": "1.0",
+        "ok": True,
+        "target": {
+            "skill": fam.get("skill"),
+            "name": fam.get("name"),
+            "tags": fam.get("tags") or [],
+            "raw_tags": fam.get("raw_tags") or [],
+        },
+        "lines": {
+            "output": {
+                "families": _wanted("output", wanted, idx),
+                "slots": out_rows_only,
+            },
+            "survival": {
+                "families": _wanted("survival", wanted, idx),
+                "slots": srv_rows,
+            },
+        },
+        "blind_spots": [{"family": b["id"], "name_cn": b["name_cn"],
+                        "pob2": b["pob2"], "note": b.get("note"),
+                        "stat_count": b.get("stat_count"),
+                        "cn_available": b.get("cn_available")} for b in blind],
+    }
+
+
+def render_text(table):
+    """缺口表的可读渲染（给人看）。"""
+    if not table.get("ok"):
+        return "缺口表：目标技能没定位到（%s）" % (table.get("reason") or "")
+    L = []
+    t = table.get("target") or {}
+    L.append("目标技能：%s（%s）" % (t.get("name") or t.get("skill"), t.get("skill")))
+    L.append("标签集：%s" % ("、".join(t.get("tags") or []) or "-"))
+    for line_key, title in (("output", "输出线"), ("survival", "生存线")):
+        line = (table.get("lines") or {}).get(line_key) or {}
+        L.append("")
+        L.append("=== %s ===" % title)
+        fams = line.get("families") or []
+        L.append("要找的词条族 %d 个：%s" % (len(fams),
+                 "、".join("%s(%s)" % (f["name_cn"], f["weight"]) for f in fams)))
+        for row in (line.get("slots") or []):
+            L.append("  [%s] %s%s" % (row["kind"], row["slot"],
+                     ("  " + row["item"]) if row.get("item") else ""))
+            if row.get("covered"):
+                L.append("      已有：%s" % "、".join(f["name_cn"] for f in row["covered"]))
+            if row.get("missing"):
+                L.append("      缺：%s" % "、".join("%s[%s]" % (f["name_cn"], f["pob2"])
+                                                 for f in row["missing"]))
+            avail = row.get("available_unallocated") or {}
+            if avail:
+                L.append("      可填（未占用节点）：%s" %
+                         "、".join("%s×%d" % (k, len(v)) for k, v in sorted(avail.items())))
+    blind = table.get("blind_spots") or []
+    if blind:
+        L.append("")
+        L.append("=== PoB2 盲区（走上界估算，不当 0 用）===")
+        for b in blind:
+            L.append("  %s（%s）：%s" % (b["name_cn"], b["family"], b.get("note") or ""))
+    return "\n".join(L)
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--char", default=None)
+    ap.add_argument("--skill", default=None)
+    ap.add_argument("--out", default=None)
+    a = ap.parse_args()
+    char_path = a.char or (DATA / "roles" / "poe2-cn-wegame-1.0" / "char_data.json")
+    char = json.loads(Path(char_path).read_text(encoding="utf-8"))
+    table = build_gap_table(char, a.skill or "Eviscerate")
+    txt = render_text(table)
+    if a.out:
+        Path(a.out).write_text(json.dumps(table, ensure_ascii=False, indent=1),
+                                encoding="utf-8")
+        print("已写 " + a.out)
+    print(txt)

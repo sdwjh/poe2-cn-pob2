@@ -957,6 +957,38 @@ def get_pareto(scan_dir=None):
     return {"ok": True, "scanned": True, "combos": combos}
 
 
+
+
+# ---------------------------------------------------------------- 4b. 词条族缺口表
+def get_slot_gap(skill=None, char_data_path=None):
+    """逐部位词条族缺口表：该找什么词条族 / 当前有没有 / 缺口 / PoB2 可算性。
+
+    ★ 目标技能没给就用结构层的主输出技能（★ 这里是「当前角色的主输出」，★ 不是猜用户意图）。
+    ★ 输出线由技能的标签集推导（affix_families），★ 生存线并列。
+    ★ 这是「该要什么装备」的答案，★ 市场实测是拿着它去验证的环节。
+    """
+    import slot_gap as _sg
+    _cp = Path(char_data_path) if char_data_path else (DATA / "char_data.json")
+    if not _cp.is_file():
+        return {"ok": False, "reason": "缺 char_data.json：%s" % _cp}
+    try:
+        _char = json.loads(_cp.read_text(encoding="utf-8"))
+    except Exception as e:
+        return {"ok": False, "reason": "char_data.json 读不了: %s" % str(e)[:120]}
+    _ref = skill
+    if not _ref:
+        _sp = _resolve_structure_path(None)
+        if _sp.is_file():
+            try:
+                _st = json.loads(_sp.read_text(encoding="utf-8"))
+                _ref = (_st.get("main_damage_skill") or {}).get("skill_name")
+            except Exception:
+                _ref = None
+    _tbl = _sg.build_gap_table(_char, _ref)
+    _tbl["text"] = _sg.render_text(_tbl)
+    return _tbl
+
+
 # ---------------------------------------------------------------- 5. explain_deviation
 def explain_deviation(key, **kwargs):
     """四条已知偏差说明：归属 PoB2、不追、勿修。不接受任何修正参数（传了直接报错）。"""
@@ -1663,6 +1695,12 @@ def capability_summary():
             "description": "Pareto 前沿（★ 每个组合的归因贡献）",
             "inputs": ["scan_dir"],
             "boundaries": ["缺 pareto.json -> 标注未扫描"]},
+        "get_slot_gap": {
+            "description": "逐部位词条族缺口表（该找什么词条族 / 当前有没有 / 缺口 / PoB2 可算性）",
+            "inputs": ["skill", "char_data_path"],
+            "boundaries": ["★ 输出线由技能标签集推导（★ 不调 LLM）",
+                           "★ 生存线与输出线并列",
+                           "★ 盲区族（POB2-NOT-MODELED）单独列，★ 不当 0 用"]},
         "explain_deviation": {
             "description": "四条已知偏差说明（★ 归属 PoB2）",
             "inputs": ["key"],
