@@ -48,42 +48,91 @@ def _category_for(row):
 
 
 def queries(gap_table, limit_per_family=3):
-    """缺口表 -> 市场搜索计划。
+    """市场搜索计划。
 
-    每条计划：部位 / 词条族 / 中文词缀（用于市场 stat 过滤）/ GGG 类目。
-    ★ 词缀取该族在国服当前版本存在的 stat 的中文原文，★ 拿去过滤市场在售物品。
+    ★ 输入是「天花板对照输出的族清单 + 建议 T 档」，★ 不是逐族缺口：
+    ★ 天花板对照（slot_gap 的 ceilings 段）说清了每个部位该有哪些族、
+    ★ 现在缺哪几条、★ 以及每条的建议档位。★ 市场按这个清单去找性价比货。
+    ★ 没有天花板对照时回退到逐族缺口（★ 旧口径，★ 只作为兼容）。
+
+    每条计划：部位 / 词条族 / 中文词缀（用于市场 stat 过滤）/ GGG 类目 / 建议档位。
     """
     out = []
     idx = ai.family_index()
-    for line_key in ("output", "survival"):
-        line = ((gap_table.get("lines") or {}).get(line_key) or {})
-        for row in (line.get("slots") or []):
-            cat = _category_for(row)
-            if not cat:
+    _ceilings = gap_table.get("ceilings") or {}
+    if _ceilings:
+        # ★ 天花板口径：★ 按部位的 marketAnchors 出发
+        for _key, _cv in sorted(_ceilings.items()):
+            _line, _slot = (_key.split("|", 1) + [""])[:2]
+            _row = None
+            for _r in ((gap_table.get("lines") or {}).get(_line) or {}).get("slots") or []:
+                if str(_r.get("slot")) == str(_slot):
+                    _row = _r
+                    break
+            if not _row:
                 continue
-            for miss in (row.get("missing") or []):
-                fid = miss.get("family")
-                spec = idx.get(fid) or {}
-                cn_texts = []
-                for st in (spec.get("stats") or []):
-                    if st.get("cn_present") and st.get("cn"):
-                        cn_texts.append((st.get("cn"), st.get("id")))
-                if not cn_texts:
+            _cat = _category_for(_row)
+            if not _cat:
+                continue
+            for _anc in _cv.get("marketAnchors") or []:
+                _fid = _anc.get("family")
+                _spec = idx.get(_fid) or {}
+                _cn_texts = []
+                for _st in (_spec.get("stats") or []):
+                    if _st.get("cn_present") and _st.get("cn"):
+                        _cn_texts.append((_st.get("cn"), _st.get("id")))
+                if not _cn_texts:
                     continue
-                cn_texts = cn_texts[:limit_per_family]
-                for cn, sid in cn_texts:
+                _cn_texts = _cn_texts[:limit_per_family]
+                for _cn, _sid in _cn_texts:
                     out.append({
-                        "slot": row.get("slot"),
-                        "kind": row.get("kind"),
-                        "base": row.get("base"),
-                        "category": cat,
-                        "family": fid,
-                        "family_name": miss.get("name_cn"),
-                        "weight": miss.get("weight"),
-                        "pob2": miss.get("pob2"),
-                        "stat_cn": cn,
-                        "stat_id": sid,
+                        "slot": _row.get("slot"),
+                        "kind": _row.get("kind"),
+                        "base": _row.get("base"),
+                        "category": _cat,
+                        "family": _fid,
+                        "family_name": _anc.get("name_cn"),
+                        "weight": _anc.get("weight"),
+                        "pob2": _anc.get("pob2"),
+                        "stat_cn": _cn,
+                        "stat_id": _sid,
+                        "slotKind": _anc.get("slot"),
+                        "ceilingLevel": _anc.get("ceilingLevel"),
+                        "suggestedLevel": _anc.get("suggestedLevel"),
+                        "tierHint": _anc.get("tierHint"),
+                        "source": "ceiling",
                     })
+    else:
+        for line_key in ("output", "survival"):
+            line = ((gap_table.get("lines") or {}).get(line_key) or {})
+            for row in (line.get("slots") or []):
+                cat = _category_for(row)
+                if not cat:
+                    continue
+                for miss in (row.get("missing") or []):
+                    fid = miss.get("family")
+                    spec = idx.get(fid) or {}
+                    cn_texts = []
+                    for st in (spec.get("stats") or []):
+                        if st.get("cn_present") and st.get("cn"):
+                            cn_texts.append((st.get("cn"), st.get("id")))
+                    if not cn_texts:
+                        continue
+                    cn_texts = cn_texts[:limit_per_family]
+                    for cn, sid in cn_texts:
+                        out.append({
+                            "slot": row.get("slot"),
+                            "kind": row.get("kind"),
+                            "base": row.get("base"),
+                            "category": cat,
+                            "family": fid,
+                            "family_name": miss.get("name_cn"),
+                            "weight": miss.get("weight"),
+                            "pob2": miss.get("pob2"),
+                            "stat_cn": cn,
+                            "stat_id": sid,
+                            "source": "gap",
+                        })
     # 核心族的缺口先查（core 优先），再按部位排
     _w = {"core": 0, "secondary": 1}
     out.sort(key=lambda q: (_w.get(q.get("weight"), 2), str(q.get("slot")), q.get("family")))

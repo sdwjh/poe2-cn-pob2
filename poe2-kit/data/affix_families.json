@@ -1177,5 +1177,128 @@
     "weight": "secondary"
    }
   ]
+ },
+ "damage_profiles": {
+  "physical_attack": {
+   "name_cn": "物理攻击",
+   "tags": [
+    "physical",
+    "attack",
+    "melee"
+   ],
+   "prefix": [
+    "phys_added",
+    "phys_inc",
+    "phys_to_elem",
+    "attack_elem"
+   ],
+   "suffix": [
+    "crit_chance",
+    "crit_damage",
+    "attack_speed"
+   ]
+  },
+  "fire_spell": {
+   "name_cn": "火焰法术",
+   "tags": [
+    "fire",
+    "spell"
+   ],
+   "prefix": [
+    "fire_added",
+    "fire_inc"
+   ],
+   "suffix": [
+    "crit_chance",
+    "crit_damage",
+    "cast_speed",
+    "ignite_magnitude"
+   ]
+  },
+  "melee_attack": {
+   "name_cn": "近战攻击",
+   "tags": [
+    "melee",
+    "attack"
+   ],
+   "prefix": [
+    "phys_added",
+    "melee_elem"
+   ],
+   "suffix": [
+    "melee_inc",
+    "attack_speed",
+    "area_eff",
+    "crit_chance"
+   ]
+  },
+  "dot": {
+   "name_cn": "持续伤害",
+   "tags": [
+    "dot",
+    "duration",
+    "sustained"
+   ],
+   "prefix": [
+    "dot_inc"
+   ],
+   "suffix": [
+    "dot_rate",
+    "skill_duration"
+   ]
+  }
+ },
+ "affix_kind": {
+  "phys_added": "pref",
+  "phys_inc": "pref",
+  "fire_added": "pref",
+  "cold_added": "pref",
+  "lightning_added": "pref",
+  "chaos_inc": "pref",
+  "elem_inc": "pref",
+  "attack_elem": "pref",
+  "melee_elem": "pref",
+  "phys_to_elem": "pref",
+  "crit_chance": "suff",
+  "crit_damage": "suff",
+  "attack_speed": "suff",
+  "cast_speed": "suff",
+  "melee_inc": "suff",
+  "area_eff": "suff",
+  "skill_duration": "suff",
+  "dot_inc": "pref",
+  "dot_rate": "suff",
+  "ignite_magnitude": "suff",
+  "ignite_duration": "suff",
+  "ignite_rate": "suff",
+  "life": "suff",
+  "es": "suff",
+  "armour": "suff",
+  "evasion": "suff",
+  "ward": "suff",
+  "res_fire": "suff",
+  "res_cold": "suff",
+  "res_lightning": "suff",
+  "res_chaos": "suff",
+  "res_all": "suff",
+  "regen": "suff",
+  "leech": "suff",
+  "flask_recover": "suff",
+  "flask_charges": "suff",
+  "dmg_taken": "suff",
+  "avoid": "suff",
+  "block": "suff",
+  "ailment_immunity": "suff",
+  "fire_inc": "pref",
+  "cold_inc": "pref",
+  "lightning_inc": "pref",
+  "fire_pen": "pref",
+  "cold_pen": "pref",
+  "lightning_pen": "pref",
+  "attack_inc": "pref",
+  "spell_inc": "pref",
+  "projectile_inc": "pref",
+  "minion_inc": "pref",
+  "minion_life": "suff"
  }
 }

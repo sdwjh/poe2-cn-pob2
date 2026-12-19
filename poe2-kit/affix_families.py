@@ -227,6 +227,37 @@ def _family_matchers(fid, as_text=False):
     return out
 
 
+def damage_profiles_for(skill_ref):
+    """技能 -> 命中的伤害类型口径（前缀族 / 后缀族分开）。
+
+    口径表在 data/affix_families.json 的 damage_profiles 段：
+    每个口径带它要求的标签、前缀族清单、后缀族清单。
+    """
+    t = _table()
+    profs = t.get("damage_profiles") or {}
+    st = skill_tags(skill_ref)
+    if not st.get("ok"):
+        return {"ok": False, "reason": st.get("reason"), "profiles": []}
+    tags = set(st.get("tags") or [])
+    out = []
+    for pid, spec in profs.items():
+        req = set(spec.get("tags") or [])
+        if req and not (req & tags):
+            continue
+        out.append({"id": pid, "name_cn": spec.get("name_cn"),
+                    "tags": sorted(req),
+                    "prefix": list(spec.get("prefix") or []),
+                    "suffix": list(spec.get("suffix") or [])})
+    # 命中的族按 affix_kind 标出前缀/后缀倾向
+    kind = t.get("affix_kind") or {}
+    fams = families_for_skill(skill_ref).get("families") or []
+    for f in fams:
+        f["kind"] = kind.get(f.get("id")) or "both"
+    return {"ok": True, "skill": st.get("id"), "name": st.get("name"),
+            "tags": st.get("tags"), "raw_tags": st.get("raw_tags"),
+            "profiles": out, "families": fams}
+
+
 def stats_in_family(fid):
     """词条族 -> 全游戏 stat 列表（按 stat_templates.json 的英文原文匹配）。"""
     matchers = _family_matchers(fid)

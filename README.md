@@ -335,6 +335,25 @@ python pareto_scan.py --data-dir data           # -> data/scan/pareto.json
    复现命令 `python poe2-kit/gap_closure.py --data-dir <角色目录> --skill Eviscerate --modes add`）。
    仍然归属 PoB2 的盲区（点燃满血、点燃免疫、击杀充能、镶宝石）单列在 `blind_spots` 里，
    走上界估算，不当 0 混进优化器噪声。
+3b. **部位天花板词条组合已接入**：缺口表从「逐族列缺口」升级到「按部位算上限」。
+   `poe2-kit/slot_ceiling.py` 对每个部位在 3 前缀 + 3 后缀的容量约束下，
+   从全游戏词缀索引里筛出「该部位能出 + 命中目标技能词条族」的词缀（部位可行性用 PoB2 的
+   `GetModSpawnWeight` 规则：weightKey 首个命中键说了算、权重大于 0 才算出），
+   每族按 level 排档、T1 取该族在该部位的数值上限、同 group 互斥，
+   前缀与后缀各取 3 条核心族各自 T1 拼成天花板组合。
+   然后与现有装备逐族对照（命中哪几族 / 档差几档 / 缺哪几条核心族 / 有没有无关词缀占位），
+   并输出「该去市场找什么」：核心族清单 + 建议 T 档（中档优先，不是逐条词缀试）。
+   天花板组合与当前装备各喂一次 PoB2，两者之差 = 离天花板多远；
+   枚举阶段不逐条喂 PoB2（组合按族权重拼，PoB2 只验证天花板与当前值）。
+   样例见 [SLOT-CEILING.md](poe2-dev/SLOT-CEILING.md)。
+3c. **辅助石枚举已接入**：不走机制推导，只走「标签筛池 -> 枚举 -> PoB2 实测 ΔDPS 排序」。
+   `poe2-kit/support_enum.py` 读技能标签，用辅助石的 `requireSkillTypes` / `excludeSkillTypes`
+   筛兼容池（判据来自 `Data/Skills/sup_*.lua`），按 PoB2 的类别（color：力量 / 敏捷 / 智力）
+   去重（同类别不能同时插进一个技能组），逐槽枚举时每颗候选做一次 support_swap 变体喂 PoB2，
+   按 ΔDPS 排序输出推荐与备选。
+   条件型辅助石（statMap 带 var 的，如移动后伤害、消耗怒火）先按 `CONDITION_CONFIGS` 表
+   补开 PoB2 对应配置项再算，避免低估。
+   辅助石乘区先于装备天花板固定，避免装备天花板建在未优化的辅助组合上。
 4. **市场对接暂停**。交易侧另需 `POESESSID` 与 cookie，受限流约束（600 次 / 3 小时），暂不推进。
 5. **仅 Windows 跑通**。PoB2 无头宿主用 ctypes 加载 `lua51.dll`；macOS / Linux 需另做移植。
 6. **PoB2 不建模词缀声明清单**（`poe2-kit/POB2-NOT-MODELED.md`）。6 条国服词缀在 PoB2 侧无法作为装备词缀表达：

@@ -248,6 +248,32 @@ def build_gap_table(char, skill_ref, index=None):
     out_rows_only = _line_rows("output")
     srv_rows = _line_rows("survival")
     blind = ai.blind_spot_families(idx)
+    # 部位天花板对照：该部位在 3 前缀 + 3 后缀的容量下能堆到的上限，
+    # 以及当前装备逐族对照（命中哪几族、档差几档、缺哪几条核心族）。
+    _ceil_rows = {}
+    try:
+        import slot_ceiling as _sc
+        for _r in out_rows:
+            if _r.get("kind") not in ("equip", "jewel"):
+                continue
+            _base = str(_r.get("base") or "")
+            if not _base:
+                continue
+            _fams = _wanted(_r.get("line") or "output", wanted, idx)
+            _ceil = _sc.build_ceiling(_base, _fams, idx)
+            _item = None
+            for _e in (char.get("equipment") or []):
+                if str(_e.get("inventoryId")) == str(_r.get("slot")):
+                    _item = _e
+                    break
+            _hits = _sc.current_affixes(_item or {}, idx)
+            _cmp = _sc.compare(_ceil, _hits, idx)
+            _ceil_rows["%s|%s" % (_r.get("line") or "output", _r.get("slot"))] = {
+                "ceiling": _ceil, "current": _cmp,
+                "marketAnchors": _sc.market_anchors(_cmp, _ceil)}
+    except Exception:
+        _ceil_rows = {}
+
     return {
         "schema_version": "1.0",
         "ok": True,
@@ -267,6 +293,7 @@ def build_gap_table(char, skill_ref, index=None):
                 "slots": srv_rows,
             },
         },
+        "ceilings": _ceil_rows,
         "blind_spots": [{"family": b["id"], "name_cn": b["name_cn"],
                         "pob2": b["pob2"], "note": b.get("note"),
                         "stat_count": b.get("stat_count"),
@@ -301,6 +328,43 @@ def render_text(table):
             if avail:
                 L.append("      可填（未占用节点）：%s" %
                          "、".join("%s×%d" % (k, len(v)) for k, v in sorted(avail.items())))
+    # 部位天花板对照（★ 缺口表之上的一层：★ 这个部位能堆到的上限长什么样）
+    _cv = table.get("ceilings") or {}
+    if _cv:
+        L.append("")
+        L.append("=== 部位天花板词条组合（3 前缀 + 3 后缀的容量约束）===")
+        for _line_key, _line_title in (("output", "输出线"), ("survival", "生存线")):
+            _rows = [(_k, _v) for _k, _v in sorted(_cv.items()) if _k.startswith(_line_key + "|")]
+            if not _rows:
+                continue
+            L.append("")
+            L.append("--- %s ---" % _line_title)
+            for _k, _v in _rows:
+                _c = _v.get("ceiling") or {}
+                _cur = _v.get("current") or {}
+                L.append("  [%s] 前缀 %d 条 / 后缀 %d 条" % (
+                    _k.split("|", 1)[-1], len(_c.get("prefix") or []), len(_c.get("suffix") or [])))
+                for _pfx in (_c.get("prefix") or []):
+                    L.append("      前缀 T1 %s：%s" % (_pfx.get("name_cn"), _pfx.get("text")))
+                for _sfx in (_c.get("suffix") or []):
+                    L.append("      后缀 T1 %s：%s" % (_sfx.get("name_cn"), _sfx.get("text")))
+                if _cur.get("covered"):
+                    L.append("      已覆盖：%s" % "、".join(
+                        "%s(档位 %s→%s)" % (x.get("name_cn"), x.get("currentLevel"), x.get("ceilingLevel"))
+                        for x in _cur["covered"]))
+                if _cur.get("missing"):
+                    L.append("      缺核心族：%s" % "、".join(
+                        "%s(%s)" % (x.get("name_cn"), x.get("slot")) for x in _cur["missing"]))
+                if _cur.get("tierGap"):
+                    L.append("      档差：%s" % "、".join(
+                        "%s 差 %s 档" % (x.get("name_cn"), x.get("tierGap")) for x in _cur["tierGap"]))
+                if _cur.get("unrelated"):
+                    L.append("      无关词缀占位：%s" % "、".join(
+                        x.get("family") for x in _cur["unrelated"]))
+                if _v.get("marketAnchors"):
+                    L.append("      市场要找：%s" % "、".join(
+                        "%s %s" % (x.get("name_cn"), x.get("tierHint")) for x in _v["marketAnchors"]))
+
     blind = table.get("blind_spots") or []
     if blind:
         L.append("")

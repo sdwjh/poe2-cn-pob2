@@ -152,6 +152,10 @@ def parse_base_tags(game_dir):
 _MOD_ENTRY = re.compile(r'^\t\["([^"]+)"\]\s*=\s*\{')
 _MOD_WEIGHTKEY = re.compile(r'weightKey\s*=\s*\{([^}]*)\}')
 _MOD_WEIGHTVAL = re.compile(r'weightVal\s*=\s*\{([^}]*)\}')
+# 天花板组合要用的三个字段：前缀/后缀、T 等（数值档位）、互斥组
+_MOD_TYPE = re.compile(r'\btype\s*=\s*"([^"]*)"')
+_MOD_LEVEL = re.compile(r'\blevel\s*=\s*(\d+)')
+_MOD_GROUP = re.compile(r'\bgroup\s*=\s*"([^"]*)"')
 _MOD_BARE = re.compile(r'(?<![\w=])(?<!\s=)\s"((?:[^"\\]|\\.)*)"')
 
 
@@ -178,6 +182,66 @@ def parse_base_implicits(game_dir):
             mi = _impl.match(line)
             if mi and cur:
                 out[cur] = mi.group(1)
+    return out
+
+def parse_support_gems(game_dir):
+    """Data/Skills/sup_*.lua -> 辅助石详情。
+
+    每条带：name / gemFamily / color（类别：1 力量 2 敏捷 3 智力）、
+    requireSkillTypes / excludeSkillTypes（兼容判据）、isLineage、
+    以及 statMap 里引用的条件名（条件型辅助石要开配置才生效）。
+
+    这些文件是 return function(skills, mod, flag, skill) 注册函数，
+    整段加载依赖宿主全局；但字段全是单行，按行解析口径一致。
+    """
+    out = {}
+    for _fn in ("sup_str", "sup_dex", "sup_int"):
+        _p = Path(game_dir) / "Data" / "Skills" / (_fn + ".lua")
+        if not _p.is_file():
+            continue
+        _lines = _p.read_text(encoding="utf-8", errors="replace").replace(chr(13), "").split(chr(10))
+        _cur = None
+        for _line in _lines:
+            _m = re.match(r'^skills\["([^"]+)"\]\s*=\s*\{', _line)
+            if _m:
+                _cur = {"id": _m.group(1), "name": None, "gemFamily": [], "color": None,
+                        "requireSkillTypes": [], "excludeSkillTypes": [], "addSkillTypes": [],
+                        "isLineage": False, "conditions": []}
+                continue
+            if _cur is None:
+                continue
+            _sm = re.match(r'^\s*name\s*=\s*"([^"]*)",', _line)
+            if _sm:
+                _cur["name"] = _sm.group(1)
+                continue
+            _cm = re.match(r'^\s*color\s*=\s*(\d+)', _line)
+            if _cm:
+                _cur["color"] = int(_cm.group(1))
+                continue
+            _gm = re.match(r'^\s*gemFamily\s*=\s*\{([^}]*)\}', _line)
+            if _gm:
+                _cur["gemFamily"] = re.findall(r'"([^"]+)"', _gm.group(1))
+                continue
+            _hit = False
+            for _key in ("requireSkillTypes", "excludeSkillTypes", "addSkillTypes"):
+                _km = re.match(r'^\s*' + _key + r'\s*=\s*\{([^}]*)\}', _line)
+                if _km:
+                    _cur[_key] = re.findall(r'SkillType\.([A-Za-z0-9_]+)', _km.group(1))
+                    _hit = True
+                    break
+            if _hit:
+                continue
+            if re.match(r'^\s*isLineage\s*=\s*true', _line):
+                _cur["isLineage"] = True
+                continue
+            _cm2 = re.search(r'var\s*=\s*"([A-Za-z0-9_]+)', _line)
+            if _cm2:
+                _cur["conditions"].append(_cm2.group(1))
+                continue
+            if _line.startswith("}"):
+                if _cur.get("name"):
+                    out[_cur["id"]] = _cur
+                _cur = None
     return out
 
 def parse_item_mods(game_dir):
@@ -220,7 +284,13 @@ def parse_item_mods(game_dir):
         _bare = re.findall(r'"((?:[^"\\]|\\.)*)"', head)
         if not _bare:
             continue
+        _mt = _MOD_TYPE.search(body)
+        _ml = _MOD_LEVEL.search(body)
+        _mg = _MOD_GROUP.search(body)
         out.append({"id": m.group(1), "text": _bare[0], "texts": _bare,
+                    "type": (_mt.group(1) if _mt else None),
+                    "level": (int(_ml.group(1)) if _ml else None),
+                    "group": (_mg.group(1) if _mg else None),
                     "keys": keys, "vals": vals})
     return out
 
@@ -266,6 +336,7 @@ def build(tree_version=None):
                "base_types": parse_base_types(gd),
                "base_tags": parse_base_tags(gd),
                "base_implicits": parse_base_implicits(gd),
+               "support_details": parse_support_gems(gd),
                "item_mods": parse_item_mods(gd),
                "nodes": dumped.get("nodes") or {},
                "scalable": dumped.get("scalable") or {}}

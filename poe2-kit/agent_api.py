@@ -989,6 +989,80 @@ def get_slot_gap(skill=None, char_data_path=None):
     return _tbl
 
 
+def get_slot_ceiling(skill=None, char_data_path=None, verify=False):
+    """部位天花板词条组合：这个部位在 3 前缀 + 3 后缀下能堆到的上限，与现有装备对照。
+
+    ★ 缺口表说「缺哪条族」，★ 这里说「这个部位的上限长什么样、离现在差多远」。
+    ★ 每个部位输出：天花板组合（核心族 x T1，含互斥说明）、
+    ★ 当前装备逐族对照（命中哪几族 / 档差几档 / 缺哪几条核心族 / 无关词缀占位）、
+    ★ 市场搜索锚（核心族清单 + 建议 T 档）。
+    verify=True 时把每个部位的天花板组合喂一次 PoB2，★ 给出离天花板的 ΔDPS。
+    """
+    import slot_gap as _sg
+    import slot_ceiling as _sc
+    _cp = Path(char_data_path) if char_data_path else (DATA / "char_data.json")
+    if not _cp.is_file():
+        return {"ok": False, "reason": "缺 char_data.json：%s" % _cp}
+    try:
+        _char = json.loads(_cp.read_text(encoding="utf-8"))
+    except Exception as e:
+        return {"ok": False, "reason": "char_data.json 读不了: %s" % str(e)[:120]}
+    _ref = skill
+    if not _ref:
+        _sp = _resolve_structure_path(None)
+        if _sp.is_file():
+            try:
+                _st = json.loads(_sp.read_text(encoding="utf-8"))
+                _ref = (_st.get("main_damage_skill") or {}).get("skill_name")
+            except Exception:
+                _ref = None
+    _tbl = _sg.build_gap_table(_char, _ref)
+    _out = {"ok": _tbl.get("ok", False), "skill": _ref,
+            "ceilings": _tbl.get("ceilings") or {},
+            "target": _tbl.get("target") or {}}
+    if verify:
+        try:
+            _out["verify"] = _sc.verify_all(_resolve_data_dir(), _char, _tbl)
+        except Exception as e:
+            _out["verify"] = {"ok": False, "reason": str(e)[:160]}
+    return _out
+
+
+def enumerate_supports(skill=None, limit_per_slot=4, char_data_path=None):
+    """辅助石枚举：按技能标签筛兼容池 -> 按类别去重 -> 逐槽 PoB2 实测 ΔDPS 排序。
+
+    ★ 不走机制推导，★ 只按标签筛池与 PoB2 实测。
+    """
+    import support_enum as _se
+    _cp = Path(char_data_path) if char_data_path else (DATA / "char_data.json")
+    if not _cp.is_file():
+        return {"ok": False, "reason": "缺 char_data.json：%s" % _cp}
+    try:
+        _char = json.loads(_cp.read_text(encoding="utf-8"))
+    except Exception as e:
+        return {"ok": False, "reason": "char_data.json 读不了: %s" % str(e)[:120]}
+    _ref = skill
+    if not _ref:
+        _sp = _resolve_structure_path(None)
+        if _sp.is_file():
+            try:
+                _st = json.loads(_sp.read_text(encoding="utf-8"))
+                _ref = (_st.get("main_damage_skill") or {}).get("skill_name")
+            except Exception:
+                _ref = None
+    import affix_families as _af
+    _tags = _af.skill_tags(_ref)
+    if not _tags.get("ok"):
+        return {"ok": False, "reason": _tags.get("reason")}
+    _plan = _se.build_candidates(_char, list(_tags.get("raw_tags") or []))
+    return {"ok": True, "skill": _ref, "tags": _tags.get("tags"),
+            "poolSize": len(_plan.get("pool") or []),
+            "slots": [{"groupIndex": s.get("groupIndex"), "skill": s.get("skill"),
+                       "currentSupports": s.get("supports"),
+                       "usedCategories": s.get("usedCategories"),
+                       "candidates": s.get("candidates"),
+                       "byCategory": s.get("byCategory")} for s in _plan.get("slots") or []]}
+
 # ---------------------------------------------------------------- 5. explain_deviation
 def explain_deviation(key, **kwargs):
     """四条已知偏差说明：归属 PoB2、不追、勿修。不接受任何修正参数（传了直接报错）。"""
@@ -1701,6 +1775,21 @@ def capability_summary():
             "boundaries": ["★ 输出线由技能标签集推导（★ 不调 LLM）",
                            "★ 生存线与输出线并列",
                            "★ 盲区族（POB2-NOT-MODELED）单独列，★ 不当 0 用"]},
+        "get_slot_ceiling": {
+            "description": "部位天花板词条组合（3 前缀 + 3 后缀的上限 + 与现有装备逐族对照）",
+            "inputs": ["skill", "char_data_path", "verify"],
+            "boundaries": ["★ 部位可行性用 PoB2 的 GetModSpawnWeight 规则（weightKey 首个命中键说了算）",
+                           "★ 每族 T1 = 该族在该部位的数值上限档",
+                           "★ 同 group 互斥，★ 前缀与后缀各取 3 条核心族",
+                           "★ verify=True 时每个部位喂一次 PoB2（★ 不逐词条枚举）",
+                           "★ 市场锚给的是族清单 + 建议 T 档（★ 不是逐条词缀试）"]},
+        "enumerate_supports": {
+            "description": "辅助石枚举（标签筛池 -> 类别去重 -> 逐槽 PoB2 实测 ΔDPS 排序）",
+            "inputs": ["skill", "limit_per_slot", "char_data_path"],
+            "boundaries": ["★ 不走机制推导，★ 只按标签筛池与 PoB2 实测",
+                           "★ 兼容判据是辅助石的 requireSkillTypes / excludeSkillTypes",
+                           "★ 类别（力量/敏捷/智力）互斥，★ 同类别不能同时插",
+                           "★ 条件型辅助石需补开 PoB2 配置项（★ 见 CONDITION_CONFIGS）"]},
         "explain_deviation": {
             "description": "四条已知偏差说明（★ 归属 PoB2）",
             "inputs": ["key"],
