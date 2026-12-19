@@ -155,6 +155,31 @@ _MOD_WEIGHTVAL = re.compile(r'weightVal\s*=\s*\{([^}]*)\}')
 _MOD_BARE = re.compile(r'(?<![\w=])(?<!\s=)\s"((?:[^"\\]|\\.)*)"')
 
 
+def parse_base_implicits(game_dir):
+    """Data/Bases/*.lua -> {基底名: 隐含词缀原文}。
+
+    基底的隐含词缀是物品的一部分（例：Unset Ring 的 Grants 1 additional Skill Slot）。
+    合成稀有必须带上它，否则换装会凭空丢掉隐含词缀，数值必然偏低。
+    """
+    out = {}
+    base_dir = Path(game_dir) / "Data" / "Bases"
+    if not base_dir.is_dir():
+        return out
+    _name = re.compile(r'^\tname\s*=\s*"([^"]*)"')
+    _impl = re.compile(r'^\timplicit\s*=\s*"([^"]*)"')
+    for f in sorted(base_dir.glob("*.lua")):
+        cur = None
+        for line in f.read_text(encoding="utf-8", errors="replace").replace(chr(13), "").split(chr(10)):
+            mn = _name.match(line)
+            if mn:
+                cur = mn.group(1)
+                out.setdefault(cur, "")
+                continue
+            mi = _impl.match(line)
+            if mi and cur:
+                out[cur] = mi.group(1)
+    return out
+
 def parse_item_mods(game_dir):
     """Data/ModItem.lua -> [{id, text, keys[], vals[]}]。
 
@@ -240,6 +265,7 @@ def build(tree_version=None):
     passive = {"version": "1.0", "tree_version": dumped.get("tree_version") or tree_version,
                "base_types": parse_base_types(gd),
                "base_tags": parse_base_tags(gd),
+               "base_implicits": parse_base_implicits(gd),
                "item_mods": parse_item_mods(gd),
                "nodes": dumped.get("nodes") or {},
                "scalable": dumped.get("scalable") or {}}

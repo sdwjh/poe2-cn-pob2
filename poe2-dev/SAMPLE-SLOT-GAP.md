@@ -1,5 +1,7 @@
 # 缺口表样例（当前角色 S1魔鬼筋肉人）
 
+与 `poe2-kit/data/roles/poe2-cn-wegame-1.0/scan/slot_gap.json` 同一次运行生成。
+
 用 `python poe2-kit/slot_gap.py --char <char_data.json> --skill Eviscerate` 生成。
 
 ```
@@ -8,47 +10,50 @@
 
 === 输出线 ===
 要找的词条族 12 个：范围(core)、攻击元素增伤(core)、攻击增伤(core)、攻击速度(core)、暴击率(core)、暴击伤害(core)、近战元素附加与转伤(core)、近战增伤(core)、附加物理(core)、物理增伤(core)、暴击触发(secondary)、物理转元素(secondary)
-  [equip] Offhand  Chernobog's Pillar
-      缺：范围[computable]、攻击元素增伤[computable]、攻击增伤[computable]、攻击速度[computable]、暴击率[computable]、暴击伤害[computable]、近战元素附加与转伤[computable]、近战增伤[computable]、附加物理[computable]、物理增伤[computable]、暴击触发[computable]、物理转元素[computable]
   [equip] Ring  Unset Ring
-      已有：攻击速度、近战元素附加与转伤
-      缺：范围[computable]、攻击元素增伤[computable]、攻击增伤[computable]、暴击率[computable]、暴击伤害[computable]、近战增伤[computable]、附加物理[computable]、物理增伤[computable]、暴击触发[computable]、物理转元素[computable]
+      已有：近战元素附加与转伤
+      缺：范围[computable]、暴击率[computable]、暴击伤害[computable]、附加物理[computable]
   [equip] Belt  熔火信条
-      已有：近战元素附加与转伤、物理转元素
-      缺：范围[computable]、攻击元素增伤[computable]、攻击增伤[computable]、攻击速度[computable]、暴击率[computable]、暴击伤害[computable]、近战增伤[computable]、附加物理[computable]、物理增伤[computable]、暴击触发[computable]
+      缺：范围[computable]
   [equip] Ring2  Unset Ring
-      已有：攻击速度、近战元素附加与转伤、附加物理
-      缺：范围[computable]、攻击元素增伤[computable]、攻击增伤[computable]、暴击率[computable]、暴击伤害[computable]、近战增伤[computable]、物理增伤[computable]、暴击触发[computable]、物理转元素[computable]
+      已有：近战元素附加与转伤、附加物理
+      缺：范围[computable]、暴击率[computable]、暴击伤害[computable]
   [equip] Amulet  Stellar Amulet
-      缺：范围[computable]、攻击元素增伤[computable]、攻击增伤[computable]、攻击速度[computable]、暴击率[computable]、暴击伤害[computable]、近战元素附加与转伤[computable]、近战增伤[computable]、附加物理[computable]、物理增伤[computable]、暴击触发[computable]、物理转元素[computable]
+      缺：暴击率[computable]、暴击伤害[computable]
   [equip] Helm  Crown of Eyes
-      缺：范围[computable]、攻击元素增伤[computable]、攻击增伤[computable]、攻击速度[computable]、暴击率[computable]、暴击伤害[computable]、近战元素附加与转伤[computable]、近战增伤[computable]、附加物理[computable]、物理增伤[computable]、暴击触发[computable]、物理转元素[computable]
+      缺：暴击率[computable]
   [equip] Gloves  Vaal Mitts
       已有：攻击速度、近战元素附加与转伤
-      缺：范围[computable]、攻击元素增伤[computable]、攻击增伤[computable]、暴击率[computable]、暴击伤害[computable]、近战增伤[computable]、附加物理[computable]、物理增伤[computable]、暴击触发[computable]、物理转元素[computable]
+      缺：暴击率[computable]、附加物理[computable]
   [equip] Weapon  Oro's Sacrifice
       已有：攻击速度
-      缺：范围[computable]、攻击元素增伤[computable]、攻击增伤[computable]、暴击率[computable]、暴击伤害[computable]、近战元素附加与转伤[computable]、近战增伤[computable]、附加物理[computable]、物理增伤[computable]、暴击触发[computable]、物理转元素[computable]
+      缺：攻击元素增伤[computable]、暴击率[computable]、暴击伤害[computable]、附加物理[computable]、物理增伤[computable]
+  [flask] Flask  Ultimate Life Flask
+      缺：范围[computable]、攻击元素增伤[computable]、攻击增伤[computable]、攻击速度[computable]、暴击率[computable]、暴击伤害[computable]、近战元素附加与转伤[computable]、近战增伤[computable]、附加物理[computable]、物理增伤[computable]、暴击触发[computable]、物理转元素[computable]
   [equip] Weapon2  翠绿獠牙
       已有：攻击速度、附加物理
-      缺：范围[computable]、攻击元素增伤[computable]、攻击增伤[computable]、暴击率[computable]、暴击伤害[computable]、近战元素附加与转伤[computable]、近战增伤[computable]、物理增伤[computable]、暴击触发[computable]、物理转元素[computable]
-  [equip] Boots  Runeforged Ornate Greaves
+      缺：攻击元素增伤[computable]、暴击率[computable]、暴击伤害[computable]、物理增伤[computable]
+  [charm] Flask  Stone Charm
       缺：范围[computable]、攻击元素增伤[computable]、攻击增伤[computable]、攻击速度[computable]、暴击率[computable]、暴击伤害[computable]、近战元素附加与转伤[computable]、近战增伤[computable]、附加物理[computable]、物理增伤[computable]、暴击触发[computable]、物理转元素[computable]
   [equip] Offhand2  翠绿獠牙
       已有：攻击速度、附加物理
-      缺：范围[computable]、攻击元素增伤[computable]、攻击增伤[computable]、暴击率[computable]、暴击伤害[computable]、近战元素附加与转伤[computable]、近战增伤[computable]、物理增伤[computable]、暴击触发[computable]、物理转元素[computable]
-  [equip] BodyArmour  Seastorm Mantle
+      缺：攻击元素增伤[computable]、暴击率[computable]、暴击伤害[computable]、物理增伤[computable]
+  [charm] Flask  Silver Charm
+      缺：范围[computable]、攻击元素增伤[computable]、攻击增伤[computable]、攻击速度[computable]、暴击率[computable]、暴击伤害[computable]、近战元素附加与转伤[computable]、近战增伤[computable]、附加物理[computable]、物理增伤[computable]、暴击触发[computable]、物理转元素[computable]
+  [charm] Flask  Thawing Charm
+      缺：范围[computable]、攻击元素增伤[computable]、攻击增伤[computable]、攻击速度[computable]、暴击率[computable]、暴击伤害[computable]、近战元素附加与转伤[computable]、近战增伤[computable]、附加物理[computable]、物理增伤[computable]、暴击触发[computable]、物理转元素[computable]
+  [flask] Flask  Transcendent Mana Flask
       缺：范围[computable]、攻击元素增伤[computable]、攻击增伤[computable]、攻击速度[computable]、暴击率[computable]、暴击伤害[computable]、近战元素附加与转伤[computable]、近战增伤[computable]、附加物理[computable]、物理增伤[computable]、暴击触发[computable]、物理转元素[computable]
   [jewel] Jewel x=11  Ruby
       已有：近战增伤
-      缺：范围[computable]、攻击元素增伤[computable]、攻击增伤[computable]、攻击速度[computable]、暴击率[computable]、暴击伤害[computable]、近战元素附加与转伤[computable]、附加物理[computable]、物理增伤[computable]、暴击触发[computable]、物理转元素[computable]
+      缺：范围[computable]、攻击增伤[computable]、暴击伤害[computable]
   [jewel] Jewel x=19  Ruby
-      缺：范围[computable]、攻击元素增伤[computable]、攻击增伤[computable]、攻击速度[computable]、暴击率[computable]、暴击伤害[computable]、近战元素附加与转伤[computable]、近战增伤[computable]、附加物理[computable]、物理增伤[computable]、暴击触发[computable]、物理转元素[computable]
+      缺：范围[computable]、攻击增伤[computable]、暴击伤害[computable]、近战增伤[computable]
   [jewel] Jewel x=43  Ruby
       已有：暴击伤害
-      缺：范围[computable]、攻击元素增伤[computable]、攻击增伤[computable]、攻击速度[computable]、暴击率[computable]、近战元素附加与转伤[computable]、近战增伤[computable]、附加物理[computable]、物理增伤[computable]、暴击触发[computable]、物理转元素[computable]
+      缺：范围[computable]、攻击增伤[computable]、近战增伤[computable]
   [jewel] Jewel x=48  Ruby
-      缺：范围[computable]、攻击元素增伤[computable]、攻击增伤[computable]、攻击速度[computable]、暴击率[computable]、暴击伤害[computable]、近战元素附加与转伤[computable]、近战增伤[computable]、附加物理[computable]、物理增伤[computable]、暴击触发[computable]、物理转元素[computable]
+      缺：范围[computable]、攻击增伤[computable]、暴击伤害[computable]、近战增伤[computable]
   [passive] 天赋树  已占 140 个节点
       已有：攻击增伤、暴击伤害
       缺：范围[computable]、攻击元素增伤[computable]、攻击速度[computable]、暴击率[computable]、近战元素附加与转伤[computable]、近战增伤[computable]、附加物理[computable]、物理增伤[computable]、暴击触发[computable]、物理转元素[computable]
@@ -59,10 +64,40 @@
 
 === 生存线 ===
 要找的词条族 17 个：生命上限(core)、能量护盾(core)、护甲(core)、闪避(core)、壁垒(secondary)、火焰抗性(core)、冰霜抗性(core)、闪电抗性(core)、混沌抗性(core)、生命回复(core)、生命偷取(secondary)、药剂回复(core)、药剂充能(core)、受到伤害(core)、闪避几率(secondary)、格挡(secondary)、异常免疫(secondary)
+  [equip] Offhand  Chernobog's Pillar
+      已有：护甲、火焰抗性、混沌抗性
+      缺：生命上限[computable]、能量护盾[computable]、闪避[computable]、壁垒[computable]、冰霜抗性[computable]、闪电抗性[computable]、生命回复[computable]、生命偷取[computable]、药剂回复[computable]、药剂充能[computable]、受到伤害[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
+  [equip] Ring  Unset Ring
+      已有：冰霜抗性
+      缺：生命上限[computable]、能量护盾[computable]、护甲[computable]、闪避[computable]、壁垒[computable]、火焰抗性[computable]、闪电抗性[computable]、混沌抗性[computable]、生命回复[computable]、生命偷取[computable]、药剂回复[computable]、药剂充能[computable]、受到伤害[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
+  [equip] Belt  熔火信条
+      已有：护甲、火焰抗性
+      缺：生命上限[computable]、能量护盾[computable]、闪避[computable]、壁垒[computable]、冰霜抗性[computable]、闪电抗性[computable]、混沌抗性[computable]、生命回复[computable]、生命偷取[computable]、药剂回复[computable]、药剂充能[computable]、受到伤害[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
+  [equip] Ring2  Unset Ring
+      已有：生命上限、火焰抗性
+      缺：能量护盾[computable]、护甲[computable]、闪避[computable]、壁垒[computable]、冰霜抗性[computable]、闪电抗性[computable]、混沌抗性[computable]、生命回复[computable]、生命偷取[computable]、药剂回复[computable]、药剂充能[computable]、受到伤害[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
+  [equip] Amulet  Stellar Amulet
+      已有：能量护盾、护甲、闪避
+      缺：生命上限[computable]、壁垒[computable]、火焰抗性[computable]、冰霜抗性[computable]、闪电抗性[computable]、混沌抗性[computable]、生命回复[computable]、生命偷取[computable]、药剂回复[computable]、药剂充能[computable]、受到伤害[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
+  [equip] Helm  Crown of Eyes
+      已有：火焰抗性
+      缺：生命上限[computable]、能量护盾[computable]、护甲[computable]、闪避[computable]、壁垒[computable]、冰霜抗性[computable]、闪电抗性[computable]、混沌抗性[computable]、生命回复[computable]、生命偷取[computable]、药剂回复[computable]、药剂充能[computable]、受到伤害[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
+  [equip] Gloves  Vaal Mitts
+      已有：护甲、生命偷取
+      缺：生命上限[computable]、能量护盾[computable]、闪避[computable]、壁垒[computable]、火焰抗性[computable]、冰霜抗性[computable]、闪电抗性[computable]、混沌抗性[computable]、生命回复[computable]、药剂回复[computable]、药剂充能[computable]、受到伤害[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
+  [equip] Weapon  Oro's Sacrifice
+      缺：生命上限[computable]、能量护盾[computable]、护甲[computable]、闪避[computable]、壁垒[computable]、火焰抗性[computable]、冰霜抗性[computable]、闪电抗性[computable]、混沌抗性[computable]、生命回复[computable]、生命偷取[computable]、药剂回复[computable]、药剂充能[computable]、受到伤害[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
   [flask] Flask  Ultimate Life Flask
       已有：药剂充能
       缺：生命上限[computable]、能量护盾[computable]、护甲[computable]、闪避[computable]、壁垒[computable]、火焰抗性[computable]、冰霜抗性[computable]、闪电抗性[computable]、混沌抗性[computable]、生命回复[computable]、生命偷取[computable]、药剂回复[computable]、受到伤害[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
+  [equip] Weapon2  翠绿獠牙
+      缺：生命上限[computable]、能量护盾[computable]、护甲[computable]、闪避[computable]、壁垒[computable]、火焰抗性[computable]、冰霜抗性[computable]、闪电抗性[computable]、混沌抗性[computable]、生命回复[computable]、生命偷取[computable]、药剂回复[computable]、药剂充能[computable]、受到伤害[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
   [charm] Flask  Stone Charm
+      缺：生命上限[computable]、能量护盾[computable]、护甲[computable]、闪避[computable]、壁垒[computable]、火焰抗性[computable]、冰霜抗性[computable]、闪电抗性[computable]、混沌抗性[computable]、生命回复[computable]、生命偷取[computable]、药剂回复[computable]、药剂充能[computable]、受到伤害[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
+  [equip] Boots  Runeforged Ornate Greaves
+      已有：护甲、冰霜抗性、闪电抗性
+      缺：生命上限[computable]、能量护盾[computable]、闪避[computable]、壁垒[computable]、火焰抗性[computable]、混沌抗性[computable]、生命回复[computable]、生命偷取[computable]、药剂回复[computable]、药剂充能[computable]、受到伤害[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
+  [equip] Offhand2  翠绿獠牙
       缺：生命上限[computable]、能量护盾[computable]、护甲[computable]、闪避[computable]、壁垒[computable]、火焰抗性[computable]、冰霜抗性[computable]、闪电抗性[computable]、混沌抗性[computable]、生命回复[computable]、生命偷取[computable]、药剂回复[computable]、药剂充能[computable]、受到伤害[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
   [charm] Flask  Silver Charm
       缺：生命上限[computable]、能量护盾[computable]、护甲[computable]、闪避[computable]、壁垒[computable]、火焰抗性[computable]、冰霜抗性[computable]、闪电抗性[computable]、混沌抗性[computable]、生命回复[computable]、生命偷取[computable]、药剂回复[computable]、药剂充能[computable]、受到伤害[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
@@ -70,6 +105,18 @@
       缺：生命上限[computable]、能量护盾[computable]、护甲[computable]、闪避[computable]、壁垒[computable]、火焰抗性[computable]、冰霜抗性[computable]、闪电抗性[computable]、混沌抗性[computable]、生命回复[computable]、生命偷取[computable]、药剂回复[computable]、药剂充能[computable]、受到伤害[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
   [flask] Flask  Transcendent Mana Flask
       缺：生命上限[computable]、能量护盾[computable]、护甲[computable]、闪避[computable]、壁垒[computable]、火焰抗性[computable]、冰霜抗性[computable]、闪电抗性[computable]、混沌抗性[computable]、生命回复[computable]、生命偷取[computable]、药剂回复[computable]、药剂充能[computable]、受到伤害[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
+  [equip] BodyArmour  Seastorm Mantle
+      已有：生命上限、能量护盾、护甲、闪电抗性、生命回复、受到伤害
+      缺：闪避[computable]、壁垒[computable]、火焰抗性[computable]、冰霜抗性[computable]、混沌抗性[computable]、生命偷取[computable]、药剂回复[computable]、药剂充能[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
+  [jewel] Jewel x=11  Ruby
+      缺：生命上限[computable]、能量护盾[computable]、护甲[computable]、闪避[computable]、壁垒[computable]、火焰抗性[computable]、冰霜抗性[computable]、闪电抗性[computable]、混沌抗性[computable]、生命回复[computable]、生命偷取[computable]、药剂回复[computable]、药剂充能[computable]、受到伤害[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
+  [jewel] Jewel x=19  Ruby
+      缺：生命上限[computable]、能量护盾[computable]、护甲[computable]、闪避[computable]、壁垒[computable]、火焰抗性[computable]、冰霜抗性[computable]、闪电抗性[computable]、混沌抗性[computable]、生命回复[computable]、生命偷取[computable]、药剂回复[computable]、药剂充能[computable]、受到伤害[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
+  [jewel] Jewel x=43  Ruby
+      缺：生命上限[computable]、能量护盾[computable]、护甲[computable]、闪避[computable]、壁垒[computable]、火焰抗性[computable]、冰霜抗性[computable]、闪电抗性[computable]、混沌抗性[computable]、生命回复[computable]、生命偷取[computable]、药剂回复[computable]、药剂充能[computable]、受到伤害[computable]、闪避几率[computable]、格挡[computable]、异常免疫[computable]
+  [jewel] Jewel x=48  Ruby
+      已有：格挡
+      缺：生命上限[computable]、能量护盾[computable]、护甲[computable]、闪避[computable]、壁垒[computable]、火焰抗性[computable]、冰霜抗性[computable]、闪电抗性[computable]、混沌抗性[computable]、生命回复[computable]、生命偷取[computable]、药剂回复[computable]、药剂充能[computable]、受到伤害[computable]、闪避几率[computable]、异常免疫[computable]
 
 === PoB2 盲区（走上界估算，不当 0 用）===
   满血点燃（ignite_full_life）：POB2-NOT-MODELED.md 第 14 条声明「使用该武器击中时必定点燃满血目标」在 ModCache 里只有显示文本没有 stat（点燃伤害与持续时间算不了）。

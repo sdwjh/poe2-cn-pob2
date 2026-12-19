@@ -109,6 +109,11 @@ def _prop_line(pn, vals):
     return "%s: %s" % (en, ", ".join(str(v) for v in (vals or []))), None
 
 
+def ggg_item_base_en(it):
+    """国服物品 -> 英文基底名（★ PoB2 的基底表用英文名）。"""
+    bl = (it.get("baseType") or it.get("typeLine") or "").strip()
+    return _base_en().get(bl, bl)
+
 def ggg_item_text(it):
     """把国服 GGG 返回的 item JSON -> **GGG 原版物品文本**（PoB2 的 ParseRaw 直接吃）。
 

@@ -144,7 +144,7 @@ def verify(data_dir=None, skill=None, limit=5, top=10, only_families=None):
                     continue
                 txt = mc.ggg_item_text(it)
                 cands.append({"id": _id, "name": it.get("name"), "en": it.get("name"),
-                              "base": it.get("typeLine"), "rarity": it.get("rarity"),
+                              "base": mc.ggg_item_base_en(it), "rarity": it.get("rarity"),
                               "text": txt, "price": it.get("price"), "fee": it.get("fee")})
             if not cands:
                 measured.append(dict(q, note="取到在售物品但取不到文本"))

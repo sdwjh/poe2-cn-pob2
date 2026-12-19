@@ -78,6 +78,7 @@ def _wanted(line, families, idx):
         spec = (idx.get(f["id"]) or {})
         out.append({
             "family": f["id"],
+            "line": line,
             "name_cn": f.get("name_cn") or f["id"],
             "weight": f.get("weight"),
             "pob2": f.get("pob2"),
@@ -89,7 +90,12 @@ def _wanted(line, families, idx):
 
 
 def _slot_rows(char, wanted, idx, sources):
-    """装备槽位 + 珠宝 + 护符 + 药剂的缺口行。"""
+    """装备槽位 + 珠宝 + 护符 + 药剂的缺口行。
+
+    ★ 每个部位对**两条线**都算一遍：★ 装备槽既承载输出词缀也承载生存词缀
+    （生命/护甲/抗性哪个部位都能出），★ 所以 covered / missing 是两条线的并集，
+    ★ 渲染时再按线拆开。
+    """
     rows = []
     for item in (char.get("equipment") or []):
         slot = str(item.get("inventoryId") or "?")
@@ -101,10 +107,12 @@ def _slot_rows(char, wanted, idx, sources):
             kind = "flask"
         else:
             kind = "equip"
-        line = "survival" if kind in ("flask", "charm") else "output"
-        want = _wanted(line, wanted, idx)
+        want = _wanted("output", wanted, idx)
+        want += _wanted("survival", wanted, idx)
         if kind == "equip":
-            want = ai.families_for_slot(base, want)
+            # ★ 输出线受部位可行性约束；★ 生存线（生命/护甲/抗性）★ 哪个部位都能出
+            want = ai.families_for_slot(base, [f for f in want if f.get("line") == "output"])
+            want += [f for f in _wanted("survival", wanted, idx)]
         texts = _item_texts(item)
         got = _covered_families(texts, idx)
         covered = [f for f in want if f["family"] in got]
@@ -114,7 +122,7 @@ def _slot_rows(char, wanted, idx, sources):
             "slot": slot,
             "item": name,
             "base": base,
-            "line": line,
+            "line": "output",
             "texts": texts,
             "covered": covered,
             "missing": missing,
@@ -123,7 +131,9 @@ def _slot_rows(char, wanted, idx, sources):
     for j in (char.get("jewels") or []):
         base = str(j.get("typeLine") or "")
         want = _wanted("output", wanted, idx)
-        want = ai.families_for_slot(base, want)
+        want += _wanted("survival", wanted, idx)
+        want = ai.families_for_slot(base, [f for f in want if f.get("line") == "output"])
+        want += [f for f in _wanted("survival", wanted, idx)]
         texts = _item_texts(j)
         got = _covered_families(texts, idx)
         rows.append({
@@ -138,7 +148,6 @@ def _slot_rows(char, wanted, idx, sources):
             "covered_texts": got,
         })
     return rows
-
 
 def _passive_rows(char, wanted, idx, sources):
     """天赋节点与升华节点的缺口行。"""
@@ -220,8 +229,24 @@ def build_gap_table(char, skill_ref, index=None):
     }
     out_rows = _slot_rows(char, wanted, idx, sources)
     out_rows += _passive_rows(char, wanted, idx, sources)
-    srv_rows = [r for r in out_rows if r["line"] == "survival"]
-    out_rows_only = [r for r in out_rows if r["line"] == "output"]
+    # 每个部位对两条线各出一份视图：covered / missing 按词条族所属线拆开
+    def _for_line(row, line):
+        _c = dict(row)
+        _c["covered"] = [f for f in (row.get("covered") or []) if f.get("line") == line]
+        _c["missing"] = [f for f in (row.get("missing") or []) if f.get("line") == line]
+        _c["line"] = line
+        return _c
+
+    def _line_rows(line):
+        _out = []
+        for _r in out_rows:
+            _v = _for_line(_r, line)
+            if _v["covered"] or _v["missing"]:
+                _out.append(_v)
+        return _out
+
+    out_rows_only = _line_rows("output")
+    srv_rows = _line_rows("survival")
     blind = ai.blind_spot_families(idx)
     return {
         "schema_version": "1.0",

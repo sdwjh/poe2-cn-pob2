@@ -149,6 +149,29 @@ def wanted_families(skill_ref=None, structure=None):
                if f.get("line") == "output" and f.get("weight") != "irrelevant")
 
 
+def _concrete(text):
+    """把词缀模板里的区间落成具体数值。
+
+    PoB2 的物品文本要具体数字（GGG 交易行返回的形态是 "Adds 1 to 1 Physical Damage to Attacks"），
+    而 Data/ModItem.lua 里的词缀是区间模板（"Adds (1-2) to 3 Physical Damage to Attacks"）。
+    区间形态 PoB2 解析不了，整条词缀会被丢掉，★ 数值就偏低。
+    这里取区间上界（★ 代表这个部位能拿到的最好一条）。
+    """
+    return re.sub(r"\((\d+)-(\d+)\)", lambda m: m.group(2), str(text or ""))
+
+
+def _base_implicit(base_name):
+    """基底的隐含词缀（★ 合成稀有必须带上，★ 否则换装凭空丢词缀）。"""
+    try:
+        import json as _json
+        _p = DATA / "passive_nodes.json"
+        _j = _json.loads(_p.read_text(encoding="utf-8"))
+        _t = (_j.get("base_implicits") or {}).get(str(base_name or ""))
+        return [_t] if _t else []
+    except Exception:
+        return []
+
+
 def build(char, skill_ref=None, structure=None):
     """按角色与目标技能生成候选池 -> (池, 跳过记录)。
 
@@ -195,7 +218,7 @@ def build(char, skill_ref=None, structure=None):
             if not _txt:
                 continue
             _nm = "Rare %s, %s" % (_fid, _base)
-            _rec = {"explicitLines": [_txt], "implicitLines": [],
+            _rec = {"explicitLines": [_concrete(_txt)], "implicitLines": [],
                     "name": _nm, "source": "synth_rare",
                     "families": [_fid], "baseName": _base,
                     "slot": _slot}
@@ -229,7 +252,7 @@ def build(char, skill_ref=None, structure=None):
             if not _txt:
                 continue
             _nm = "Rare %s, %s" % (_fid, _base)
-            jewels[_nm] = {"baseName": _base, "explicitLines": [_txt],
+            jewels[_nm] = {"baseName": _base, "explicitLines": [_concrete(_txt)], "implicitLines": [],
                           "jewelRadiusIndex": None, "jewelRadiusLabel": None,
                           "name": _nm, "source": "synth_rare", "families": [_fid],
                           "slot": "Jewel x=%s" % j.get("x")}

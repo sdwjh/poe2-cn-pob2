@@ -112,6 +112,17 @@ for _, c in ipairs(plan.cands or {}) do
 		--   -> 直接 new("Item"):Item(text)，PoB2 自己解析（与导入路径同一套）
 		--   （不是 uniqueDB 里的 unique：那是「模板」，在售的是「具体实物」）
 		item = new("Item"):Item(c.text)
+		-- ★ 在售稀有/魔法物品：★ PoB2 的文本解析把基底认在**词缀行**里
+		--   （Classes/Item.lua:1119-1131），★ 而 GGG 原版文本把基底放在头部行，
+		--   ★ 于是 item.base 是 nil -> IsItemValidForSlot 抛错 -> 所有槽位被跳过（0 行）。
+		--   ★ 这里按 ImportTab 的同一口径兜底：★ 用 c.base 直接 SetBase。
+		if item and not item.base and c.base then
+			local _b = data.getItemBase(c.base)
+			if _b then
+				item:SetBase(_b)
+				if not item.name or item.name == "?" then item.name = c.base end
+			end
+		end
 	else
 		-- PoB2 自己的 unique 对象（变体状态正确）
 		local key = (c.en or "") .. ", " .. (c.base or "")

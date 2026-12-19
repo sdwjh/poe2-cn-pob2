@@ -327,10 +327,13 @@ python pareto_scan.py --data-dir data           # -> data/scan/pareto.json
    而不是游戏里的实际累积数；无修正入口，改它需要改 PoB2 本体。
 2. **`--share` 依赖 WeGame 网络**。官方助手 API 不可达时转换器优雅退出（exit 2），
    可改用本地 `char_data.json`。
-3. **词条驱动的全游戏枚举已接入**：技能标签 -> 词条族 -> 全游戏词缀 / 天赋 / 升华 / 珠宝 / 护符枚举。
+3. **词条驱动的全游戏枚举已接入并经实测验证**：技能标签 -> 词条族 -> 全游戏词缀 / 天赋 / 升华 / 珠宝 / 护符枚举。
    逐部位缺口表（`get_slot_gap`）给出「该找什么词条族 / 当前有没有 / 缺口 / PoB2 可算性」，
-   输出线与生存线并列；天赋侧不再是盲区，升华节点、珠宝插槽、护符同批接入。
-   仍然归属 PoB2 的盲区（点燃满血、击杀充能、镶宝石等）单列在 `blind_spots` 里，
+   输出线与生存线并列；升华节点、珠宝插槽、护符同批接入。
+   关闭依据是实测而不是索引存在：缺口表给出的缺口经 PoB2 重算为正的样例见
+   [CLOSURE-SAMPLES.md](poe2-dev/CLOSURE-SAMPLES.md)（输出线 5 条、生存线 3 条、天赋 1 条，共 21 条样例 11 条为正；
+   复现命令 `python poe2-kit/gap_closure.py --data-dir <角色目录> --skill Eviscerate --modes add`）。
+   仍然归属 PoB2 的盲区（点燃满血、点燃免疫、击杀充能、镶宝石）单列在 `blind_spots` 里，
    走上界估算，不当 0 混进优化器噪声。
 4. **市场对接暂停**。交易侧另需 `POESESSID` 与 cookie，受限流约束（600 次 / 3 小时），暂不推进。
 5. **仅 Windows 跑通**。PoB2 无头宿主用 ctypes 加载 `lua51.dll`；macOS / Linux 需另做移植。

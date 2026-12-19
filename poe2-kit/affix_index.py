@@ -298,7 +298,51 @@ _SPECIAL_PREFIX = ("Minions have", "Notable Passive", "Small Passive",
                     "Allies in your Presence", "Players have", "Enemies")
 
 
-def family_affix(base_name, family):
+# ★ 词缀里的限定语与技能标签对不上时，★ 这条词缀对当前技能无效，★ 要排除。
+#   例：近战主输出 + 戒指出「对法术的暴击率提高」-> ★ 装了也不涨 DPS。
+_CONTRADICT = {
+    "spell": ("spell skills have", "for spells", "spell damage", "spell skills"),
+    "attack": ("for spells",),
+    "melee": ("for spells", "projectile damage"),
+}
+
+
+def _contradicts(text, tags):
+    """这条词缀的限定语与技能标签是否冲突（★ 只看明确的类型限定语）。"""
+    _t = str(text or "").lower()
+    if "spell" in tags and "attack" not in tags:
+        if any(k in _t for k in _CONTRADICT["spell"]):
+            return True
+    if "attack" in tags and "spell" not in tags:
+        if any(k in _t for k in _CONTRADICT["attack"]):
+            return True
+    if "melee" in tags and "projectile" not in tags:
+        if any(k in _t for k in _CONTRADICT["melee"]):
+            return True
+    return False
+
+
+def family_affix(base_name, family, tags=None):
+    """某个基底上能承载某词条族的一条真实词缀文本（没有则 None）。
+
+    ★ 优先取标准形态的词缀（短、不带条件前缀），★ 再退到任意一条。
+    ★ tags 给了技能标签时：★ 与技能冲突的限定语（★ 如「对法术的暴击率」对近战主输出）
+    ★ 一律排除，★ 因为那种词缀装了也不对该技能生效。
+    """
+    lst = family_affixes(base_name).get(family) or []
+    if not lst:
+        return None
+    _tags = set(tags or [])
+    if _tags:
+        _ok = [t for t in lst if not _contradicts(t, _tags)]
+        if _ok:
+            lst = _ok
+    plain = [t for t in lst if not t.startswith(_SPECIAL_PREFIX)]
+    pool = plain or lst
+    pool = sorted(set(pool), key=lambda t: (len(t), t))
+    return pool[0]
+
+
     """某个基底上能承载某词条族的一条真实词缀文本（没有则 None）。
 
     ★ 优先取标准形态的词缀（短、不带条件前缀），再退到任意一条。

@@ -136,6 +136,8 @@ def main():
             picked.append(r)
         return picked
 
+    # 诊断维度（技能组消融）不进组合候选：它的 Δ 是对批量路径自有基线算的，口径不同。
+    recs = [r for r in recs if r.get("dimension") != "技能组消融"]
     pos_dps = [r for r in recs if (r.get("deltaDps") or 0) >= 0 and (surv_total(r) or 0) > b_surv]
     pos_dps.sort(key=lambda r: -(surv_total(r) or 0))
     combo_surv = greedy(pos_dps)  # ΔDPS>=0 约束下生存最优
