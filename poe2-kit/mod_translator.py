@@ -70,6 +70,20 @@ FALLBACKS = [
     #        （只影响"敌人生命回复"，不影响玩家自身面板）。
     (r"^(?:手套:\s*)?你\[Critical\|暴击\]\[Hit\|击中\]的敌人生命回复速度降低 (\d+)%，持续 (\d+) 秒$",
      "Enemies you Critically Hit get {N1}% reduced Life Regeneration Rate for {N2} seconds"),
+    # ★ 1.0 新传奇「欧罗的贡品 / Oro's Sacrifice」的固有词缀：**没有物理伤害**。
+    #   GGG 原版措辞见 Data/ModCache.lua `c["Deal no Physical Damage"]`
+    #   -> DealNoPhysical FLAG；PoB2 可解析（Modules/ModParser.lua:5742）。
+    #   国服 CN stat 清单（trade2/data/stats）没有这条（unique 专属词缀不在 trade 通道），
+    #   所以按 stat id 配对查不到 -> 走补充映射。
+    (r"^没有(?:\[Physical\|物理\]|物理)?伤害$", "Deal no Physical Damage"),
+    # ★ 药剂词缀：国服用「充能上限提高 N%」，GGG 的 CN stat 清单用「能量球上限提高 N%」
+    #   （explicit.stat_1366840608 / EN "#% increased maximum Charges"）—— 措辞不同 -> 查不到。
+    #   英文按 GGG 原版取（PoB2 Modules/ModParser.lua:944 ["maximum charges"] = "FlaskCharges"）。
+    (r"^充能上限提高 (\d+)%$", "{N}% increased maximum Charges"),
+    # ★ 雕纹词缀「属性需求降低 N%」：GGG 原版 "N% reduced Attribute Requirements"
+    #   （Data/ModCache.lua 有 "15% reduced Attribute Requirements" -> Str/Dex/Int Requirement INC -15）；
+    #   PoB2 Modules/ModParser.lua:894 ["attribute requirements"] = { "StrRequirement", "DexRequirement", "IntRequirement" }。
+    (r"^(?:\[Attributes\|属性\])?需求降低 (\d+)%$", "{N}% reduced Attribute Requirements"),
 ]
 
     # 无法用 PoB2 表达的（进 unaligned，不猜）

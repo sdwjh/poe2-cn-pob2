@@ -33,6 +33,13 @@ DATA = Path(os.environ.get("POE2_DATA_DIR") or (HERE / "data")).resolve()
 #   是**源码资产**，不属于某个角色的产物目录 -> 与 --data-dir 分开。
 DICT = HERE / "data"
 
+# ★ 插槽里的【宝石基底】：PoB2 的 Classes/ImportTab.lua:1674 有专门分支
+#   `if isValueInTable({ "Diamond", "Emerald", "Ruby", "Sapphire" }, socketedItem.baseType) then
+#      self:ImportItem(socketedItem, slotName .. " Jewel Socket "..jewelSocketIndex)`
+#   —— 它被导入成【物品】放进该装备的宝石插槽位，不是 item.runes 里的雕纹。
+#   => 落位判据是「PoB2 的基底表」，不是 ModRunes。
+JEWEL_SOCKET_BASES = {"Diamond", "Emerald", "Ruby", "Sapphire"}
+
 
 def _game_dir():
     for _c in (ROOT / "poe2-engine" / "PoE2Game",
@@ -152,6 +159,12 @@ def check(char_data_path=None):
         for si in (e.get("socketedItems") or []):
             b = si.get("baseType")
             if not b:
+                continue
+            # ★ 插槽里的【宝石】（红玉/蓝玉/翡翠/宝钻）：PoB2 走 ImportTab.lua:1674 的专门分支
+            #   —— 以「Jewel Socket N」槽位导入成【物品】，不是 item.runes 里的雕纹。
+            #   ⇒ 它该落位到 PoB2 的【基底表】而不是 ModRunes。
+            if b in JEWEL_SOCKET_BASES:
+                need("base", b, "equipment[%s].socketedItems(jewel socket)" % e.get("inventoryId"))
                 continue
             need_any(("rune", "gem"), b, "equipment[%s].socketedItems" % e.get("inventoryId"))
         for gs in (e.get("grantedSkills") or []):

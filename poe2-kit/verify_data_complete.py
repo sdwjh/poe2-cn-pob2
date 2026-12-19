@@ -35,6 +35,9 @@ from mod_translator import ModTranslator
 from pob2_not_modeled import load_declarations, declared_entry
 
 CJK = re.compile(r"[\u4e00-\u9fff]")
+# ★ 插槽里的【宝石基底】：PoB2 的 Classes/ImportTab.lua:1674 走专门分支，
+#   以【物品】导入该装备的宝石插槽位（不进 item.runes）-> 不查 ModRunes。
+JEWEL_SOCKET_BASES = {"Diamond", "Emerald", "Ruby", "Sapphire"}
 #  插槽里若是**技能宝石**，按 gemTabs/gemSkill/gemSockets 判定（通用规则）——
 #   不再硬编码某个角色的技能名清单（那会让换角色时判定失效）。
 def is_skill_gem(csi):
@@ -215,6 +218,16 @@ def main():
             name = (got or {}).get("baseType") or (got or {}).get("typeLine") or ""
             if name and name in runes:
                 okt += 1
+                continue
+            # ★ 插槽里的【宝石】（红玉/蓝玉/翡翠/宝钻）：PoB2 不当雕纹处理。
+            #   Classes/ImportTab.lua:1674：`if isValueInTable({ "Diamond", "Emerald",
+            #   "Ruby", "Sapphire" }, socketedItem.baseType) then self:ImportItem(socketedItem,
+            #   slotName .. " Jewel Socket "..jewelSocketIndex)` —— 以【物品】导入宝石插槽位，
+            #   不进 item.runes -> 不该去 ModRunes 找。这是 PoB2 的既定导入路径，不是数据缺口。
+            if name in JEWEL_SOCKET_BASES:
+                excluded.append({"slot": e.get("inventoryId"), "cn": cn, "en": name,
+                                 "reason": "插槽宝石：PoB2 ImportSocketedItems 按 ImportTab.lua:1674 "
+                                           "以物品形式导入宝石插槽位（不进 item.runes -> 不查 ModRunes）"})
                 continue
             _is_gem = (str(csi.get("frameTypeId") or "") == "Gem"
                        or "gemSockets" in csi or "gemTabs" in csi or "gemSkill" in csi)

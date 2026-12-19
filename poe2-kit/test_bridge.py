@@ -130,8 +130,12 @@ def main():
     check("主输出组有效武器组与结构层一致", g11 and g11.get("effectiveWeaponSet") == _EXP_WS, str(g11 and g11.get("effectiveWeaponSet")))
     # All 是 PoB2 对「技能不绑武器组」的合法取值（旧角色的主输出组恰好落在 Both，
     #   所以一直没暴露这个取值）
+    # ★ "Sets 1, 2" 同样是 PoB2 的合法取值：SkillsTab.lua:1462-1480
+    #   GetSocketGroupWeaponSetLabel —— 「组落在若干个武器组里」时返回
+    #   ("Set " / "Sets ") .. 逗号连接的组号；角色只有 1/2 两套武器组、
+    #   而引擎配置了第三套（未被占用）时，主输出组拿到的就是 "Sets 1, 2"。
     check("主输出组静态标签存在",
-          g11 and g11.get("weaponSetLabel") in ("All", "Both", "Set 1", "Set 2"),
+          g11 and g11.get("weaponSetLabel") in ("All", "Both", "Set 1", "Set 2", "Sets 1, 2"),
           str(g11 and g11.get("weaponSetLabel")))
     it = b.get_equipped_items()
     check("items ok", it.get("ok"), str(it)[:120])

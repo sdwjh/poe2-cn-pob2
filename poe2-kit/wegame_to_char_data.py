@@ -460,13 +460,20 @@ def main() -> int:
         _dom = "rune" if is_socketed else "base"
         _fb = _rune_map.get(cn_base) if is_socketed else base_map.get(cn_base)
         # ★ 域链（确定性）：依次尝试各域，全部失败才记 UNRESOLVED
-        _domains = (("rune", "gem_support", "gem_skill") if is_socketed
+        #   插槽域末尾补 "base"：插槽里的【宝石】（红玉/蓝玉/翡翠/宝钻）不是雕纹，
+        #   PoB2 的 Classes/ImportTab.lua:1674 有专门分支把它们当【物品】导入宝石插槽位：
+        #     if isValueInTable({ "Diamond", "Emerald", "Ruby", "Sapphire" }, socketedItem.baseType) then
+        #       self:ImportItem(socketedItem, slotName .. " Jewel Socket "..jewelSocketIndex)
+        _domains = (("rune", "gem_support", "gem_skill", "base") if is_socketed
                     else ("base", "rune"))
         en_base = None
         for _d in _domains:
             en_base = RESOLVE(_d, cn_base, (_fb if _d == _dom else None))
             if en_base:
                 break
+        # ★ 插槽宝石：域链兜底（红玉 -> Ruby 等，权威对照见 base_types_cn_en.json）
+        if not en_base and is_socketed and cn_base in JEWEL_BASE_CN2:
+            en_base = JEWEL_BASE_CN2[cn_base]
         if not en_base and not is_socketed:
             en_base = RESOLVE("gem_support", cn_base, None)
         if not en_base and asset_from_icon is not None:
@@ -569,6 +576,13 @@ def main() -> int:
             "sockets": e.get("sockets") or [],
             "explicitMods": [], "implicitMods": [], "socketedItems": [], "runeMods": [],
         }
+        # ★ socket（插槽序号，0 基）：PoB2 的 ImportSocketedItems:1675 用它算宝石插槽位号
+        #   —— `local jewelSocketIndex = socketedItem.socket + 1`。
+        #   国服 API 的插槽物带这个字段（雕纹与宝石都有），漏传 -> PoB2 读到 nil ->
+        #   算术报错（ImportTab.lua:1675 attempt to perform arithmetic on field 'socket'），
+        #   **整个角色算不出来**。原样透传，不推算。
+        if e.get("socket") is not None:
+            out["socket"] = e.get("socket")
         for m in (e.get("explicitMods") or []):
             d = m.get("description", "")
             st["mods_total"] += 1
