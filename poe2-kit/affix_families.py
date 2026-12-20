@@ -118,6 +118,30 @@ def _resolve_skill(skill_ref):
     return None
 
 
+# ★ 元素法术兜底：★ PoB2 的元素法术（火球术这类）★ 确实带 fire / cold / lightning 标签，
+# ★ 但有一部分技能（★ 早期数据、★ 或者标签不全）★ 不带元素标签，★ 这时从技能名推断。
+# ★ 推断出来的口径会标 tagSource = inferred（★ 非 PoB2 原生标签）。
+ELEMENT_NAME_HINTS = {
+    "fire": ("Fire", "Flame", "Ember", "Inferno", "Blaze"),
+    "cold": ("Cold", "Frost", "Ice", "Glacial", "Winter"),
+    "lightning": ("Lightning", "Shock", "Thunder", "Spark"),
+    "chaos": ("Chaos", "Void", "Abyss"),
+    "physical": ("Physical",),
+}
+
+
+def infer_element_tags(skill_name):
+    """从技能名推断元素标签（★ 只在没有原生元素标签时用）。"""
+    _n = str(skill_name or "").lower()
+    _out = set()
+    for _el, _words in ELEMENT_NAME_HINTS.items():
+        for _w in _words:
+            if _w.lower() in _n:
+                _out.add(_el)
+                break
+    return _out
+
+
 def skill_tags(skill_ref):
     """任意技能 ID -> 标签集。
 
@@ -135,6 +159,15 @@ def skill_tags(skill_ref):
         c = amap.get(str(t).lower())
         if c and c not in canon:
             canon.append(c)
+    # 元素兜底：没有原生元素标签时，从技能名推断（标 inferred）
+    _src = "native"
+    if not any(e in canon for e in ("physical", "fire", "cold", "lightning", "chaos")):
+        _guessed = infer_element_tags(rec.get("name"))
+        if _guessed:
+            for _g in _guessed:
+                if _g not in canon:
+                    canon.append(_g)
+            _src = "inferred"
     for d in (_table().get("derive") or []):
         tag = d.get("tag")
         if not tag or tag in canon:
@@ -142,6 +175,7 @@ def skill_tags(skill_ref):
         if any(f in canon for f in (d.get("from") or [])):
             canon.append(tag)
     return {"ok": True, "id": rec.get("id"), "name": rec.get("name"),
+            "tagSource": _src,
             "tags": canon, "raw_tags": raw,
             "gemType": rec.get("gemType"), "reason": None}
 

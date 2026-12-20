@@ -591,6 +591,76 @@ def test_current_role_fixture():
     check("K23.7 市场锚带建议 T 档", not _noAnchor, str(_noAnchor[:4]))
 
 
+def test_end_to_end():
+    print("T-K24 端到端命令")
+    import pob2
+    check("K24.1 有 build_improve_report", hasattr(pob2, "build_improve_report"), "缺函数")
+    check("K24.2 有 render_report_md", hasattr(pob2, "render_report_md"), "缺函数")
+    check("K24.3 有 main", hasattr(pob2, "main"), "缺函数")
+    check("K24.4 有 pob2_imported_slots", hasattr(pob2, "pob2_imported_slots"), "缺函数")
+    # ★ 目标未定位 -> 澄清，★ 退出码 0，★ 不猜
+    _rep = pob2.build_improve_report("不存在的技能xyz", verify=False)
+    check("K24.5 目标未定位走澄清",
+          _rep.get("ok") is False and _rep.get("clarification") is True, str(_rep)[:120])
+    # ★ 任意技能 ID / 名称都能解析（★ 不硬编码）
+    for _sid in ("EvisceratePlayer", "EyeOfWinterPlayer", "FireballPlayer"):
+        _st, _err = pob2._resolve_skill(_sid, ROLE)
+        check("K24.6 %s 能定位" % _sid, _err is None and _st.get("ok"), str(_err))
+    # ★ 不给技能时用结构层主输出（★ 不是猜）
+    _st2, _err2 = pob2._resolve_skill(None, ROLE)
+    check("K24.7 不给技能时用结构层主输出",
+          _err2 is None and _st2.get("resolvedFrom") == "structure.main_damage_skill",
+          str(_err2))
+    # ★ 元素口径来源要标出来
+    import affix_families as af
+    _fb = af.skill_tags("FireballPlayer")
+    check("K24.8 元素法术口径标了来源",
+          _fb.get("tagSource") in ("native", "inferred"), str(_fb.get("tagSource")))
+    check("K24.9 元素法术确实带 fire 标签",
+          "fire" in (_fb.get("tags") or []), str(_fb.get("tags")))
+
+
+def test_semantics():
+    print("T-K25 换装 / 补词条语义")
+    import pob2
+    _sd = {"line": "output", "base": "Unset Ring",
+           "current": {"missing": [{"family": "crit_chance", "name_cn": "暴击率", "slot": "suffix"}]},
+           "ceiling": {"prefix": [], "suffix": [{"name_cn": "暴击率"}]},
+           "marketAnchors": [{"family": "crit_chance", "name_cn": "暴击率",
+                              "suggestedTier": "T2", "ceilingTier": "T1",
+                              "tierHint": "T2 左右（上限 T1）"}]}
+    _recs = pob2.build_recommendations("output|Ring", _sd, CHAR,
+                                      {"deltaDps": 100.0, "deltaSurvival": 5.0}, 23315.8)
+    _add = [r for r in _recs if r.get("mode") == "add"]
+    _rep = [r for r in _recs if r.get("mode") == "replace"]
+    check("K25.1 有 add 语义建议", bool(_add), str(_recs)[:120])
+    check("K25.2 有 replace 语义建议", bool(_rep), str(_recs)[:120])
+    if _add:
+        check("K25.3 add 带建议档位", bool(_add[0].get("suggestedTier")), str(_add[0])[:120])
+    if _rep:
+        check("K25.4 replace 带预期 ΔDPS",
+              _rep[0].get("expectedDeltaDps") == 100.0, str(_rep[0])[:120])
+        check("K25.5 replace 带预期 Δ生存",
+              _rep[0].get("expectedDeltaSurvival") == 5.0, str(_rep[0])[:120])
+    # ★ Unset Ring 类隐性损失要提示
+    _note = pob2._hidden_loss_note(CHAR, "Ring", "Unset Ring")
+    check("K25.6 隐性损失有提示", bool(_note), repr(_note))
+    check("K25.7 提示内容是基底隐含",
+          "隐含" in _note or "隐含" in _note, repr(_note))
+
+
+def test_imported_slots():
+    print("T-K26 PoB2 导入部位标注")
+    import pob2
+    _r = pob2.pob2_imported_slots(ROLE)
+    check("K26.1 能判出已导入部位", isinstance(_r.get("imported"), list), str(_r)[:120])
+    check("K26.2 能判出未导入部位", isinstance(_r.get("missing"), list), str(_r)[:120])
+    # ★ 未导入的部位必须带原因
+    for _m in _r.get("missing") or []:
+        check("K26.3 %s 的缺口有原因" % _m.get("slot"),
+              bool(_m.get("reason")), str(_m)[:120])
+
+
 def main():
     for fn in (test_mapping, test_slot_pool, test_tier, test_mutex, test_ceiling,
                test_compare, test_market_anchors, test_support_pool, test_support_enum,
@@ -598,7 +668,8 @@ def main():
                test_attribute_filter, test_group_baseline, test_tag_filtering,
                test_weighted_ranking, test_condition_map, test_family_prescreen,
                test_incremental, test_group_map, test_generality, test_ceiling_general,
-               test_current_role_fixture):
+               test_current_role_fixture, test_end_to_end, test_semantics,
+               test_imported_slots):
         fn()
     print()
     print("=== 测试汇总: PASS %d / FAIL %d / SKIP %d ===" % (PASS, FAIL, SKIP))

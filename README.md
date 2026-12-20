@@ -355,6 +355,33 @@ python pareto_scan.py --data-dir data           # -> data/scan/pareto.json
    状态类条件标「无法打开」并说明原因。
    同族最高等级预筛默认开（--gem-family-max），可关。
    样例见 [SUPPORT-ENUM.md](poe2-dev/SUPPORT-ENUM.md)。
+
+3d. **端到端命令已接入**：一条命令从「我想提升 X 技能」直接输出结论清单。
+
+   ~~~bash
+   python poe2-kit/pob2.py improve --skill "<技能名或技能 ID>" \\
+       --out-json improve.json --out-md improve.md
+   ~~~
+
+   输出包含：
+
+   - 该技能按标签该吃的词条族（伤害口径 -> 前缀族 / 后缀族分组）
+   - 每个部位的当前状态 vs 天花板（命中哪几族、T 等档差、缺哪几条核心族、无关词缀占位）
+   - 按「离天花板 ΔDPS 上界」排序的建议清单，每条标明是**整件换**还是**在现有基底上补**
+   - 生存线并列（抗性 / 生命 / 回复缺口 + 建议）
+   - 市场搜索锚（族清单 + 建议 T 档）
+   - PoB2 调用次数与总耗时（用户能预期要等多久）
+
+   目标未定位走澄清（退出码 0，不猜 BD）；任意技能 ID / 名称都可解析。
+   同目录还有 `gap` / `ceiling` / `market` / `supports` 四个子命令。
+
+   样例见 [IMPROVE-REPORT.md](poe2-dev/IMPROVE-REPORT.md) 与
+   [IMPROVE-REPORT-SKILL2.md](poe2-dev/IMPROVE-REPORT-SKILL2.md)。
+
+3e. **市场闭环已跑通一次**：天花板锚 -> 国服 trade2 搜索 -> 取回在售物品 -> 逐件喂 PoB2，
+   有一条实测为正（Ring 1 暴击率，ΔDPS +46.9）。样例见
+   [MARKET-CLOSED-LOOP.md](poe2-dev/MARKET-CLOSED-LOOP.md)。
+   换装语义与补词条语义在输出里分开标注（整件换会丢掉基底隐含，Unset Ring 的技能槽就是典型）。
 4. **市场对接暂停**。交易侧另需 `POESESSID` 与 cookie，受限流约束（600 次 / 3 小时），暂不推进。
 5. **仅 Windows 跑通**。PoB2 无头宿主用 ctypes 加载 `lua51.dll`；macOS / Linux 需另做移植。
 6. **PoB2 不建模词缀声明清单**（`poe2-kit/POB2-NOT-MODELED.md`）。6 条国服词缀在 PoB2 侧无法作为装备词缀表达：

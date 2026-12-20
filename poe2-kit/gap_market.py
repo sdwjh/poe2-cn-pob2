@@ -141,7 +141,7 @@ def queries(gap_table, limit_per_family=3):
     return out
 
 
-def verify(data_dir=None, skill=None, limit=5, top=10, only_families=None):
+def verify(data_dir=None, skill=None, limit=5, top=10, only_families=None, max_queries=0):
     """缺口表 -> 市场搜索 -> 逐件换装实测。
 
     返回 {"ok", "queries", "measured", "note"}。
@@ -165,7 +165,9 @@ def verify(data_dir=None, skill=None, limit=5, top=10, only_families=None):
     league = mp.role_league(dd) or "永恒"
     measured = []
     seen = set()
-    for q in qs:
+    # 搜索条数上限：★ 天花板口径的查询有上百条，★ 全搜很慢（★ 一次搜索一次往返）
+    _qs = qs[:max_queries] if max_queries else qs
+    for q in _qs:
         _key = (q["category"], q["stat_cn"])
         if _key in seen:
             continue
@@ -221,9 +223,11 @@ def main():
     ap.add_argument("--skill", default=None, help="目标技能（默认结构层主输出）")
     ap.add_argument("--limit", type=int, default=5, help="每个词缀取几件在售物品")
     ap.add_argument("--top", type=int, default=10, help="每次实测取前 N 条")
+    ap.add_argument("--max-queries", type=int, default=0,
+                    help="★ 最多搜多少条查询（★ 0 = 全搜，★ 每条是一次网络往返）")
     ap.add_argument("--out", default=None, help="输出 JSON")
     a = ap.parse_args()
-    res = verify(a.data_dir, a.skill, a.limit, a.top)
+    res = verify(a.data_dir, a.skill, a.limit, a.top, max_queries=a.max_queries)
     if a.out:
         Path(a.out).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
         print("已写 " + a.out)

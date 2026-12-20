@@ -1,246 +1,587 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""统一命令入口（对齐上游 `pob <verb>` 的交互习惯）。
+"""端到端改进清单：一句话输入技能，输出「该买什么 / 该换什么 / 预期涨多少」。
 
-★ 为什么做这个：上游的工具是**一个命令 + 动词**（pob summary / pob diagnose / pob load …），
-   Agent 与玩家都只需要记一个入口。我们之前是一堆脚本（run_build.py / run_e2e.py / …），
-   入口分散、参数各不相同。
+★ 入口只有技能 ID / 名称（★ 中文名与技能 ID 都可解析），★ 不认具体技能。
 
-★ 子命令（与上游动词同名或近名，语义对齐）：
-   pob2 load <分享码>            取数 + 转换（国服只读分享码，免登录）
-   pob2 build                   PoB2 计算 + 导出原生 .build
-   pob2 summary                 面板摘要（ws1/ws2 分列）
-   pob2 diagnose [目标]         按目标定位 + 定向扫描 + 排序（目标驱动）
-   pob2 edit <动作>             改一下看差多少（零残留的 what-if）
-   pob2 verify                  九道闸门
-   pob2 panel                   生成单文件 HTML 面板
-   pob2 slots <子命令>          build 槽（新建/切换/提交/列出）
-   pob2 report                  端到端报告
-   pob2 clean                   清理残留的扫描进程
+管线：
 
-★ 用法：
-    python poe2-kit/pob2.py load <分享码> --data-dir <角色目录>
-    python poe2-kit/pob2.py build --data-dir <角色目录>
-    python poe2-kit/pob2.py diagnose "提升伤害" --data-dir <角色目录>
-    python poe2-kit/pob2.py edit --equip "灵魂甲胄:Body Armour" --data-dir <角色目录>
-    python poe2-kit/pob2.py --help
+  技能 -> 标签集 -> 伤害口径 -> 词条族 -> 部位天花板对照 -> 建议清单（★ 按离天花板的
+  ΔDPS 上界排序）-> 生存线缺口 -> 市场搜索锚 -> 机读 json + 可读 md
+
+★ 换装语义（replace）与补词条语义（add）分开给：
+  ★ replace：★ 整件换成带目标族的天花板组合（★ 会丢掉现役装备的其他词缀），
+  ★ add：★ 在现有基底上补一条目标族的词缀（★ 保留现有词缀价值）。
+
+用法：
+  python poe2-kit/pob2.py improve --skill "<技能名或技能 ID>"
+
+其它子命令：
+  python poe2-kit/pob2.py gap      --skill <技能>      缺口表
+  python poe2-kit/pob2.py ceiling  --skill <技能>      天花板对照
+  python poe2-kit/pob2.py market   --skill <技能>      市场搜索计划
+  python poe2-kit/pob2.py supports --skill <技能>      辅助石枚举
 """
 import argparse
 import json
 import os
-import subprocess
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PY = sys.executable
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+DEFAULT_ROLE = "poe2-cn-wegame-1.0"
 
 
-def _run(argv, title=""):
-    """跑一个现有脚本（无弹窗），并把它的输出转述出来。"""
-    import _proc  # noqa: E402
-    if title:
-        print("== %s ==" % title, flush=True)
-    r = _proc.run([PY] + [str(a) for a in argv], cwd=str(HERE),
-                  capture_output=True, text=True, encoding="utf-8", errors="replace")
-    out = (r.stdout or "").strip()
-    err = (r.stderr or "").strip()
-    if out:
-        print(out, flush=True)
-    if err:
-        print(err, file=sys.stderr, flush=True)
-    return r.returncode
+def _role_dir(data_dir=None):
+    """角色产物目录（★ 没给就用默认角色的，★ 换角色只要换这个参数）。"""
+    if data_dir:
+        return Path(data_dir).resolve()
+    _env = os.environ.get("POE2_ROLE_DIR")
+    if _env:
+        return Path(_env).resolve()
+    return (HERE / "data" / "roles" / DEFAULT_ROLE).resolve()
 
 
-def _data_dir(a):
-    """角色产物目录（子命令的 --data-dir 优先，位置随意）。"""
-    d = getattr(a, "data_dir", None) or (a.__dict__.get("data_dir") if hasattr(a, "__dict__") else None)
-    return str(Path(d).resolve()) if d else str(HERE / "data")
+def _resolve_skill(ref, role_dir):
+    """目标技能定位：★ 只用技能 ID / 名称，★ 定位不到就走澄清（★ 不猜 BD）。"""
+    import affix_families as af
+    _st = af.skill_tags(ref)
+    if _st.get("ok"):
+        return _st, None
+    if ref:
+        # 显式给了但定位不到 -> 走澄清（★ 不猜 BD）
+        return _st, ("目标技能没定位到：%s。★ 目标未定位，★ 请给一个技能 ID 或名称。" % ref)
+    # ★ 没给技能时用结构层的主输出技能（★ 这是「当前角色的主输出」，★ 不是猜意图）
+    try:
+        _s = json.loads((role_dir / "build_structure.json").read_text(encoding="utf-8"))
+        _main = (_s.get("main_damage_skill") or {}).get("skill_name")
+        if _main:
+            _st2 = af.skill_tags(_main)
+            if _st2.get("ok"):
+                _st2["resolvedFrom"] = "structure.main_damage_skill"
+                return _st2, None
+    except Exception:
+        pass
+    return _st, ("目标技能没定位到：%s。★ 目标未定位，★ 请给一个技能 ID 或名称。" % (ref or "（未给）"))
 
 
-def cmd_load(a):
-    """取数 + 转换（国服只读分享码）。"""
-    if not a.share:
-        print("需要分享码: pob2 load <分享码>")
-        return 1
-    env = dict(os.environ)
-    env["POE2_DATA_DIR"] = _data_dir(a)
-    env.setdefault("CI", "1")
-    import _proc  # noqa: E402
-    r = _proc.run([PY, str(HERE / "pipeline_formal.py"), a.share], cwd=str(HERE), env=env)
-    return r.returncode
+def _add_mode_value(slots):
+    """★ 补词条语义：★ 在现有装备上补一条目标族词缀，★ 预期 ΔDPS 由实测给出。"""
+    return None
 
 
-def cmd_build(a):
-    """PoB2 计算 + 导出原生 .build。"""
-    d = Path(_data_dir(a))
-    cd = d / "char_data.json"
-    if not cd.is_file():
-        print("先跑 load（没有 char_data.json）")
-        return 1
-    return _run([HERE / "run_build.py", "--char", cd, "--out", d, "--export-build"], "build")
+def _base_implicit_hints(char, slot):
+    """现有装备基底隐含的价值（★ 换装会丢，★ 所以要提示）。
+
+    例：Unset Ring 的隐含是「多一个技能槽」，★ 整件换掉等于把这个槽也换没了。
+    """
+    for _e in (char or {}).get("equipment") or []:
+        if str(_e.get("inventoryId")) != str(slot):
+            continue
+        _out = []
+        for _m in (_e.get("implicitMods") or []):
+            _d = _m.get("description") if isinstance(_m, dict) else None
+            if _d:
+                _out.append(str(_d))
+        return _out
+    return []
 
 
-def cmd_verify(a):
-    """九道闸门。"""
-    return _run([HERE / "verify_all.py", "--data-dir", _data_dir(a)], "verify")
+def _hidden_loss_note(char, slot, base):
+    """整件换装的隐性损失提示。"""
+    _imps = _base_implicit_hints(char, slot)
+    if not _imps:
+        return ""
+    return ("整件换会丢掉基底隐含：%s" % "、".join(_imps))
 
 
-def cmd_summary(a):
-    """面板摘要（ws1/ws2 分列）。"""
-    d = Path(_data_dir(a))
-    p = d / "pob2_output.json"
-    if not p.is_file():
-        print("先跑 build（没有 pob2_output.json）")
-        return 1
-    po = json.loads(p.read_text(encoding="utf-8"))
-    panels = po.get("panels") or {}
-    out = {}
-    for ws in ("ws1", "ws2"):
-        w = panels.get(ws) or {}
-        main = w.get("main") or {}
-        pl = w.get("player") or {}
-        row = {}
-        for k in ("TotalDPS", "AverageDamage", "CritChance", "Speed"):
-            if k in main:
-                row[k] = main[k]
-        for k in ("Life", "Mana", "EnergyShield", "Evasion", "Armour", "Ward",
-                  "FireResist", "ColdResist", "LightningResist", "ChaosResist"):
-            if k in pl:
-                row[k] = pl[k]
-        if w.get("groupName"):
-            row["mainSkill"] = w.get("groupName")
-        if w.get("weaponSet") is not None:
-            row["weaponSet"] = w.get("weaponSet")
-        if row:
-            out[ws] = row
-    print(json.dumps(out, ensure_ascii=False, indent=1))
+def _build_add_variant(char, slot, extra_affix):
+    """★ add 语义变体：★ 复制现有装备，★ 保留原有词缀，★ 再补一条目标族词缀。
+
+    ★ 与 replace 的区别就在这里：★ replace 换整件（★ 丢现役词缀），
+    ★ add 只加一条（★ 保留现役词缀价值）。
+    """
+    _chars = json.loads(json.dumps(char))
+    for _e in _chars.get("equipment") or []:
+        if str(_e.get("inventoryId")) != str(slot):
+            continue
+        _mods = list(_e.get("explicitMods") or [])
+        _mods.append({"description": extra_affix, "flags": {}})
+        _e["explicitMods"] = _mods
+        break
+    return _chars
+
+
+def measure_add_semantics(dd, char, slots, top_n=3):
+    """★ add 语义实测：★ 在现有装备上补一条目标族的词缀，★ 测 ΔDPS 与 Δ生存。
+
+    ★ 与 replace 语义的区别：★ add 保留现役装备的其它词缀，★ 所以通常比整件换好。
+    ★ 每个部位只测前 top_n 条建议（★ 枚举阶段不逐条跑 PoB2）。
+    """
+    import gap_closure as gc
+    import affix_index as ai
+    _base_dps = None
+    _done = 0
+    for _s in slots:
+        _slot = _s.get("slot")
+        _base = _s.get("base")
+        _miss = [r for r in (_s.get("recommendations") or []) if r.get("mode") == "add"][:top_n]
+        if not _miss or not _base:
+            continue
+        if _base_dps is None:
+            try:
+                _b = gc.baseline(Path(dd).resolve())
+                _base_dps = _b.get("dps")
+            except Exception:
+                _base_dps = None
+        for _r in _miss:
+            _fid = _r.get("family")
+            _aff = ai.family_affix(_base, _fid, set())
+            if not _aff:
+                continue
+            _vc = _build_add_variant(char, _slot, _aff)
+            _res = gc.measure(dd, _vc, "addsem_%s_%s" % (_slot, _fid))
+            if not _res.get("ok"):
+                _r["addReason"] = str(_res.get("reason"))[:140]
+                continue
+            _dps = _res.get("dps")
+            _sv = (((_res.get("survival") or {}).get("ws1") or {}).get("score"))
+            _r["addAffix"] = _aff
+            _r["addDps"] = _dps
+            _r["addSurvival"] = _sv
+            _r["expectedDeltaDps"] = (round(_dps - _base_dps, 1)
+                                      if (_dps is not None and _base_dps is not None) else None)
+            _r["addMeasured"] = True
+            _done += 1
+    return _done
+
+
+def pob2_imported_slots(role_dir):
+    """PoB2 实际导入了哪些装备槽（用来标注「该部位 PoB2 未导入」）。
+
+    判据：PoB2 导入的物品 name 形如「基底名, 基底名」，
+    所以拿它跟 char_data 的 baseType 比，★ 能判断这个部位到底进没进 PoB2。
+    """
+    _out = {"imported": [], "missing": [], "note": ""}
+    try:
+        _po = json.loads((Path(role_dir) / "pob2_output.json").read_text(encoding="utf-8"))
+    except Exception:
+        return _out
+    _bases = set()
+    for _it in (_po.get("items") or []):
+        if not isinstance(_it, dict):
+            continue
+        _nm = str(_it.get("name") or "")
+        if _nm:
+            # PoB2 的 title 形态是「名字, 基底名」，★ 所以每一段都可能是基底名
+            for _part in _nm.split(","):
+                if _part.strip():
+                    _bases.add(_part.strip())
+        _bt = _it.get("baseType")
+        if _bt:
+            _bases.add(str(_bt).strip())
+    _char = json.loads((Path(role_dir) / "char_data.json").read_text(encoding="utf-8"))
+    for _e in _char.get("equipment") or []:
+        _slot = str(_e.get("inventoryId") or "")
+        if not _slot or _slot == "PassiveJewels":
+            continue
+        _base = str(_e.get("baseType") or "")
+        _name = str(_e.get("name") or "")
+        if _base and _base in _bases:
+            _out["imported"].append(_slot)
+            continue
+        if _name and _base and _base not in _name:
+            _why = "char_data 的 name 与基底不一致，PoB2 按 name 匹配基底，所以这个部位导不进去"
+        else:
+            _why = "PoB2 的 items 里没有这个基底"
+        _out["missing"].append({"slot": _slot, "base": _base, "name": _name, "reason": _why})
+    if _out["missing"]:
+        _out["note"] = ("有 %d 个部位 PoB2 没导入：%s（天花板与对照对这些部位不可用）"
+                        % (len(_out["missing"]),
+                           "、".join(m["slot"] for m in _out["missing"])))
+    return _out
+
+
+def build_recommendations(slot_key, slot_data, char, verify_row, base_dps, top_add=5):
+    """一个部位的建议清单（★ 按离天花板的 ΔDPS 上界排序）。
+
+    每条建议区分两种语义：
+      add：★ 在现有基底上补这条族的词缀（★ 保留现有词缀价值），
+      replace：★ 整件换成带这条族的天花板组合（★ 会丢现役的其他词缀）。
+    """
+    _line = slot_data.get("line") or "output"
+    _slot = slot_key.split("|", 1)[-1]
+    _cur = slot_data.get("current") or {}
+    _ceil = slot_data.get("ceiling") or {}
+    _anchors = slot_data.get("marketAnchors") or []
+    _recs = []
+    _gapdps = (verify_row or {}).get("deltaDps")
+    # ★ 缺的核心族：★ 这是最该补的
+    for _m in (_cur.get("missing") or []):
+        _fid = _m.get("family")
+        _anc = next((a for a in _anchors if a.get("family") == _fid), None)
+        _recs.append({
+            "line": _line, "slot": _slot, "base": slot_data.get("base"),
+            "family": _fid, "familyName": _m.get("name_cn"),
+            "slotKind": _m.get("slot"),
+            "mode": "add",
+            "action": "在现有 %s 上补一条 %s" % (slot_data.get("base"), _m.get("name_cn")),
+            "suggestedTier": (_anc or {}).get("suggestedTier"),
+            "tierHint": (_anc or {}).get("tierHint"),
+            "ceilingTier": (_anc or {}).get("ceilingTier"),
+            "rare": (_anc or {}).get("rare"),
+            "expectedDeltaDps": None,
+            "note": "add 语义：保留现役词缀价值",
+        })
+    # ★ 整件换（天花板组合）：★ 预期 ΔDPS 就是实测的天花板差值
+    # ★ 整件换（天花板组合）：★ 预期 ΔDPS 就是实测的天花板差值
+    if _gapdps is not None:
+        _ceil_names = "、".join(x.get("name_cn") or ""
+                                for x in ((_ceil.get("prefix") or []) + (_ceil.get("suffix") or [])))
+        _recs.append({
+            "line": _line, "slot": _slot, "base": slot_data.get("base"),
+            "family": None, "familyName": "整件换上天花板组合",
+            "mode": "replace",
+            "action": "把 %s 换成带 %s 的天花板组合" % (slot_data.get("base"), _ceil_names),
+            "expectedDeltaDps": _gapdps,
+            "expectedDeltaSurvival": (verify_row or {}).get("deltaSurvival"),
+            "note": "replace 语义：整件换，%s" % (_hidden_loss_note(char, _slot, slot_data.get("base"))
+                                          or "会丢掉现役装备的其他词缀"),
+        })
+    # ★ 排序：★ 先按天花板 ΔDPS 上界，★ 再按是否缺核心族
+    _recs.sort(key=lambda r: (-(r.get("expectedDeltaDps") if r.get("expectedDeltaDps") is not None else -1e9),
+                            0 if r.get("mode") == "replace" else 1))
+    return _recs
+
+
+def build_improve_report(ref, role_dir=None, verify=True, top_add=5, only_slots=None, add_measure=0):
+    """端到端改进清单（★ 核心）。
+
+    返回 {
+      skill, damageProfiles, families, slots（每部位当前 vs 天花板 + 建议）,
+      survivalGaps, marketQueries, cost, notes
+    }
+    """
+    import affix_families as af
+    import slot_gap as sg
+    import slot_ceiling as sc
+    import gap_market as gm
+    _t0 = time.time()
+    _dd = _role_dir(role_dir)
+    _char = json.loads((_dd / "char_data.json").read_text(encoding="utf-8"))
+    _st, _err = _resolve_skill(ref, _dd)
+    if _err:
+        return {"ok": False, "reason": _err, "clarification": True}
+    _ref = _st.get("id") or _st.get("name")
+    _table = sg.build_gap_table(_char, _ref)
+    if not _table.get("ok"):
+        return {"ok": False, "reason": _table.get("reason"), "clarification": True}
+    _verify = {}
+    _cost = {"pob2Calls": 0, "elapsedSeconds": 0,
+             "path": "none（未验证）"}
+    if verify:
+        _verify = sc.verify_all(_dd, _char, _table, only_slots=only_slots)
+        _cost = {"pob2Calls": _verify.get("pob2Calls") or 0,
+                 "elapsedSeconds": _verify.get("elapsedSeconds") or 0,
+                 "path": _verify.get("path") or ""}
+    _ceilings = _table.get("ceilings") or {}
+    _vslots = _verify.get("slots") or {}
+    _slots = []
+    for _key in sorted(_ceilings):
+        _sd = _ceilings[_key]
+        _line = _sd.get("line") or _key.split("|", 1)[0]
+        if _line not in ("output", "survival"):
+            continue
+        _recs = build_recommendations(_key, _sd, _char, _vslots.get(_key),
+                                      _verify.get("baseDps"), top_add)
+        _slots.append({
+            "key": _key, "line": _line, "slot": _key.split("|", 1)[-1],
+            "kind": _sd.get("kind"), "base": _sd.get("base"), "item": _sd.get("item"),
+            "current": _sd.get("current") or {},
+            "ceiling": _sd.get("ceiling") or {},
+            "marketAnchors": _sd.get("marketAnchors") or [],
+            "gapDpsUpperBound": (_vslots.get(_key) or {}).get("deltaDps"),
+            "gapSurvivalUpperBound": (_vslots.get(_key) or {}).get("deltaSurvival"),
+            "recommendations": _recs,
+        })
+    # ★ 生存线缺口：★ 抗性 / 生命 / 回复
+    if add_measure:
+        _add_n = measure_add_semantics(_dd, _char, _slots, top_n=add_measure)
+        _cost["addSemanticCalls"] = _add_n
+    _surv = []
+    for _s in _slots:
+        if _s["line"] != "survival":
+            continue
+        _cur = _s.get("current") or {}
+        for _m in (_cur.get("missing") or []):
+            _surv.append({"slot": _s["slot"], "base": _s.get("base"),
+                          "family": _m.get("family"), "familyName": _m.get("name_cn"),
+                          "slotKind": _m.get("slot"),
+                          "gapSurvivalUpperBound": _s.get("gapSurvivalUpperBound")})
+    _queries = gm.queries(_table, limit_per_family=2)
+    _profiles = af.damage_profiles_for(_ref)
+    _out = {
+        "schema_version": "1.0",
+        "ok": True,
+        "skill": {
+            "ref": ref, "id": _st.get("id"), "name": _st.get("name"),
+            "tags": _st.get("tags"), "rawTags": _st.get("raw_tags"),
+            "tagSource": _st.get("tagSource") or "native",
+            "resolvedFrom": _st.get("resolvedFrom"),
+        },
+        "damageProfiles": _profiles.get("profiles") or [],
+        "families": {
+            "output": (_table.get("lines") or {}).get("output", {}).get("families") or [],
+            "survival": (_table.get("lines") or {}).get("survival", {}).get("families") or [],
+        },
+        "slots": _slots,
+        "survivalGaps": _surv,
+        "pob2Imported": pob2_imported_slots(_dd),
+        "marketQueries": _queries,
+        "baseDps": _verify.get("baseDps"),
+        "baseSurvival": _verify.get("baseSurvival"),
+        "cost": _cost,
+        "totalSeconds": round(time.time() - _t0, 2),
+    }
+    return _out
+
+
+def render_report_md(rep):
+    """可读渲染：★ 人类能直接看懂的「该换什么、涨多少」。"""
+    if not rep.get("ok"):
+        return "目标未定位：%s" % rep.get("reason")
+    L = []
+    A = L.append
+    _sk = rep.get("skill") or {}
+    A("# 改进清单：%s" % (_sk.get("name") or _sk.get("id") or _sk.get("ref")))
+    A("")
+    A("| 项 | 值 |")
+    A("|---|---|")
+    A("| 技能 ID | %s |" % (_sk.get("id") or "-"))
+    A("| 标签集 | %s |" % ("、".join(_sk.get("tags") or [])))
+    A("| 口径来源 | %s |" % ("原生标签" if _sk.get("tagSource") == "native" else "推断口径（非 PoB2 原生标签）"))
+    A("| 主输出 DPS | %s |" % rep.get("baseDps"))
+    A("| 生存评分(ws1) | %s |" % rep.get("baseSurvival"))
+    A("| PoB2 调用 | %s 次 / %s 秒 |" % ((rep.get("cost") or {}).get("pob2Calls"),
+                                       (rep.get("cost") or {}).get("elapsedSeconds")))
+    A("| 总耗时 | %s 秒 |" % rep.get("totalSeconds"))
+    A("")
+    A("## 一、这个技能该吃的词条族")
+    A("")
+    for _p in rep.get("damageProfiles") or []:
+        A("### %s（要求标签：%s）" % (_p.get("name_cn"), " + ".join(_p.get("tags") or [])))
+        A("")
+        A("| 前缀族 | 后缀族 |")
+        A("|---|---|")
+        A("| %s | %s |" % ("、".join(_p.get("prefix") or []) or "-",
+                           "、".join(_p.get("suffix") or []) or "-"))
+    A("")
+    _imp = rep.get("pob2Imported") or {}
+    if _imp.get("missing"):
+        A("")
+        A("### PoB2 未导入的部位")
+        A("")
+        for _m in _imp.get("missing") or []:
+            A("- %s（基底 %s）：%s" % (_m.get("slot"), _m.get("base") or "-", _m.get("reason") or ""))
+        A("")
+        A("这些部位的天花板与对照不可用（不是算法缺口，是 PoB2 侧没导进去）")
+        A("")
+    A("## 二、建议清单（按离天花板的 ΔDPS 上界排序）")
+    A("")
+    _rows = []
+    for _s in rep.get("slots") or []:
+        for _r in _s.get("recommendations") or []:
+            _rows.append((_s, _r))
+    _rows.sort(key=lambda x: (-(x[1].get("expectedDeltaDps")
+                               if x[1].get("expectedDeltaDps") is not None else -1e9),
+                              x[0]["line"], x[0]["slot"]))
+    A("| 线 | 部位 | 语义 | 该做什么 | 族 | 建议档位 | 预期 ΔDPS | 预期 Δ生存 | 说明 |")
+    A("|---|---|---|---|---|---|---|---|---|")
+    for _s, _r in _rows:
+        A("| %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
+            "输出" if _s["line"] == "output" else "生存",
+            _s["slot"],
+            "整件换" if _r.get("mode") == "replace" else "补词条",
+            _r.get("action") or "",
+            _r.get("familyName") or "-",
+            _r.get("suggestedTier") or _r.get("ceilingTier") or "-",
+            _r.get("expectedDeltaDps") if _r.get("expectedDeltaDps") is not None else "-",
+            _r.get("expectedDeltaSurvival") if _r.get("expectedDeltaSurvival") is not None else "-",
+            _r.get("note") or ""))
+    A("")
+    A("## 三、每个部位的当前 vs 天花板")
+    A("")
+    for _line in ("output", "survival"):
+        _ls = [s for s in (rep.get("slots") or []) if s["line"] == _line]
+        if not _ls:
+            continue
+        A("### %s" % ("输出线" if _line == "output" else "生存线"))
+        A("")
+        A("| 部位 | 基底 | 天花板前缀 | 天花板后缀 | 已覆盖 | 缺核心族 | 档差 | 无关占位 | ΔDPS 上界 | Δ生存上界 |")
+        A("|---|---|---|---|---|---|---|---|---|---|")
+        for _s in _ls:
+            _c = _s.get("current") or {}
+            _ce = _s.get("ceiling") or {}
+            _pre = "、".join("%s %s%s" % (x.get("name_cn"), x.get("tier"),
+                             "（稀）" if x.get("rare") else "")
+                             for x in (_ce.get("prefix") or [])) or "-"
+            _suf = "、".join("%s %s%s" % (x.get("name_cn"), x.get("tier"),
+                             "（稀）" if x.get("rare") else "")
+                             for x in (_ce.get("suffix") or [])) or "-"
+            _cov = "、".join("%s(%s→%s)" % (x.get("name_cn"), x.get("currentTier") or "-",
+                                           x.get("ceilingTier") or "-")
+                             for x in (_c.get("covered") or [])) or "-"
+            _mis = "、".join("%s(%s)" % (x.get("name_cn"), x.get("slot"))
+                             for x in (_c.get("missing") or [])) or "-"
+            _gap = "、".join("%s 差 %s 档" % (x.get("name_cn"), x.get("tierGap"))
+                             for x in (_c.get("tierGap") or [])) or "-"
+            _un = "、".join(x.get("family") for x in (_c.get("unrelated") or [])) or "-"
+            A("| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
+                _s["slot"], _s.get("base") or "-", _pre, _suf, _cov, _mis, _gap, _un,
+                _s.get("gapDpsUpperBound") if _s.get("gapDpsUpperBound") is not None else "-",
+                _s.get("gapSurvivalUpperBound") if _s.get("gapSurvivalUpperBound") is not None else "-"))
+        A("")
+    A("## 四、生存线缺口")
+    A("")
+    _sg = rep.get("survivalGaps") or []
+    if _sg:
+        A("| 部位 | 基底 | 缺 | 族 | 部位类型 | 该部位的 Δ生存上界 |")
+        A("|---|---|---|---|---|---|")
+        for _g in _sg:
+            A("| %s | %s | %s | %s | %s | %s |" % (
+                _g.get("slot"), _g.get("base") or "-", _g.get("familyName"),
+                _g.get("family"), _g.get("slotKind") or "-",
+                _g.get("gapSurvivalUpperBound") if _g.get("gapSurvivalUpperBound") is not None else "-"))
+    else:
+        A("（没有生存线缺口）")
+    A("")
+    A("## 五、市场搜索锚")
+    A("")
+    A("| 部位 | 词条族 | 建议档位 | 市场 stat 过滤 | 类目 | 来源 |")
+    A("|---|---|---|---|---|---|")
+    for _q in (rep.get("marketQueries") or [])[:18]:
+        A("| %s | %s | %s | %s | %s | %s |" % (
+            _q.get("slot"), _q.get("family_name"), _q.get("tierHint") or "-",
+            _q.get("stat_cn"), _q.get("category"), _q.get("source") or "-"))
+    A("")
+    return "\n".join(L)
+
+
+def _write(rep, out_json=None, out_md=None):
+    if out_json:
+        Path(out_json).write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+        print("已写 " + str(out_json))
+    if out_md:
+        Path(out_md).write_text(render_report_md(rep), encoding="utf-8")
+        print("已写 " + str(out_md))
+
+
+def cmd_improve(a):
+    rep = build_improve_report(a.skill, a.data_dir, verify=not a.no_verify,
+                               only_slots=(set(a.only_slot.split(",")) if a.only_slot else None),
+                               add_measure=a.add_measure)
+    if not rep.get("ok"):
+        print("目标未定位：%s" % rep.get("reason"))
+        _write(rep, a.out_json, a.out_md)
+        return 0
+    print("技能：%s（%s）" % ((rep["skill"].get("name") or "-"), rep["skill"].get("id")))
+    print("标签：%s" % "、".join(rep["skill"].get("tags") or []))
+    print("部位 %d 个，建议 %d 条" % (len(rep.get("slots") or []),
+          sum(len(s.get("recommendations") or []) for s in rep.get("slots") or [])))
+    print("PoB2 调用 %s 次，总耗时 %s 秒" % ((rep.get("cost") or {}).get("pob2Calls"),
+                                          rep.get("totalSeconds")))
+    _write(rep, a.out_json, a.out_md)
     return 0
 
 
-def cmd_diagnose(a):
-    """按目标定位 + 定向扫描 + 排序。"""
-    goal = a.target or "提升伤害"
-    import _proc  # noqa: E402
-    r = _proc.run([PY, str(HERE / "_diagnose_cli.py"), goal, _data_dir(a)], cwd=str(HERE))
-    return r.returncode
-
-
-def cmd_edit(a):
-    """改一下看差多少（零残留的 what-if）。"""
-    argv = [HERE / "edit.py", "--data-dir", _data_dir(a)]
-    for x in (a.equip or []):
-        argv += ["--equip", x]
-    for x in (a.setmod or []):
-        argv += ["--setmod", x]
-    for x in (a.addmod or []):
-        argv += ["--addmod", x]
-    for x in (a.removemod or []):
-        argv += ["--removemod", x]
-    for x in (a.anoint or []):
-        argv += ["--anoint", x]
-    if not (a.equip or a.setmod or a.addmod or a.removemod or a.anoint):
-        print("需要动作（--equip / --setmod / --addmod / --removemod / --anoint）")
-        return 1
-    return _run(argv, "edit")
-
-
-def cmd_panel(a):
-    """生成单文件 HTML 面板。"""
-    d = Path(_data_dir(a))
-    out = d / "panel.html"
-    return _run([HERE / "build_panel.py", "--data-dir", d, "--out", out], "panel")
-
-
-def cmd_report(a):
-    """端到端报告。"""
-    d = Path(_data_dir(a))
-    return _run([HERE / "run_e2e.py", "--data-dir", d, "--out", d / "bd_report.md"], "report")
-
-
-def cmd_slots(a):
-    """build 槽（新建/切换/提交/列出）。"""
-    argv = [HERE / "slots.py", "--data-dir", _data_dir(a)]
-    argv += [a.slots_cmd or "list"]
-    if a.slug:
-        argv += [a.slug]
-    if a.note:
-        argv += ["--note", a.note]
-    return _run(argv, "slots")
-
-
-def cmd_market(a):
-    """在售物品 -> 换装实测（带价格）。"""
-    argv = [HERE / "market_swap.py", "--data-dir", _data_dir(a)]
-    argv += ["--category", a.category]
-    if a.rarity:
-        argv += ["--rarity", a.rarity]
-    if a.stat:
-        argv += ["--stat", a.stat]
-    argv += ["--limit", str(a.limit)]
-    return _run(argv, "market")
-
-
-def cmd_clean(a):
-    """清理残留的扫描进程。"""
-    return _run([HERE / "cleanup_scan.py"], "clean")
-
-
-def main():
-    ap = argparse.ArgumentParser(prog="pob2", description="PoE2 国服角色分析（统一入口）")
-    ap.add_argument("--data-dir", default=None, help="角色产物目录（默认 poe2-kit/data）")
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="pob2.py", description="PoB2 计算与改进工具")
     sub = ap.add_subparsers(dest="cmd")
 
-    def _add(sp):
-        # ★ 每个子命令也带 --data-dir（位置随意）
-        sp.add_argument("--data-dir", default=None, help="角色产物目录")
-        return sp
+    _p = sub.add_parser("improve", help="端到端改进清单")
+    _p.add_argument("--skill", default=None, help="技能 ID 或名称（★ 不给就用结构层主输出）")
+    _p.add_argument("--data-dir", default=None)
+    _p.add_argument("--out-json", default=None)
+    _p.add_argument("--out-md", default=None)
+    _p.add_argument("--no-verify", action="store_true", help="★ 跳过 PoB2 验证（★ 就不给 ΔDPS 上界）")
+    _p.add_argument("--only-slot", default=None, help="只验这些部位（★ 逗号分隔）")
+    _p.add_argument("--add-measure", type=int, default=0,
+                    help="★ add 语义实测：★ 每个部位实测前 N 条补词条建议（★ 默认关，★ 因为走全量路径）")
+    _p.set_defaults(func=cmd_improve)
 
-    p = _add(sub.add_parser("load", help="取数 + 转换（国服分享码，免登录）"))
-    p.add_argument("share", nargs="?", default=None)
-    p.set_defaults(fn=cmd_load)
+    for _name, _fn in (("gap", "build_gap_table"), ("ceiling", None), ("market", None), ("supports", None)):
+        _sp = sub.add_parser(_name)
+        _sp.add_argument("--skill", default=None)
+        _sp.add_argument("--data-dir", default=None)
+        _sp.add_argument("--out-json", default=None)
+        _sp.add_argument("--out-md", default=None)
 
-    _add(sub.add_parser("build", help="PoB2 计算 + 导出 .build")).set_defaults(fn=cmd_build)
-    _add(sub.add_parser("verify", help="九道闸门")).set_defaults(fn=cmd_verify)
-    _add(sub.add_parser("summary", help="面板摘要")).set_defaults(fn=cmd_summary)
-
-    p = _add(sub.add_parser("diagnose", help="按目标定位 + 定向扫描"))
-    p.add_argument("target", nargs="?", default=None)
-    p.set_defaults(fn=cmd_diagnose)
-
-    p = _add(sub.add_parser("edit", help="改一下看差多少"))
-    p.add_argument("--equip", action="append", default=[])
-    p.add_argument("--setmod", action="append", default=[])
-    p.add_argument("--addmod", action="append", default=[])
-    p.add_argument("--removemod", action="append", default=[])
-    p.add_argument("--anoint", action="append", default=[])
-    p.set_defaults(fn=cmd_edit)
-
-    _add(sub.add_parser("panel", help="生成 HTML 面板")).set_defaults(fn=cmd_panel)
-    _add(sub.add_parser("report", help="端到端报告")).set_defaults(fn=cmd_report)
-
-    p = _add(sub.add_parser("slots", help="build 槽"))
-    p.add_argument("slots_cmd", nargs="?", default="list",
-                   choices=["list", "new", "switch", "commit", "current"])
-    p.add_argument("slug", nargs="?", default=None)
-    p.add_argument("--note", default="")
-    p.set_defaults(fn=cmd_slots)
-
-    p = _add(sub.add_parser("market", help="在售物品 -> 换装实测（带价格）"))
-    p.add_argument("--category", default="armour", help="GGG 粗类目")
-    p.add_argument("--rarity", default=None)
-    p.add_argument("--stat", default=None, help="中文词缀过滤")
-    p.add_argument("--limit", type=int, default=10)
-    p.set_defaults(fn=cmd_market)
-
-    _add(sub.add_parser("clean", help="清理残留扫描进程")).set_defaults(fn=cmd_clean)
-
-    a = ap.parse_args()
-    if not getattr(a, "cmd", None):
+    _a = ap.parse_args(argv)
+    if not getattr(_a, "cmd", None):
         ap.print_help()
         return 0
-    return a.fn(a) or 0
+    if _a.cmd == "improve":
+        return _a.func(_a)
+    return _cmd_other(_a)
+
+
+def _cmd_other(a):
+    """gap / ceiling / market / supports 四个子命令（★ 薄封装，★ 输出格式一致）。"""
+    _dd = _role_dir(a.data_dir)
+    _char = json.loads((_dd / "char_data.json").read_text(encoding="utf-8"))
+    _st, _err = _resolve_skill(a.skill, _dd)
+    if _err:
+        print("目标未定位：%s" % _err)
+        return 0
+    _ref = _st.get("id") or _st.get("name")
+    _t0 = time.time()
+    if a.cmd == "gap":
+        import slot_gap as sg
+        _out = sg.build_gap_table(_char, _ref)
+        _txt = sg.render_text(_out)
+    elif a.cmd == "ceiling":
+        import slot_gap as sg
+        import slot_ceiling as sc
+        _t = sg.build_gap_table(_char, _ref)
+        _out = {"gapTable": _t, "ceilingVerify": sc.verify_all(_dd, _char, _t)}
+        _txt = sg.render_text(_t)
+    elif a.cmd == "market":
+        import slot_gap as sg
+        import gap_market as gm
+        _t = sg.build_gap_table(_char, _ref)
+        _out = {"gapTable": _t, "marketQueries": gm.queries(_t, limit_per_family=2)}
+        _txt = "\n".join("| %s | %s | %s | %s |" % (q.get("slot"), q.get("family_name"),
+                         q.get("tierHint") or "-", q.get("stat_cn"))
+                         for q in _out["marketQueries"][:20])
+    else:
+        import support_enum as se
+        import affix_families as af
+        _tags = af.skill_tags(_ref)
+        _plan = se.build_candidates(_char, list(_tags.get("raw_tags") or []), data_dir=_dd)
+        _out = {"skill": _ref, "poolSize": len(_plan.get("pool") or []),
+                "slots": [{"groupIndex": s.get("groupIndex"), "skill": s.get("skill"),
+                           "candidates": len(s.get("candidates") or []),
+                           "byCategory": s.get("byCategory")} for s in _plan.get("slots") or []]}
+        _txt = "\n".join("组%s %s：候选 %d 颗" % (s.get("groupIndex"), s.get("skill"),
+                         len(s.get("candidates") or []))
+                         for s in _plan.get("slots") or [])
+    _out["elapsedSeconds"] = round(time.time() - _t0, 2)
+    if a.out_json:
+        Path(a.out_json).write_text(json.dumps(_out, ensure_ascii=False, indent=1), encoding="utf-8")
+        print("已写 " + str(a.out_json))
+    if a.out_md:
+        Path(a.out_md).write_text(_txt + "\n", encoding="utf-8")
+        print("已写 " + str(a.out_md))
+    else:
+        print(_txt)
+    print("耗时 %s 秒" % _out["elapsedSeconds"])
+    return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
