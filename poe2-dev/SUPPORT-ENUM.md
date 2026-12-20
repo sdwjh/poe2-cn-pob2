@@ -1,185 +1,143 @@
 # 辅助石枚举样例
 
-辅助石选择不走机制推导，只走两条路：按技能标签筛兼容池，然后逐槽喂 PoB2 实测 ΔDPS 排序。
+辅助石选择的判据链：标签筛池 -> 加权排序 -> 条件打开 -> 少量实测确认。
 
 复现命令：
 
-```bash
+~~~bash
 python poe2-kit/support_enum.py --data-dir poe2-kit/data/roles/poe2-cn-wegame-1.0 \
-    --skill Eviscerate --limit-per-slot 6 --out sup_enum.json
-```
+    --skill Eviscerate --top-k 5 --out sup_enum.json
+~~~
 
-## 一、兼容池
-
-目标技能：Eviscerate
+## 一、总览
 
 | 项 | 值 |
 |---|---|
-| 技能标签 | Attack、Hit、Melee、Area、Physical、Strike、ConsumesCharges、KillingBlowsSliceEnemies、RequiresCharges、HasUsageCondition、SkillConsumesFrenzyChargesOnUse、area、attack、conditional、dexterity、grants_active_skill、melee、physical、strength、strike、sword |
-| 兼容辅助石池 | 114 颗 |
+| 目标技能 | Eviscerate |
+| 兼容辅助石池 | 107 颗 |
+| 同族最高等级预筛 | 开 |
+| 分数阈值 | 最高分 × 0.50 |
+| 实测 top K | 5 |
+| 总耗时 | 5.8 秒 |
 
-兼容判据来自 Data/Skills/sup_*.lua 的 requireSkillTypes 与 excludeSkillTypes：
-前者至少命中一个，后者一个都不能命中。
+## 二、候选是怎么被筛出来的
 
-## 二、逐槽枚举
+四层筛选，每层都来自 PoB2 自己的数据：
 
-每个技能组一个有辅助的槽。候选按类别（力量 / 敏捷 / 智力）分组，
-同类别只留实测最好的那颗。
+1. requireSkillTypes 至少命中一个，excludeSkillTypes 一个都不命中（PoB2 插辅助石的门槛）
+2. 属性需求满足（reqStr / reqDex / reqInt）—— 不足则 PoB2 整颗跳过
+3. 标签相关：辅助石的 tags 与该组自己技能的 types 有交集
+4. 影响输出：statMap 里有输出类 mod，或 constantStats 的 stat 名含输出关键词
 
-对比基准是该辅助所在技能组的 DPS，不是主输出的 —— 
-辅助石影响的是它自己那一组，用主输出作基准会让除主输出组外的槽位一律 ΔDPS = 0。
+然后按当前技能组的伤害构成给 statMap 的乘区加权：
 
-| 组 | 技能 | 现有辅助 | 实测候选 | 推荐 | ΔDPS | 类型 | 备选 |
-|---|---|---|---|---|---|---|---|
-| 1 | Summon Squire | Rage I、Upheaval | 8 颗 | Minion Pact II | 无基准 | 条件型 | Execute III(None) |
-| 2 | Infernal Step | Rakiata's Flow、Elemental Armament II、Momentum、Medved's Felling、Close Combat II | 8 颗 | Impact Shockwave | 无基准 | 条件型 | - |
-| 4 | Echoing Strikes | Lifetap、Uhtred's Constellation、Heightened Charges、Perpetual Charge | 8 颗 | Ice Bite II | 无基准 | 条件型 | - |
-| 5 | Shield Charge | Steadfast II、Rapid Attacks II、Rage III | 8 颗 | Impact Shockwave | 无基准 | 条件型 | - |
-| 7 | Engage | Rapid Attacks II、Rage III | 8 颗 | Heavy Swing | -1492.5 | 无条件 | - |
-| 8 | Eviscerate | Close Combat II、Heightened Charges、Momentum、Stoicism II、Rapid Attacks II | 8 颗 | Rage III | -2337.3 | 无条件 | - |
-| 10 | Time of Need | Cooldown Recovery II | 8 颗 | Ice Bite II | 无基准 | 条件型 | Execute III(None) |
-| 11 | Mana Remnants | Abundant Remnants II、Harmonic Remnants II、Remnant Potency | 8 颗 | Ice Bite II | 无基准 | 条件型 | Execute III(None) |
-| 12 | Sandblast | Prolonged Duration II、Close Combat II、Sandstorm、Blade Eruption | 8 颗 | Electromagnetism | 0.0 | 条件型 | Heavy Swing(-503.2) |
-| 13 | Herald of Ash | Magnified Area II、Pin | 8 颗 | Volcanic Eruption | 无基准 | 条件型 | Blazing Critical(None) |
+排序分 = Σ(乘区基础权重 × 元素权重 × ModFlag 适用性)
 
-## 三、逐颗实测明细
+| 数据 | 来源 |
+|---|---|
+| 乘区归类 | statMap 的 mod 声明（类型 + MORE/INC/ADD + ModFlag） |
+| 元素权重 | 该组 activeSkill.skillTypes 的元素类型 + 当前装备的物理转元素词缀（比例取自词缀原文） |
+| ModFlag 适用性 | mod 的第 4 参数（Melee / Attack / Hit / Spell）是否在该组 skillTypes 里 |
 
-### 组 1 Summon Squire
+分数阈值把候选压到 10-15 颗，再跑实测 top K。
 
-| 候选 | 类别 | 族 | 需补开的配置项 | 重算后 DPS | ΔDPS |
-|---|---|---|---|---|---|
-| Minion Pact II | 智力 | MinionPact | - | 0 | 无基准 |
-| Minion Pact I | 智力 | MinionPact | - | 0 | 无基准 |
-| Execute III | 力量 | Execute | - | 0 | 无基准 |
-| Avowed Inexorable Critical | 智力 | InexorableCritical | - | 0 | 无基准 |
-| Execrate | 智力 | GrantsCooldown | - | 0 | 无基准 |
-| Pinpoint Critical | 智力 | PinpointCritical | - | 0 | 无基准 |
-| Relentless Stun | 力量 | Stun | - | 0 | 无基准 |
-| Ambrosia II | 智力 | Ambrosia | - | 0 | 无基准 |
-### 组 2 Infernal Step
+## 三、逐槽结果
 
-| 候选 | 类别 | 族 | 需补开的配置项 | 重算后 DPS | ΔDPS |
-|---|---|---|---|---|---|
-| Impact Shockwave | 力量 | ImpactShockwave | - | 0 | 无基准 |
-| Volcanic Eruption | 力量 | VolcanicEruption | - | 0 | 无基准 |
-| Clash | 力量 | Clash | - | 0 | 无基准 |
-| Heavy Swing | 力量 | HeavySwing | - | 0 | 无基准 |
-| Rage III | 力量 | Rage | - | 0 | 无基准 |
-| Bloodlust | 力量 | Bloodlust | - | 0 | 无基准 |
-| Brink II | 力量 | Brink | - | 0 | 无基准 |
-| Rage II | 力量 | Rage | - | 0 | 无基准 |
-### 组 4 Echoing Strikes
+| 组 | PoB2 组 | 技能 | 候选 | 加权后 | 实测 | 推荐 | ΔDPS | 单颗耗时 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 2 | Summon Squire | 28 | 10 | 5 | Avowed Inexorable Critical | 无基准 | 0.055 秒 |
+| 2 | 3 | Infernal Step | 57 | 10 | 5 | Execute III | 2271.5 | 0.036 秒 |
+| 4 | 4 | Echoing Strikes | 40 | 10 | 5 | Avowed Inexorable Critical | 无基准 | 0.038 秒 |
+| 5 | 5 | Shield Charge | 51 | 10 | 5 | Clash | 无基准 | 0.038 秒 |
+| 7 | 7 | Engage | 57 | 10 | 5 | Execute III | 1092.1 | 0.035 秒 |
+| 8 | 8 | Eviscerate | 72 | 10 | 5 | Execute III | 2370.0 | 0.035 秒 |
+| 10 | 10 | Time of Need | 28 | 10 | 5 | Avowed Inexorable Critical | 无基准 | 0.032 秒 |
+| 11 | 11 | Mana Remnants | 28 | 10 | 5 | Avowed Inexorable Critical | 无基准 | 0.030 秒 |
+| 12 | 12 | Sandblast | 67 | 10 | 5 | Execute III | 1513.5 | 0.034 秒 |
+| 13 | 13 | Herald of Ash | 77 | 10 | 5 | Execute III | 无基准 | 0.030 秒 |
 
-| 候选 | 类别 | 族 | 需补开的配置项 | 重算后 DPS | ΔDPS |
-|---|---|---|---|---|---|
-| Ice Bite II | 智力 | IceBite | - | 0 | 无基准 |
-| Controlled Destruction | 智力 | ControlledDestruction | - | 0 | 无基准 |
-| Derange | 智力 | Derange | - | 0 | 无基准 |
-| Ice Bite I | 智力 | IceBite | - | 0 | 无基准 |
-| Practical Magic II | 智力 | PracticalMagic | - | 0 | 无基准 |
-| Zenith II | 智力 | Zenith | - | 0 | 无基准 |
-| Arbiter's Ignition | 智力 | ArbiterLineage | - | 0 | 无基准 |
-| Coursing Current | 智力 | DeadlyCurrent | - | 0 | 无基准 |
-### 组 5 Shield Charge
+## 四、组 8 的乘区归类与实测明细
 
-| 候选 | 类别 | 族 | 需补开的配置项 | 重算后 DPS | ΔDPS |
-|---|---|---|---|---|---|
-| Impact Shockwave | 力量 | ImpactShockwave | - | 0 | 无基准 |
-| Volcanic Eruption | 力量 | VolcanicEruption | - | 0 | 无基准 |
-| Clash | 力量 | Clash | - | 0 | 无基准 |
-| Heavy Swing | 力量 | HeavySwing | - | 0 | 无基准 |
-| Bloodlust | 力量 | Bloodlust | - | 0 | 无基准 |
-| Brink II | 力量 | Brink | - | 0 | 无基准 |
-| Rage II | 力量 | Rage | - | 0 | 无基准 |
-| Retaliate II | 力量 | Retaliate | - | 0 | 无基准 |
-### 组 7 Engage
+伤害构成：
 
-| 候选 | 类别 | 族 | 需补开的配置项 | 重算后 DPS | ΔDPS |
-|---|---|---|---|---|---|
-| Heavy Swing | 力量 | HeavySwing | - | 5842.2414545732 | -1492.5 |
-| Impact Shockwave | 力量 | ImpactShockwave | - | 6481.9029277016 | -852.9 |
-| Volcanic Eruption | 力量 | VolcanicEruption | - | 6481.9029277016 | -852.9 |
-| Clash | 力量 | Clash | - | 6481.9029277016 | -852.9 |
-| Bloodlust | 力量 | Bloodlust | - | 6481.9029277016 | -852.9 |
-| Brink II | 力量 | Brink | - | 6481.9029277016 | -852.9 |
-| Rage II | 力量 | Rage | - | 6481.9029277016 | -852.9 |
-| Retaliate II | 力量 | Retaliate | - | 6481.9029277016 | -852.9 |
-### 组 8 Eviscerate
+~~~json
+{
+ "skillTypes": [
+  "Area",
+  "Attack",
+  "ConsumesCharges",
+  "HasUsageCondition",
+  "Hit",
+  "KillingBlowsSliceEnemies",
+  "Melee",
+  "MeleeSingleTarget",
+  "Physical",
+  "RequiresCharges",
+  "SkillConsumesFrenzyChargesOnUse"
+ ],
+ "elements": {
+  "physical": 0.9,
+  "fire": 0.1
+ },
+ "hitWeight": 1.0,
+ "dotWeight": 0.0,
+ "melee": true,
+ "projectile": false,
+ "spell": false,
+ "attack": true,
+ "conversion": {
+  "to": "fire",
+  "pct": 0.1,
+  "text": "Gain 10% of Physical Damage as Extra Fire Damage"
+ },
+ "source": "元素来自该组 activeSkill.skillTypes；转换来自当前装备的物理转元素词缀；直接/持续来自 skillTypes 的 Hit/Dot"
+}
+~~~
 
-| 候选 | 类别 | 族 | 需补开的配置项 | 重算后 DPS | ΔDPS |
-|---|---|---|---|---|---|
-| Rage III | 力量 | Rage | - | 20978.484030454 | -2337.3 |
-| Heavy Swing | 力量 | HeavySwing | - | 17807.317839804 | -5508.5 |
-| Impact Shockwave | 力量 | ImpactShockwave | - | 19758.804726358 | -3557.0 |
-| Volcanic Eruption | 力量 | VolcanicEruption | - | 19758.804726358 | -3557.0 |
-| Bloodlust | 力量 | Bloodlust | - | 19758.804726358 | -3557.0 |
-| Clash | 力量 | Clash | - | 19758.804726358 | -3557.0 |
-| Incision | 力量 | Incision | - | 19758.804726358 | -3557.0 |
-| Life Leech III | 力量 | LifeLeech | - | 19758.804726358 | -3557.0 |
-### 组 10 Time of Need
+| 候选 | 乘区归类 | 加权分 | 条件处理 | 重算后 DPS | ΔDPS | 耗时 |
+|---|---|---|---|---|---|---|
+| Execute III | {"more_damage": 2.0} | 2.0 | 已打开条件：conditionLowLife | 25685.808047415 | 2370.0 | 0.039 秒 |
+| Avowed Inexorable Critical | {"crit": 1.6} | 1.6 | 无法打开（Multiplier:SecondsSinceInevitableCrit、Multiplier:SecondsSinceInevitableCrit）：这些是状态类条件，需要特定战斗场景才成立 | 20512.244220801 | -2803.6 | 0.034 秒 |
+| Clash | {"more_damage": 2.0} | 2.0 | 已打开条件：clashCondition、clashCondition | 19758.804726358 | -3557.0 | 0.038 秒 |
+| Heavy Swing | {"more_damage": 0.9, "speed": 0.6} | 1.5 | - | 17807.317839804 | -5508.5 | 0.029 秒 |
+| Deep Cuts II | {"more_damage": 1.0, "ailment": 0.45} | 1.45 | - | 13831.8014053 | -9484.0 | 0.034 秒 |
 
-| 候选 | 类别 | 族 | 需补开的配置项 | 重算后 DPS | ΔDPS |
-|---|---|---|---|---|---|
-| Ice Bite II | 智力 | IceBite | - | 0 | 无基准 |
-| Ice Bite I | 智力 | IceBite | - | 0 | 无基准 |
-| Execute III | 力量 | Execute | - | 0 | 无基准 |
-| Avowed Inexorable Critical | 智力 | InexorableCritical | - | 0 | 无基准 |
-| Execrate | 智力 | GrantsCooldown | - | 0 | 无基准 |
-| Pinpoint Critical | 智力 | PinpointCritical | - | 0 | 无基准 |
-| Relentless Stun | 力量 | Stun | - | 0 | 无基准 |
-| Ambrosia II | 智力 | Ambrosia | - | 0 | 无基准 |
-### 组 11 Mana Remnants
+## 五、条件型辅助石
 
-| 候选 | 类别 | 族 | 需补开的配置项 | 重算后 DPS | ΔDPS |
-|---|---|---|---|---|---|
-| Ice Bite II | 智力 | IceBite | - | 0 | 无基准 |
-| Ice Bite I | 智力 | IceBite | - | 0 | 无基准 |
-| Execute III | 力量 | Execute | - | 0 | 无基准 |
-| Avowed Inexorable Critical | 智力 | InexorableCritical | - | 0 | 无基准 |
-| Execrate | 智力 | GrantsCooldown | - | 0 | 无基准 |
-| Pinpoint Critical | 智力 | PinpointCritical | - | 0 | 无基准 |
-| Relentless Stun | 力量 | Stun | - | 0 | 无基准 |
-| Ambrosia II | 智力 | Ambrosia | - | 0 | 无基准 |
-### 组 12 Sandblast
+条件型不是降权，而是打开对应配置项再算。
+条件名到 PoB2 配置项的映射从 Modules/ConfigOptions.lua 解析出来（123 条），不用手工维护。
 
-| 候选 | 类别 | 族 | 需补开的配置项 | 重算后 DPS | ΔDPS |
-|---|---|---|---|---|---|
-| Heavy Swing | 力量 | HeavySwing | - | 4601.0017788199 | -503.2 |
-| Deep Cuts I | 力量 | DeepCuts | - | 3849.5076909613 | -1254.7 |
-| Deep Cuts II | 力量 | DeepCuts | - | 3590.2061687439 | -1514.0 |
-| Electromagnetism | 智力 | ShockingRift | - | 5104.2363483783 | 0.0 |
-| Fiery Death | 智力 | FieryDeath | - | 5104.2363483783 | 0.0 |
-| Static Shocks | 智力 | GroundingShocks | - | 5104.2363483783 | 0.0 |
-| Concentrated Area | 智力 | ConcentratedEffect | - | 5104.2363483783 | 0.0 |
-| Bleed IV | 力量 | Bleed | - | 5104.2363483783 | 0.0 |
-### 组 13 Herald of Ash
+| 条件 | 配置项 | 效果 |
+|---|---|---|
+| Condition:Moved2m（Momentum 移动后增伤） | momentumDamage | 可开 |
+| Condition:EnemyHigherLifePercent（Clash 对高血量目标） | clashCondition | 可开 |
+| Condition:LowLife（Execute 低血量） | conditionLowLife | 可开 |
+| ActorCondition:Bleeding（Bloodlust 对流血敌人） | 无 | 状态类条件，需特定战斗场景 |
+| Multiplier:SecondsSinceInevitableCrit | 无 | 状态类条件 |
 
-| 候选 | 类别 | 族 | 需补开的配置项 | 重算后 DPS | ΔDPS |
-|---|---|---|---|---|---|
-| Volcanic Eruption | 力量 | VolcanicEruption | - | 0 | 无基准 |
-| Blazing Critical | 智力 | BlazingCritical | - | 0 | 无基准 |
-| Electromagnetism | 智力 | ShockingRift | - | 0 | 无基准 |
-| Fiery Death | 智力 | FieryDeath | - | 0 | 无基准 |
-| Impact Shockwave | 力量 | ImpactShockwave | - | 0 | 无基准 |
-| Static Shocks | 智力 | GroundingShocks | - | 0 | 无基准 |
-| Wildfire | 智力 | Wildfire | - | 0 | 无基准 |
-| Searing Flame II | 力量 | SearingFlame | - | 0 | 无基准 |
+状态类条件在静态计算里无法成立，输出里标「无法打开」并说明原因，
+而不是把它算成 0 再降权。
 
-## 四、读法与边界
+## 六、耗时对比
 
-- 没有 DPS 基准的组（召唤 / 光环 / 辅助类技能）标「无基准」。
-  PoB2 不算这些技能的 DPS，所以换辅助石测不出 ΔDPS，只能靠生存分与机制判断。
-- 负的 ΔDPS 说明现有的辅助石比候选强。
-  组 8 的现有辅助是 Close Combat II / Momentum / Stoicism II / Rapid Attacks II / Heightened Charges，
-  候选里没有能超过它们的。
-- 穷举范围：兼容池 114 颗，每槽实测 6 颗（本轮 10 槽），全池未穷举。
-  `--limit-per-slot` 可调，`0` 表示全测（很慢）。
-- 类别不是互斥：引擎里颜色是乘区计数
-  （Modules/CalcSetup.lua:2723-2725 的 RedSupportGems / GreenSupportGems / BlueSupportGems），
-  多插同类别会叠乘区。本模块按「同类别只保留一颗候选」去重，
-  这是枚举侧的收敛口径，不是引擎的限制。
-- 条件型辅助石：statMap 里带 var 的（移动后伤害、消耗怒火等）
-  需要先补开 PoB2 的对应配置项，否则会低估。
-  CONDITION_CONFIGS 表列了 20 个条件到配置项的映射，
-  输出里的「需补开的配置项」列就是需要补开的。
+同一颗辅助石，两条路径：
+
+| 路径 | 单颗耗时 | 组 8 全测 77 颗 |
+|---|---|---|
+| 增量（daemon + setsupport + 只扫该组） | 0.032 秒 | 2.4 秒 |
+| 全量（改 char_data -> run_build -> scan_all_dps） | 17.1 秒 | 21.9 分钟 |
+
+**538 倍**，两边数值完全一致（同一颗辅助石的 DPS 相同）。
+
+增量路径走的是 pob2_server.lua 的 setsupport 快路径
+（源码注释写明「比 BuildOutput 快 89 倍」）加只扫指定组的 scanGroups，
+所以单颗成本是「一个乘数」而不是全量 DPS。
+
+## 七、读法与边界
+
+- 没有 DPS 基准的组（召唤 / 光环 / 辅助类技能）不参与 ΔDPS 排序，标「无基准」。
+- PoB2 组号与 char_data 的 skills 下标不同（PoB2 会跳过它不认识的技能，
+  本角色 skills[3] Raise Shield 被跳过），所以映射按「主技能名 + 辅助序列」的签名匹配。
+- 类别（力量 / 敏捷 / 智力）在引擎里是乘区计数，不是互斥；
+  「同类别只保留一颗候选」是枚举侧的收敛口径。
 

@@ -206,7 +206,7 @@ def parse_support_gems(game_dir):
             if _m:
                 _cur = {"id": _m.group(1), "name": None, "gemFamily": [], "color": None,
                         "requireSkillTypes": [], "excludeSkillTypes": [], "addSkillTypes": [],
-                        "isLineage": False, "conditions": [], "mods": [], "stats": []}
+                        "isLineage": False, "conditions": [], "mods": [], "stats": [], "modDetails": []}
                 continue
             if _cur is None:
                 continue
@@ -238,9 +238,17 @@ def parse_support_gems(game_dir):
             if _cs:
                 _cur["stats"].append(_cs.group(1))
                 continue
-            _mm = re.match(r'^\s*mod\("([A-Za-z]+)"', _line)
+            _mm = re.match(r'^\s*mod\("([A-Za-z]+)",\s*"([A-Za-z]+)",\s*nil,\s*(?:ModFlag\.([A-Za-z]+))?', _line)
             if _mm:
+                _md = {"type": _mm.group(1), "kind": _mm.group(2),
+                       "flag": _mm.group(3), "conditions": []}
+                for _ct, _cv in re.findall(r'type\s*=\s*"([A-Za-z]+)"[^}]*?var\s*=\s*"([A-Za-z0-9_]+)"', _line):
+                    _md["conditions"].append({"type": _ct, "var": _cv})
+                _th = re.search(r'threshold\s*=\s*([0-9.]+)', _line)
+                if _th:
+                    _md["threshold"] = float(_th.group(1))
                 _cur["mods"].append(_mm.group(1))
+                _cur["modDetails"].append(_md)
                 continue
             _cm2 = re.search(r'var\s*=\s*"([A-Za-z0-9_]+)', _line)
             if _cm2:

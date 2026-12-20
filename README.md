@@ -346,19 +346,17 @@ python pareto_scan.py --data-dir data           # -> data/scan/pareto.json
    天花板组合与当前装备各喂一次 PoB2，两者之差 = 离天花板多远；
    枚举阶段不逐条喂 PoB2（组合按族权重拼，PoB2 只验证天花板与当前值）。
    样例见 [SLOT-CEILING.md](poe2-dev/SLOT-CEILING.md)。
-3c. **辅助石枚举已接入**：不走机制推导，只走「标签筛池 -> 枚举 -> PoB2 实测 ΔDPS 排序」。
-   `poe2-kit/support_enum.py` 读技能标签，用辅助石的 `requireSkillTypes` / `excludeSkillTypes`
-   筛兼容池（判据来自 `Data/Skills/sup_*.lua`），按 PoB2 的类别（color：力量 / 敏捷 / 智力）
-   去重（同类别不能同时插进一个技能组），逐槽枚举时每颗候选做一次 support_swap 变体喂 PoB2，
-   按 ΔDPS 排序输出推荐与备选。
-   条件型辅助石（statMap 带 var 的，如移动后伤害、消耗怒火）先按 `CONDITION_CONFIGS` 表
-   补开 PoB2 对应配置项再算，避免低估。
-   辅助石乘区先于装备天花板固定，避免装备天花板建在未优化的辅助组合上。
-   候选池是筛出来的：requireSkillTypes 门槛、属性需求、标签相关（辅助石的 tags 与该组技能的
-   types 有交集）、影响输出（statMap 的 mod 类型 / constantStats 的 stat 名）四层，
-   全池 657 颗筛到 114 颗；排序也由标签决定，实测只用来确认前 N 名。
-   三条实测坑（属性需求不满足会被 PoB2 整颗跳过、对比基准要用本组 DPS 而不是主输出、
-   类别是乘区不是互斥）记在设计文档 13.6 节。
+3c. **辅助石枚举已接入**：判据链是「标签筛池 -> 加权排序 -> 条件打开 -> 少量实测确认」。
+   候选池四层筛选（requireSkillTypes 门槛、属性需求、标签相关、影响输出），
+   全池 657 颗筛到 107 颗。
+   排序按当前技能组的伤害构成加权（statMap 的乘区归类 x 元素权重 x ModFlag 适用性），
+   分数阈值把候选压到 10-15 颗。
+   实测走 PoB2 的增量路径（setsupport 快路径 + 只扫该组），单颗 0.032 秒，
+   比全量 runFullDPS 快 538 倍，两边数值一致。
+   条件型辅助石（statMap 挂在条件上的）先按映射表打开对应的 PoB2 配置项再算，
+   状态类条件标「无法打开」并说明原因。
+   同族最高等级预筛默认开（--gem-family-max），可关。
+   样例见 [SUPPORT-ENUM.md](poe2-dev/SUPPORT-ENUM.md)。
 4. **市场对接暂停**。交易侧另需 `POESESSID` 与 cookie，受限流约束（600 次 / 3 小时），暂不推进。
 5. **仅 Windows 跑通**。PoB2 无头宿主用 ctypes 加载 `lua51.dll`；macOS / Linux 需另做移植。
 6. **PoB2 不建模词缀声明清单**（`poe2-kit/POB2-NOT-MODELED.md`）。6 条国服词缀在 PoB2 侧无法作为装备词缀表达：

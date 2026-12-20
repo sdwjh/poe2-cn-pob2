@@ -108,7 +108,7 @@ def compatible(detail, skill_types):
 def character_attributes(char, data_dir=None):
     """角色的力量 / 敏捷 / 智力。
 
-    从角色产物目录的 pob2_output.json 的 player 面板读（★ ws1 的面板）。
+    从角色产物目录的 pob2_output.json 的 player 面板读（ws1 的面板）。
     """
     _out = {"Str": 0, "Dex": 0, "Int": 0}
     _paths = []
@@ -135,8 +135,8 @@ def character_attributes(char, data_dir=None):
 def attribute_ok(candidate, attrs):
     """辅助石的属性需求是否满足。
 
-    ★ PoB2 导入辅助石时会校验属性需求（★ 不足则整颗被跳过，★ 表现是「换上去没反应」），
-    ★ 所以候选池必须先过滤掉用不了的。
+    PoB2 导入辅助石时会校验属性需求（不足则整颗被跳过，表现是「换上去没反应」），
+    所以候选池必须先过滤掉用不了的。
     """
     _a = attrs or {}
     if not _a:
@@ -202,8 +202,8 @@ def tag_relevant(candidate, skill_types):
         return True
     return bool(_ct & _st)
 
-# 判定「这颗辅助石影不影响输出」的判据（★ 全部来自 PoB2 自己的 mod 声明与 stat 名，
-# ★ 不是机制推导：★ 只看它声明改什么）。
+# 判定「这颗辅助石影不影响输出」的判据（全部来自 PoB2 自己的 mod 声明与 stat 名，
+# 不是机制推导：只看它声明改什么）。
 OUTPUT_MODS = {
     "Damage", "PhysicalDamage", "ElementalDamage", "FireDamage", "ColdDamage",
     "LightningDamage", "ChaosDamage", "CritChance", "CritMultiplier", "Speed",
@@ -225,9 +225,9 @@ OUTPUT_STAT_PATTERNS = (
 def output_affecting(candidate):
     """这颗辅助石是否影响输出。
 
-    ★ 判据来自 PoB2 自己的声明：★ statMap 里的 mod 类型（★ 如 Damage / CritChance / Speed）
-    ★ 或者 constantStats 里的 stat 名（★ 如 support_close_combat_attack_damage_+%_final）。
-    ★ 两者都没有的辅助石（★ 如只加生命回复、加魔力、加抗性的）★ 不影响输出，★ 不进候选。
+    判据来自 PoB2 自己的声明：statMap 里的 mod 类型（如 Damage / CritChance / Speed）
+    或者 constantStats 里的 stat 名（如 support_close_combat_attack_damage_+%_final）。
+    两者都没有的辅助石（如只加生命回复、加魔力、加抗性的）不影响输出，不进候选。
     """
     for _m in (candidate.get("mods") or []):
         if _m in OUTPUT_MODS:
@@ -277,8 +277,10 @@ def compatible_pool(skill_types, only_lineage=None, attrs=None, tag_types=None):
                     "reqInt": g.get("reqInt") or 0, "tier": g.get("Tier") or 0,
                     "level": _gem_level(_name),
                     "tags": g.get("tags") or [],
-                    "mods": _d.get("mods") or [], "stats": _d.get("stats") or []})
+                    "mods": _d.get("mods") or [], "stats": _d.get("stats") or [],
+                    "modDetails": _d.get("modDetails") or []})
     return out
+
 
 
 
@@ -328,10 +330,10 @@ ROMAN_LEVELS = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5}
 
 
 def _gem_level(name):
-    """辅助石等级（★ 从名字末尾的罗马数字取，★ 没有就是 1）。
+    """辅助石等级（从名字末尾的罗马数字取，没有就是 1）。
 
-    ★ Gems.lua 的 Tier 字段是 0-5（★ 0 是 Lineage），★ 但同族内 Tier 不总是按等级排，
-    ★ 所以等级取名字后缀（★ I / II / III / IV / V）。
+    Gems.lua 的 Tier 字段是 0-5（0 是 Lineage），但同族内 Tier 不总是按等级排，
+    所以等级取名字后缀（I / II / III / IV / V）。
     """
     _parts = str(name or "").split()
     if not _parts:
@@ -341,10 +343,10 @@ def _gem_level(name):
 
 
 def tag_match_score(candidate, skill_types):
-    """辅助石与技能标签的匹配度（★ 越大越贴合，★ 确定性规则）。
+    """辅助石与技能标签的匹配度（越大越贴合，确定性规则）。
 
-    ★ 交集里的标签数：★ 三四个都命中（attack + melee + strike + physical）
-    ★ 比只命中一个强。★ 不命中任何细粒度标签的通用型记 0 分。
+    交集里的标签数：三四个都命中（attack + melee + strike + physical）
+    比只命中一个强。不命中任何细粒度标签的通用型记 0 分。
     """
     _st = set(str(t).lower() for t in (skill_types or []))
     _ct = semantic_tags(candidate.get("tags") or [])
@@ -354,20 +356,20 @@ def tag_match_score(candidate, skill_types):
 
 
 def output_mod_score(candidate):
-    """输出类 mod 的个数（★ 越多说明它对输出的作用面越广）。"""
+    """输出类 mod 的个数（越多说明它对输出的作用面越广）。"""
     return len([m for m in (candidate.get("mods") or []) if m in OUTPUT_MODS])
 
 
 def rank_candidates(candidates, skill_types):
-    """按标签给候选排序（★ 确定性规则，★ 不需要逐颗实测就能给出先后）。
+    """按标签给候选排序（确定性规则，不需要逐颗实测就能给出先后）。
 
     排序键：
-      1. 标签匹配度降序（★ 辅助石的 tags 与技能标签交集越大越贴合）
+      1. 标签匹配度降序（辅助石的 tags 与技能标签交集越大越贴合）
       2. 输出类 mod 个数降序
-      3. 同族等级降序（★ II / III 级一般是加强版）
-      4. 名称（★ 保证顺序稳定）
+      3. 同族等级降序（II / III 级一般是加强版）
+      4. 名称（保证顺序稳定）
 
-    实测仍然跑，★ 但只用来**确认**这个排序的前 N 名，★ 而不是用来搜。
+    实测仍然跑，但只用来**确认**这个排序的前 N 名，而不是用来搜。
     """
     _fams = {}
     for _c in candidates:
@@ -429,8 +431,8 @@ def build_candidates(char, skill_types, structure=None, data_dir=None):
                 if _c["name"] == _s.get("name"):
                     _cur_fams.update(c.get("gemFamily") or [])
                     break
-        # 候选排序：按标签定先后（★ 标签匹配度 -> 输出类 mod 数 -> 等级 -> 名称）。
-        # 实测只用来确认这个排序的前 N 名，★ 不用来搜。
+        # 候选排序：按标签定先后（标签匹配度 -> 输出类 mod 数 -> 等级 -> 名称）。
+        # 实测只用来确认这个排序的前 N 名，不用来搜。
         _cands = rank_candidates(_cands, _slot_types)
         slots.append({"groupIndex": sl["groupIndex"], "skill": sl["skill"],
                       "supports": sl["supports"],
@@ -503,7 +505,7 @@ def measure_candidate(dd, char, group_index, old_name, new_name, tag, level=None
     import gap_closure as gc
     _v = {"id": "supenum_" + tag, "kind": "support_swap", "group": group_index,
           "removed": old_name, "added": new_name, "group_index": group_index,
-          # Level / Quality 要按 PoB2 读的格式写（★ 属性格式不对，★ PoB2 会忽略这颗辅助石）
+          # Level / Quality 要按 PoB2 读的格式写（属性格式不对，PoB2 会忽略这颗辅助石）
           "added_level": level, "added_quality": quality}
     try:
         _vc = ms.apply_variant(char, _v, {})
@@ -515,72 +517,219 @@ def measure_candidate(dd, char, group_index, old_name, new_name, tag, level=None
     return {"ok": True, "dps": _res.get("dps"), "skill": _res.get("skill"), "group": _res.get("group")}
 
 
-def enumerate_slots(dd, char, plan, base_dps, limit_per_slot=6, only_family=None):
-    """逐槽枚举：每个候选喂一次 PoB2，按 ΔDPS 排序。"""
-    results = []
+def pob2_group_map(char, data_dir):
+    """char_data 的 skills 下标 -> PoB2 组号。
+
+    两套编号来源不同：PoB2 导入时会跳过它不认识的技能
+    （本角色 skills[3] Raise Shield 被跳过），所以下标不等于组号。
+    这里按**签名**（主技能名 + 辅助序列）在 pob2_output.json 的
+    socketGroupsDetail 里匹配，与 marginal_scan.group_skill_index 同一思路。
+    """
+    try:
+        po = json.loads((Path(data_dir) / "pob2_output.json").read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    _out = {}
+    for _g in po.get("socketGroupsDetail") or []:
+        _gems = _g.get("gems") or []
+        _main = next((x.get("name") for x in _gems if not x.get("support")), None)
+        _sups = [x.get("name") for x in _gems if x.get("support")]
+        if not _main:
+            continue
+        for _i, _sk in enumerate(char.get("skills") or []):
+            if _sk.get("typeLine") != _main:
+                continue
+            _cs = [x.get("typeLine") for x in (_sk.get("socketedItems") or []) if x.get("support")]
+            if _cs == _sups and _i not in _out:
+                _out[_i] = _g.get("group")
+    return _out
+
+
+def score_threshold(candidates, ratio=0.5, minimum=10, maximum=15):
+    """按分数阈值把候选压到 10-15 颗。
+
+    规则：分数 >= 最高分 * ratio 的留下，再限制在 [minimum, maximum]。
+    """
+    if not candidates:
+        return []
+    _top = max((c.get("weightScore") or 0.0) for c in candidates)
+    if _top <= 0:
+        return list(candidates[:maximum])
+    _keep = [c for c in candidates if (c.get("weightScore") or 0.0) >= _top * ratio]
+    if len(_keep) < minimum:
+        _keep = list(candidates[:minimum])
+    if len(_keep) > maximum:
+        _keep = _keep[:maximum]
+    return _keep
+
+
+class IncrementalMeasurer:
+    """增量测量器：常驻 PoB2 进程，只重算受影响的那一组。
+
+    走 pob2_server.lua 的 setsupport 快路径（注释里写明「比 BuildOutput 快 89 倍」）
+    加 scanGroups 的指定组扫描，所以单颗成本是「一个乘数」而不是全量 DPS。
+    数值与全量路径一致（同一套 calcFunc）。
+    """
+
+    def __init__(self, data_dir, game_dir=None):
+        from pob2_daemon import PoB2Server
+        self.data_dir = Path(data_dir).resolve()
+        self.srv = PoB2Server(str(self.data_dir),
+                              game_dir=str(Path(game_dir).resolve()) if game_dir else None)
+        self.srv.start(timeout=180)
+        self.rows = None
+        self.opened_configs = {}
+        self.last_seconds = 0.0
+
+    def stop(self):
+        try:
+            self.srv.stop()
+        except Exception:
+            pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        self.stop()
+
+    def _dps(self, rows, skill):
+        _e = [r for r in (rows or []) if r.get("skill") == skill]
+        _b = max(_e, key=lambda r: r.get("dps") or 0) if _e else None
+        return ( _b or {}).get("dps")
+
+    def baseline(self, group, skill):
+        self.rows = self.srv.scan(op=None, groups=[group])
+        self.last_seconds = 0.0
+        return self._dps(self.rows, skill)
+
+    def swap(self, group, old_name, new_name, skill):
+        """换一颗辅助石，只重算该组。"""
+        import time as _t
+        _t0 = _t.time()
+        self.rows = self.srv.scan(op={"op": "setsupport", "group": group,
+                                      "index": 0, "old": old_name, "new": new_name},
+                                 groups=[group])
+        self.last_seconds = _t.time() - _t0
+        return self._dps(self.rows, skill)
+
+    def set_conditions(self, settings):
+        """打开 PoB2 的条件配置项（条件型辅助石需要它才能算出收益）。
+
+        PoB2 的配置是全局的，所以先关掉上一颗开过的，
+        否则上一颗的条件会污染这一颗的测量。
+        """
+        _close = [{"var": v, "value": False} for v in self.opened_configs]
+        if _close:
+            self.srv.set_config(_close)
+        self.opened_configs = {}
+        if not settings:
+            return {}
+        _applied = self.srv.set_config(settings)
+        self.opened_configs = dict(_applied or {})
+        return _applied
+
+def enumerate_slots(dd, char, plan, base_dps=None, limit_per_slot=5,
+                    only_family=None, family_max=True, score_ratio=0.5,
+                    measurer=None, skill_by_group=None):
+    """逐槽枚举。
+
+    流程：
+      1. 按该组自己的伤害构成给候选加权排序（support_weight.rank_by_weight）；
+      2. 分数阈值把候选压到 10-15 颗；
+      3. 可选的同族最高等级预筛（family_max）；
+      4. 只对最终排序的 top K 跑实测确认（实测走增量路径）。
+      5. 条件型辅助石：先打开对应的 PoB2 配置项再算，算不出就标注原因。
+    """
+    import support_weight as sw
+    _cond_map = sw.config_condition_map()
+    _slots = []
     for slot in plan.get("slots") or []:
         _gi = slot["groupIndex"]
-        _slot_base = group_dps_baseline(dd, _gi)
-        slot_base = (_slot_base or {}).get("dps")
-        # 「只删不加」的基准：★ 条件型辅助石（★ 如「对流血敌人」「移动后」「对高血量目标」）
-        # ★ 静态单次算不出来，★ 测出来与基准相同。★ 测一次基准用来区分这两类。
-        _old0 = (slot.get("supports") or [{}])[0].get("name")
-        _bm = measure_candidate(dd, char, _gi, _old0, None, "base_g%s" % _gi)
-        _removed_only = _bm.get("dps") if _bm.get("ok") else None
-        _cands = slot.get("candidates") or []
+        _cands = list(slot.get("candidates") or [])
         if only_family:
             _cands = [c for c in _cands if only_family in (c.get("gemFamily") or [])]
+        _profile = sw.damage_profile(char, _gi, dd, pob2_group=slot.get("pob2Group"))
+        _ranked = sw.rank_by_weight(_cands, _profile)
+        if family_max:
+            _ranked = sw.family_max_prescreen(_ranked)
+        _scored = score_threshold(_ranked, score_ratio)
+        _base = slot.get("baseDps")
+        _no_base = not _base
+        _skill = slot.get("skill")
         _rows = []
-        for i, cand in enumerate(_cands):
-            if len(_rows) >= limit_per_slot:
-                break
+        _pob2_group = slot.get("pob2Group")
+        for i, cand in enumerate(_scored[:limit_per_slot]):
             _old = (slot.get("supports") or [{}])[0].get("name")
-            _tag = "g%s_%s_%s" % (_gi, re.sub(r"[^A-Za-z0-9]+", "_", cand["name"]), i)
-            _m = measure_candidate(dd, char, _gi, _old, cand["name"], _tag)
+            _cond_cfgs = sw.condition_configs(cand, _cond_map)
+            _openable = [c for c in _cond_cfgs if c.get("var")]
+            _unopenable = [c for c in _cond_cfgs if not c.get("var")]
             _row = dict(cand)
             _row["groupIndex"] = _gi
-            _row["skill"] = slot.get("skill")
+            _row["pob2Group"] = _pob2_group
+            _row["skill"] = _skill
             _row["replaced"] = _old
-            _row["configs"] = condition_config_for(cand)
-            if _m.get("ok"):
-                _row["ok"] = True
-                _row["dps"] = _m.get("dps")
-                _row["deltaDps"] = round((_m.get("dps") or 0) - (slot_base or 0), 1) if slot_base else None
-                # 没有 DPS 基准的组（召唤 / 光环 / 辅助类）不参与排序
-                _row["noDpsBaseline"] = not bool(slot_base)
-                # 与「只删」相同的，★ 说明这颗的效果依赖条件（★ 静态算不出来）
-                _row["conditional"] = (_removed_only is not None
-                                        and abs((_m.get("dps") or 0) - _removed_only) < 0.5)
-            else:
+            _row["conditions"] = _cond_cfgs
+            _row["conditionConfigs"] = [c.get("var") for c in _openable]
+            _row["conditionUnopenable"] = [c.get("condition") for c in _unopenable]
+            _row["conditional"] = bool(_cond_cfgs)
+            _row["noDpsBaseline"] = _no_base
+            _row["seconds"] = 0.0
+            if measurer is None or _pob2_group is None:
                 _row["ok"] = False
-                _row["reason"] = _m.get("reason")
+                _row["reason"] = "没有增量测量器"
+                _rows.append(_row)
+                continue
+            try:
+                if _openable:
+                    measurer.set_conditions([{"var": c["var"], "value": True} for c in _openable])
+                _dps = measurer.swap(_pob2_group, _old, cand["name"], _skill)
+                _row["seconds"] = round(measurer.last_seconds, 4)
+                _row["ok"] = _dps is not None
+                _row["dps"] = _dps
+                _row["deltaDps"] = (round(_dps - _base, 1)
+                                    if (_dps is not None and _base) else None)
+                if _openable:
+                    _row["conditionStatus"] = "已打开条件：%s" % "、".join(c.get("var") for c in _openable)
+                elif _unopenable:
+                    _row["conditionStatus"] = ("无法打开（%s）：这些是状态类条件，"
+                                               "需要特定战斗场景才成立" % "、".join(c.get("condition") for c in _unopenable))
+                else:
+                    _row["conditionStatus"] = ""
+            except Exception as e:
+                _row["ok"] = False
+                _row["reason"] = str(e)[:120]
             _rows.append(_row)
-        # 无条件型（★ 实测有差异）排前面，★ 条件型（★ 静态测不出）排后面
-        # 同类别只留最好的那颗（类别互斥，不能同时插）
-        # 排序：无条件型（实测有差异）排前面，条件型（静态测不出）排后面
-        _rows.sort(key=lambda r: (1 if r.get("conditional") else 0,
-                                 -(r.get("deltaDps") if r.get("deltaDps") is not None else 0)))
+        _rows.sort(key=lambda r: (1 if r.get("noDpsBaseline") else 0,
+                                 -(r.get("deltaDps") if r.get("deltaDps") is not None else -1e9)))
         _best_by_cat = {}
         for r in _rows:
-            _c = r.get("category")
-            if _c not in _best_by_cat:
-                _best_by_cat[_c] = r
-        _picked = list(_best_by_cat.values())
-        _picked.sort(key=lambda r: -(r.get("deltaDps") if r.get("deltaDps") is not None else 0))
-        results.append({"groupIndex": _gi, "skill": slot.get("skill"),
-                        "currentSupports": slot.get("supports"),
-                        "recommended": _picked[0] if _picked else None,
-                        "alternatives": _picked[1:],
-                        "allMeasured": _rows,
-                        "note": "同类别不能同时插（类别：力量 / 敏捷 / 智力）"})
-    return results
+            c = r.get("category")
+            if c not in _best_by_cat:
+                _best_by_cat[c] = r
+        _picked = sorted(_best_by_cat.values(),
+                         key=lambda r: -(r.get("deltaDps") if r.get("deltaDps") is not None else -1e9))
+        _slots.append({
+            "groupIndex": _gi, "pob2Group": _pob2_group, "skill": _skill,
+            "currentSupports": slot.get("supports"),
+            "profile": _profile,
+            "candidatesTotal": len(_cands),
+            "candidatesScored": len(_scored),
+            "ranked": _ranked[:15],
+            "measured": _rows,
+            "recommended": _picked[0] if _picked else None,
+            "alternatives": _picked[1:],
+            "note": "同类别不能同时插（类别：力量 / 敏捷 / 智力）",
+        })
+    return _slots
+
 
 
 def apply_recommended(char, results):
     """把每个槽位的推荐辅助石应用回构筑。
 
-    ★ 用途：★ 辅助石乘区先于装备天花板固定，★ 避免装备天花板建在未优化的辅助组合上。
-    ★ 先跑辅助石枚举，★ 把推荐应用回构筑，★ 再算部位天花板。
+    用途：辅助石乘区先于装备天花板固定，避免装备天花板建在未优化的辅助组合上。
+    先跑辅助石枚举，把推荐应用回构筑，再算部位天花板。
     """
     _chars = json.loads(json.dumps(char))
     _applied = []
@@ -596,7 +745,7 @@ def apply_recommended(char, results):
         _sup_idx = [i for i, s in enumerate(_socks) if s.get("support")]
         if not _sup_idx:
             continue
-        # ★ 替换该槽的第一颗辅助（★ 类别互斥，★ 目标类别未占用）
+        # 替换该槽的第一颗辅助（类别互斥，目标类别未占用）
         _i = _sup_idx[0]
         _old = _socks[_i].get("typeLine")
         _socks[_i] = {"typeLine": _rec.get("name"), "support": True,
@@ -614,7 +763,15 @@ def main():
     ap.add_argument("--data-dir", default=None, help="角色产物目录")
     ap.add_argument("--skill", default=None, help="目标技能（默认结构层主输出）")
     ap.add_argument("--out", default=None, help="输出 JSON")
-    ap.add_argument("--limit-per-slot", type=int, default=6)
+    ap.add_argument("--top-k", type=int, default=5,
+                    help="每个槽实测前 K 颗（排序已定，实测只做确认）")
+    ap.add_argument("--gem-family-max", dest="family_max", action="store_true", default=True,
+                    help="同族只留最高等级（默认开）")
+    ap.add_argument("--no-gem-family-max", dest="family_max", action="store_false",
+                    help="关闭同族预筛（保留同族横向对比）")
+    ap.add_argument("--score-ratio", type=float, default=0.5,
+                    help="分数阈值比例（相对最高分，把候选压到 10-15 颗）")
+    ap.add_argument("--no-measure", action="store_true", help="只排序不实测")
     a = ap.parse_args()
     import slot_gap as sg
     dd = Path(a.data_dir).resolve() if a.data_dir else (HERE / "data")
@@ -628,24 +785,63 @@ def main():
         return 1
     _types = list(_tags.get("raw_tags") or [])
     _plan = build_candidates(char, _types, st, data_dir=dd)
+    # PoB2 组号与 char_data 的 skills 下标不同（PoB2 会跳过它不认识的技能）
+    _gmap = pob2_group_map(char, dd)
+    for _sl in _plan.get("slots") or []:
+        _sl["pob2Group"] = _gmap.get(_sl["groupIndex"])
     print("目标技能：%s（标签 %d 个）" % (_ref, len(_types)))
     print("兼容辅助石池：%d 颗（类别：%s）" % (len(_plan["pool"]),
           "、".join(sorted(set(c["category"] for c in _plan["pool"])))))
-    import gap_closure as gc
-    _base = gc.baseline(dd)
-    _base_dps = _base.get("dps")
-    _res = enumerate_slots(dd, char, _plan, _base_dps, a.limit_per_slot)
-    _out = {"schema_version": "1.0", "skill": _ref, "tags": _types,
-            "baseDps": _base_dps, "poolSize": len(_plan["pool"]), "slots": _res}
+    print("同族最高等级预筛：%s；分数阈值：最高分 × %.2f；实测 top %d"
+          % ("开" if a.family_max else "关", a.score_ratio, a.top_k))
+    import time as _t
+    _measurer = None
+    _t_all = _t.time()
+    try:
+        if not a.no_measure:
+            _measurer = IncrementalMeasurer(dd)
+        _base_dps = None
+        if _measurer is not None:
+            # 基准：每个槽用它自己那组的基线（增量路径下同一进程算）
+            _base_by_group = {}
+            for _sl in _plan.get("slots") or []:
+                _g = _sl.get("pob2Group")
+                if _g is None:
+                    continue
+                _d = _measurer.baseline(_g, _sl.get("skill"))
+                _base_by_group[_sl["groupIndex"]] = _d
+            _base_dps = next((v for v in _base_by_group.values() if v), None)
+            for _sl in _plan.get("slots") or []:
+                _sl["baseDps"] = _base_by_group.get(_sl["groupIndex"])
+        _res = enumerate_slots(dd, char, _plan, _base_dps, a.top_k,
+                               family_max=a.family_max, score_ratio=a.score_ratio,
+                               measurer=_measurer)
+        for _sl in _res:
+            _sl["baseDps"] = _base_by_group.get(_sl["groupIndex"])
+    finally:
+        if _measurer is not None:
+            _measurer.stop()
+    _elapsed = _t.time() - _t_all
+    _out = {"schema_version": "1.1", "skill": _ref, "tags": _types,
+            "baseDps": _base_dps, "poolSize": len(_plan["pool"]),
+            "options": {"topK": a.top_k, "gemFamilyMax": a.family_max,
+                        "scoreRatio": a.score_ratio},
+            "elapsedSeconds": round(_elapsed, 2),
+            "slots": _res}
     if a.out:
         Path(a.out).write_text(json.dumps(_out, ensure_ascii=False, indent=1), encoding="utf-8")
         print("已写 " + a.out)
+    print("总耗时 %.1f 秒" % _elapsed)
     for s in _res:
         _r = s.get("recommended")
-        print("  组%s %-24s 候选 %2d 颗 -> %s" % (
-              s["groupIndex"], str(s.get("skill"))[:24], len(s.get("allMeasured") or []),
+        _secs = sum(x.get("seconds") or 0 for x in (s.get("measured") or []))
+        print("  组%s(PoB2 %s) %-22s 候选 %3d -> 加权 %2d -> 实测 %d (%.2f 秒) -> %s" % (
+              s["groupIndex"], s.get("pob2Group"), str(s.get("skill"))[:22],
+              s.get("candidatesTotal"), s.get("candidatesScored"),
+              len(s.get("measured") or []), _secs,
               ("%s ΔDPS=%s" % (_r["name"], _r.get("deltaDps"))) if _r else "无"))
     return 0
+
 
 
 if __name__ == "__main__":

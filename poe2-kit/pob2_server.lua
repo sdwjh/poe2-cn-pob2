@@ -229,6 +229,26 @@ local function handle(req)
 		build.calcsTab:BuildOutput()
 		return { ok = true, reloaded = true }
 	end
+	-- ★ 打开 PoB2 的条件配置项（★ 条件型辅助石需要它才能算出收益）
+	if cmd == "setconfig" then
+		local ct = build.configTab
+		if not ct then return { ok = false, error = "没有配置页" } end
+		local input = ct.configSets[ct.activeConfigSetId].input
+		local applied = {}
+		for _, item in ipairs(req.settings or {}) do
+			local v = item.value
+			if type(v) == "string" then
+				if v == "true" then v = true
+				elseif v == "false" then v = false
+				elseif tonumber(v) then v = tonumber(v) end
+			end
+			input[item.var] = v
+			applied[item.var] = v
+		end
+		ct:BuildModList()
+		return { ok = true, applied = applied }
+	end
+
 	if cmd == "scan" then
 		local rows = {}
 		local ok = true

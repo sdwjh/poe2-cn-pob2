@@ -138,6 +138,17 @@ class PoB2Server:
             raise RuntimeError("变体计算失败: %s" % (r.get("message") or r.get("error") or "?"))
         return r.get("rows") or []
 
+    def set_config(self, settings, timeout=120):
+        """打开 PoB2 的条件配置项（★ 条件型辅助石需要它才能算出收益）。
+
+        settings: [{"var": "momentumDamage", "value": True}, ...]
+        """
+        r = self.request({"cmd": "setconfig", "settings": settings}, timeout=timeout)
+        if not r.get("ok"):
+            raise RuntimeError("setconfig 失败: %s" % (r.get("error") or "?"))
+        return r.get("applied") or {}
+
+
     def reload(self, char_path, timeout=120, needs_tree=False):
         """重新导入 char_data（珠宝 / 消融变体要改结构）。
 

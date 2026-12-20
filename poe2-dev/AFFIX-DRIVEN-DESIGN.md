@@ -427,3 +427,82 @@ PoB2 的 `Data/Balance/UncutGems.dat` 与 `UncutGemTiers.dat` 不在本 checkout
 
 实测只跑这个排序的前 N 颗（`--limit-per-slot`，默认 8），用来确认排序对不对。
 `--limit-per-slot 0` 表示全测（组 8 的 77 颗约 32 分钟，全部槽位约 5 小时）。
+# -*- coding: utf-8 -*-
+
+### 13.10 加权排序：按当前技能组的伤害构成
+
+上一版的排序是静态启发式（标签匹配度 -> 输出 mod 数 -> 等级 -> 名称），
+与当前角色的乘区无关。现在排序按当前技能组的伤害构成加权。
+
+排序分 = Σ(乘区基础权重 × 元素权重 × ModFlag 适用性)
+
+三个数据来源（全部是 PoB2 / 国服原始数据）：
+
+| 数据 | 来源 | 怎么取 |
+|---|---|---|
+| 乘区归类 | statMap 的 mod 声明 | mod 类型（Damage / PhysicalDamage / Speed / CritChance / AilmentMagnitude ...）+ 乘区种类（MORE / INC / ADD）+ ModFlag（第 4 参数） |
+| 元素权重 | 该组 activeSkill.skillTypes + 当前装备的转伤词缀 | skillTypes 里的元素标签；转伤比例从词缀原文读（例 "Gain 10% of Physical Damage as Extra Fire Damage" -> 物理 0.9 / 火焰 0.1） |
+| ModFlag 适用性 | mod 的第 4 参数 | Melee / Attack / Hit / Spell 是否在该组 skillTypes 里，命中 1.0 不命中 0.1 |
+
+乘区基础权重：more 伤害 1.0、added 点伤 0.85、暴击 0.8、转换 0.7、攻速 0.6、
+范围 0.5、异常 0.45、增伤 INC 0.6、其余 0.15。
+
+压缩效果：组 8 的 72 颗候选 -> 加权排序后取分数 >= 最高分 × 0.5 -> 10 颗。
+
+### 13.11 增量计算：只重算受影响的那一组
+
+实测不再走「改 char_data -> run_build -> scan_all_dps」，改走
+pob2_server.lua 的 setsupport 快路径（源码注释写明「比 BuildOutput 快 89 倍」）
+加只扫指定组的 scanGroups。
+
+单颗成本从「全量 DPS」降到「一个乘数」：
+
+| 路径 | 单颗耗时 | 组 8 全测 77 颗 |
+|---|---|---|
+| 增量 | 0.032 秒 | 2.4 秒 |
+| 全量 | 17.1 秒 | 21.9 分钟 |
+
+538 倍，两边数值完全一致（同一颗辅助石的 DPS 相同）。
+
+pob2_server.lua 新增了 setconfig 命令（条件型辅助石要用），
+pob2_daemon.py 新增了 set_config 方法。
+
+### 13.12 条件型辅助石：打开配置再算
+
+条件型不是降权，而是打开对应的 PoB2 配置项再算。
+
+条件名到配置项的映射从 Modules/ConfigOptions.lua 解析出来（123 条），
+不用手工维护：配置项的形态是 { var = "momentumDamage", type = "check", ... }，
+它的 apply 里注入 modList:NewMod("Condition:Moved2m", ...)，
+所以「条件名 -> 配置项」可以解析。
+
+已知三类条件：
+
+| 条件 | 配置项 | 效果 |
+|---|---|---|
+| Condition:Moved2m（Momentum 移动后增伤） | momentumDamage | 可开 |
+| Condition:EnemyHigherLifePercent（Clash 对高血量目标） | clashCondition | 可开 |
+| Condition:LowLife（Execute 低血量） | conditionLowLife | 可开 |
+| ActorCondition:Bleeding（Bloodlust 对流血敌人） | 无 | 状态类条件，需特定战斗场景 |
+| Multiplier:SecondsSinceInevitableCrit | 无 | 状态类条件 |
+
+状态类条件在静态计算里无法成立，输出标「无法打开」并说明原因，
+而不是算成 0 再降权。
+
+一个坑：PoB2 的配置是全局的，所以每颗测量前要先关掉上一颗开过的，
+否则条件会污染测量。
+
+### 13.13 同族最高等级预筛（可选，默认开）
+
+按 gemFamily 只留最高等级（等级取名字末尾的罗马数字 I / II / III / IV / V）。
+开关 --gem-family-max（默认开）/ --no-gem-family-max（关闭，保留同族横向对比）。
+
+顺序：先同族预筛，再分数阈值，这样阈值落在 10-15 颗。
+
+### 13.14 组号映射的一处修正
+
+PoB2 的组号与 char_data 的 skills 下标不同：PoB2 导入时会跳过它不认识的技能
+（本角色 skills[3] Raise Shield 被跳过），所以 skills[1] Summon Squire 是 PoB2 组 2。
+
+上一版用 skills 下标当组号，导致六个组错位（它们的「无 DPS 基准」其实是查错了组）。
+现在按「主技能名 + 辅助序列」的签名在 pob2_output.json 的 socketGroupsDetail 里匹配。

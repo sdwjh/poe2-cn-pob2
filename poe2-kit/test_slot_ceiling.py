@@ -348,11 +348,135 @@ def test_tag_filtering():
           se.rank_candidates(_cands, {"attack", "melee"})[0].get("name") == "A", "结果不一致")
 
 
+def test_weighted_ranking():
+    print("T-K16 加权排序")
+    import support_weight as sw
+    check("K16.1 有 mod_zone", hasattr(sw, "mod_zone"), "缺函数")
+    check("K16.2 有 weighted_score", hasattr(sw, "weighted_score"), "缺函数")
+    check("K16.3 有 rank_by_weight", hasattr(sw, "rank_by_weight"), "缺函数")
+    check("K16.4 有 damage_profile", hasattr(sw, "damage_profile"), "缺函数")
+    # 乘区归类
+    check("K16.5 Damage+MORE 归 more_damage",
+          sw.mod_zone({"type": "Damage", "kind": "MORE"}) == "more_damage",
+          sw.mod_zone({"type": "Damage", "kind": "MORE"}))
+    check("K16.6 Speed 归 speed",
+          sw.mod_zone({"type": "Speed", "kind": "MORE"}) == "speed",
+          sw.mod_zone({"type": "Speed", "kind": "MORE"}))
+    check("K16.7 CritChance 归 crit",
+          sw.mod_zone({"type": "CritChance", "kind": "INC"}) == "crit",
+          sw.mod_zone({"type": "CritChance", "kind": "INC"}))
+    check("K16.8 AilmentMagnitude 归 ailment",
+          sw.mod_zone({"type": "AilmentMagnitude", "kind": "MORE"}) == "ailment",
+          sw.mod_zone({"type": "AilmentMagnitude", "kind": "MORE"}))
+    # ModFlag 适用性
+    _st = ["Attack", "Hit", "Melee", "Physical"]
+    check("K16.9 Melee flag 命中近战技能时适用",
+          sw.flag_applicability({"flag": "Melee"}, _st) == 1.0, "判成不适用")
+    check("K16.10 Melee flag 在法术技能上不适用",
+          sw.flag_applicability({"flag": "Melee"}, ["Spell"]) < 0.5, "判成适用")
+    # 加权：★ 元素权重影响得分
+    _cand = {"name": "X", "modDetails": [{"type": "PhysicalDamage", "kind": "MORE",
+                                         "flag": "Melee", "conditions": []}]}
+    _p_phys = {"skillTypes": _st, "elements": {"physical": 1.0}}
+    _p_fire = {"skillTypes": _st, "elements": {"fire": 1.0}}
+    _w1 = sw.weighted_score(_cand, _p_phys)["score"]
+    _w2 = sw.weighted_score(_cand, _p_fire)["score"]
+    check("K16.11 物理伤害 mod 在物理构筑上得分更高",
+          _w1 > _w2, "%s vs %s" % (_w1, _w2))
+    # 排序：★ 分数高的排前面
+    _cands = [{"name": "A", "modDetails": [{"type": "Damage", "kind": "MORE", "flag": None, "conditions": []}],
+               "gemFamily": ["A"], "level": 1},
+              {"name": "B", "modDetails": [{"type": "LifeRegenPercent", "kind": "BASE", "flag": None, "conditions": []}],
+               "gemFamily": ["B"], "level": 1}]
+    _ranked = sw.rank_by_weight(_cands, _p_phys)
+    check("K16.12 输出类 mod 排前面",
+          _ranked and _ranked[0].get("name") == "A", str(_ranked)[:120])
+    check("K16.13 每条带乘区归类",
+          all("weightZones" in r for r in _ranked), "有候选缺乘区归类")
+
+
+def test_condition_map():
+    print("T-K17 条件映射")
+    import support_weight as sw
+    _cm = sw.config_condition_map()
+    check("K17.1 条件映射表非空", len(_cm) > 50, "只有 %d 条" % len(_cm))
+    # ★ 已知三类条件
+    check("K17.2 Moved2m（Momentum）有映射",
+          _cm.get("Condition:Moved2m") == "momentumDamage", str(_cm.get("Condition:Moved2m")))
+    check("K17.3 EnemyHigherLifePercent（Clash）有映射",
+          _cm.get("Condition:EnemyHigherLifePercent") is not None,
+          str(_cm.get("Condition:EnemyHigherLifePercent")))
+    check("K17.4 LowLife（Execute）有映射",
+          _cm.get("Condition:LowLife") is not None, str(_cm.get("Condition:LowLife")))
+    # 条件型的配置项解析
+    _cand = {"modDetails": [{"type": "Damage", "kind": "MORE", "flag": None,
+                             "conditions": [{"type": "Condition", "var": "Moved2m"}]}]}
+    _cfgs = sw.condition_configs(_cand, _cm)
+    check("K17.5 条件型候选能解析出配置项",
+          _cfgs and _cfgs[0].get("var") == "momentumDamage", str(_cfgs))
+    # 状态类条件没有配置项（★ 要能标出来）
+    _cand2 = {"modDetails": [{"type": "Damage", "kind": "MORE", "flag": None,
+                              "conditions": [{"type": "ActorCondition", "var": "Bleeding"}]}]}
+    _cfgs2 = sw.condition_configs(_cand2, _cm)
+    check("K17.6 状态类条件标为无配置项",
+          _cfgs2 and _cfgs2[0].get("var") is None, str(_cfgs2))
+
+
+def test_family_prescreen():
+    print("T-K18 同族最高等级预筛")
+    import support_weight as sw
+    _cands = [{"name": "Brink I", "gemFamily": ["Brink"], "level": 1, "weightScore": 1.0},
+              {"name": "Brink II", "gemFamily": ["Brink"], "level": 2, "weightScore": 0.9},
+              {"name": "Clash", "gemFamily": ["Clash"], "level": 1, "weightScore": 2.0}]
+    _out = sw.family_max_prescreen(_cands)
+    _names = [c.get("name") for c in _out]
+    check("K18.1 同族只留最高等级",
+          "Brink II" in _names and "Brink I" not in _names, str(_names))
+    check("K18.2 不同族都保留",
+          "Clash" in _names and "Brink II" in _names, str(_names))
+    check("K18.3 结果按分数排序",
+          _out and _out[0].get("name") == "Clash", str(_names))
+
+
+def test_incremental():
+    print("T-K19 增量计算")
+    check("K19.1 有 IncrementalMeasurer", hasattr(se, "IncrementalMeasurer"), "缺类")
+    for _m in ("baseline", "swap", "set_conditions", "stop"):
+        check("K19.2 有方法 %s" % _m,
+              hasattr(se.IncrementalMeasurer, _m), "缺 %s" % _m)
+    check("K19.3 有 pob2_group_map", hasattr(se, "pob2_group_map"), "缺函数")
+    check("K19.4 有 score_threshold", hasattr(se, "score_threshold"), "缺函数")
+    # 阈值：★ 把候选压到 10-15 颗
+    _cands = [{"name": "n%d" % i, "weightScore": 2.0 - i * 0.1} for i in range(30)]
+    _keep = se.score_threshold(_cands, 0.5)
+    check("K19.5 阈值把候选压到 10-15 颗",
+          10 <= len(_keep) <= 15, "剩 %d 颗" % len(_keep))
+    check("K19.6 留下的都是高分候选",
+          all(c["weightScore"] >= 1.0 for c in _keep), str(_keep[:3]))
+
+
+def test_group_map():
+    print("T-K20 组号映射")
+    if CHAR is None:
+        skip("组号映射", "没有角色数据")
+        return
+    _gm = se.pob2_group_map(CHAR, ROLE)
+    check("K20.1 组号映射非空", bool(_gm), "空")
+    check("K20.2 映射到正整数组号",
+          all(isinstance(v, int) and v > 0 for v in _gm.values()), str(_gm))
+    # ★ PoB2 会跳过它不认识的技能（★ 本角色 skills[3] Raise Shield 被跳过），
+    # ★ 所以 skills 下标与组号不一定相同，★ 映射必须区分它们。
+    check("K20.3 下标与组号不是恒等（★ PoB2 会跳过技能）",
+          any(k != v for k, v in _gm.items()), str(_gm))
+
+
 def main():
     for fn in (test_mapping, test_slot_pool, test_tier, test_mutex, test_ceiling,
                test_compare, test_market_anchors, test_support_pool, test_support_enum,
                test_damage_profiles, test_apply_recommended, test_market_input,
-               test_attribute_filter, test_group_baseline, test_tag_filtering):
+               test_attribute_filter, test_group_baseline, test_tag_filtering,
+               test_weighted_ranking, test_condition_map, test_family_prescreen,
+               test_incremental, test_group_map):
         fn()
     print()
     print("=== 测试汇总: PASS %d / FAIL %d / SKIP %d ===" % (PASS, FAIL, SKIP))
