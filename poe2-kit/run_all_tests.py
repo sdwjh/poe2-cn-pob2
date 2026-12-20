@@ -42,6 +42,7 @@ LAYERS = [
     ("affix",      ["test_affix_families.py", "test_slot_gap.py"]),
     ("closure",    ["test_closure.py"]),
     ("ceiling",    ["test_slot_ceiling.py"]),
+    ("combo",      ["test_slot_combo.py"]),
     ("agent_api",   ["test_agent_api.py", "test_goal_driven.py", "test_resolve_goal_negative.py", "test_compare_build.py", "test_capability.py"]),
 ]
 

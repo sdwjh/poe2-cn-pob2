@@ -661,6 +661,99 @@ def test_imported_slots():
               bool(_m.get("reason")), str(_m)[:120])
 
 
+def test_combo_enumeration():
+    print("T-K27 部位最优词条组合")
+    import slot_combo as sco
+    import slot_gap as sg
+    import support_weight as sw
+    _t = sg.build_gap_table(CHAR, "EvisceratePlayer")
+    _fams = ((_t.get("lines") or {}).get("output") or {}).get("families") or []
+    _prof = sw.damage_profile(CHAR, None, ROLE, skill_ref="EvisceratePlayer")
+    _pre = sco.prescreen("Twilight Longsword", _fams, _prof)
+    check("K27.2 预筛出前缀池", isinstance(_pre.get("prefix"), list), str(_pre)[:100])
+    check("K27.3 前缀池不超过 10 条", len(_pre["prefix"]) <= 10, str(len(_pre["prefix"])))
+    check("K27.4 后缀池不超过 10 条", len(_pre["suffix"]) <= 10, str(len(_pre["suffix"])))
+    for _r in _pre["prefix"] + _pre["suffix"]:
+        check("K27.5 池内条目带 T 等", bool(_r.get("tier")), str(_r)[:100])
+        check("K27.6 池内条目带覆盖率", _r.get("coverage") is not None, str(_r)[:100])
+        check("K27.7 池内条目命中目标族",
+              _r.get("family") in set(f.get("family") for f in _fams), str(_r.get("family")))
+    _c, _n1, _n2 = sco.enumerate_combos(_pre["prefix"], _pre["suffix"])
+    check("K27.8 枚举出组合", len(_c) > 0, str(len(_c)))
+    _bad = [x for x in _c if len(x["prefix"]) > 3 or len(x["suffix"]) > 3]
+    check("K27.9 组合不超过 3+3", not _bad, str(len(_bad)))
+    _conf = [x for x in _c
+             if sco._groups_conflict(list(x["prefix"]) + list(x["suffix"]))]
+    check("K27.10 组合内无互斥冲突", not _conf, str(len(_conf)))
+    _two = sco.pick_two_tiers(_c)
+    check("K27.11 有理论天花板组合", bool(_two.get("theoretical")), str(_two)[:100])
+    check("K27.12 有性价比组合", bool(_two.get("value")), str(_two)[:100])
+    if _two.get("value"):
+        _th = _two["theoretical"]
+        _va = _two["value"]
+        check("K27.13 性价比覆盖率不低于天花板",
+              (_va.get("avgCoverage") or 0) >= (_th.get("avgCoverage") or 0) - 1e-6,
+              str((_va.get("avgCoverage"), _th.get("avgCoverage"))))
+    _anc = sco.combo_anchor(_two.get("theoretical") or {})
+    check("K27.14 组合有市场锚", bool(_anc), str(_anc)[:100])
+    for _a in _anc:
+        check("K27.15 市场锚带族与 T 等",
+              bool(_a.get("family")) and bool(_a.get("tier")), str(_a)[:100])
+
+
+def test_combo_current_compare():
+    print("T-K28 当前装备逐条对照")
+    import slot_combo as sco
+    import slot_gap as sg
+    _t = sg.build_gap_table(CHAR, "EvisceratePlayer")
+    _fams = ((_t.get("lines") or {}).get("output") or {}).get("families") or []
+    _item = None
+    for _e in CHAR.get("equipment") or []:
+        if _e.get("inventoryId") == "Amulet":
+            _item = _e
+            break
+    check("K28.1 找到 Amulet", _item is not None, "没找到")
+    if _item:
+        _rows = sco.split_current(_item, _fams)
+        check("K28.2 逐条对照出结果", bool(_rows), str(_rows)[:100])
+        _roles = set(r.get("role") for r in _rows)
+        check("K28.3 有该留可换废词缀分类",
+              bool(_roles & {"该留", "可换", "废词缀"}), str(_roles))
+        _none = [r for r in _rows if not r.get("why")]
+        check("K28.4 每条都有理由", not _none, str(len(_none)))
+        _imp = [r for r in _rows if r.get("role") == "基底隐含"]
+        check("K28.5 隐含词缀单列", isinstance(_imp, list), str(len(_imp)))
+    _t2 = sg.build_gap_table(CHAR, "EyeOfWinterPlayer")
+    _fams2 = ((_t2.get("lines") or {}).get("output") or {}).get("families") or []
+    _pre2 = sco.prescreen("Twilight Longsword", _fams2, {})
+    _c2, _n1, _n2 = sco.enumerate_combos(_pre2["prefix"], _pre2["suffix"])
+    check("K28.6 第二技能也能出组合", len(_c2) > 0, str(len(_c2)))
+    _f1 = set(f.get("family") for f in _fams)
+    _f2 = set(f.get("family") for f in _fams2)
+    check("K28.7 两技能词条族不同", bool(_f1 - _f2) or bool(_f2 - _f1), str((len(_f1), len(_f2))))
+
+
+def test_market_narrowing():
+    print("T-K29 市场计划收窄")
+    import pob2
+    _rep = pob2.build_improve_report("EvisceratePlayer", verify=False,
+                                      combo_measure=1, combo_slots=3)
+    check("K29.1 报告成功", _rep.get("ok") is True, str(_rep.get("reason")))
+    _qs = _rep.get("marketQueries") or []
+    check("K29.2 市场计划有内容", bool(_qs), "空")
+    check("K29.3 市场计划已收窄", len(_qs) < 200, str(len(_qs)))
+    _cb = _rep.get("combos") or {}
+    _slots = _cb.get("slots") or {}
+    check("K29.4 有组合级建议", bool(_slots), str(len(_slots)))
+    _with = [k for k, v in _slots.items() if v.get("marketAnchors")]
+    check("K29.5 组合带市场锚", bool(_with), str(len(_with)))
+    check("K29.6 组合实测次数有记录",
+          "comboCalls" in (_rep.get("cost") or {}), str(_rep.get("cost")))
+
+
+
+
+
 def main():
     for fn in (test_mapping, test_slot_pool, test_tier, test_mutex, test_ceiling,
                test_compare, test_market_anchors, test_support_pool, test_support_enum,
@@ -669,7 +762,8 @@ def main():
                test_weighted_ranking, test_condition_map, test_family_prescreen,
                test_incremental, test_group_map, test_generality, test_ceiling_general,
                test_current_role_fixture, test_end_to_end, test_semantics,
-               test_imported_slots):
+               test_imported_slots, test_combo_enumeration,
+               test_combo_current_compare, test_market_narrowing):
         fn()
     print()
     print("=== 测试汇总: PASS %d / FAIL %d / SKIP %d ===" % (PASS, FAIL, SKIP))

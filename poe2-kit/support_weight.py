@@ -119,7 +119,7 @@ def _group_facts(data_dir):
     return j.get("groupFacts") or []
 
 
-def damage_profile(char, group_index, data_dir=None, pob2_group=None):
+def damage_profile(char, group_index, data_dir=None, pob2_group=None, skill_ref=None):
     """某个技能组的伤害构成（★ 全部来自 PoB2 输出与当前装备）。
 
     返回 {
@@ -138,7 +138,10 @@ def damage_profile(char, group_index, data_dir=None, pob2_group=None):
                 _st = list(((_g.get("activeSkill") or {}).get("skillTypes")) or [])
                 break
     if not _st:
-        _st = list(_skill_types_from_index(char, group_index))
+        if skill_ref:
+            _st = list(skill_tags(skill_ref).get("raw_tags") or [])
+        else:
+            _st = list(_skill_types_from_index(char, group_index))
     _stl = set(str(t).lower() for t in _st)
 
     # 元素：★ 技能标签里出现的元素类型
@@ -175,6 +178,8 @@ def damage_profile(char, group_index, data_dir=None, pob2_group=None):
                    "直接/持续来自 skillTypes 的 Hit/Dot"),
     }
 
+
+from affix_families import skill_tags
 
 def _skill_types_from_index(char, group_index):
     try:

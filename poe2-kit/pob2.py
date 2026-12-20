@@ -125,6 +125,7 @@ def measure_add_semantics(dd, char, slots, top_n=3):
     import gap_closure as gc
     import affix_index as ai
     _base_dps = None
+    _base_surv = None
     _done = 0
     for _s in slots:
         _slot = _s.get("slot")
@@ -136,6 +137,7 @@ def measure_add_semantics(dd, char, slots, top_n=3):
             try:
                 _b = gc.baseline(Path(dd).resolve())
                 _base_dps = _b.get("dps")
+                _base_surv = (((_b.get("survival") or {}).get("ws1") or {}).get("score"))
             except Exception:
                 _base_dps = None
         for _r in _miss:
@@ -155,6 +157,8 @@ def measure_add_semantics(dd, char, slots, top_n=3):
             _r["addSurvival"] = _sv
             _r["expectedDeltaDps"] = (round(_dps - _base_dps, 1)
                                       if (_dps is not None and _base_dps is not None) else None)
+            _r["expectedDeltaSurvival"] = (round(_sv - _base_surv, 1)
+                                        if (_sv is not None and _base_surv is not None) else None)
             _r["addMeasured"] = True
             _done += 1
     return _done
@@ -258,7 +262,162 @@ def build_recommendations(slot_key, slot_data, char, verify_row, base_dps, top_a
     return _recs
 
 
-def build_improve_report(ref, role_dir=None, verify=True, top_add=5, only_slots=None, add_measure=0):
+
+
+def _skill_index_of(char, slot):
+    """slot -> char_data skills index"""
+    for _i, _sk in enumerate(char.get("skills") or []):
+        if slot and str(slot) in str(_sk.get("typeLine") or ""):
+            return _i
+    return None
+
+
+def build_combo_recommendations(dd, char, table, top_slots=5, top_combos=3, base_dps=None, only_output=True, skill_ref=None):
+    """组合级建议：★ 每个部位的最优词缀组合 + 当前装备逐条对照。
+
+    ★ 成本控制：★ 只对「天花板 ΔDPS 上界」最高的 top_slots 个部位做组合实测，
+    ★ 其余部位只给组合与对照（★ 不喂 PoB2）。
+
+    返回 {
+      "slots": {部位: {combos, currentRows, recommendation, marketAnchors}},
+      "measured": N, "elapsedSeconds": X
+    }
+    """
+    import time as _t
+    import slot_combo as sco
+    import support_weight as sw
+    import gap_closure as gc
+    import marginal_scan as ms
+    _t0 = _t.time()
+    _ceilings = table.get("ceilings") or {}
+    _vslots = (table.get("ceilingVerify") or {}).get("slots") or {}
+    # ★ 先算所有部位的组合（★ 纯静态，★ 不喂 PoB2）
+    _per_slot = {}
+    for _key, _sd in sorted(_ceilings.items()):
+        _line = _sd.get("line") or _key.split("|", 1)[0]
+        if only_output and _line != "output":
+            continue
+        _slot = _key.split("|", 1)[-1]
+        _base = _sd.get("base")
+        if not _base:
+            continue
+        _fams = ((table.get("lines") or {}).get(_line) or {}).get("families") or []
+        _prof = sw.damage_profile(char, None, dd, pob2_group=_sd.get("pob2Group"), skill_ref=skill_ref)
+        _pre = sco.prescreen(_base, _fams, _prof)
+        _combos, _n1, _n2 = sco.enumerate_combos(_pre["prefix"], _pre["suffix"])
+        _two = sco.pick_two_tiers(_combos)
+        _item = None
+        for _e in (char.get("equipment") or []):
+            if str(_e.get("inventoryId")) == str(_slot):
+                _item = _e
+                break
+        _rows = sco.split_current(_item, _fams, pool=_pre)
+        _per_slot[_key] = {
+            "line": _line, "slot": _slot, "base": _base,
+            "kind": _sd.get("kind"),
+            "prescreen": {"prefix": _pre["prefix"], "suffix": _pre["suffix"],
+                          "blind": _pre["blind"]},
+            "comboCounts": {"prefix": _n1, "suffix": _n2, "feasible": len(_combos)},
+            "combos": _two,
+            "currentRows": _rows,
+            "gapDpsUpperBound": (_vslots.get(_key) or {}).get("deltaDps"),
+        }
+    # ★ 选 top_slots 个部位做组合实测（★ 按天花板 ΔDPS 上界排序）
+    _ranked = sorted(_per_slot.items(),
+                     key=lambda kv: (-(kv[1].get("gapDpsUpperBound")
+                                      if kv[1].get("gapDpsUpperBound") is not None else -1e9),
+                                     kv[0]))
+    _measured = 0
+    for _key, _d in _ranked[:top_slots]:
+        _base = _d.get("base")
+        _slot = _d.get("slot")
+        _item = None
+        for _e in (char.get("equipment") or []):
+            if str(_e.get("inventoryId")) == str(_slot):
+                _item = _e
+                break
+        if not _item:
+            continue
+        _cur_texts = []
+        for _k in ("explicitMods", "implicitMods"):
+            for _m in (_item.get(_k) or []):
+                _dd = _m.get("description") if isinstance(_m, dict) else None
+                if _dd:
+                    _cur_texts.append(str(_dd))
+        _results = []
+        for _ci, _combo in enumerate((_d.get("combos") or {}).get("theoretical") and
+                                   _all_combos(_d)[:top_combos] or []):
+            _vc = _combo_variant(char, _slot, _cur_texts, _combo)
+            if _vc is None:
+                continue
+            _res = gc.measure(dd, _vc, "combo_%s_%d" % (_slot, _ci))
+            _measured += 1
+            if not _res.get("ok"):
+                _results.append({"combo": _combo, "error": str(_res.get("reason"))[:120]})
+                continue
+            _dps = _res.get("dps")
+            _sv = (((_res.get("survival") or {}).get("ws1") or {}).get("score"))
+            _results.append({
+                "combo": _combo, "dps": _dps, "survival": _sv,
+                "deltaDps": (round(_dps - base_dps, 1)
+                             if (_dps is not None and base_dps is not None) else None),
+                "deltaSurvival": _sv,
+            })
+        _d["comboMeasured"] = _results
+    # ★ 组装每部位的结论
+    _out = {}
+    for _key, _d in _per_slot.items():
+        _best = None
+        for _r in _d.get("comboMeasured") or []:
+            if _r.get("deltaDps") is None:
+                continue
+            if _best is None or _r["deltaDps"] > (_best.get("deltaDps") or -1e9):
+                _best = _r
+        _keep = [r for r in _d.get("currentRows") or [] if r.get("role") in ("该留", "基底隐含")]
+        _swap = [r for r in _d.get("currentRows") or [] if r.get("role") in ("可换", "废词缀")]
+        _d["keep"] = _keep
+        _d["swapOut"] = _swap
+        _d["bestMeasured"] = _best
+        _d["marketAnchors"] = (sco.combo_anchor((_best or {}).get("combo")
+                                                  or (_d.get("combos") or {}).get("theoretical")
+                                                  or {"prefix": [], "suffix": []}))
+        _out[_key] = _d
+    return {"slots": _out, "measured": _measured,
+            "elapsedSeconds": round(_t.time() - _t0, 2),
+            "topSlotsMeasured": [k for k, _ in _ranked[:top_slots]],
+            "baseDps": base_dps}
+
+
+def _all_combos(slot_data):
+    """该部位的可行组合（★ 重新枚举，★ 供实测用）。"""
+    import slot_combo as sco
+    _pre = slot_data.get("prescreen") or {}
+    _combos, _n1, _n2 = sco.enumerate_combos(_pre.get("prefix") or [], _pre.get("suffix") or [])
+    return _combos
+
+
+def _combo_variant(char, slot, current_texts, combo):
+    """造一个「换成该组合」的构筑变体。"""
+    _chars = json.loads(json.dumps(char))
+    for _e in _chars.get("equipment") or []:
+        if str(_e.get("inventoryId")) != str(slot):
+            continue
+        _mods = []
+        for _t in current_texts:
+            _mods.append({"description": _t, "flags": {}})
+        for _it in list(combo.get("prefix") or []) + list(combo.get("suffix") or []):
+            _mods.append({"description": sc_concrete(_it.get("text")), "flags": {}})
+        _e["explicitMods"] = _mods
+        break
+    return _chars
+
+
+def sc_concrete(text):
+    """词缀模板的区间落成具体值（★ PoB2 的物品文本要具体数字）。"""
+    import re as _re
+    return _re.sub(r"\((\d+)-(\d+)\)", lambda m: m.group(2), str(text or ""))
+
+def build_improve_report(ref, role_dir=None, verify=True, top_add=5, only_slots=None, add_measure=0, combo_measure=0, combo_slots=5):
     """端到端改进清单（★ 核心）。
 
     返回 {
@@ -309,6 +468,13 @@ def build_improve_report(ref, role_dir=None, verify=True, top_add=5, only_slots=
             "recommendations": _recs,
         })
     # ★ 生存线缺口：★ 抗性 / 生命 / 回复
+    _combos = {}
+    if combo_measure:
+        _combos = build_combo_recommendations(_dd, _char, _table,
+                                         top_slots=combo_slots, top_combos=3,
+                                         base_dps=_verify.get("baseDps"), skill_ref=_ref)
+        _cost["comboCalls"] = _combos.get("measured")
+        _cost["comboSeconds"] = _combos.get("elapsedSeconds")
     if add_measure:
         _add_n = measure_add_semantics(_dd, _char, _slots, top_n=add_measure)
         _cost["addSemanticCalls"] = _add_n
@@ -322,7 +488,22 @@ def build_improve_report(ref, role_dir=None, verify=True, top_add=5, only_slots=
                           "family": _m.get("family"), "familyName": _m.get("name_cn"),
                           "slotKind": _m.get("slot"),
                           "gapSurvivalUpperBound": _s.get("gapSurvivalUpperBound")})
-    _queries = gm.queries(_table, limit_per_family=2)
+    # 市场锚升级为组合级：用组合建议的核心族去搜，并按 DPS 上界收窄计划
+    _queries = gm.queries(_table, limit_per_family=1)
+    if _combos:
+        _qslots = _combos.get("slots") or {}
+        _srt = sorted(_qslots.items(),
+                      key=lambda kv: (-(kv[1].get("gapDpsUpperBound")
+                                       if kv[1].get("gapDpsUpperBound") is not None else -1e9), kv[0]))
+        _top = _srt[:max(3, len(_srt) // 3)]
+        _want = set(str(kv[0]).split("|", 1)[-1] for kv in _top)
+        _keep = set()
+        for _k, _cd in _top:
+            for _a in (_cd.get("marketAnchors") or []):
+                if _a.get("family"):
+                    _keep.add(_a.get("family"))
+        _queries = [q for q in _queries
+                    if q.get("family") in _keep and str(q.get("slot")) in _want]
     _profiles = af.damage_profiles_for(_ref)
     _out = {
         "schema_version": "1.0",
@@ -340,6 +521,7 @@ def build_improve_report(ref, role_dir=None, verify=True, top_add=5, only_slots=
         },
         "slots": _slots,
         "survivalGaps": _surv,
+        "combos": _combos,
         "pob2Imported": pob2_imported_slots(_dd),
         "marketQueries": _queries,
         "baseDps": _verify.get("baseDps"),
@@ -483,7 +665,7 @@ def _write(rep, out_json=None, out_md=None):
 def cmd_improve(a):
     rep = build_improve_report(a.skill, a.data_dir, verify=not a.no_verify,
                                only_slots=(set(a.only_slot.split(",")) if a.only_slot else None),
-                               add_measure=a.add_measure)
+                               add_measure=a.add_measure, combo_measure=a.combo_measure, combo_slots=a.combo_slots)
     if not rep.get("ok"):
         print("目标未定位：%s" % rep.get("reason"))
         _write(rep, a.out_json, a.out_md)
@@ -508,6 +690,8 @@ def main(argv=None):
     _p.add_argument("--out-json", default=None)
     _p.add_argument("--out-md", default=None)
     _p.add_argument("--no-verify", action="store_true", help="★ 跳过 PoB2 验证（★ 就不给 ΔDPS 上界）")
+    _p.add_argument("--combo-measure", type=int, default=0)
+    _p.add_argument("--combo-slots", type=int, default=5)
     _p.add_argument("--only-slot", default=None, help="只验这些部位（★ 逗号分隔）")
     _p.add_argument("--add-measure", type=int, default=0,
                     help="★ add 语义实测：★ 每个部位实测前 N 条补词条建议（★ 默认关，★ 因为走全量路径）")

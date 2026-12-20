@@ -382,6 +382,29 @@ python pareto_scan.py --data-dir data           # -> data/scan/pareto.json
    有一条实测为正（Ring 1 暴击率，ΔDPS +46.9）。样例见
    [MARKET-CLOSED-LOOP.md](poe2-dev/MARKET-CLOSED-LOOP.md)。
    换装语义与补词条语义在输出里分开标注（整件换会丢掉基底隐含，Unset Ring 的技能槽就是典型）。
+
+3f. **部位最优词条组合已接入**：improve 的建议从「补哪条族」升级为「这个部位该配哪组词缀」。
+
+   ~~~bash
+   python poe2-kit/pob2.py improve --skill "<技能名或技能 ID>" \
+       --add-measure 1 --combo-measure 1 --combo-slots 5 \
+       --out-json improve.json --out-md improve.md
+   ~~~
+
+   - 组合枚举：候选池（该部位可出 + 命中目标技能词条族）-> 前后缀分开预筛（每池 8-10 条）
+     -> 枚举（前缀 <= 3 + 后缀 <= 3，同互斥组不同时取）-> 组合评分
+     （族权重 × 元素权重 × T 等系数 × 覆盖率系数）
+   - 两档输出：理论天花板组合（T1 × 核心族）+ 性价比组合（中档 T、覆盖率较高）
+   - 当前装备逐条对照：每条词缀标「该留 / 可换 / 废词缀 / 基底隐含」，
+     隐含词缀单列（整件换会丢）
+   - 市场锚升级为组合级：按天花板 DPS 上界取前 1/3 的部位与核心族，
+     搜索计划从 1656 条收窄到 14 条
+   - 组合枚举阶段不喂 PoB2（纯计算，13 个部位 8 秒）；
+     PoB2 只喂 top 组合（每部位 3 个）
+
+   样例见 [IMPROVE-REPORT.md](poe2-dev/IMPROVE-REPORT.md) 与
+   [IMPROVE-REPORT-SKILL2.md](poe2-dev/IMPROVE-REPORT-SKILL2.md)。
+
 4. **市场对接暂停**。交易侧另需 `POESESSID` 与 cookie，受限流约束（600 次 / 3 小时），暂不推进。
 5. **仅 Windows 跑通**。PoB2 无头宿主用 ctypes 加载 `lua51.dll`；macOS / Linux 需另做移植。
 6. **PoB2 不建模词缀声明清单**（`poe2-kit/POB2-NOT-MODELED.md`）。6 条国服词缀在 PoB2 侧无法作为装备词缀表达：
@@ -406,3 +429,14 @@ python pareto_scan.py --data-dir data           # -> data/scan/pareto.json
   Path of Exile 与 Path of Building 的商标归其各自所有者所有。
   游戏数据版权归腾讯游戏所有；本项目仅做**只读**访问与本地计算。
   数值以你本地 PoB2 实算为准，使用本工具的风险自负。
+
+
+7. **生存向实测**：对每个装备部位补一条生存词缀，测生存评分增量。
+
+   ~~~bash
+   python poe2-kit/measure_survival.py --data-dir poe2-kit/data/roles/poe2-cn-wegame-1.0
+   ~~~
+
+   生存增益的量级比 DPS 小两个数量级（生命 +15、抗性 +500~800，
+   而 DPS 词缀是几百到几千），所以生存线的优先级不能只看增量绝对值。
+

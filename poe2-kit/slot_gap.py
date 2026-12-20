@@ -286,6 +286,7 @@ def build_gap_table(char, skill_ref, index=None):
         "ok": True,
         "target": {
             "skill": fam.get("skill"),
+            "skillRef": fam.get("skill") or fam.get("name"),
             "name": fam.get("name"),
             "tags": fam.get("tags") or [],
             "raw_tags": fam.get("raw_tags") or [],
