@@ -11,7 +11,7 @@
 ★ 与 market_swap.py 的 CLI 同一条测量路径。
 
 用法:
-  python poe2-kit/gap_market.py --data-dir <角色产物目录> --skill Eviscerate --limit 5
+  python poe2-kit/gap_market.py --data-dir <角色产物目录> --skill <技能名或技能 ID> --limit 5
 """
 import argparse
 import json
@@ -100,9 +100,11 @@ def queries(gap_table, limit_per_family=3):
                         "ceilingLevel": _anc.get("ceilingLevel"),
                         "suggestedLevel": _anc.get("suggestedLevel"),
                         "tierHint": _anc.get("tierHint"),
+                        "ceilingTier": _anc.get("ceilingTier"),
+                        "suggestedTier": _anc.get("suggestedTier"),
+                        "rare": _anc.get("rare"),
                         "source": "ceiling",
                     })
-    else:
         for line_key in ("output", "survival"):
             line = ((gap_table.get("lines") or {}).get(line_key) or {})
             for row in (line.get("slots") or []):

@@ -18,7 +18,7 @@
 输出：每个槽位推荐 ΔDPS 最高的那颗 + 备选排序。
 
 用法:
-  python poe2-kit/support_enum.py --data-dir <角色产物目录> --skill Eviscerate
+  python poe2-kit/support_enum.py --data-dir <角色产物目录> --skill <技能名或技能 ID>
 """
 import argparse
 import json

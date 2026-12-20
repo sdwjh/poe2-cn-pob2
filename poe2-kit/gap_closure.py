@@ -17,7 +17,7 @@
 只用 PoB2 实测的数值，★ 不做任何推算。
 
 用法:
-  python poe2-kit/gap_closure.py --data-dir <角色产物目录> --skill Eviscerate
+  python poe2-kit/gap_closure.py --data-dir <角色产物目录> --skill <技能名或技能 ID>
   python poe2-kit/gap_closure.py --data-dir <目录> --out closure.json
 """
 import argparse

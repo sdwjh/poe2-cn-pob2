@@ -73,6 +73,30 @@ python poe2-kit/gap_closure.py --data-dir poe2-kit/data/roles/poe2-cn-wegame-1.0
 | 天赋树 | 暴击率 | 10011 | `Enemies Blinded by you have 15% reduced Critical Hit Chance` | 是 | 23315.821310715 | 23315.821310715 | 0 | 否 |
 | 升华 | 暴击率 | 26383 | `Base Critical Hit Chance for Spells is 15%` | 是 | 23315.821310715 | 23315.821310715 | 0 | 否 |
 
+### 生存线的 ΔEHP 闭环
+
+输出线之外，生存线同样走「缺口 -> 候选 -> PoB2 重算」的闭环，判定用生存评分
+（生命 + 护盾 + 壁垒 + 0.1 × (闪避 + 护甲) + 100 × 四抗总和）。
+
+| 部位 | 词条族 | 候选词缀 | ΔDPS | Δ生存(ws1) | Δ生存(ws2) | 为正 |
+|---|---|---|---|---|---|---|
+| Ring | 生命上限 | `+(10-19) to maximum Life` | 0 | +15 | +15 | 是 |
+| Ring | 火焰抗性 | `+(6-10)% to Fire Resistance` | 0 | +800 | +800 | 是 |
+| Ring | 闪电抗性 | `+(6-10)% to Lightning Resistance` | 0 | +500 | +500 | 是 |
+| Offhand | 生命上限 | `+(10-19) to maximum Life` | 0 | 0 | 0 | 否 |
+| Offhand | 冰霜抗性 | `+(6-10)% to Cold Resistance` | 0 | 0 | 0 | 否 |
+| Offhand | 闪电抗性 | `+(6-10)% to Lightning Resistance` | 0 | 0 | 0 | 否 |
+
+复现命令：
+
+~~~bash
+python poe2-kit/gap_closure.py --data-dir poe2-kit/data/roles/poe2-cn-wegame-1.0 \
+    --skill Eviscerate --pick 生命上限,护甲,能量护盾,抗性 --modes add --max-per-bucket 6
+~~~
+
+Offhand 三条都是 0：那个部位的盾 PoB2 没导入（装备在，但没进计算），
+所以给护手加词缀不改变任何面板。这是 PoB2 侧的数据缺口，不是筛选漏了。
+
 ## 四、T4b/T4d 结论
 
 ### 结论先说

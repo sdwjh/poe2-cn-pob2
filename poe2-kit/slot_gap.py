@@ -253,26 +253,32 @@ def build_gap_table(char, skill_ref, index=None):
     _ceil_rows = {}
     try:
         import slot_ceiling as _sc
-        for _r in out_rows:
-            if _r.get("kind") not in ("equip", "jewel"):
-                continue
-            _base = str(_r.get("base") or "")
-            if not _base:
-                continue
-            _fams = _wanted(_r.get("line") or "output", wanted, idx)
-            _ceil = _sc.build_ceiling(_base, _fams, idx)
-            _item = None
-            for _e in (char.get("equipment") or []):
-                if str(_e.get("inventoryId")) == str(_r.get("slot")):
-                    _item = _e
-                    break
-            _hits = _sc.current_affixes(_item or {}, idx)
-            _cmp = _sc.compare(_ceil, _hits, idx)
-            _ceil_rows["%s|%s" % (_r.get("line") or "output", _r.get("slot"))] = {
-                "base": _base, "item": _r.get("item"), "kind": _r.get("kind"),
-                "ceiling": _ceil, "current": _cmp,
-                "marketAnchors": _sc.market_anchors(_cmp, _ceil)}
+        # ★ 天花板按两条线各算一份：★ 同一部位，★ 输出线与生存线的核心族不同，
+        # ★ 所以天花板组合也不同（★ 不是同一份结果换个标签）。
+        for _line in ("output", "survival"):
+            for _r in _line_rows(_line):
+                if _r.get("kind") not in ("equip", "jewel"):
+                    continue
+                _base = str(_r.get("base") or "")
+                if not _base:
+                    continue
+                _fams = _wanted(_line, wanted, idx)
+                _ceil = _sc.build_ceiling(_base, _fams, idx)
+                _item = None
+                for _e in (char.get("equipment") or []):
+                    if str(_e.get("inventoryId")) == str(_r.get("slot")):
+                        _item = _e
+                        break
+                _hits = _sc.current_affixes(_item or {}, idx, _ceil.get("pool"))
+                _cmp = _sc.compare(_ceil, _hits, idx)
+                _ceil_rows["%s|%s" % (_line, _r.get("slot"))] = {
+                    "line": _line, "kind": _r.get("kind"), "base": _base,
+                    "item": _r.get("item"),
+                    "ceiling": _ceil, "current": _cmp,
+                    "marketAnchors": _sc.market_anchors(_cmp, _ceil)}
     except Exception:
+        _ceil_rows = {}
+
         _ceil_rows = {}
 
     return {
@@ -346,12 +352,12 @@ def render_text(table):
                 L.append("  [%s] 前缀 %d 条 / 后缀 %d 条" % (
                     _k.split("|", 1)[-1], len(_c.get("prefix") or []), len(_c.get("suffix") or [])))
                 for _pfx in (_c.get("prefix") or []):
-                    L.append("      前缀 T1 %s：%s" % (_pfx.get("name_cn"), _pfx.get("text")))
-                for _sfx in (_c.get("suffix") or []):
-                    L.append("      后缀 T1 %s：%s" % (_sfx.get("name_cn"), _sfx.get("text")))
+                    L.append("      前缀 %s %s：%s%s" % (
+                        _pfx.get("tier") or "T1", _pfx.get("name_cn"), _pfx.get("text"),
+                        "（稀有：覆盖率 %.2f%%）" % ((_pfx.get("coverage") or 0) * 100) if _pfx.get("rare") else ""))
                 if _cur.get("covered"):
                     L.append("      已覆盖：%s" % "、".join(
-                        "%s(档位 %s→%s)" % (x.get("name_cn"), x.get("currentLevel"), x.get("ceilingLevel"))
+                        "%s(T%s→%s)" % (x.get("name_cn"), x.get("currentTier") or "-", x.get("ceilingTier") or "-")
                         for x in _cur["covered"]))
                 if _cur.get("missing"):
                     L.append("      缺核心族：%s" % "、".join(
@@ -384,7 +390,15 @@ if __name__ == "__main__":
     a = ap.parse_args()
     char_path = a.char or (DATA / "roles" / "poe2-cn-wegame-1.0" / "char_data.json")
     char = json.loads(Path(char_path).read_text(encoding="utf-8"))
-    table = build_gap_table(char, a.skill or "Eviscerate")
+    _ref = a.skill
+    if not _ref:
+        # 目标技能没给就用结构层的主输出技能（不猜 BD）
+        try:
+            _st = json.loads((DATA / "roles" / "poe2-cn-wegame-1.0" / "build_structure.json").read_text(encoding="utf-8"))
+            _ref = (_st.get("main_damage_skill") or {}).get("skill_name")
+        except Exception:
+            _ref = None
+    table = build_gap_table(char, _ref)
     txt = render_text(table)
     if a.out:
         Path(a.out).write_text(json.dumps(table, ensure_ascii=False, indent=1),

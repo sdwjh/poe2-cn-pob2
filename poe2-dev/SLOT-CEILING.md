@@ -1,126 +1,126 @@
-# 部位天花板对照样例
+# 部位天花板对照样例：当前角色
 
-缺口表说「这个部位缺哪条族」，这里说「这个部位在 3 前缀 + 3 后缀的容量约束下，
-能堆到的上限长什么样，离现在差多远」。
-
-全部数值来自 PoB2 重算：天花板组合与当前装备各喂一次，两者之差 = 离天花板多远。
-
-复现命令：
-
-```bash
-python poe2-kit/slot_ceiling.py --data-dir poe2-kit/data/roles/poe2-cn-wegame-1.0 \
-    --skill Eviscerate --out ceiling.json
-```
-
-## 一、基线
+## 一、输入与口径
 
 | 项 | 值 |
 |---|---|
-| 目标技能 | Eviscerate |
+| 目标技能 | Eviscerate（EvisceratePlayer） |
 | 标签集 | attack、melee、area、physical、crit |
 | 主输出 DPS | 23315.821310715 |
 | 生存评分(ws1) | 16014.3 |
+| PoB2 调用次数 | 30 |
+| 验证耗时 | 570.71 秒 |
+| 验证路径 | full（装备变更走全量：改 char_data -> run_build -> scan_all_dps） |
 
-## 二、伤害类型口径
+复现命令：
 
-### 物理攻击（要求标签：attack、melee、physical）
+~~~bash
+python poe2-kit/slot_ceiling.py --data-dir poe2-kit/data/roles/poe2-cn-wegame-1.0 \
+    --skill EvisceratePlayer --verify --out ceiling.json
+~~~
 
-| 前缀族 | 后缀族 |
-|---|---|
-| phys_added、phys_inc、phys_to_elem、attack_elem | crit_chance、crit_damage、attack_speed |
-### 近战攻击（要求标签：attack、melee）
+## 二、伤害类型口径与词条族分组
 
-| 前缀族 | 后缀族 |
-|---|---|
-| phys_added、melee_elem | melee_inc、attack_speed、area_eff、crit_chance |
+| 口径 | 要求标签 | 前缀族 | 后缀族 |
+|---|---|---|---|
+| (取不到：No module named 'affix_families') | | | |
 
 ## 三、部位天花板组合与现有装备对照
-
-每个部位的天花板组合（核心族 x T1），以及与当前装备的逐族对照。
-「档差」是当前档位到 T1 的差；「无关占位」是当前装备上命中了但不在天花板核心族里的词缀。
 
 ### 输出线
 
 | 部位 | 天花板前缀 | 天花板后缀 | 已覆盖 | 缺核心族 | 档差 | 无关占位 | 市场要找 |
 |---|---|---|---|---|---|---|---|
-| Amulet | - | 暴击率 T1((35-40)% increased Critical Hit Chance)、暴击伤害 T1((35-39)% increased Critical Damage Bonus) | - | 暴击率(suffix)、暴击伤害(suffix) | - | armour、evasion、es、res_all | 暴击率 T43 左右（T1 上限 72）、暴击伤害 T44 左右（T1 上限 74） |
-| Belt | - | 范围 T1(Minions have (21-24)% increased Area of Effect) | - | 范围(suffix) | - | phys_to_elem、melee_elem、res_fire、armour | 范围 T44 左右（T1 上限 73） |
-| BodyArmour | - | - | - | - | - | armour、es、life、regen、res_lightning、dmg_taken | - |
-| Boots | - | - | - | - | - | armour、res_lightning、res_cold | - |
-| Gloves | 近战元素附加与转伤 T1(Adds (25-29) to (37-45) Fire damage to Attacks)、附加物理 T1(Adds (12-19) to (22-32) Physical Damage to Attacks) | 攻击速度 T1((14-16)% increased Attack Speed)、暴击率 T1((30-34)% increased Critical Hit Chance) | 近战元素附加与转伤(0→75)、攻击速度(0→60) | 附加物理(prefix)、暴击率(suffix) | 近战元素附加与转伤 差 75、攻击速度 差 60 | leech、armour、lightning_added、fire_added | 近战元素附加与转伤 T45 左右（T1 上限 75）、附加物理 T45 左右（T1 上限 75）、攻击速度 T36 左右（T1 上限 60）、暴击率 T35 左右（T1 上限 58） |
-| Helm | - | 暴击率 T1((30-34)% increased Critical Hit Chance) | - | 暴击率(suffix) | - | res_fire | 暴击率 T35 左右（T1 上限 58） |
-| Jewel x=11 | 范围 T1((4-6)% increased Area of Effect)、攻击增伤 T1((8-12)% increased Attack Damage)、近战增伤 T1((8-12)% increased Melee Damage) | 范围 T1(Sand Disks have (4-6)% increased Area of Effect)、暴击伤害 T1((12-18)% increased Critical Damage Bonus) | - | 范围(prefix)、攻击增伤(prefix)、近战增伤(prefix)、范围(suffix)、暴击伤害(suffix) | - | - | 范围 T1 左右（T1 上限 1）、攻击增伤 T1 左右（T1 上限 1）、近战增伤 T1 左右（T1 上限 1）、范围 T1 左右（T1 上限 1）、暴击伤害 T1 左右（T1 上限 1） |
-| Jewel x=19 | 范围 T1((4-6)% increased Area of Effect)、攻击增伤 T1((8-12)% increased Attack Damage)、近战增伤 T1((8-12)% increased Melee Damage) | 范围 T1(Sand Disks have (4-6)% increased Area of Effect)、暴击伤害 T1((12-18)% increased Critical Damage Bonus) | - | 范围(prefix)、攻击增伤(prefix)、近战增伤(prefix)、范围(suffix)、暴击伤害(suffix) | - | - | 范围 T1 左右（T1 上限 1）、攻击增伤 T1 左右（T1 上限 1）、近战增伤 T1 左右（T1 上限 1）、范围 T1 左右（T1 上限 1）、暴击伤害 T1 左右（T1 上限 1） |
-| Jewel x=43 | 范围 T1((4-6)% increased Area of Effect)、攻击增伤 T1((8-12)% increased Attack Damage)、近战增伤 T1((8-12)% increased Melee Damage) | 范围 T1(Sand Disks have (4-6)% increased Area of Effect)、暴击伤害 T1((12-18)% increased Critical Damage Bonus) | - | 范围(prefix)、攻击增伤(prefix)、近战增伤(prefix)、范围(suffix)、暴击伤害(suffix) | - | - | 范围 T1 左右（T1 上限 1）、攻击增伤 T1 左右（T1 上限 1）、近战增伤 T1 左右（T1 上限 1）、范围 T1 左右（T1 上限 1）、暴击伤害 T1 左右（T1 上限 1） |
-| Jewel x=48 | 范围 T1((4-6)% increased Area of Effect)、攻击增伤 T1((8-12)% increased Attack Damage)、近战增伤 T1((8-12)% increased Melee Damage) | 范围 T1(Sand Disks have (4-6)% increased Area of Effect)、暴击伤害 T1((12-18)% increased Critical Damage Bonus) | - | 范围(prefix)、攻击增伤(prefix)、近战增伤(prefix)、范围(suffix)、暴击伤害(suffix) | - | - | 范围 T1 左右（T1 上限 1）、攻击增伤 T1 左右（T1 上限 1）、近战增伤 T1 左右（T1 上限 1）、范围 T1 左右（T1 上限 1）、暴击伤害 T1 左右（T1 上限 1） |
-| Offhand | - | - | - | - | - | armour、res_fire、res_chaos | - |
-| Offhand2 | 攻击元素增伤 T1((87-100)% increased Elemental Damage with Attacks)、附加物理 T1(Adds (26-39) to (44-66) Physical Damage)、物理增伤 T1((170-179)% increased Physical Damage) | 攻击速度 T1((26-28)% increased Attack Speed)、暴击率 T1((57-66)% increased Critical Hit Chance)、暴击伤害 T1(+(23-25)% to Critical Damage Bonus) | 附加物理(0→75)、攻击速度(0→77) | 攻击元素增伤(prefix)、物理增伤(prefix)、暴击率(suffix)、暴击伤害(suffix) | 附加物理 差 75、攻击速度 差 77 | - | 攻击元素增伤 T49 左右（T1 上限 81）、附加物理 T45 左右（T1 上限 75）、物理增伤 T49 左右（T1 上限 82）、攻击速度 T46 左右（T1 上限 77）、暴击率 T44 左右（T1 上限 73）、暴击伤害 T44 左右（T1 上限 73） |
-| Ring | 近战元素附加与转伤 T1(Adds (25-29) to (37-45) Fire damage to Attacks)、附加物理 T1(Adds (12-19) to (22-32) Physical Damage to Attacks) | 范围 T1(Spell Skills have (12-14)% increased Area of Effect)、暴击率 T1(Minions have (45-52)% increased Critical Hit Chance)、暴击伤害 T1(Minions have (31-35)% increased Critical Damage Bonus) | 近战元素附加与转伤(0→75) | 附加物理(prefix)、范围(suffix)、暴击率(suffix)、暴击伤害(suffix) | 近战元素附加与转伤 差 75 | cold_added、lightning_added、res_cold、attack_speed | 近战元素附加与转伤 T45 左右（T1 上限 75）、附加物理 T45 左右（T1 上限 75）、范围 T41 左右（T1 上限 69）、暴击率 T49 左右（T1 上限 81）、暴击伤害 T48 左右（T1 上限 80） |
-| Ring2 | 近战元素附加与转伤 T1(Adds (25-29) to (37-45) Fire damage to Attacks)、附加物理 T1(Adds (12-19) to (22-32) Physical Damage to Attacks) | 范围 T1(Spell Skills have (12-14)% increased Area of Effect)、暴击率 T1(Minions have (45-52)% increased Critical Hit Chance)、暴击伤害 T1(Minions have (31-35)% increased Critical Damage Bonus) | 近战元素附加与转伤(0→75)、附加物理(0→75) | 范围(suffix)、暴击率(suffix)、暴击伤害(suffix) | 近战元素附加与转伤 差 75、附加物理 差 75 | fire_added、life、res_fire、attack_speed | 近战元素附加与转伤 T45 左右（T1 上限 75）、附加物理 T45 左右（T1 上限 75）、范围 T41 左右（T1 上限 69）、暴击率 T49 左右（T1 上限 81）、暴击伤害 T48 左右（T1 上限 80） |
-| Weapon | 攻击元素增伤 T1((120-139)% increased Elemental Damage with Attacks)、附加物理 T1(Adds (34-51) to (58-86) Physical Damage)、物理增伤 T1((170-179)% increased Physical Damage) | 攻击速度 T1((26-28)% increased Attack Speed)、暴击率 T1((57-66)% increased Critical Hit Chance)、暴击伤害 T1(+(23-25)% to Critical Damage Bonus) | 攻击速度(0→77) | 攻击元素增伤(prefix)、附加物理(prefix)、物理增伤(prefix)、暴击率(suffix)、暴击伤害(suffix) | 攻击速度 差 77 | fire_added、ignite_full_life、socketed_gem | 攻击元素增伤 T49 左右（T1 上限 81）、附加物理 T45 左右（T1 上限 75）、物理增伤 T49 左右（T1 上限 82）、攻击速度 T46 左右（T1 上限 77）、暴击率 T44 左右（T1 上限 73）、暴击伤害 T44 左右（T1 上限 73） |
-| Weapon2 | 攻击元素增伤 T1((87-100)% increased Elemental Damage with Attacks)、附加物理 T1(Adds (26-39) to (44-66) Physical Damage)、物理增伤 T1((170-179)% increased Physical Damage) | 攻击速度 T1((26-28)% increased Attack Speed)、暴击率 T1((57-66)% increased Critical Hit Chance)、暴击伤害 T1(+(23-25)% to Critical Damage Bonus) | 附加物理(0→75)、攻击速度(0→77) | 攻击元素增伤(prefix)、物理增伤(prefix)、暴击率(suffix)、暴击伤害(suffix) | 附加物理 差 75、攻击速度 差 77 | - | 攻击元素增伤 T49 左右（T1 上限 81）、附加物理 T45 左右（T1 上限 75）、物理增伤 T49 左右（T1 上限 82）、攻击速度 T46 左右（T1 上限 77）、暴击率 T44 左右（T1 上限 73）、暴击伤害 T44 左右（T1 上限 73） |
+| Amulet | - | 暴击率 T1（稀）、暴击伤害 T1（稀） | - | 暴击率(suffix)、暴击伤害(suffix) | - | armour、evasion、es、res_all | 暴击率 T1 左右（上限 T1）、暴击伤害 T1 左右（上限 T1） |
+| Belt | - | 范围 T1（稀） | - | 范围(suffix) | - | phys_to_elem、melee_elem、res_fire、armour | 范围 T1 左右（上限 T1） |
+| Gloves | 近战元素附加与转伤 T1、附加物理 T1 | 攻击速度 T1、暴击率 T1 | 近战元素附加与转伤(T1→T1)、攻击速度(T1→T1) | 附加物理(prefix)、暴击率(suffix) | - | leech、armour、lightning_added、fire_added | 近战元素附加与转伤 T1 左右（上限 T1）、附加物理 T1 左右（上限 T1）、攻击速度 T1 左右（上限 T1）、暴击率 T1 左右（上限 T1） |
+| Helm | - | 暴击率 T1 | - | 暴击率(suffix) | - | res_fire | 暴击率 T1 左右（上限 T1） |
+| Jewel x=11 | 范围 T1（稀）、攻击增伤 T1（稀）、近战增伤 T1（稀） | 范围 T1（稀）、暴击伤害 T1（稀） | - | 范围(prefix)、攻击增伤(prefix)、近战增伤(prefix)、范围(suffix)、暴击伤害(suffix) | - | - | 范围 T1 左右（上限 T1）、攻击增伤 T1 左右（上限 T1）、近战增伤 T1 左右（上限 T1）、范围 T1 左右（上限 T1）、暴击伤害 T1 左右（上限 T1） |
+| Jewel x=19 | 范围 T1（稀）、攻击增伤 T1（稀）、近战增伤 T1（稀） | 范围 T1（稀）、暴击伤害 T1（稀） | - | 范围(prefix)、攻击增伤(prefix)、近战增伤(prefix)、范围(suffix)、暴击伤害(suffix) | - | - | 范围 T1 左右（上限 T1）、攻击增伤 T1 左右（上限 T1）、近战增伤 T1 左右（上限 T1）、范围 T1 左右（上限 T1）、暴击伤害 T1 左右（上限 T1） |
+| Jewel x=43 | 范围 T1（稀）、攻击增伤 T1（稀）、近战增伤 T1（稀） | 范围 T1（稀）、暴击伤害 T1（稀） | - | 范围(prefix)、攻击增伤(prefix)、近战增伤(prefix)、范围(suffix)、暴击伤害(suffix) | - | - | 范围 T1 左右（上限 T1）、攻击增伤 T1 左右（上限 T1）、近战增伤 T1 左右（上限 T1）、范围 T1 左右（上限 T1）、暴击伤害 T1 左右（上限 T1） |
+| Jewel x=48 | 范围 T1（稀）、攻击增伤 T1（稀）、近战增伤 T1（稀） | 范围 T1（稀）、暴击伤害 T1（稀） | - | 范围(prefix)、攻击增伤(prefix)、近战增伤(prefix)、范围(suffix)、暴击伤害(suffix) | - | - | 范围 T1 左右（上限 T1）、攻击增伤 T1 左右（上限 T1）、近战增伤 T1 左右（上限 T1）、范围 T1 左右（上限 T1）、暴击伤害 T1 左右（上限 T1） |
+| Offhand2 | 攻击元素增伤 T1、附加物理 T1、物理增伤 T1 | 攻击速度 T1、暴击率 T1、暴击伤害 T1 | 附加物理(T1→T1)、攻击速度(T1→T1) | 攻击元素增伤(prefix)、物理增伤(prefix)、暴击率(suffix)、暴击伤害(suffix) | - | - | 攻击元素增伤 T1 左右（上限 T1）、附加物理 T1 左右（上限 T1）、物理增伤 T1 左右（上限 T1）、攻击速度 T1 左右（上限 T1）、暴击率 T1 左右（上限 T1）、暴击伤害 T1 左右（上限 T1） |
+| Ring | 近战元素附加与转伤 T1、附加物理 T1 | 范围 T1（稀）、暴击率 T1（稀）、暴击伤害 T1（稀） | 近战元素附加与转伤(T1→T1) | 附加物理(prefix)、范围(suffix)、暴击率(suffix)、暴击伤害(suffix) | - | cold_added、lightning_added、res_cold、attack_speed | 近战元素附加与转伤 T1 左右（上限 T1）、附加物理 T1 左右（上限 T1）、范围 T1 左右（上限 T1）、暴击率 T1 左右（上限 T1）、暴击伤害 T1 左右（上限 T1） |
+| Ring2 | 近战元素附加与转伤 T1、附加物理 T1 | 范围 T1（稀）、暴击率 T1（稀）、暴击伤害 T1（稀） | 近战元素附加与转伤(T1→T1)、附加物理(T1→T1) | 范围(suffix)、暴击率(suffix)、暴击伤害(suffix) | - | fire_added、life、res_fire、attack_speed | 近战元素附加与转伤 T1 左右（上限 T1）、附加物理 T1 左右（上限 T1）、范围 T1 左右（上限 T1）、暴击率 T1 左右（上限 T1）、暴击伤害 T1 左右（上限 T1） |
+| Weapon | 攻击元素增伤 T1、附加物理 T1、物理增伤 T1 | 攻击速度 T1、暴击率 T1、暴击伤害 T1 | 攻击速度(T1→T1) | 攻击元素增伤(prefix)、附加物理(prefix)、物理增伤(prefix)、暴击率(suffix)、暴击伤害(suffix) | - | fire_added、ignite_full_life、socketed_gem | 攻击元素增伤 T1 左右（上限 T1）、附加物理 T1 左右（上限 T1）、物理增伤 T1 左右（上限 T1）、攻击速度 T1 左右（上限 T1）、暴击率 T1 左右（上限 T1）、暴击伤害 T1 左右（上限 T1） |
+| Weapon2 | 攻击元素增伤 T1、附加物理 T1、物理增伤 T1 | 攻击速度 T1、暴击率 T1、暴击伤害 T1 | 附加物理(T1→T1)、攻击速度(T1→T1) | 攻击元素增伤(prefix)、物理增伤(prefix)、暴击率(suffix)、暴击伤害(suffix) | - | - | 攻击元素增伤 T1 左右（上限 T1）、附加物理 T1 左右（上限 T1）、物理增伤 T1 左右（上限 T1）、攻击速度 T1 左右（上限 T1）、暴击率 T1 左右（上限 T1）、暴击伤害 T1 左右（上限 T1） |
+### 生存线
+
+| 部位 | 天花板前缀 | 天花板后缀 | 已覆盖 | 缺核心族 | 档差 | 无关占位 | 市场要找 |
+|---|---|---|---|---|---|---|---|
+| Amulet | 生命上限 T1（稀）、能量护盾 T1（稀）、护甲 T1（稀） | 火焰抗性 T1、冰霜抗性 T1、闪电抗性 T1 | 能量护盾(T1→T1)、护甲(T1→T1) | 生命上限(prefix)、火焰抗性(suffix)、冰霜抗性(suffix)、闪电抗性(suffix) | - | evasion、res_all | 生命上限 T1 左右（上限 T1）、能量护盾 T1 左右（上限 T1）、护甲 T1 左右（上限 T1）、火焰抗性 T1 左右（上限 T1）、冰霜抗性 T1 左右（上限 T1）、闪电抗性 T1 左右（上限 T1） |
+| Belt | 生命上限 T1（稀）、能量护盾 T1（稀）、护甲 T1（稀） | 火焰抗性 T1、冰霜抗性 T1、闪电抗性 T1 | 护甲(T1→T1)、火焰抗性(T1→T1) | 生命上限(prefix)、能量护盾(prefix)、冰霜抗性(suffix)、闪电抗性(suffix) | - | phys_to_elem、melee_elem | 生命上限 T1 左右（上限 T1）、能量护盾 T1 左右（上限 T1）、护甲 T1 左右（上限 T1）、火焰抗性 T1 左右（上限 T1）、冰霜抗性 T1 左右（上限 T1）、闪电抗性 T1 左右（上限 T1） |
+| BodyArmour | 生命上限 T1、护甲 T1 | 火焰抗性 T1、冰霜抗性 T1、闪电抗性 T1 | 生命上限(T1→T1)、护甲(T1→T1)、闪电抗性(T1→T1) | 火焰抗性(suffix)、冰霜抗性(suffix) | - | es、regen、dmg_taken | 生命上限 T1 左右（上限 T1）、护甲 T1 左右（上限 T1）、火焰抗性 T1 左右（上限 T1）、冰霜抗性 T1 左右（上限 T1）、闪电抗性 T1 左右（上限 T1） |
+| Boots | 生命上限 T1、护甲 T1（稀） | 火焰抗性 T1、冰霜抗性 T1、闪电抗性 T1 | 护甲(T1→T1)、冰霜抗性(T1→T1)、闪电抗性(T1→T1) | 生命上限(prefix)、火焰抗性(suffix) | - | - | 生命上限 T1 左右（上限 T1）、护甲 T1 左右（上限 T1）、火焰抗性 T1 左右（上限 T1）、冰霜抗性 T1 左右（上限 T1）、闪电抗性 T1 左右（上限 T1） |
+| Gloves | 生命上限 T1、护甲 T1 | 火焰抗性 T1、冰霜抗性 T1、闪电抗性 T1 | 护甲(T1→T1) | 生命上限(prefix)、火焰抗性(suffix)、冰霜抗性(suffix)、闪电抗性(suffix) | - | leech、lightning_added、melee_elem、attack_speed、fire_added | 生命上限 T1 左右（上限 T1）、护甲 T1 左右（上限 T1）、火焰抗性 T1 左右（上限 T1）、冰霜抗性 T1 左右（上限 T1）、闪电抗性 T1 左右（上限 T1） |
+| Helm | 生命上限 T1、能量护盾 T1 | 火焰抗性 T1、冰霜抗性 T1、闪电抗性 T1 | 火焰抗性(-→T1) | 生命上限(prefix)、能量护盾(prefix)、冰霜抗性(suffix)、闪电抗性(suffix) | 火焰抗性 差 T1 档 | - | 生命上限 T1 左右（上限 T1）、能量护盾 T1 左右（上限 T1）、火焰抗性 T1 左右（上限 T1）、冰霜抗性 T1 左右（上限 T1）、闪电抗性 T1 左右（上限 T1） |
+| Jewel x=11 | 生命上限 T1（稀）、护甲 T1（稀） | 护甲 T1（稀）、生命回复 T1（稀）、药剂充能 T1 | - | 生命上限(prefix)、护甲(prefix)、护甲(suffix)、生命回复(suffix)、药剂充能(suffix) | - | - | 生命上限 T1 左右（上限 T1）、护甲 T1 左右（上限 T1）、护甲 T1 左右（上限 T1）、生命回复 T1 左右（上限 T1）、药剂充能 T1 左右（上限 T1） |
+| Jewel x=19 | 生命上限 T1（稀）、护甲 T1（稀） | 护甲 T1（稀）、生命回复 T1（稀）、药剂充能 T1 | - | 生命上限(prefix)、护甲(prefix)、护甲(suffix)、生命回复(suffix)、药剂充能(suffix) | - | - | 生命上限 T1 左右（上限 T1）、护甲 T1 左右（上限 T1）、护甲 T1 左右（上限 T1）、生命回复 T1 左右（上限 T1）、药剂充能 T1 左右（上限 T1） |
+| Jewel x=43 | 生命上限 T1（稀）、护甲 T1（稀） | 护甲 T1（稀）、生命回复 T1（稀）、药剂充能 T1 | - | 生命上限(prefix)、护甲(prefix)、护甲(suffix)、生命回复(suffix)、药剂充能(suffix) | - | - | 生命上限 T1 左右（上限 T1）、护甲 T1 左右（上限 T1）、护甲 T1 左右（上限 T1）、生命回复 T1 左右（上限 T1）、药剂充能 T1 左右（上限 T1） |
+| Jewel x=48 | 生命上限 T1（稀）、护甲 T1（稀） | 护甲 T1（稀）、生命回复 T1（稀）、药剂充能 T1 | - | 生命上限(prefix)、护甲(prefix)、护甲(suffix)、生命回复(suffix)、药剂充能(suffix) | - | - | 生命上限 T1 左右（上限 T1）、护甲 T1 左右（上限 T1）、护甲 T1 左右（上限 T1）、生命回复 T1 左右（上限 T1）、药剂充能 T1 左右（上限 T1） |
+| Offhand | 生命上限 T1、护甲 T1 | 火焰抗性 T1、冰霜抗性 T1、闪电抗性 T1 | 护甲(T1→T1)、火焰抗性(T1→T1) | 生命上限(prefix)、冰霜抗性(suffix)、闪电抗性(suffix) | - | res_chaos | 生命上限 T1 左右（上限 T1）、护甲 T1 左右（上限 T1）、火焰抗性 T1 左右（上限 T1）、冰霜抗性 T1 左右（上限 T1）、闪电抗性 T1 左右（上限 T1） |
+| Offhand2 | - | 护甲 T1、药剂充能 T1 | - | 护甲(suffix)、药剂充能(suffix) | - | phys_added、attack_speed | 护甲 T1 左右（上限 T1）、药剂充能 T1 左右（上限 T1） |
+| Ring | 生命上限 T1（稀）、闪避 T1（稀） | 火焰抗性 T1、冰霜抗性 T1、闪电抗性 T1 | 冰霜抗性(T1→T1) | 生命上限(prefix)、闪避(prefix)、火焰抗性(suffix)、闪电抗性(suffix) | - | cold_added、melee_elem、lightning_added、attack_speed | 生命上限 T1 左右（上限 T1）、闪避 T1 左右（上限 T1）、火焰抗性 T1 左右（上限 T1）、冰霜抗性 T1 左右（上限 T1）、闪电抗性 T1 左右（上限 T1） |
+| Ring2 | 生命上限 T1（稀）、闪避 T1（稀） | 火焰抗性 T1、冰霜抗性 T1、闪电抗性 T1 | 生命上限(T3→T1)、火焰抗性(T1→T1) | 闪避(prefix)、冰霜抗性(suffix)、闪电抗性(suffix) | 生命上限 差 T1 档 | phys_added、fire_added、melee_elem、attack_speed | 生命上限 T1 左右（上限 T1）、闪避 T1 左右（上限 T1）、火焰抗性 T1 左右（上限 T1）、冰霜抗性 T1 左右（上限 T1）、闪电抗性 T1 左右（上限 T1） |
+| Weapon | - | 护甲 T1、药剂充能 T1 | - | 护甲(suffix)、药剂充能(suffix) | - | fire_added、attack_speed、ignite_full_life、socketed_gem | 护甲 T1 左右（上限 T1）、药剂充能 T1 左右（上限 T1） |
+| Weapon2 | - | 护甲 T1、药剂充能 T1 | - | 护甲(suffix)、药剂充能(suffix) | - | phys_added、attack_speed | 护甲 T1 左右（上限 T1）、药剂充能 T1 左右（上限 T1） |
 
 ## 四、离天花板多远（PoB2 实测）
 
 每个部位的天花板组合喂一次 PoB2，与当前值比。
-负值不是算错：天花板组合只带目标族的 T1 词缀，换上去会丢掉现役装备的其他词缀，
-所以护甲类部位会掉生存。这正是「该部位的最优解不是纯堆输出」的证据。
+负值不是算错：天花板组合只带目标族的 T1 词缀，换上去会丢掉现役装备的其他词缀。
 
 | 部位 | 天花板 DPS | ΔDPS | 天花板生存 | Δ生存 | 前缀数 | 后缀数 |
 |---|---|---|---|---|---|---|
 | Amulet | 20388.5 | -2927.3 | 11710.9 | -4303.4 | 0 | 2 |
 | Belt | 22872.3 | -443.5 | 13304.3 | -2710.0 | 0 | 1 |
-| BodyArmour | 23315.8 | 0.0 | 12497.3 | -3517.0 | 0 | 0 |
-| Boots | 23315.8 | 0.0 | 8614.3 | -7400.0 | 0 | 0 |
 | Gloves | 23687.4 | 371.6 | 16014.3 | 0.0 | 2 | 2 |
 | Helm | 20237.1 | -3078.7 | 17004.3 | 990.0 | 0 | 1 |
 | Jewel x=11 | 23315.8 | 0.0 | 16014.3 | 0.0 | 3 | 2 |
 | Jewel x=19 | 23315.8 | 0.0 | 16014.3 | 0.0 | 3 | 2 |
 | Jewel x=43 | 23315.8 | 0.0 | 16014.3 | 0.0 | 3 | 2 |
 | Jewel x=48 | 23315.8 | 0.0 | 16014.3 | 0.0 | 3 | 2 |
-| Offhand | 23315.8 | 0.0 | 16014.3 | 0.0 | 0 | 0 |
 | Offhand2 | 23315.8 | 0.0 | 16014.3 | 0.0 | 3 | 3 |
 | Ring | 22462.3 | -853.5 | 12214.3 | -3800.0 | 2 | 3 |
 | Ring2 | 22181.3 | -1134.5 | 11977.3 | -4037.0 | 2 | 3 |
 | Weapon | 31844.9 | 8529.1 | 16014.3 | 0.0 | 3 | 3 |
 | Weapon2 | 23315.8 | 0.0 | 16014.3 | 0.0 | 3 | 3 |
-
-### 读法
-
-- 正的大头：武器 ΔDPS +8529.1。天花板给了 3 前缀（攻击元素增伤 / 附加物理 / 物理增伤）
-  + 3 后缀（攻击速度 / 暴击率 / 暴击伤害）全是 T1，而现在武器上只有 1 条暴击率。
-- 手套 ΔDPS +371.6：缺附加物理与暴击率两条核心族。
-- 负的：护符 / 头盔 / 戒指 / 腰带换上天花板组合后 DPS 或生存下降，
-  因为它们现在穿的是多词缀强装，天花板组合只保留了目标族。
-  这说明这些部位的「离天花板多远」不能只看 DPS，要同时看 Δ生存。
-- Δ 为 0 的部位（护甲 / 靴子 / 副手 / 珠宝）：该部位在目标技能下没有可出的目标族词缀，
-  或者词缀对主输出无影响。
+| Amulet | 19382.4 | -3933.4 | 22855.7 | 6841.4 | 3 | 3 |
+| Belt | 23042.2 | -273.6 | 22922.2 | 6907.9 | 3 | 3 |
+| BodyArmour | 23315.8 | 0.0 | 25047.3 | 9033.0 | 2 | 3 |
+| Boots | 23315.8 | 0.0 | 21773.3 | 5759.0 | 2 | 3 |
+| Gloves | 18913.3 | -4402.5 | 25173.3 | 9159.0 | 2 | 3 |
+| Helm | 19749.7 | -3566.1 | 25183.3 | 9169.0 | 2 | 3 |
+| Jewel x=11 | 23315.8 | 0.0 | 16014.3 | 0.0 | 2 | 3 |
+| Jewel x=19 | 23315.8 | 0.0 | 16014.3 | 0.0 | 2 | 3 |
+| Jewel x=43 | 23315.8 | 0.0 | 16014.3 | 0.0 | 2 | 3 |
+| Jewel x=48 | 23315.8 | 0.0 | 16014.3 | 0.0 | 2 | 3 |
+| Offhand | 23315.8 | 0.0 | 16014.3 | 0.0 | 2 | 3 |
+| Offhand2 | 23315.8 | 0.0 | 16014.3 | 0.0 | 0 | 2 |
+| Ring | 20493.2 | -2822.6 | 21255.3 | 5241.0 | 2 | 3 |
+| Ring2 | 20196.8 | -3119.0 | 21518.3 | 5504.0 | 2 | 3 |
+| Weapon | 7221.9 | -16093.9 | 16014.3 | 0.0 | 0 | 2 |
+| Weapon2 | 23315.8 | 0.0 | 16014.3 | 0.0 | 0 | 2 |
 
 ## 五、市场搜索锚
 
-市场的输入从「缺口」换成了「天花板对照输出的族清单 + 建议 T 档」。
-共生成 112 条搜索计划（112 条来自天花板口径）。
+市场输入是「天花板对照输出的族清单 + 建议 T 档」，不是逐条词缀试。
+共 1122 条搜索计划。
 
 | 部位 | 词条族 | 建议档位 | 市场 stat 过滤 | 类目 |
 |---|---|---|---|---|
-| Amulet | 暴击率 | T43 左右（T1 上限 72） | 暴击率提高 #% | accessory |
-| Amulet | 暴击率 | T43 左右（T1 上限 72） | 法术暴击率提高 #% | accessory |
-| Amulet | 暴击伤害 | T44 左右（T1 上限 74） | 暴击伤害加成提高 #% | accessory |
-| Amulet | 暴击伤害 | T44 左右（T1 上限 74） | #% 怪物暴击伤害加成 | accessory |
-| Belt | 范围 | T44 左右（T1 上限 73） | 在场范围提高 #% | armour |
-| Belt | 范围 | T44 左右（T1 上限 73） | 诅咒的效果范围提高 #% | armour |
-| Gloves | 攻击速度 | T36 左右（T1 上限 60） | 攻击速度提高 #% | armour |
-| Gloves | 攻击速度 | T36 左右（T1 上限 60） | 攻击速度提高 #% (区域) | armour |
-| Gloves | 暴击率 | T35 左右（T1 上限 58） | 暴击率提高 #% | armour |
-| Gloves | 暴击率 | T35 左右（T1 上限 58） | 法术暴击率提高 #% | armour |
-| Gloves | 近战元素附加与转伤 | T45 左右（T1 上限 75） | 攻击附加 # - # 基础闪电伤害 | armour |
-| Gloves | 近战元素附加与转伤 | T45 左右（T1 上限 75） | 攻击附加 # - # 基础火焰伤害 | armour |
-| Gloves | 附加物理 | T45 左右（T1 上限 75） | 攻击附加 # - # 物理伤害 | armour |
-| Gloves | 附加物理 | T45 左右（T1 上限 75） | 附加 # - # 物理伤害 | armour |
-| Helm | 暴击率 | T35 左右（T1 上限 58） | 暴击率提高 #% | armour |
-| Helm | 暴击率 | T35 左右（T1 上限 58） | 法术暴击率提高 #% | armour |
-| Jewel x=11 | 范围 | T1 左右（T1 上限 1） | 在场范围提高 #% | jewel |
-| Jewel x=11 | 范围 | T1 左右（T1 上限 1） | 诅咒的效果范围提高 #% | jewel |
-| Jewel x=11 | 范围 | T1 左右（T1 上限 1） | 在场范围提高 #% | jewel |
-| Jewel x=11 | 范围 | T1 左右（T1 上限 1） | 诅咒的效果范围提高 #% | jewel |
+| Amulet | 暴击率 | - | 暴击率提高 #% | accessory |
+| Amulet | 暴击率 | - | 法术暴击率提高 #% | accessory |
+| Amulet | 暴击伤害 | - | 暴击伤害加成提高 #% | accessory |
+| Amulet | 暴击伤害 | - | #% 怪物暴击伤害加成 | accessory |
+| Amulet | 受到伤害 | - | 将所受伤害的#%吸纳为生命 | accessory |
+| Amulet | 受到伤害 | - | 将所受伤害的#%吸纳为魔力 | accessory |
+| Amulet | 药剂充能 | - | 充能次数提高 #% | accessory |
+| Amulet | 药剂充能 | - | 能量球上限提高 #% | accessory |
+| Amulet | 药剂回复 | - | 药剂生命回复速度提高 #% | accessory |
+| Amulet | 药剂回复 | - | 药剂魔力回复速度提高 #% | accessory |
+| Amulet | 生命上限 | - | +# 最大生命值 | accessory |
+| Amulet | 生命上限 | - | # 生命上限 | accessory |
+| Amulet | 生命回复 | - | 生命每秒再生 # | accessory |
+| Amulet | 生命回复 | - | 生命再生率提高 #% | accessory |
 

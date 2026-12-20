@@ -15,8 +15,8 @@
 
 用法:
     import affix_families as af
-    af.skill_tags("Eviscerate")
-    af.families_for_skill("Eviscerate")
+    af.skill_tags("<技能名或技能 ID>")
+    af.families_for_skill("<技能名或技能 ID>")
 """
 import json
 import os
@@ -89,9 +89,9 @@ def _resolve_skill(skill_ref):
     """技能引用 -> 记录（宝石记录或技能记录）。找不到返回 None。
 
     支持三种写法：
-      - 宝石名（英文）："Eviscerate"
-      - 技能 ID："EvisceratePlayer"
-      - 中文技能名："剔骨"（走词典反查）
+      - 宝石名（英文）
+      - 技能 ID（形如 XXXPlayer）
+      - 中文技能名（走词典反查，★ 任意技能都一样）
     """
     idx = _skill_index()
     ref = str(skill_ref or "").strip()
@@ -242,7 +242,9 @@ def damage_profiles_for(skill_ref):
     out = []
     for pid, spec in profs.items():
         req = set(spec.get("tags") or [])
-        if req and not (req & tags):
+        # 口径的标签是**全部命中**（★ 不是任一命中）：
+        # 一个「火焰法术」必须同时是 fire 与 spell，★ 才算火焰法术。
+        if req and not req.issubset(tags):
             continue
         out.append({"id": pid, "name_cn": spec.get("name_cn"),
                     "tags": sorted(req),
@@ -284,7 +286,7 @@ def family_stat_index():
 
 if __name__ == "__main__":
     import sys
-    for ref in (sys.argv[1:] or ["Eviscerate"]):
+    for ref in (sys.argv[1:] or []):
         r = families_for_skill(ref)
         print("%s -> tags=%s" % (ref, ",".join(r.get("tags") or [])))
         for f in r.get("families") or []:

@@ -1183,19 +1183,99 @@
    "name_cn": "物理攻击",
    "tags": [
     "physical",
-    "attack",
-    "melee"
+    "attack"
    ],
    "prefix": [
     "phys_added",
     "phys_inc",
-    "phys_to_elem",
-    "attack_elem"
+    "phys_to_elem"
    ],
    "suffix": [
+    "attack_speed",
+    "crit_chance",
+    "crit_damage"
+   ]
+  },
+  "fire_attack": {
+   "name_cn": "火焰攻击",
+   "tags": [
+    "fire",
+    "attack"
+   ],
+   "prefix": [
+    "fire_added",
+    "fire_inc"
+   ],
+   "suffix": [
+    "attack_speed",
     "crit_chance",
     "crit_damage",
-    "attack_speed"
+    "fire_pen"
+   ]
+  },
+  "cold_attack": {
+   "name_cn": "冰霜攻击",
+   "tags": [
+    "cold",
+    "attack"
+   ],
+   "prefix": [
+    "cold_added",
+    "cold_inc"
+   ],
+   "suffix": [
+    "attack_speed",
+    "crit_chance",
+    "crit_damage",
+    "cold_pen"
+   ]
+  },
+  "lightning_attack": {
+   "name_cn": "闪电攻击",
+   "tags": [
+    "lightning",
+    "attack"
+   ],
+   "prefix": [
+    "lightning_added",
+    "lightning_inc"
+   ],
+   "suffix": [
+    "attack_speed",
+    "crit_chance",
+    "crit_damage",
+    "lightning_pen"
+   ]
+  },
+  "chaos_attack": {
+   "name_cn": "混沌攻击",
+   "tags": [
+    "chaos",
+    "attack"
+   ],
+   "prefix": [
+    "chaos_inc"
+   ],
+   "suffix": [
+    "attack_speed",
+    "crit_chance",
+    "crit_damage"
+   ]
+  },
+  "physical_spell": {
+   "name_cn": "物理法术",
+   "tags": [
+    "physical",
+    "spell"
+   ],
+   "prefix": [
+    "phys_inc",
+    "phys_to_elem"
+   ],
+   "suffix": [
+    "cast_speed",
+    "crit_chance",
+    "crit_damage"
    ]
   },
   "fire_spell": {
@@ -1209,10 +1289,60 @@
     "fire_inc"
    ],
    "suffix": [
+    "cast_speed",
     "crit_chance",
     "crit_damage",
-    "cast_speed",
+    "fire_pen",
     "ignite_magnitude"
+   ]
+  },
+  "cold_spell": {
+   "name_cn": "冰霜法术",
+   "tags": [
+    "cold",
+    "spell"
+   ],
+   "prefix": [
+    "cold_added",
+    "cold_inc"
+   ],
+   "suffix": [
+    "cast_speed",
+    "crit_chance",
+    "crit_damage",
+    "cold_pen"
+   ]
+  },
+  "lightning_spell": {
+   "name_cn": "闪电法术",
+   "tags": [
+    "lightning",
+    "spell"
+   ],
+   "prefix": [
+    "lightning_added",
+    "lightning_inc"
+   ],
+   "suffix": [
+    "cast_speed",
+    "crit_chance",
+    "crit_damage",
+    "lightning_pen"
+   ]
+  },
+  "chaos_spell": {
+   "name_cn": "混沌法术",
+   "tags": [
+    "chaos",
+    "spell"
+   ],
+   "prefix": [
+    "chaos_inc"
+   ],
+   "suffix": [
+    "cast_speed",
+    "crit_chance",
+    "crit_damage"
    ]
   },
   "melee_attack": {
@@ -1223,16 +1353,49 @@
    ],
    "prefix": [
     "phys_added",
-    "melee_elem"
+    "melee_elem",
+    "phys_to_elem"
    ],
    "suffix": [
-    "melee_inc",
     "attack_speed",
     "area_eff",
-    "crit_chance"
+    "crit_chance",
+    "crit_damage"
    ]
   },
-  "dot": {
+  "projectile_attack": {
+   "name_cn": "投射物攻击",
+   "tags": [
+    "projectile",
+    "attack"
+   ],
+   "prefix": [
+    "projectile_inc",
+    "phys_added"
+   ],
+   "suffix": [
+    "attack_speed",
+    "crit_chance",
+    "crit_damage"
+   ]
+  },
+  "ranged_spell": {
+   "name_cn": "远程法术",
+   "tags": [
+    "projectile",
+    "spell"
+   ],
+   "prefix": [
+    "projectile_inc",
+    "spell_inc"
+   ],
+   "suffix": [
+    "cast_speed",
+    "crit_chance",
+    "crit_damage"
+   ]
+  },
+  "sustained": {
    "name_cn": "持续伤害",
    "tags": [
     "dot",
@@ -1245,6 +1408,32 @@
    "suffix": [
     "dot_rate",
     "skill_duration"
+   ]
+  },
+  "ignite_build": {
+   "name_cn": "点燃构筑",
+   "tags": [
+    "ignite"
+   ],
+   "prefix": [
+    "ignite_magnitude"
+   ],
+   "suffix": [
+    "ignite_duration",
+    "ignite_rate"
+   ]
+  },
+  "minion_build": {
+   "name_cn": "召唤构筑",
+   "tags": [
+    "minion"
+   ],
+   "prefix": [
+    "minion_inc"
+   ],
+   "suffix": [
+    "minion_life",
+    "attack_speed"
    ]
   }
  },
@@ -1299,6 +1488,11 @@
   "spell_inc": "pref",
   "projectile_inc": "pref",
   "minion_inc": "pref",
-  "minion_life": "suff"
+  "minion_life": "suff",
+  "crit_trigger": "both",
+  "ignite_full_life": "both",
+  "kill_charge": "both",
+  "socketed_gem": "both",
+  "ignite_immunity": "both"
  }
 }

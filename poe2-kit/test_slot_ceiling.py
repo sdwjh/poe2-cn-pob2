@@ -470,13 +470,135 @@ def test_group_map():
           any(k != v for k, v in _gm.items()), str(_gm))
 
 
+def test_generality():
+    print("T-K21 通用性回归")
+    import affix_families as af
+    import re as _re
+    # ★ 入口只有技能 ID / 名称，★ 三种写法都能解析
+    _cases = [
+        ("Eviscerate", "当前角色的主输出技能"),
+        ("Eye of Winter", "第二用例：冰霜法术 + 投射物"),
+    ]
+    for _nm, _desc in _cases:
+        _st = af.skill_tags(_nm)
+        check("K21.1 %s 能定位" % _desc, bool(_st.get("ok")), str(_st.get("reason")))
+        check("K21.2 %s 有标签集" % _desc, bool(_st.get("tags")), str(_st.get("tags")))
+        check("K21.3 %s 有原始标签" % _desc, bool(_st.get("raw_tags")), "-")
+        _fam = af.families_for_skill(_nm)
+        check("K21.4 %s 有词条族" % _desc, bool(_fam.get("families")), str(_fam.get("reason")))
+        _dp = af.damage_profiles_for(_nm)
+        check("K21.5 %s 有伤害口径" % _desc, bool(_dp.get("profiles")), "-")
+        # ★ 前缀族与后缀族分开
+        for _p in _dp.get("profiles") or []:
+            check("K21.6 %s 的口径 %s 带前缀族与后缀族" % (_desc, _p.get("id")),
+                  "prefix" in _p and "suffix" in _p, str(_p))
+    # ★ 两个技能的输出结构一致（★ 键集合相同）
+    _keys = []
+    for _nm, _desc in _cases:
+        _fam = af.families_for_skill(_nm)
+        _keys.append(sorted((_fam.get("families") or [{}])[0].keys()))
+    check("K21.7 两用例的族字段结构一致",
+          _keys[0] == _keys[1], "%s vs %s" % (_keys[0], _keys[1]))
+    # ★ 伤害类型不同 -> 词条族不同
+    _f1 = set(x["id"] for x in (af.families_for_skill(_cases[0][0]).get("families") or []))
+    _f2 = set(x["id"] for x in (af.families_for_skill(_cases[1][0]).get("families") or []))
+    check("K21.8 不同伤害类型的词条族不同", bool(_f1 - _f2), "两者的族完全相同")
+    # ★ 代码里不得有技能名硬编码
+    _hard = []
+    for _f in ("affix_families.py", "affix_index.py", "slot_gap.py", "slot_ceiling.py",
+               "support_enum.py", "support_weight.py", "gap_market.py", "gap_closure.py"):
+        _txt = (HERE / _f).read_text(encoding="utf-8")
+        for _nm in ("Eviscerate", "Sandblast", "Momentum", "Close Combat", "Amanamu"):
+            if _re.search(r"[\"'\s]" + _re.escape(_nm), _txt):
+                _hard.append("%s:%s" % (_f, _nm))
+    check("K21.9 代码里没有技能名硬编码", not _hard, str(_hard))
+
+
+def test_ceiling_general():
+    print("T-K22 天花板组合通用性")
+    import slot_ceiling as sc
+    check("K22.1 有 slot_pool", hasattr(sc, "slot_pool"), "缺函数")
+    check("K22.2 有 build_ceiling", hasattr(sc, "build_ceiling"), "缺函数")
+    check("K22.3 有 compare", hasattr(sc, "compare"), "缺函数")
+    check("K22.4 有 market_anchors", hasattr(sc, "market_anchors"), "缺函数")
+    if CHAR is None:
+        skip("天花板通用性", "没有角色数据")
+        return
+    import affix_families as af
+    # ★ 任意技能都能算出天花板组合（★ 输入只有技能）
+    for _nm in ("Eviscerate", "Eye of Winter"):
+        _fam = af.families_for_skill(_nm).get("families") or []
+        _c = sc.build_ceiling("Twilight Longsword", _fam)
+        check("K22.5 %s 能算出手套的天花板" % _nm,
+              isinstance(_c.get("prefix"), list) and isinstance(_c.get("suffix"), list),
+              str(_c)[:120])
+        check("K22.6 %s 的前缀不超过 3 条" % _nm,
+              len(_c.get("prefix") or []) <= sc.MAX_PREFIX, str(len(_c.get("prefix") or [])))
+        check("K22.7 %s 的后缀不超过 3 条" % _nm,
+              len(_c.get("suffix") or []) <= sc.MAX_SUFFIX, str(len(_c.get("suffix") or [])))
+        # ★ 每条带 T 等 / 权重 / 覆盖率 / 互斥组 / 可算性
+        for _x in (_c.get("prefix") or []) + (_c.get("suffix") or []):
+            check("K22.8 %s 的条目带 T 等" % _nm, bool(_x.get("tier")), str(_x)[:120])
+            check("K22.9 %s 的条目带互斥组" % _nm, "group" in _x, str(_x)[:120])
+            check("K22.10 %s 的条目带 PoB2 可算性" % _nm, bool(_x.get("pob2")), str(_x)[:120])
+            check("K22.11 %s 的条目带覆盖率" % _nm, _x.get("coverage") is not None, str(_x)[:120])
+            break
+
+
+def test_current_role_fixture():
+    print("T-K23 当前角色样例回归")
+    if CHAR is None:
+        skip("当前角色样例", "没有角色数据")
+        return
+    import slot_gap as sg
+    # ★ 目标技能从结构层取（不写死技能名，★ 换个角色也能跑）
+    try:
+        _st = json.loads((ROLE / "build_structure.json").read_text(encoding="utf-8"))
+        _ref = (_st.get("main_damage_skill") or {}).get("skill_name")
+    except Exception:
+        _ref = None
+    check("K23.1 结构层有主输出技能", bool(_ref), "没有")
+    _t = sg.build_gap_table(CHAR, _ref)
+    check("K23.2 缺口表建得起来", bool(_t.get("ok")), str(_t.get("reason")))
+    _cv = _t.get("ceilings") or {}
+    check("K23.3 有天花板对照", bool(_cv), "空")
+    # ★ 结构固定：★ 每个部位都有天花板组合 + 对照 + 市场锚
+    _bad = []
+    for _k, _v in _cv.items():
+        _c = _v.get("ceiling") or {}
+        if not isinstance(_c.get("prefix"), list) or not isinstance(_c.get("suffix"), list):
+            _bad.append(_k + ":结构")
+            continue
+        if "current" not in _v or "marketAnchors" not in _v:
+            _bad.append(_k + ":字段")
+    check("K23.4 每个部位的结构一致", not _bad, str(_bad[:4]))
+    # ★ 生存线也要有天花板对照
+    _surv = [k for k in _cv if k.startswith("survival|")]
+    check("K23.5 生存线也有天花板对照", bool(_surv), "没有")
+    # ★ 天花板条目带 T 等 / 覆盖率 / 稀有权重
+    _noTier = []
+    for _k, _v in _cv.items():
+        for _x in ((_v.get("ceiling") or {}).get("prefix") or []) + ((_v.get("ceiling") or {}).get("suffix") or []):
+            if not _x.get("tier") or _x.get("coverage") is None:
+                _noTier.append(_k)
+    check("K23.6 天花板条目带 T 等与覆盖率", not _noTier, str(_noTier[:4]))
+    # ★ 市场锚带建议 T 档
+    _noAnchor = []
+    for _k, _v in _cv.items():
+        for _a in (_v.get("marketAnchors") or []):
+            if not _a.get("suggestedTier"):
+                _noAnchor.append(_k)
+    check("K23.7 市场锚带建议 T 档", not _noAnchor, str(_noAnchor[:4]))
+
+
 def main():
     for fn in (test_mapping, test_slot_pool, test_tier, test_mutex, test_ceiling,
                test_compare, test_market_anchors, test_support_pool, test_support_enum,
                test_damage_profiles, test_apply_recommended, test_market_input,
                test_attribute_filter, test_group_baseline, test_tag_filtering,
                test_weighted_ranking, test_condition_map, test_family_prescreen,
-               test_incremental, test_group_map):
+               test_incremental, test_group_map, test_generality, test_ceiling_general,
+               test_current_role_fixture):
         fn()
     print()
     print("=== 测试汇总: PASS %d / FAIL %d / SKIP %d ===" % (PASS, FAIL, SKIP))

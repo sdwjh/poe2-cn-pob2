@@ -22,7 +22,7 @@
      枚举阶段不逐条喂 PoB2：组合按族权重拼，PoB2 只验证天花板与当前值。
 
 用法:
-  python poe2-kit/slot_ceiling.py --data-dir <角色产物目录> --skill Eviscerate
+  python poe2-kit/slot_ceiling.py --data-dir <角色产物目录> --skill <技能名或技能 ID>
 """
 import argparse
 import json
@@ -71,6 +71,65 @@ def _base_tags():
         _TAGS = j.get("base_tags") or {}
     return _TAGS
 
+
+# -*- coding: utf-8 -*-
+def _mod_weight(mod):
+    # ★ 词缀的 spawn 权重（PoB2 的 weightVal）：★ 0 表示在这个基底上出不来。
+    _vals = mod.get('vals') or []
+    _keys = mod.get('keys') or []
+    if not _vals:
+        return 0
+    # 取最大的权重（★ 具体的基底键权重 1，★ default 兜底键权重 0）
+    return max(_vals) if _vals else 0
+
+
+def _mod_requirements(mod):
+    # ★ 物等要求：★ PoB2 的词缀条目不带属性需求，★ 属性需求在宝石条目上。
+    # ★ 装备词缀没有物等门槛，★ 所以这里返回空（★ 不编造）。
+    return {}
+
+
+_COVERAGE_CACHE = {}
+
+
+def _mod_coverage(mod):
+    # ★ 稀有度代理：★ 这条词缀能出现在多少比例的基底上。
+    # ★ 覆盖率低说明它只对很窄的基底有效（★ 市场上极稀有）。
+    _id = mod.get('id')
+    if _id in _COVERAGE_CACHE:
+        return _COVERAGE_CACHE[_id]
+    _tags = _base_tags()
+    if not _tags:
+        return None
+    _bases = list(_tags.keys())
+    _hit = 0
+    for _b in _bases:
+        if mod_allowed_on_base(mod, _b, _tags):
+            _hit += 1
+    _cov = round(_hit / float(len(_bases)), 6) if _bases else None
+    _COVERAGE_CACHE[_id] = _cov
+    return _cov
+
+
+RARE_COVERAGE = 0.05
+
+
+def _tier_number(recs, rec):
+    # ★ T 等编号：★ 同一个族内按 level 降序排，★ 最强的那条是 T1。
+    _lv = [r.get('level') or 0 for r in recs]
+    if not _lv:
+        return 1
+    _uniq = sorted(set(_lv), reverse=True)
+    try:
+        return _uniq.index(rec.get('level') or 0) + 1
+    except ValueError:
+        return len(_uniq) + 1
+
+
+def _is_rare(rec):
+    # ★ 权重极低的 T1：★ 它能出的基底覆盖率低于 5%（★ 理论天花板但极稀有）。
+    _c = rec.get('coverage')
+    return bool(_c is not None and _c < RARE_COVERAGE)
 
 def mod_allowed_on_base(mod, base_name, tags_map=None):
     """这条词缀能不能出现在这个基底上（PoB2 规则：首个命中 weightKey 的键说了算）。"""
@@ -129,7 +188,10 @@ def slot_pool(base_name, families, index=None, tags_map=None):
             _slot = out.setdefault(_fid, {"prefix": [], "suffix": []})
             _rec = {"id": _mod.get("id"), "text": _mod.get("text"),
                     "level": _mod.get("level"), "group": _mod.get("group"),
-                    "type": _mod.get("type")}
+                    "type": _mod.get("type"),
+                    "weight": _mod_weight(_mod),
+                    "requirements": _mod_requirements(_mod),
+                    "coverage": _mod_coverage(_mod)}
             if _mod.get("type") == "Prefix":
                 _slot["prefix"].append(_rec)
             elif _mod.get("type") == "Suffix":
@@ -174,7 +236,12 @@ def build_ceiling(base_name, families, index=None, tags_map=None):
                 used_groups.add(_g)
             got.append({"family": _f.get("family"), "name_cn": _f.get("name_cn"),
                         "weight": _f.get("weight"), "pob2": _f.get("pob2"),
-                        "tier": "T1", "level": _rec.get("level"),
+                        "tier": "T%d" % _tier_number(_p.get(slot_key) or [], _rec),
+                        "level": _rec.get("level"),
+                        "weight": _rec.get("weight"),
+                        "coverage": _rec.get("coverage"),
+                        "requirements": _rec.get("requirements"),
+                        "rare": _is_rare(_rec),
                         "id": _rec.get("id"), "text": _rec.get("text"),
                         "group": _g})
         return got
@@ -194,13 +261,18 @@ def build_ceiling(base_name, families, index=None, tags_map=None):
                     "prefixLevel": (_rp or {}).get("level"),
                     "suffixLevel": (_rs or {}).get("level")})
     return {"base": base_name, "prefix": pre, "suffix": suf,
+            "pool": pool,
             "alternates": alt, "notes": notes,
             "poolSizes": {k: {"prefix": len(v["prefix"]), "suffix": len(v["suffix"])}
                           for k, v in pool.items()}}
 
 
-def current_affixes(item, index=None):
-    """当前装备的词缀 -> 命中的族与档位。"""
+def current_affixes(item, index=None, pool=None):
+    """当前装备的词缀 -> 命中的族与档位。
+
+    ★ 档位（level）从该部位的候选池里取：★ 池已按基底筛过（★ 同一族在
+    ★ 不同物品类型上有不同的 level，★ 所以要按部位定级，★ 不能全局查表）。
+    """
     _texts = []
     for _k in ("explicitMods", "implicitMods"):
         for _m in (item.get(_k) or []):
@@ -211,15 +283,45 @@ def current_affixes(item, index=None):
         _d = _r.get("description") if isinstance(_r, dict) else None
         if _d:
             _texts.append(str(_d))
-    _by_text = {}
-    for _m in _mods():
-        _by_text.setdefault(_m.get("text"), _m.get("level"))
+    _norm = ai.normalize_text
     _out = []
     for _t in _texts:
         for _fid in ai.classify_text(_t):
-            _out.append({"family": _fid, "text": _t, "level": _by_text.get(_t)})
+            _lv = None
+            _p = (pool or {}).get(_fid) or {}
+            for _slot_key in ("prefix", "suffix"):
+                for _rec in (_p.get(_slot_key) or []):
+                    if _norm(_rec.get("text") or "") == _norm(_t):
+                        _lv = _rec.get("level")
+                        break
+                if _lv is not None:
+                    break
+            if _lv is None:
+                for _m in _mods():
+                    if _norm(_m.get("text") or "") == _norm(_t):
+                        _lv = _m.get("level")
+                        break
+            _out.append({"family": _fid, "text": _t, "level": _lv})
     return _out
 
+
+def _cur_tier(hits, tier_levels=None):
+    """当前词缀在该族里的 T 编号（★ 用与天花板同源的 level 列表，★ 这样可比）。"""
+    _lv = list(tier_levels or [])
+    if not _lv:
+        return None
+    _best = max((h.get("level") or 0) for h in (hits or []) or [0])
+    try:
+        return "T%d" % (_lv.index(_best) + 1)
+    except ValueError:
+        return None
+
+
+def _fam_levels(ceiling, family, slot_key):
+    # 该族在该部位的 level 降序列表（★ 与天花板同源，★ 这样 T 编号可比）。
+    _p = (ceiling.get("pool") or {}).get(family) or {}
+    _recs = _p.get(slot_key) or []
+    return sorted(set((r.get("level") or 0) for r in _recs), reverse=True)
 
 def compare(ceiling, current_hits, index=None):
     """天花板组合 vs 当前装备的逐族对照。"""
@@ -236,17 +338,24 @@ def compare(ceiling, current_hits, index=None):
                 _best = max((_h.get("level") or 0) for _h in _hit)
                 _cov.append({"family": _f, "name_cn": _c.get("name_cn"),
                              "slot": _slot, "ceilingLevel": _c.get("level"),
+                             "ceilingTier": _c.get("tier"),
                              "currentLevel": _best,
-                             "currentText": [h.get("text") for h in _hit]})
+                             "currentText": [h.get("text") for h in _hit],
+                             "currentTier": _cur_tier(_hit, _fam_levels(ceiling, _f, _slot))})
                 if _best < (_c.get("level") or 0):
                     _gap.append({"family": _f, "name_cn": _c.get("name_cn"),
                                  "slot": _slot, "ceilingLevel": _c.get("level"),
+                                 "ceilingTier": _c.get("tier"),
                                  "currentLevel": _best,
-                                 "tierGap": round((_c.get("level") or 0) - _best, 1)})
+                                 "tierGap": _c.get("tier"),
+                                 "levelGap": round((_c.get("level") or 0) - _best, 1)})
             else:
                 _mis.append({"family": _f, "name_cn": _c.get("name_cn"),
                              "slot": _slot, "ceilingLevel": _c.get("level"),
+                             "ceilingTier": _c.get("tier"),
                              "text": _c.get("text"), "pob2": _c.get("pob2")})
+
+
     _want = set(c["family"] for c in (ceiling.get("prefix") or []) + (ceiling.get("suffix") or []))
     _un = [{"family": _f, "texts": [h.get("text") for h in _v]}
            for _f, _v in _cur.items() if _f not in _want]
@@ -254,19 +363,32 @@ def compare(ceiling, current_hits, index=None):
 
 
 def market_anchors(comparison, ceiling):
-    """市场搜索锚：核心族清单 + 建议 T 档（中档优先，不是逐条词缀试）。"""
+    """市场搜索锚：核心族清单 + 建议 T 档（中档优先，不是逐条词缀试）。
+
+    建议档位用 T 编号（T1 是理论上限）：取中档（T2 或 T3），
+    因为 T1 往往覆盖率极低（市场上极稀有，实际对应低一档性价比）。
+    """
     out = []
     for _slot in ("prefix", "suffix"):
         for _c in ceiling.get(_slot) or []:
-            _lv = _c.get("level") or 0
-            _mid = max(1, round(_lv * 0.6))
+            _tier = _c.get("tier") or "T1"
+            try:
+                _tn = int(str(_tier).lstrip("Tt") or 1)
+            except ValueError:
+                _tn = 1
+            _mid = min(max(1, _tn), 3)
+            _note = "T%d 是该族在本部位的数值上限" % _tn
+            if _c.get("rare"):
+                _note = "该族 T1 档覆盖率极低（理论天花板），市场实际对应低一档性价比"
             out.append({"slot": _slot, "family": _c["family"],
                         "name_cn": _c.get("name_cn"),
                         "weight": _c.get("weight"), "pob2": _c.get("pob2"),
-                        "ceilingLevel": _lv,
-                        "suggestedLevel": _mid,
-                        "tierHint": "T%d 左右（T1 上限 %d）" % (_mid, _lv),
-                        "note": "该族在 T1 档权重极低（理论天花板），市场实际对应低一档性价比"})
+                        "ceilingTier": _tier, "ceilingLevel": _c.get("level"),
+                        "coverage": _c.get("coverage"), "rare": _c.get("rare"),
+                        "suggestedTier": "T%d" % _mid,
+                        "suggestedLevel": _c.get("level"),
+                        "tierHint": "%s 左右（上限 %s）" % ("T%d" % _mid, _tier),
+                        "note": _note})
     return out
 
 
@@ -310,6 +432,9 @@ def measure_ceiling(dd, char, slot, ceiling, tag):
 
     PoB2 只验证天花板与当前值，不做逐词条枚举。
     """
+    import time as _t
+    _t0 = _t.time()
+    _calls = 0
     import gap_closure as gc
     try:
         _vc = ceiling_variant(char, slot, ceiling)
@@ -322,6 +447,9 @@ def measure_ceiling(dd, char, slot, ceiling, tag):
 
 def verify_all(dd, char, table, only_slots=None):
     dd = Path(dd).resolve()
+    import time as _t
+    _t0 = _t.time()
+    _calls = 0
     """逐部位验证天花板：天花板组合喂一次 PoB2，当前值喂一次，两者之差 = 离天花板多远。
 
     only_slots: 只验这些部位（默认全验）。
@@ -338,6 +466,7 @@ def verify_all(dd, char, table, only_slots=None):
             continue
         _ceil = _cv.get("ceiling") or {}
         _tag = re.sub(r"[^A-Za-z0-9]+", "_", _key)
+        _calls += 1  # 装备天花板走全量路径（改 char_data -> run_build -> scan_all_dps）
         _m = measure_ceiling(dd, char, _slot, _ceil, _tag)
         if not _m.get("ok"):
             out[_key] = {"ok": False, "reason": _m.get("reason")}
@@ -353,7 +482,10 @@ def verify_all(dd, char, table, only_slots=None):
             "prefixCount": len(_ceil.get("prefix") or []),
             "suffixCount": len(_ceil.get("suffix") or []),
         }
-    return {"baseDps": _base_dps, "baseSurvival": _base_surv, "slots": out}
+    return {"baseDps": _base_dps, "baseSurvival": _base_surv, "slots": out,
+            "pob2Calls": _calls + 1,  # +1 是基线那次
+            "elapsedSeconds": round(_t.time() - _t0, 2),
+            "path": "full（装备变更走全量：改 char_data -> run_build -> scan_all_dps）"}
 
 def main():
     ap = argparse.ArgumentParser()
