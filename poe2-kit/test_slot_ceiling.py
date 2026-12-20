@@ -316,11 +316,43 @@ def test_group_baseline():
           _b0 is None or (_b0.get("dps") or 0) == 0, str(_b0)[:120])
 
 
+def test_tag_filtering():
+    print("T-K15 标签驱动的候选筛选")
+    check("K15.1 有 tag_relevant", hasattr(se, "tag_relevant"), "缺函数")
+    check("K15.2 有 skill_types_for", hasattr(se, "skill_types_for"), "缺函数")
+    check("K15.3 有 rank_candidates", hasattr(se, "rank_candidates"), "缺函数")
+    check("K15.4 有 output_affecting", hasattr(se, "output_affecting"), "缺函数")
+    _st = {"attack", "melee", "strike"}
+    check("K15.5 标签命中则相关",
+          se.tag_relevant({"tags": ["attack", "melee"]}, _st), "判成不相关")
+    check("K15.6 标签不命中则不相关",
+          not se.tag_relevant({"tags": ["spell", "minion"]}, _st), "判成相关")
+    check("K15.7 无细粒度 tags 的通用型保留",
+          se.tag_relevant({"tags": ["support"]}, _st), "通用型被滤掉")
+    check("K15.8 非语义标签被忽略",
+          set(se.semantic_tags(["support", "lineage", "attack"])) == set(["attack"]),
+          str(se.semantic_tags(["support", "lineage", "attack"])))
+    # 输出类判定
+    check("K15.9 Damage mod 算输出类",
+          se.output_affecting({"mods": ["Damage"], "stats": []}), "判成非输出类")
+    check("K15.10 无 mod 无输出 stat 的不算",
+          not se.output_affecting({"mods": [], "stats": ["support_foo_life_+"]}),
+          "判成输出类")
+    # 排序确定性
+    _cands = [{"name": "B", "tags": ["attack"], "mods": ["Damage"], "level": 1, "gemFamily": ["B"]},
+              {"name": "A", "tags": ["attack", "melee"], "mods": ["Damage"], "level": 1, "gemFamily": ["A"]}]
+    _ranked = se.rank_candidates(_cands, {"attack", "melee"})
+    check("K15.11 标签更贴合的排前面",
+          _ranked and _ranked[0].get("name") == "A", str(_ranked)[:120])
+    check("K15.12 排序稳定可重复",
+          se.rank_candidates(_cands, {"attack", "melee"})[0].get("name") == "A", "结果不一致")
+
+
 def main():
     for fn in (test_mapping, test_slot_pool, test_tier, test_mutex, test_ceiling,
                test_compare, test_market_anchors, test_support_pool, test_support_enum,
                test_damage_profiles, test_apply_recommended, test_market_input,
-               test_attribute_filter, test_group_baseline):
+               test_attribute_filter, test_group_baseline, test_tag_filtering):
         fn()
     print()
     print("=== 测试汇总: PASS %d / FAIL %d / SKIP %d ===" % (PASS, FAIL, SKIP))

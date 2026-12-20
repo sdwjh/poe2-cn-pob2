@@ -147,7 +147,99 @@ def attribute_ok(candidate, attrs):
             return False
     return True
 
-def compatible_pool(skill_types, only_lineage=None, attrs=None):
+# 辅助石的 tags 里这些是非语义标签（不参与与技能标签的相关性判定）
+NONSEMANTIC_TAGS = {"support", "lineage", "grants_active_skill"}
+
+
+def _skills_index():
+    """技能名 -> {"types": [...]}"""
+    try:
+        j = json.loads((DATA / "skill_index.json").read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    _out = {}
+    for _s in (j.get("skills") or {}).values():
+        _n = _s.get("name")
+        if _n:
+            _out[_n] = {"types": list(_s.get("types") or [])}
+    return _out
+
+
+def semantic_tags(tags):
+    """标签集去掉非语义标签，并统一小写（辅助石是小写，技能是首字母大写）。"""
+    return set(str(t).lower() for t in (tags or [])
+               if str(t).lower() not in NONSEMANTIC_TAGS)
+
+
+def skill_types_for(char, group_index, skills_index=None):
+    """某个技能组的主技能 -> 标签集（小写）。
+
+    辅助石是加给该组自己的技能的，所以每个槽位要用自己那组的标签，
+    不是主输出技能的标签。
+    """
+    _idx = skills_index if skills_index is not None else _skills_index()
+    _skills = (char or {}).get("skills") or []
+    if not (0 <= int(group_index) < len(_skills)):
+        return set()
+    _nm = _skills[int(group_index)].get("typeLine")
+    _e = _idx.get(_nm) or {}
+    return set(str(t).lower() for t in (_e.get("types") or []))
+
+
+def tag_relevant(candidate, skill_types):
+    """辅助石与技能是否相关（按标签判定，不逐颗实测）。
+
+    辅助石的 tags 与技能的 types 用同一套命名（Attack / Melee / Physical / Strike / Fire）。
+    规则：
+      辅助石带细粒度 tags 时，必须与技能标签有交集（否则这辅助石对这技能没意义）；
+      辅助石没有细粒度 tags 时（只有 support / lineage），它是通用型，保留。
+    """
+    _st = set(str(t).lower() for t in (skill_types or []))
+    _ct = semantic_tags(candidate.get("tags") or [])
+    if not _ct:
+        return True
+    if not _st:
+        return True
+    return bool(_ct & _st)
+
+# 判定「这颗辅助石影不影响输出」的判据（★ 全部来自 PoB2 自己的 mod 声明与 stat 名，
+# ★ 不是机制推导：★ 只看它声明改什么）。
+OUTPUT_MODS = {
+    "Damage", "PhysicalDamage", "ElementalDamage", "FireDamage", "ColdDamage",
+    "LightningDamage", "ChaosDamage", "CritChance", "CritMultiplier", "Speed",
+    "Accuracy", "ProjectileSpeed", "DoubleDamageChance", "DamageGainAsPhysical",
+    "DamageGainAsFire", "DamageGainAsCold", "DamageGainAsLightning",
+    "DamageGainAsChaos", "AilmentMagnitude", "ArmourBreakEffect",
+    "EnemyIgniteChance", "EnemyShockChance", "EnemyChilledChance",
+    "EnemyHeavyStunBuildup", "AreaOfEffect", "Duration", "MinionModifier",
+    "DamageTaken", "LifeRegenPercent", "ManaRegen", "Cost",
+}
+
+
+OUTPUT_STAT_PATTERNS = (
+    "damage", "critical", "crit_", "attack_speed", "cast_speed", "accuracy",
+    "penetration", "elemental", "added_", "ailment", "ignite", "freeze", "shock",
+)
+
+
+def output_affecting(candidate):
+    """这颗辅助石是否影响输出。
+
+    ★ 判据来自 PoB2 自己的声明：★ statMap 里的 mod 类型（★ 如 Damage / CritChance / Speed）
+    ★ 或者 constantStats 里的 stat 名（★ 如 support_close_combat_attack_damage_+%_final）。
+    ★ 两者都没有的辅助石（★ 如只加生命回复、加魔力、加抗性的）★ 不影响输出，★ 不进候选。
+    """
+    for _m in (candidate.get("mods") or []):
+        if _m in OUTPUT_MODS:
+            return True
+    for _s in (candidate.get("stats") or []):
+        _sl = str(_s).lower()
+        for _pat in OUTPUT_STAT_PATTERNS:
+            if _pat in _sl:
+                return True
+    return False
+
+def compatible_pool(skill_types, only_lineage=None, attrs=None, tag_types=None):
     """按技能标签筛出兼容的辅助石池。
 
     返回 [{"name","id","gemFamily","category","color","isLineage","conditions"}...]
@@ -169,6 +261,9 @@ def compatible_pool(skill_types, only_lineage=None, attrs=None):
             continue
         if not compatible(_d, skill_types):
             continue
+        # 标签相关性：辅助石的 tags 与技能标签要有交集（无细粒度 tags 的通用型保留）
+        if tag_types is not None and not tag_relevant(g, tag_types):
+            continue
         _cat = _d.get("color")
         out.append({"name": _name, "id": g.get("grantedEffectId"), "key": key,
                     "gemFamily": _d.get("gemFamily") or ([g.get("gemFamily")] if g.get("gemFamily") else []),
@@ -179,8 +274,15 @@ def compatible_pool(skill_types, only_lineage=None, attrs=None):
                     "requireSkillTypes": _d.get("requireSkillTypes") or [],
                     "excludeSkillTypes": _d.get("excludeSkillTypes") or [],
                     "reqStr": g.get("reqStr") or 0, "reqDex": g.get("reqDex") or 0,
-                    "reqInt": g.get("reqInt") or 0, "level": g.get("level") or 0})
+                    "reqInt": g.get("reqInt") or 0, "tier": g.get("Tier") or 0,
+                    "level": _gem_level(_name),
+                    "tags": g.get("tags") or [],
+                    "mods": _d.get("mods") or [], "stats": _d.get("stats") or []})
     return out
+
+
+
+
 
 def slot_support_slots(char):
     """角色身上每个技能组的辅助槽：[(组号, 技能名, [(辅助名, 类别)])]。"""
@@ -222,19 +324,91 @@ def condition_config_for(candidate):
     return out
 
 
+ROMAN_LEVELS = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5}
+
+
+def _gem_level(name):
+    """辅助石等级（★ 从名字末尾的罗马数字取，★ 没有就是 1）。
+
+    ★ Gems.lua 的 Tier 字段是 0-5（★ 0 是 Lineage），★ 但同族内 Tier 不总是按等级排，
+    ★ 所以等级取名字后缀（★ I / II / III / IV / V）。
+    """
+    _parts = str(name or "").split()
+    if not _parts:
+        return 1
+    _last = _parts[-1].strip()
+    return ROMAN_LEVELS.get(_last, 1)
+
+
+def tag_match_score(candidate, skill_types):
+    """辅助石与技能标签的匹配度（★ 越大越贴合，★ 确定性规则）。
+
+    ★ 交集里的标签数：★ 三四个都命中（attack + melee + strike + physical）
+    ★ 比只命中一个强。★ 不命中任何细粒度标签的通用型记 0 分。
+    """
+    _st = set(str(t).lower() for t in (skill_types or []))
+    _ct = semantic_tags(candidate.get("tags") or [])
+    if not _ct:
+        return 0
+    return len(_ct & _st)
+
+
+def output_mod_score(candidate):
+    """输出类 mod 的个数（★ 越多说明它对输出的作用面越广）。"""
+    return len([m for m in (candidate.get("mods") or []) if m in OUTPUT_MODS])
+
+
+def rank_candidates(candidates, skill_types):
+    """按标签给候选排序（★ 确定性规则，★ 不需要逐颗实测就能给出先后）。
+
+    排序键：
+      1. 标签匹配度降序（★ 辅助石的 tags 与技能标签交集越大越贴合）
+      2. 输出类 mod 个数降序
+      3. 同族等级降序（★ II / III 级一般是加强版）
+      4. 名称（★ 保证顺序稳定）
+
+    实测仍然跑，★ 但只用来**确认**这个排序的前 N 名，★ 而不是用来搜。
+    """
+    _fams = {}
+    for _c in candidates:
+        _fk = tuple(sorted(_c.get("gemFamily") or [])) or ("",)
+        _fams.setdefault(_fk, []).append(_c)
+    for _fk in _fams:
+        _fams[_fk].sort(key=lambda c: (-(c.get("level") or 0), c.get("name") or ""))
+    _order = []
+    _i = 0
+    while True:
+        _added = False
+        for _fk in sorted(_fams):
+            if _i < len(_fams[_fk]):
+                _order.append(_fams[_fk][_i])
+                _added = True
+        if not _added:
+            break
+        _i += 1
+    _order.sort(key=lambda c: (-tag_match_score(c, skill_types),
+                                 -output_mod_score(c),
+                                 -(c.get("level") or 0),
+                                 c.get("name") or ""))
+    return _order
+
 def build_candidates(char, skill_types, structure=None, data_dir=None):
     """按角色与技能标签生成辅助石候选清单。
 
     返回 {"pool": [...], "slots": [{groupIndex, skill, supports, candidates, byCategory}]}
     """
     _attrs = character_attributes(char, data_dir)
-    pool = compatible_pool(skill_types, attrs=_attrs)
+    _skill_idx = _skills_index()
+    _all = compatible_pool(skill_types, attrs=_attrs)
     slots = []
     for sl in slot_support_slots(char):
         _have = set()
         for s in sl["supports"]:
             _have.add(str(s.get("name") or ""))
         # 同类别不能重复插：该槽现有的辅助占住了它的类别
+        _slot_types = skill_types_for(char, sl["groupIndex"], _skill_idx)
+        pool = [c for c in _all
+                if tag_relevant(c, _slot_types) and output_affecting(c)]
         _used_cat = set()
         for s in sl["supports"]:
             for c in pool:
@@ -255,29 +429,9 @@ def build_candidates(char, skill_types, structure=None, data_dir=None):
                 if _c["name"] == _s.get("name"):
                     _cur_fams.update(c.get("gemFamily") or [])
                     break
-        # 候选排序：同族的高等级先测，然后按族轮流取（★ 保证前几颗就覆盖不同族，
-        # ★ 而不是按字母序把同一族的连续几颗都占掉）。
-        _by_fam = {}
-        for _c in _cands:
-            _fk = (tuple(sorted(_c.get("gemFamily") or [])) or ("",),)
-            _by_fam.setdefault(_fk, []).append(_c)
-        for _fk in _by_fam:
-            _by_fam[_fk].sort(key=lambda c: (-(c.get("level") or 0), c.get("name") or ""))
-        _order = []
-        _i = 0
-        while True:
-            _added = False
-            for _fk in sorted(_by_fam):
-                if _i < len(_by_fam[_fk]):
-                    _order.append(_by_fam[_fk][_i])
-                    _added = True
-            if not _added:
-                break
-            _i += 1
-        # 同族的先测（★ 相关的族优先）
-        _rel = [c for c in _order if (set(c.get("gemFamily") or []) & _cur_fams)]
-        _rest = [c for c in _order if not (set(c.get("gemFamily") or []) & _cur_fams)]
-        _cands = _rel + _rest
+        # 候选排序：按标签定先后（★ 标签匹配度 -> 输出类 mod 数 -> 等级 -> 名称）。
+        # 实测只用来确认这个排序的前 N 名，★ 不用来搜。
+        _cands = rank_candidates(_cands, _slot_types)
         slots.append({"groupIndex": sl["groupIndex"], "skill": sl["skill"],
                       "supports": sl["supports"],
                       "usedCategories": sorted(_used_cat),
@@ -368,6 +522,11 @@ def enumerate_slots(dd, char, plan, base_dps, limit_per_slot=6, only_family=None
         _gi = slot["groupIndex"]
         _slot_base = group_dps_baseline(dd, _gi)
         slot_base = (_slot_base or {}).get("dps")
+        # 「只删不加」的基准：★ 条件型辅助石（★ 如「对流血敌人」「移动后」「对高血量目标」）
+        # ★ 静态单次算不出来，★ 测出来与基准相同。★ 测一次基准用来区分这两类。
+        _old0 = (slot.get("supports") or [{}])[0].get("name")
+        _bm = measure_candidate(dd, char, _gi, _old0, None, "base_g%s" % _gi)
+        _removed_only = _bm.get("dps") if _bm.get("ok") else None
         _cands = slot.get("candidates") or []
         if only_family:
             _cands = [c for c in _cands if only_family in (c.get("gemFamily") or [])]
@@ -389,12 +548,18 @@ def enumerate_slots(dd, char, plan, base_dps, limit_per_slot=6, only_family=None
                 _row["deltaDps"] = round((_m.get("dps") or 0) - (slot_base or 0), 1) if slot_base else None
                 # 没有 DPS 基准的组（召唤 / 光环 / 辅助类）不参与排序
                 _row["noDpsBaseline"] = not bool(slot_base)
+                # 与「只删」相同的，★ 说明这颗的效果依赖条件（★ 静态算不出来）
+                _row["conditional"] = (_removed_only is not None
+                                        and abs((_m.get("dps") or 0) - _removed_only) < 0.5)
             else:
                 _row["ok"] = False
                 _row["reason"] = _m.get("reason")
             _rows.append(_row)
-        _rows.sort(key=lambda r: -(r.get("deltaDps") if r.get("deltaDps") is not None else 0))
+        # 无条件型（★ 实测有差异）排前面，★ 条件型（★ 静态测不出）排后面
         # 同类别只留最好的那颗（类别互斥，不能同时插）
+        # 排序：无条件型（实测有差异）排前面，条件型（静态测不出）排后面
+        _rows.sort(key=lambda r: (1 if r.get("conditional") else 0,
+                                 -(r.get("deltaDps") if r.get("deltaDps") is not None else 0)))
         _best_by_cat = {}
         for r in _rows:
             _c = r.get("category")

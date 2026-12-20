@@ -206,7 +206,7 @@ def parse_support_gems(game_dir):
             if _m:
                 _cur = {"id": _m.group(1), "name": None, "gemFamily": [], "color": None,
                         "requireSkillTypes": [], "excludeSkillTypes": [], "addSkillTypes": [],
-                        "isLineage": False, "conditions": []}
+                        "isLineage": False, "conditions": [], "mods": [], "stats": []}
                 continue
             if _cur is None:
                 continue
@@ -233,6 +233,14 @@ def parse_support_gems(game_dir):
                 continue
             if re.match(r'^\s*isLineage\s*=\s*true', _line):
                 _cur["isLineage"] = True
+                continue
+            _cs = re.match(r'^\s*\{ "([a-z0-9_+%]+)",\s*-?[\d.]+\s*\},', _line)
+            if _cs:
+                _cur["stats"].append(_cs.group(1))
+                continue
+            _mm = re.match(r'^\s*mod\("([A-Za-z]+)"', _line)
+            if _mm:
+                _cur["mods"].append(_mm.group(1))
                 continue
             _cm2 = re.search(r'var\s*=\s*"([A-Za-z0-9_]+)', _line)
             if _cm2:

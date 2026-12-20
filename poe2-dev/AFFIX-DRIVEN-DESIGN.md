@@ -395,3 +395,35 @@ PoB2 的 `Data/Balance/UncutGems.dat` 与 `UncutGemTiers.dat` 不在本 checkout
 所以「Uncut tiers 1-5」拿不到数据。
 辅助石的档位改用 `Data/Gems.lua` 的 `Tier` 字段（0-5）
 与名字的 I / II / III 后缀表达；Lineage 用 `tags.lineage` 与 `isLineage` 标记。
+
+### 13.8 辅助石候选池：四层筛选（靠标签定候选，不靠逐颗实测）
+
+候选池是筛出来的，不是搜出来的。四层筛选，每层都来自 PoB2 自己的数据：
+
+| 层 | 判据 | 数据来源 | 效果 |
+|---|---|---|---|
+| 1 | `requireSkillTypes` 至少命中一个，`excludeSkillTypes` 一个都不命中 | `Data/Skills/sup_*.lua` | PoB2 插辅助石的硬门槛 |
+| 2 | 属性需求满足（`reqStr` / `reqDex` / `reqInt`） | `Data/Gems.lua` | 不足则 PoB2 整颗跳过 |
+| 3 | 标签相关：辅助石的 `tags` 与该组技能的 `types` 有交集 | 两边同一套命名（Attack / Melee / Physical / Strike / Fire） | 只留对这技能有意义的 |
+| 4 | 影响输出：statMap 里有输出类 mod，或 constantStats 的 stat 名含输出关键词 | `Data/Skills/sup_*.lua` 的 statMap / constantStats | 只留改伤害的 |
+
+第 3 层的关键：辅助石是加给**该组自己的技能**的，所以每个槽位要用自己那组的标签，
+不是主输出技能的标签。例：组 12 Sandblast 的标签是 {Area, AttackInPlace, Hit, Physical, Spell}，
+没有 Melee，所以 Behead I（attack + melee + strike）被正确排除。
+
+第 3 层还有个例外：辅助石没有细粒度 tags 时（只有 support / lineage），它是通用型，保留。
+例：Ambrosia I 的 tags 是空的（它只改魔力与回蓝），但它在组 12 上实测 ΔDPS +461.7。
+
+四层筛完：全池 657 颗 -> 114 颗，组 8（Eviscerate）298 -> 77 颗。
+
+### 13.9 排序也由标签决定
+
+实测是**验证**环节，不是搜索环节（与天花板的处理一致）。排序键：
+
+1. 标签匹配度降序（辅助石的 tags 与技能标签交集越大越贴合）
+2. 输出类 mod 个数降序
+3. 同族等级降序（名字的 I / II / III / IV / V）
+4. 名称（保证顺序稳定）
+
+实测只跑这个排序的前 N 颗（`--limit-per-slot`，默认 8），用来确认排序对不对。
+`--limit-per-slot 0` 表示全测（组 8 的 77 颗约 32 分钟，全部槽位约 5 小时）。

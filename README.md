@@ -354,6 +354,9 @@ python pareto_scan.py --data-dir data           # -> data/scan/pareto.json
    条件型辅助石（statMap 带 var 的，如移动后伤害、消耗怒火）先按 `CONDITION_CONFIGS` 表
    补开 PoB2 对应配置项再算，避免低估。
    辅助石乘区先于装备天花板固定，避免装备天花板建在未优化的辅助组合上。
+   候选池是筛出来的：requireSkillTypes 门槛、属性需求、标签相关（辅助石的 tags 与该组技能的
+   types 有交集）、影响输出（statMap 的 mod 类型 / constantStats 的 stat 名）四层，
+   全池 657 颗筛到 114 颗；排序也由标签决定，实测只用来确认前 N 名。
    三条实测坑（属性需求不满足会被 PoB2 整颗跳过、对比基准要用本组 DPS 而不是主输出、
    类别是乘区不是互斥）记在设计文档 13.6 节。
 4. **市场对接暂停**。交易侧另需 `POESESSID` 与 cookie，受限流约束（600 次 / 3 小时），暂不推进。
