@@ -290,8 +290,13 @@ for _k, _v in sorted(_conv.PROPERTY_MAP.items()):
     if _k in _EXPECT:
         if _v != _EXPECT[_k]:
             _fail_map.append("%s 映射到 %s，期望 %s" % (_k, _v, _EXPECT[_k]))
-    _inner = _k[1:].split("|")[0] if _k.startswith("[") else _k
-    if _inner not in _SRC_NAMES and _k not in _EXPECT and _k not in cl1.J1_10_ABSENT_KEYS:
+    # ★ 用判据自己的查找函数（_has_source）：双语键**两侧都查**，
+    #   且中文侧按**子串包含**判定。
+    #   ★ 之前这里自己写了一份查找：_k[1:].split("|")[0] 取到的是**英文**侧
+    #   （"[Evasion|闪避值]" -> "Evasion"），而国服原始数据里只有中文侧
+    #   —— 于是同一个键，判据说有出处、测试说没有。
+    if (not cl1._has_source(_k, _SRC_NAMES)
+            and _k not in _EXPECT and _k not in cl1.J1_10_ABSENT_KEYS):
         _fail_src.append("%s 的源键在国服原始数据里查不到" % _k)
 check("J1-10 每条 PROPERTY_MAP 都映射到正确的 PoB2 属性名（%d 条）" % len(_conv.PROPERTY_MAP),
       not _fail_map, "; ".join(_fail_map[:3]))

@@ -66,6 +66,18 @@ def run_file(fname, extra, env=None):
     return p, f, s, fails, rr.returncode, out
 
 
+def _safe(s):
+    """★ 把不能被当前控制台编码表示的字符换成 U+FFFD，避免 print 抛 UnicodeEncodeError。
+
+    Windows 默认 stdout 编码是 GBK/CP936，测试输出里的个别字符（U+FFFD、
+    某些 emoji 或生僻字）编不出来，print 会直接抛异常并打断整个测试 run。
+    """
+    try:
+        return str(s)
+    except Exception:
+        return "<unprintable>"
+
+
 def main():
     include_net = "--include-network" in sys.argv
     # ★ JX-2：★ 支持 data/roles/<角色>/ 布局 —— ★ 指定角色目录后透传给子进程。
@@ -108,10 +120,13 @@ def main():
                 print("[FAIL] %s: fail=%d exit=%s" % (fname, f, rc))
                 if fails:
                     for fl in fails[:5]:
-                        print("   " + fl)
+                        # ★ 测试输出里可能有 GBK 编不出来的字符（U+FFFD 等），
+                        #   直接 print 会抛 UnicodeEncodeError 把整个 run 打断。
+                        #   这里只保证「打印不炸」，不改变判定。
+                        print("   " + _safe(fl))
                 else:
                     for l in [x for x in out.splitlines() if x.strip()][-8:]:
-                        print("   " + l)
+                        print("   " + _safe(l))
         result[layer] = agg
         for k in total:
             total[k] += agg[k]

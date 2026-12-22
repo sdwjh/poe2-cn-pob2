@@ -34,7 +34,10 @@ BRIDGE = os.environ.get("POE2_TRADE_BRIDGE") or "http://127.0.0.1:8731"
 #     报告只给「入口 + 搜索词」，玩家点进去自己搜（市场是快照，价格也自己判断）。
 TRADE_HOME = "https://poe.game.qq.com/trade"
 
-LEAGUES = ["周年庆巅峰挑战", "永久", "奥杜尔秘符"]
+# ★ 联赛名会随赛季下线，**不要硬编码**：下面的 available_leagues() 取角色当前赛季 + 永久。
+# ★ 兜底列表只在拿不到角色数据时用（可能过期，搜之前先确认）。
+FALLBACK_LEAGUES = ["永久"]
+PERMANENT_LEAGUE = "永久"
 CATEGORIES = [None, "armour", "weapon", "accessory", "flask", "jewel"]
 
 
@@ -108,6 +111,30 @@ def search(league, category=None, rarity=None, status="any", stats_and=None, sta
             "total": j.get("total"), "result": [{"id": r} for r in ids]}
 
 
+def default_league(data_dir=None):
+    """★ 默认联赛：角色当前赛季；取不到就用「永久」。
+
+    ★ 为什么不用写死的赛季名：国服每个赛季下线后旧联赛名就搜不到了，
+      写死等于过几个赛季就坏。这里从角色数据拿当前赛季（唯一可靠来源）。
+    """
+    _r = role_league(data_dir)
+    return _r or PERMANENT_LEAGUE
+
+
+def available_leagues(data_dir=None):
+    """★ 当前可搜的联赛：角色当前赛季 + 永久（去重、保序）。
+
+    ★ 「永久」不是玩家当前赛季的区，但它是唯一长期存在的分区，
+      所以永远带上；搜当前赛季的东西要用当前赛季（价格差很多）。
+    """
+    out = []
+    _r = role_league(data_dir)
+    for _lg in (_r, PERMANENT_LEAGUE):
+        if _lg and _lg not in out:
+            out.append(_lg)
+    return out or list(FALLBACK_LEAGUES)
+
+
 def role_league(data_dir=None):
     """角色当前所在联赛（国服市场 API 用的中文 id）。
 
@@ -118,8 +145,20 @@ def role_league(data_dir=None):
     """
     import os
     from pathlib import Path
-    _dd = Path(data_dir) if data_dir else Path(
-        os.environ.get("POE2_DATA_DIR") or (Path(__file__).resolve().parent / "data"))
+    _dd = None
+    if data_dir:
+        _dd = Path(data_dir)
+    else:
+        # ★ 用 test_paths 的确定性解析（--data-dir / POE2_DATA_DIR / current_role.txt /
+        #   唯一有产物的角色目录）。旧的平面路径 kit/data/char_data.json 已经不存在，
+        #   硬编码它会让 role_league() 永远返回 None -> 联赛只能写死 -> 赛季一换就过期。
+        try:
+            import test_paths as _tp
+            _dd = _tp.resolve_role_data()
+        except Exception:
+            _dd = None
+    if _dd is None:
+        _dd = Path(os.environ.get("POE2_DATA_DIR") or (Path(__file__).resolve().parent / "data"))
     try:
         _cd = json.loads((_dd / "char_data.json").read_text(encoding="utf-8"))
     except Exception:
@@ -146,6 +185,31 @@ def b64gzip_cn(s):
     return base64.urlsafe_b64encode(_b).decode("ascii").rstrip("=")
 
 
+def query_id_of(query):
+    """★ 本地算的 query_id = gzip + urlsafe-base64(query JSON)（不发请求）。
+
+    ★ 字节级口径见 b64gzip_cn()：gzip 头第 10 字节改成 OS=0x03（Unix），
+      与国服官网一致。
+
+    ★ 注意：这是**本地算**的，API 自己返回的 queryId 可能与它不同。
+      要「一定能打开」的链接，用 search_url_for_query()（用 API 给的那个）。
+    """
+    return b64gzip_cn(json.dumps(query, separators=(",", ":"), ensure_ascii=False))
+
+
+def seller_query(query, account):
+    """★ 按**卖家**收窄 query（上游 seller_url 的同源实现）。
+
+    ★ PoB2 官方（Classes/TradeQuery.lua:1394）：
+      exactQuery.query.filters.trade_filters.filters.account = { input = itemResult.trader }
+      -> 卖家通常只有一件匹配该词缀的装备 -> ★ 点开就落在那件上
+    """
+    import copy
+    q = copy.deepcopy(query)
+    q.setdefault("filters", {}).setdefault("trade_filters", {}).setdefault("filters", {})["account"] = {"input": account}
+    return q
+
+
 def canonical_url(league, query):
     """★ 官网交易搜索链接（PoB2/国服权威形态）。
 
@@ -155,10 +219,11 @@ def canonical_url(league, query):
     ★ 联赛段用 API 的 league id（国服 = 中文）
     """
     import urllib.parse
-    import json as _json
-    _s = _json.dumps(query, separators=(",", ":"), ensure_ascii=False)
-    return "https://poe.game.qq.com/trade2/search/%s/%s" % (
-        urllib.parse.quote(str(league or "")), b64gzip_cn(_s))
+    # ★ 形态来自引擎：Classes/TradeQuery.lua:1129 -> TradeQueryRequests.lua:551 buildUrl，
+    #   root="<host>trade2/search", realm=pbRealm("poe2"), league, [queryId]。
+    #   ★ realm 段**必须**有：少了它会落到 1 代页面。
+    return "https://poe.game.qq.com/trade2/search/poe2/%s/%s" % (
+        urllib.parse.quote(str(league or "")), query_id_of(query))
 
 
 def seller_url(league, query, account):
@@ -168,18 +233,15 @@ def seller_url(league, query, account):
       exactQuery.query.filters.trade_filters.filters.account = { input = itemResult.trader }
       -> 卖家通常只有一件匹配该词缀的装备 -> ★ 点开就落在那件上
     """
-    import copy
-    q = copy.deepcopy(query)
-    q.setdefault("filters", {}).setdefault("trade_filters", {}).setdefault("filters", {})["account"] = {"input": account}
-    return canonical_url(league, q)
+    return canonical_url(league, seller_query(query, account))
 
 
 def search_url_for_query(league, query_id):
     """官网交易搜索链接（**用 API 自己返回的 query_id**）。
 
     ★ 形态（上游 pob4agents trade_client/client.py:314 一致）：
-      <host>/trade/search/poe2/<league>/<query_id>
-      PoE2 的路径里有 **poe2** 段（上游是 PoE1，所以它没有这一段）。
+      <host>/trade2/search/poe2/<league>/<query_id>
+      PoE2 的路径里有 **trade2** 和 **poe2** 两段（上游是 PoE1，所以它没有 poe2 段）。
     ★ ★ 为什么必须用 API 给的 query_id：
       官网的 query_id = gzip + urlsafe-base64(query JSON)，**本地重算的与 API 发的不一致**
       （实测：同一个 query，本地算的与 API 返回的 queryId 不同）-> 本地算的可能打不开。
@@ -188,7 +250,7 @@ def search_url_for_query(league, query_id):
     import urllib.parse
     if not query_id:
         return None
-    return "https://poe.game.qq.com/trade/search/poe2/%s/%s" % (
+    return "https://poe.game.qq.com/trade2/search/poe2/%s/%s" % (
         urllib.parse.quote(str(league or "")), str(query_id))
 
 
@@ -196,7 +258,7 @@ def search_url(league, category=None, rarity=None, stats_and=None, stats_not=Non
                account=None):
     """GGG 官网的**交易搜索链接**（玩家点开就是「按这个条件筛好的在售列表」）。
 
-    ★ 形态（与上游一致）：<host>/trade/search/<league>/<query_id>
+    ★ 形态（与引擎一致）：<host>/trade2/search/poe2/<league>/<query_id>
       其中 query_id = gzip + urlsafe-base64(query JSON)（本地算，不发请求）
     ★ account 给了就收窄到该卖家（上游 seller_url 的做法：
       卖家通常只有一件匹配该词缀的装备 -> 点开就落在那件上）。
@@ -208,7 +270,7 @@ def search_url(league, category=None, rarity=None, stats_and=None, stats_not=Non
     if account:
         q = seller_query(q, account)
     # ★ PoE2 的交易页路径里有 **poe2** 段（上游是 PoE1，所以它没有这一段）
-    return "https://poe.game.qq.com/trade/search/poe2/%s/%s" % (
+    return "https://poe.game.qq.com/trade2/search/poe2/%s/%s" % (
         urllib.parse.quote(str(league or "")), query_id_of(q))
 
 
@@ -378,7 +440,7 @@ def run_matrix(fetch=False, limit=6):
     OUT.mkdir(parents=True, exist_ok=True)
     rows = []
     fp = OUT / "matrix.json"
-    for lg in LEAGUES:
+    for lg in available_leagues():
         for cat in CATEGORIES:
             r = search(lg, cat)
             rec = {"league": lg, "category": cat, "ok": r.get("ok"),
@@ -402,14 +464,17 @@ def run_matrix(fetch=False, limit=6):
 def main():
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("--league", default="周年庆巅峰挑战")
+    ap.add_argument("--league", default=None,
+                    help="联赛名（默认：角色当前赛季；取不到就用「永久」）")
     ap.add_argument("--category", default=None)
     ap.add_argument("--rarity", default=None)
     ap.add_argument("--status", default="any")
-    ap.add_argument("--matrix", action="store_true", help="扫 3 联赛 x 6 类目")
+    ap.add_argument("--matrix", action="store_true", help="扫可用联赛 x 6 类目")
     ap.add_argument("--fetch", action="store_true", help="取回物品正文")
     ap.add_argument("--limit", type=int, default=6)
     a = ap.parse_args()
+    if not a.league:
+        a.league = default_league()
     if a.matrix:
         rows = run_matrix(a.fetch, a.limit)
         print("")

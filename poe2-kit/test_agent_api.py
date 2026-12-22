@@ -254,13 +254,17 @@ check("T4c 每项带归因字段", (not _par_has) or all(
 
     str(contribs[:1])[:120])
 
-check("T4d 主输出贡献可拆解（★ 组号取结构层，★ 不写死）", (not _par_has) or any(
-
-    it["affectedRole"] == "main_damage"
-
-    and it["affectedGroupId"] == st["main_damage_skill"]["socket_group_id"]
-
-    for it in contribs))
+# ★ 主输出贡献的组号必须**取自结构层**（★ 不写死组号）。
+#   ★ 注意：不是「必须有一条主输出贡献」——
+#   Pareto 最优解可能是一颗改天赋树的珠宝（affectedRole="tree_effect"，
+#   affectedGroupId=null，附 unresolvedReason），它本来就不绑定任何 socket group。
+#   所以：有主输出贡献时校验它的组号，没有就无从校验（不算失败）。
+_main_contribs = [it for it in contribs if it.get("affectedRole") == "main_damage"]
+check("T4d 主输出贡献可拆解（★ 组号取结构层，★ 不写死）",
+       (not _par_has)
+       or (not _main_contribs)
+       or all(it.get("affectedGroupId") == (st.get("main_damage_skill") or {}).get("socket_group_id")
+              for it in _main_contribs))
 
 
 

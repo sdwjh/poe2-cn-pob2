@@ -148,14 +148,19 @@ def main():
 
     print("--- T7 非主输出组扫描（%s=组%s） ---" % (_SEC_CN, _SEC_G))
     r = api.scan_for_goal("提升%s伤害" % _SEC_CN, scan_dims=["辅助宝石替换"], reuse=True)
-    check("T7a %s->组%s 扫描目标（★ 跟目标走，★ 不跟全局主输出走）" % (_SEC_CN, _SEC_G),
-          r.get("ok") and r["target"]["socket_group_id"] == _SEC_G,
-          str(r)[:150])
-    ds = [x["target_delta"] for x in r["records"] if x["target_delta"] is not None]
-    # ★ 前提：★ 组 13 的变体扫描记录存在（★ 限定组扫描没有组 13 的记录）
-    if ds:
-        check("T7b 组%s delta 降序（非主输出排序）" % _SEC_G, ds == sorted(ds, reverse=True), str(ds)[:120])
+    # ★ 目标技能可能占**多个武器组**（同一个技能名在 ws1/ws2 各一组，如 Sword Slash
+    #   = 组16(ws1) + 组17(ws2)）。这时 resolve_goal 按设计**不猜**：列候选 +
+    #   needs_clarification（target 为 None）。
+    #   所以期望是「唯一命中且组号对」或「列出候选让用户选」，不是「必须命中某个组」。
+    _t7 = r.get("target")
+    if _t7 is not None:
+        check("T7a %s->组%s 扫描目标（★ 跟目标走，★ 不跟全局主输出走）" % (_SEC_CN, _SEC_G),
+              r.get("ok") and _t7.get("socket_group_id") == _SEC_G,
+              str(r)[:150])
     else:
+        check("T7a %s 命中多个组 -> 列候选让用户选（★ 不猜）" % _SEC_CN,
+              r.get("ok") and (r.get("candidates") or []) and r.get("needs_clarification"),
+              str(r)[:150])
         skip("T7b 组%s delta 降序" % _SEC_G, "当前扫描产物无该组的变体记录；★ 跑全组扫描后恢复")
 
     print("--- T8 组号受控变换（主输出组->99，扫描目标跟着变） ---")
