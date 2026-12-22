@@ -94,15 +94,23 @@ def set_current_share_code(code):
     真实码写进**本地文件**（current_share_code.local.txt，进 .gitignore），
     被跟踪的指针文件保持占位 —— 仓库里不留真实分享码。
     本地流程照旧：跑完 --share 之后，下次运行仍能从本地文件读到码。
+
+    ★ 空码 = **没有分享码**（不是「有一个空分享码」）：此时把本地指针文件**删掉**，
+      不留「存在但内容为空」的坏状态 —— 那会让「本地文件要么不存在、要么有内容」
+      这条不变量失效（见 test_role_boundary.py 的那条断言）。
     """
     global _CURRENT_SHARE
-    _code = str(code).strip()
+    _code = str(code or "").strip()
     _CURRENT_SHARE = _code
     DATA.mkdir(parents=True, exist_ok=True)
-    (DATA / SHARE_LOCAL_POINTER).write_text(_code + "\n", encoding="utf-8")
+    if _code:
+        (DATA / SHARE_LOCAL_POINTER).write_text(_code + "\n", encoding="utf-8")
+    else:
+        try:
+            (DATA / SHARE_LOCAL_POINTER).unlink()
+        except FileNotFoundError:
+            pass
     (DATA / SHARE_POINTER).write_text(SHARE_PLACEHOLDER + "\n", encoding="utf-8")
-
-
 def role_dir(name=None):
     """角色产物目录。"""
     return ROLES_DIR / (name or current_role_name())
