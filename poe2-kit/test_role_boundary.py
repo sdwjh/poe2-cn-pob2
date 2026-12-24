@@ -58,10 +58,10 @@ check("1 分享码：仓库指针只放占位，环境变量优先，本地文�
 check("1 角色目录在 data/roles/ 下",
       (rb.role_dir().name == _s["role"]) and ("roles" in rb.role_dir().parts), str(rb.role_dir()))
 check("1 样本目录在 samples/ 下", "samples" in rb.sample_dir().parts, str(rb.sample_dir()))
-check("1 磁盘上的角色目录只有当前角色",
-      rb.list_roles() == [_s["role"]], str(rb.list_roles()))
-check("1 磁盘上的角色样本只有当前角色",
-      rb.list_samples() == [_s["role"]], str(rb.list_samples()))
+check("1 磁盘上的角色目录只有当前角色（★ 没有角色时为空集也算成立）",
+      set(rb.list_roles()) <= {_s["role"]}, str(rb.list_roles()))
+check("1 磁盘上的角色样本只有当前角色（★ 没有角色时为空集也算成立）",
+      set(rb.list_samples()) <= {_s["role"]}, str(rb.list_samples()))
 
 # ---------- 2 丢弃旧数据是彻底的 ----------
 _tmp = Path(tempfile.mkdtemp(prefix="rb_test_"))
@@ -130,10 +130,12 @@ for _f in ("char_data.json", "char_data_alignment.json", "all_skill_dps.json",
         _stale.append(_f)
 check("3 kit/data 下没有角色产物（★ 平铺布局是旧角色的残留）", not _stale, str(_stale))
 _extra = [d.name for d in (HERE / "data" / "roles").iterdir() if d.is_dir()] if (HERE / "data" / "roles").is_dir() else []
-check("3 data/roles 下只有当前角色", _extra == [rb.current_role_name()], str(_extra))
+check("3 data/roles 下只有当前角色（★ 没有角色时为空集也算成立）",
+      set(_extra) <= {rb.current_role_name()}, str(_extra))
 _sdir = HERE.parent / "samples"
 _extra_s = [d.name for d in _sdir.iterdir() if d.is_dir() and d.name not in rb.SAMPLE_KEEP] if _sdir.is_dir() else []
-check("3 samples 下只有当前角色的样本", _extra_s == [rb.current_role_name()], str(_extra_s))
+check("3 samples 下只有当前角色的样本（★ 没有角色时为空集也算成立）",
+      set(_extra_s) <= {rb.current_role_name()}, str(_extra_s))
 
 # ---------- 4 test_paths 与 role_boundary 同一套指针 ----------
 import test_paths as tp  # noqa: E402

@@ -18,6 +18,16 @@
 """
 import json
 from test_paths import usable_baseline
+
+# ★ 这些判据/端到端测试需要一个**真实的角色产物目录**（基线）。
+#   没有基线时它们的前提不成立 -> 明确跳过，不要报成失败。
+#   ★ 跑一次就有基线：python run_role_pipeline.py --share <分享码> --skip-scan
+NEEDS_BASELINE = (
+    "test_layer1_criteria.py",
+    "test_crosslayer_criteria.py",
+    "test_slot_ceiling.py",
+    "test_closure.py",
+)
 import os
 import subprocess
 import sys
@@ -101,7 +111,8 @@ def main():
             _src = (HERE / fname)
             _needs_base = False
             try:
-                _needs_base = "resolve_role_data" in _src.read_text(encoding="utf-8")
+                _needs_base = ("resolve_role_data" in _src.read_text(encoding="utf-8")
+                        or fname in NEEDS_BASELINE)
             except Exception:
                 pass
             if _needs_base and usable_baseline() is None:
