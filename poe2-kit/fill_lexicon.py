@@ -93,6 +93,16 @@ def fetch_cn(slug):
     return None, "no title"
 
 
+# ★ 手动补充：国服 1.0 改了名，但 GGG 的 CN stat 清单还没跟上，
+#   抓 poe2db 的 /cn/<slug> 页面也只会拿到旧名 —— 这类靠这里补，且 --refresh 不会冲掉。
+#   末日迫近 = Impending Doom（PoB2: Metadata/Items/Gems/SkillGemImpendingDoomSupport，
+#   gameId=SupportGemImpendingDoom, gemType=Support）。别和 Imminent Doom
+#   （SkillGemImpendingDoomTwoSupport，残响类）混。
+MANUAL_CN_NAMES = {
+    "Impending Doom": "末日迫近",
+}
+
+
 def fill(label, ggg_set, out_file, refresh=False, sleep=0.85):
     cur = load(out_file) or []
     have_en = set(x["en"] for x in cur)
@@ -124,6 +134,12 @@ def fill(label, ggg_set, out_file, refresh=False, sleep=0.85):
             print("   ... %d/%d 已抓 %d" % (i + 1, len(missing), added), flush=True)
             (DATA / out_file).write_text(json.dumps(cur, ensure_ascii=False, indent=1), encoding="utf-8")
         time.sleep(sleep)
+    # 手动补充合并（放在最后：源表之外的国服 1.0 新名）
+    for _en, _cn in MANUAL_CN_NAMES.items():
+        if _en in ggg_set and _cn not in have_cn:
+            cur.append({"cn": _cn, "en": _en})
+            have_cn.add(_cn)
+            added += 1
     (DATA / out_file).write_text(json.dumps(cur, ensure_ascii=False, indent=1), encoding="utf-8")
     print("[%s] 补了 %d 条 -> %d" % (label, added, len(cur)), flush=True)
     return added

@@ -104,6 +104,15 @@ def main():
         "jewel_unique": load("jewel_legendary_cn_en.json") or [],
     }
     lex = {"version": "auto", "domains": {}, "stats": load("stat_templates.json") or []}
+    # ═══════════════════════════════════════════════════════════════════════
+    # 手动补充：国服 1.0 改了名，但 GGG 的 CN stat 清单还没跟上 -> 重建词典时带不上。
+    #   每一行都必须能对上 PoB2 原版库里的英文名，否则不许进来（同词典的规矩）。
+    #   末日迫近 = Impending Doom（PoB2: Metadata/Items/Gems/SkillGemImpendingDoomSupport，
+    #     gameId=SupportGemImpendingDoom, gemType=Support）。GGG 侧仍是 1.0 之前的
+    #     「末日将至」。注意别和 Imminent Doom（SkillGemImpendingDoomTwoSupport，残响类）混。
+    MANUAL_ALIASES = {
+        "gem_support": [("末日迫近", "Impending Doom")],
+    }
     # PoB2 原版英文名集合（用于验证覆盖）
     _pob_en = set()
     for _s in (ggg_bases(), ggg_runes(), ggg_uniques()):
@@ -139,6 +148,13 @@ def main():
             _cn2 = _b2["en"][_core]
             _b2["cn"].setdefault(_cn2, _en)
             _b2["en"].setdefault(_en, _cn2)
+    # 手动补充合并（放在最后：源表之外的国服 1.0 新名）
+    for _dom, _pairs in MANUAL_ALIASES.items():
+        _d = lex["domains"].setdefault(_dom, {"cn": {}, "en": {}})
+        for _c, _e in _pairs:
+            if _e in _pob_en:
+                _d["cn"].setdefault(_c, _e)
+                _d["en"].setdefault(_e, _c)
     (DATA / "lexicon.json").write_text(json.dumps(lex, ensure_ascii=False, indent=1),
                                        encoding="utf-8")
     print("lexicon.json 已生成")

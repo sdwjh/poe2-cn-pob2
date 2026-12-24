@@ -76,6 +76,20 @@ FALLBACKS = [
     #   国服 CN stat 清单（trade2/data/stats）没有这条（unique 专属词缀不在 trade 通道），
     #   所以按 stat id 配对查不到 -> 走补充映射。
     (r"^没有(?:\[Physical\|物理\]|物理)?伤害$", "Deal no Physical Damage"),
+    # ★ 国服 1.0 改了措辞，GGG 的 CN stat 清单还没跟上 -> 这几条 stat id 配对查不到。
+    #   引擎侧规则都存在，所以走补充映射（括号里是 PoB2 的行号）：
+    #   「持续时间延长 N%」-> ModParser:651 ["duration"] = "Duration"（沿用既有的
+    #     "increased Duration (Flask)" 形态；那是本表已在用、且过 G2/G3 的写法）。
+    (r"^持续时间延长 (\d+)%$", "{N}% increased Duration (Flask)"),
+    #   「回复速度降低 N%」-> ModParser:938 ["flask recovery rate"] = "FlaskRecoveryRate"
+    (r"^回复速度降低 (\d+)%$", "{N}% reduced Flask Recovery Rate"),
+    #   「充能上限降低 N%」-> ModParser:944 ["maximum charges"] = "FlaskCharges"
+    #     （正向的「充能上限提高 N%」已在本表，见下）
+    (r"^充能上限降低 (\d+)%$", "{N}% reduced maximum Charges"),
+    #   「移动时使用技能的移动速度惩罚降低 N%」-> ModParser:6245
+    #     ["(%d+)%% reduced movement speed penalty from using skills while moving"]
+    (r"^移动时使用技能的移动速度惩罚降低 (\d+)%$",
+     "{N}% reduced Movement Speed Penalty from using Skills while moving"),
     # ★ 药剂词缀：国服用「充能上限提高 N%」，GGG 的 CN stat 清单用「能量球上限提高 N%」
     #   （explicit.stat_1366840608 / EN "#% increased maximum Charges"）—— 措辞不同 -> 查不到。
     #   英文按 GGG 原版取（PoB2 Modules/ModParser.lua:944 ["maximum charges"] = "FlaskCharges"）。
@@ -91,6 +105,14 @@ UNSUPPORTED = [
     r"^每级 \+1 生命上限$",
     r"^可被\[ElementalGround",
     r"^回复量降低 \d+%$",
+    # ★ 国服 1.0 的「每点燃 N 个敌人，受到 M 火焰伤害」：
+    #   原文带**两个**数字 —— N 是「按点燃的敌人数叠乘」的计数，M 才是伤害值。
+    #   PoB2 有伤害那条规则（Modules/ModParser.lua:3663
+    #   ["take (%d+) (.+) damage when you ignite an enemy"] -> EyeOfInnocenceSelfDamage，
+    #   只有 baseDamage，**没有按敌人数计数的字段**），GGG 原版措辞里也没有这个计数
+    #   （Data/ModCache.lua:10130 "Take 100 Fire Damage when you Ignite an Enemy"）。
+    #   翻过去要么丢掉伤害值，要么造一个 PoB2 读不懂的计数 -> 明确不猜，走声明清单。
+    r"^每\[Ignite\|点燃\] \d+ 个敌人，则受到 \d+ \[Fire\|火焰\]伤害$",
 ]
 
 

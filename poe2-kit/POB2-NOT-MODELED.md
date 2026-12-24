@@ -120,6 +120,25 @@
  "pob2_version": "target 0_1 / tree 0_5 (GameVersions.lua: liveTargetVersion='0_1', latestTreeVersion='0_5')",
  "entries": [
   {
+   "cn": "每[Ignite|点燃] 1 个敌人，则受到 120 [Fire|火焰]伤害",
+   "cn_template": "每[Ignite|点燃] N 个敌人，则受到 N [Fire|火焰]伤害",
+   "stat_id": null,
+   "attribution": "PoB2 边界：EyeOfInnocenceSelfDamage 只有 baseDamage，没有「按点燃敌人数叠乘」的计数",
+   "evidence": [
+    {
+     "file": "Modules/ModParser.lua",
+     "where": ":3663 [take (%d+) (.+) damage when you ignite an enemy]",
+     "note": "解析得到 EyeOfInnocenceSelfDamage {baseDamage, damageType}，只有伤害值，没有按敌人数计数的字段"
+    },
+    {
+     "file": "Data/ModCache.lua",
+     "where": ":10130 c[Take 100 Fire Damage when you Ignite an Enemy]",
+     "note": "GGG 原版措辞里没有「每 N 个敌人」的计数；国服 1.0 改成了按敌人数叠乘且数值不同（120）"
+    }
+   ],
+   "declared_at": "2026-12-24"
+  },
+  {
    "cn": "[Attack|攻击]速度降低 5%",
    "cn_template": "[Attack|攻击]速度降低 N%",
    "stat_id": null,
